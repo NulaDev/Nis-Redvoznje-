@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_7_2">
+        <item>Podsetnike je lakše pronaći: na vrhu Mojih stanica i kao zvono na stanicama</item>
+    </string-array>
     <string-array name="changelog_3_7_1">
         <item>Vreme se bira listanjem sati i minuta</item>
     </string-array>

@@ -20,8 +20,8 @@
     <string name="guide_alerts_title">Walk alerts</string>
     <string name="guide_alerts_what">Get a notification when it\'s time to walk to your stop, and when the bus is due.</string>
     <string-array name="guide_alerts_steps">
-        <item>Open My stops and tap Walk alerts.</item>
-        <item>Tap + and choose a stop.</item>
+        <item>Tap the bell on a stop, or Walk alerts at the top of My stops.</item>
+        <item>If you opened Walk alerts, tap + and choose a stop.</item>
         <item>Set when you want to be there, the days and the walking time.</item>
         <item>Choose your buses and tap Save.</item>
     </string-array>

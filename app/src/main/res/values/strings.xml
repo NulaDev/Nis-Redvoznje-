@@ -309,4 +309,6 @@
     <string name="alert_allow_exact">Allow exact alarms, so alerts aren\'t late</string>
     <string name="wheel_hours">Hours</string>
     <string name="wheel_minutes">Minutes</string>
+    <string name="alert_edit">Change walk alert</string>
+    <string name="alert_card_hint">Know when to leave for your bus. Tap to set it up.</string>
 </resources>

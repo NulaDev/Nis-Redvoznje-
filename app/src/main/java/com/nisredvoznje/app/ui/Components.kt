@@ -39,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -291,11 +292,17 @@ fun AppTopBar(
 ) {
     androidx.compose.material3.TopAppBar(
         title = {
+            // Shrinks until it fits next to the buttons
+            var size by remember(title) { mutableIntStateOf(28) }
             Text(
                 title,
                 style = MaterialTheme.typography.headlineMedium,
+                fontSize = androidx.compose.ui.unit.TextUnit(size.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp),
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { if (it.hasVisualOverflow && size > 16) size -= 2 },
             )
         },
         navigationIcon = {

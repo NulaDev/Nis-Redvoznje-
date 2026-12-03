@@ -75,7 +75,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         MapLibre.getInstance(this) // map engine (OpenFreeMap tiles, no API key)
-        com.nisredvoznje.app.reminder.WalkAlerts.scheduleAll(this)
+        val app = applicationContext
+        kotlin.concurrent.thread { runCatching { com.nisredvoznje.app.reminder.WalkAlerts.scheduleAll(app) } }
+        ChangeCheckWorker.scheduleForAlerts(this)
         ChangeCheckWorker.schedule(this) // weekly check for timetable changes of pinned lines
         com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(this) // widgets: next buses every 15 min
 

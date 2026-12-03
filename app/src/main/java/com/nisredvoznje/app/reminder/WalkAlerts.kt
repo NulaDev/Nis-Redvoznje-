@@ -40,8 +40,7 @@ object WalkAlerts {
     private const val EXTRA_ID = "alert_id"
     private const val EXTRA_DAY = "day"
     private const val EXTRA_KIND = "kind"
-    private const val EXTRA_TEXT = "text"
-    private const val EXTRA_BUS_AT = "bus_at"
+    private const val NONE = Long.MIN_VALUE
     private const val KIND_WALK = "walk"
     private const val KIND_BUS = "bus"
     /** Bus notification this many minutes before it's due. */
@@ -65,20 +64,42 @@ object WalkAlerts {
 
     fun newId(context: Context): Int = (all(context).maxOfOrNull { it.id } ?: 0) + 1
 
-    /** Adds or replaces, and sets its alarm. */
-    fun save(context: Context, alert: WalkAlert) {
-        store(context, all(context).filter { it.id != alert.id } + alert)
-        cancel(context, alert.id)
-        schedule(context, alert)
-    }
+    // What each alarm is waiting for. Kept until it has rung, so a late alarm or a restart loses nothing.
+    private fun waiting(context: Context) = context.getSharedPreferences("walk_alarms", Context.MODE_PRIVATE)
+    private fun walkKey(id: Int) = "walk_$id" // day (epoch day)
+    private fun busKey(id: Int) = "bus_$id" // when the bus is due (epoch ms)
+    private fun busTextKey(id: Int) = "bus_text_$id"
 
-    fun delete(context: Context, id: Int) {
-        store(context, all(context).filter { it.id != id })
+    private fun forget(context: Context, id: Int) {
+        waiting(context).edit(commit = true) { remove(walkKey(id)); remove(busKey(id)); remove(busTextKey(id)) }
         cancel(context, id)
     }
 
-    /** After a restart, app update or clock change, and on opening the app. */
-    fun scheduleAll(context: Context) = all(context).forEach { schedule(context, it) }
+    /** Adds or replaces, and sets its alarm. */
+    @Synchronized
+    fun save(context: Context, alert: WalkAlert) {
+        store(context, all(context).filter { it.id != alert.id } + alert)
+        forget(context, alert.id)
+        schedule(context, alert)
+        ChangeCheckWorker.scheduleForAlerts(context)
+    }
+
+    @Synchronized
+    fun delete(context: Context, id: Int) {
+        store(context, all(context).filter { it.id != id })
+        forget(context, id)
+        ChangeCheckWorker.scheduleForAlerts(context)
+    }
+
+    /**
+     * After a restart, app update or clock change, and on opening the app: sets every alarm again and
+     * rings the ones that should already have rung. Reads the timetable: not on the main thread.
+     */
+    fun scheduleAll(context: Context) = all(context).filter { it.on }.forEach { alert ->
+        val day = waiting(context).getLong(walkKey(alert.id), NONE)
+        if (day == NONE) synchronized(this) { schedule(context, alert) } else ringWalk(context, alert.id, LocalDate.ofEpochDay(day))
+        ringBus(context, alert.id)
+    }
 
     private fun millis(t: LocalDateTime) = t.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
@@ -103,7 +124,13 @@ object WalkAlerts {
     }
 
     private fun schedule(context: Context, alert: WalkAlert) {
-        val (at, day) = alert.next(LocalDateTime.now()) ?: return
+        val next = alert.next(LocalDateTime.now())
+        if (next == null) {
+            waiting(context).edit(commit = true) { remove(walkKey(alert.id)) }
+            return
+        }
+        val (at, day) = next
+        waiting(context).edit(commit = true) { putLong(walkKey(alert.id), day.toEpochDay()) }
         setAlarm(context, millis(at), intent(context, alert.id, KIND_WALK).putExtra(EXTRA_DAY, day.toEpochDay()))
     }
 
@@ -113,17 +140,21 @@ object WalkAlerts {
             .firstOrNull { alert.lines.isEmpty() || "${it.lineId}|${it.dirIndex}" in alert.lines }
 
     internal fun onAlarm(context: Context, i: Intent) {
-        val alert = all(context).firstOrNull { it.id == i.getIntExtra(EXTRA_ID, -1) && it.on } ?: return
-        if (i.getStringExtra(EXTRA_KIND) == KIND_BUS) {
-            // Delivered late (battery saving) and the bus has gone: nothing useful to say
-            if (System.currentTimeMillis() > i.getLongExtra(EXTRA_BUS_AT, 0) + 60_000) return
-            notify(context, alert, KIND_BUS, context.getString(R.string.alert_bus_title, alert.stop), i.getStringExtra(EXTRA_TEXT).orEmpty())
-            return
+        val id = i.getIntExtra(EXTRA_ID, -1)
+        if (i.getStringExtra(EXTRA_KIND) == KIND_BUS) ringBus(context, id)
+        else ringWalk(context, id, LocalDate.ofEpochDay(i.getLongExtra(EXTRA_DAY, 0)))
+    }
+
+    /** "Start walking" for [day], if that's what is being waited for and it's time; each one rings once. */
+    private fun ringWalk(context: Context, id: Int, day: LocalDate) {
+        val alert = synchronized(this) {
+            val a = all(context).firstOrNull { it.id == id && it.on } ?: return
+            if (waiting(context).getLong(walkKey(id), NONE) != day.toEpochDay()) return // has rung already
+            val due = a.due(day, LocalDateTime.now())
+            schedule(context, a) // again (not yet), or the next day
+            if (due != WalkAlert.Due.NOW) return
+            a
         }
-        schedule(context, alert) // the next day
-        val day = LocalDate.ofEpochDay(i.getLongExtra(EXTRA_DAY, LocalDate.now().toEpochDay()))
-        // Much too late to walk there
-        if (LocalDateTime.now().isAfter(day.atStartOfDay().plusMinutes(alert.arriveBy + 15L))) return
         val bus = runCatching { busFor(StopArrivals(context), alert, day) }.getOrNull()
         val walk = context.getString(R.string.alert_walk_text, alert.walkMinutes, TimeUtils.format(alert.arriveBy))
         val busText = bus?.let { context.getString(R.string.alert_bus_text, it.badge, it.towards, TimeUtils.format(it.minutes)) }
@@ -132,21 +163,42 @@ object WalkAlerts {
             context.getString(R.string.alert_walk_title, alert.stop),
             walk + "\n" + (busText ?: context.getString(R.string.alert_no_bus)),
         )
-        if (alert.busAlert && bus != null && busText != null) {
-            val busAt = day.atStartOfDay().plusMinutes(bus.minutes.toLong())
-            val at = busAt.minusMinutes(BUS_BEFORE.toLong())
-            if (at.isAfter(LocalDateTime.now())) {
-                setAlarm(
-                    context, millis(at),
-                    intent(context, alert.id, KIND_BUS).putExtra(EXTRA_TEXT, busText).putExtra(EXTRA_BUS_AT, millis(busAt)),
-                )
+        if (!alert.busAlert || bus == null || busText == null) return
+        synchronized(this) {
+            // Changed, turned off or deleted meanwhile
+            if (all(context).none { it == alert }) return
+            waiting(context).edit(commit = true) {
+                putLong(busKey(id), millis(day.atStartOfDay().plusMinutes(bus.minutes.toLong())))
+                putString(busTextKey(id), busText)
             }
         }
+        ringBus(context, id)
+    }
+
+    /** "Bus soon": sets the alarm, or rings when it's time; not after the bus has gone. */
+    private fun ringBus(context: Context, id: Int) {
+        val (alert, text) = synchronized(this) {
+            val a = all(context).firstOrNull { it.id == id && it.on } ?: return
+            val busAt = waiting(context).getLong(busKey(id), NONE)
+            if (busAt == NONE) return
+            val now = System.currentTimeMillis()
+            val at = busAt - BUS_BEFORE * 60_000L
+            if (at > now) {
+                setAlarm(context, at, intent(context, id, KIND_BUS))
+                return
+            }
+            val t = waiting(context).getString(busTextKey(id), null).orEmpty()
+            waiting(context).edit(commit = true) { remove(busKey(id)); remove(busTextKey(id)) }
+            if (now > busAt + 60_000) return
+            a to t
+        }
+        notify(context, alert, KIND_BUS, context.getString(R.string.alert_bus_title, alert.stop), text)
     }
 
     fun mayNotify(context: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
+    @android.annotation.SuppressLint("MissingPermission") // checked by mayNotify
     private fun notify(context: Context, alert: WalkAlert, kind: String, title: String, text: String) {
         if (!mayNotify(context)) return
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(

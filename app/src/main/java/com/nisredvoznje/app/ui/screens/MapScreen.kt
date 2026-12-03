@@ -763,7 +763,8 @@ fun MapScreen(
                                     }
                                 }
                                 // Lines the city's map data has at this stop but the timetable site doesn't list (e.g. 11A)
-                                val known = (vm.lines.value as? com.nisredvoznje.app.ui.UiState.Ready)?.data.orEmpty().map { it.number }.toSet()
+                                val linesNow by vm.lines.collectAsStateWithLifecycle()
+                                val known = (linesNow as? com.nisredvoznje.app.ui.UiState.Ready)?.data.orEmpty().map { it.number }.toSet()
                                 val missing = here.filter { n -> next.none { it.lineNumber == n } && n !in known }
                                 if (missing.isNotEmpty()) {
                                     Text(

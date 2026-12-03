@@ -139,8 +139,7 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                             )
                         }
                         Switch(checked = a.on, onCheckedChange = { on ->
-                            // Turning a finished "this week" alert on again: for the next 7 days
-                            WalkAlerts.save(ctx, a.copy(on = on, lastDay = a.lastDay?.let { LocalDate.now().plusDays(6).toEpochDay() }))
+                            WalkAlerts.save(ctx, a.switched(on, LocalDate.now()))
                         })
                     }
                 }

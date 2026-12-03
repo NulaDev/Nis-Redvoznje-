@@ -222,7 +222,16 @@ class BootReceiver : BroadcastReceiver() {
             Reminders.restore(context)
         }
         // Any of these (also a changed clock or time zone): walk alerts ring at the right local time
-        if (intent.action in ALERT_ACTIONS) WalkAlerts.scheduleAll(context)
+        if (intent.action in ALERT_ACTIONS) {
+            val result = goAsync()
+            kotlin.concurrent.thread {
+                try {
+                    runCatching { WalkAlerts.scheduleAll(context.applicationContext) }
+                } finally {
+                    result.finish()
+                }
+            }
+        }
     }
 }
 

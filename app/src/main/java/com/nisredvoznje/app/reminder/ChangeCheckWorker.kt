@@ -33,9 +33,14 @@ class ChangeCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val pinned = PinStore.pins(PinStore.prefs(ctx))
-        val changed = runCatching {
-            TransitRepository(ctx, JgpNisSource(Http.client), Prefs(ctx)).checkPinnedChanges(pinned)
-        }.getOrElse { return Result.retry() }
+        val prefs = Prefs(ctx)
+        val repo = TransitRepository(ctx, JgpNisSource(Http.client), prefs)
+        // Walk alerts need a fresh timetable even if the app isn't opened for a long time
+        if (pinned.isEmpty() || prefs.settings.value.customDataUrl.isNotBlank()) {
+            runCatching { repo.loadLines(force = true) }
+            return Result.success()
+        }
+        val changed = runCatching { repo.checkPinnedChanges(pinned) }.getOrElse { return Result.retry() }
         if (changed.isNotEmpty()) notify(ctx, changed)
         return Result.success()
     }
@@ -67,6 +72,20 @@ class ChangeCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
     companion object {
         private const val CHANNEL = "timetable_changes"
         private const val WORK = "weekly-timetable-check"
+        private const val WORK_ALERTS = "daily-timetable-for-alerts"
+
+        /** With a walk alert on: the same check every day. */
+        fun scheduleForAlerts(context: Context) {
+            val wm = WorkManager.getInstance(context)
+            if (WalkAlerts.all(context).none { it.on }) {
+                wm.cancelUniqueWork(WORK_ALERTS)
+                return
+            }
+            val request = PeriodicWorkRequestBuilder<ChangeCheckWorker>(1, TimeUnit.DAYS)
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build()
+            wm.enqueueUniquePeriodicWork(WORK_ALERTS, ExistingPeriodicWorkPolicy.KEEP, request)
+        }
 
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<ChangeCheckWorker>(7, TimeUnit.DAYS)

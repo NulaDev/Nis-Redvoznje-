@@ -210,10 +210,19 @@ object Reminders {
 
 /** After a restart (or app update): sets the reminders again. */
 class BootReceiver : BroadcastReceiver() {
+    private companion object {
+        val ALERT_ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
+        )
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             Reminders.restore(context)
         }
+        // Any of these (also a changed clock or time zone): walk alerts ring at the right local time
+        if (intent.action in ALERT_ACTIONS) WalkAlerts.scheduleAll(context)
     }
 }
 

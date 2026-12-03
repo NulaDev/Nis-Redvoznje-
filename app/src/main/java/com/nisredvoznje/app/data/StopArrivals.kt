@@ -45,6 +45,9 @@ data class StopChoice(
     val key: String get() = "%.5f,%.5f".format(java.util.Locale.ROOT, lat, lon)
 }
 
+/** A bus (line direction) at a stop; [minutes] since the day's midnight. */
+data class StopBus(val lineId: String, val dirIndex: Int, val badge: String, val towards: String, val minutes: Int)
+
 /** One bus route through a stop, with the label to show for it ("7 A", "34B"). */
 data class StopRoute(val label: String, val route: OsmRoute)
 
@@ -280,6 +283,24 @@ class StopArrivals(private val context: Context) {
             if (via != null) context.getString(com.nisredvoznje.app.R.string.via_stop, nice(via)) else nice(end),
         )
     }
+
+    /**
+     * Buses at [stop] on [day] from [from] (minutes since that day's midnight) for the next 3 hours.
+     * Times marked * are used only if they surely run the whole route (same rule as the trip planner).
+     */
+    fun busesOn(stop: FavoriteStop, day: java.time.LocalDate, from: Int, lines: List<BusLine> = savedLines()): List<StopBus> =
+        matches(stop, lines).flatMap { m ->
+            val dir = m.line.directions.getOrNull(m.dirIndex) ?: return@flatMap emptyList()
+            // Also yesterday's night buses ("24:15")
+            TripPlanner.departures(dir, day)
+                .map { it + m.offset }
+                .filter { it in from..from + 180 }
+                .map { StopBus(m.line.id, m.dirIndex, m.info.badge, m.info.text, it) }
+        }.sortedBy { it.minutes }
+
+    /** Every city line direction at [stop], for choosing which ones to watch. */
+    fun linesAt(stop: FavoriteStop, lines: List<BusLine> = savedLines()): List<StopBus> =
+        matches(stop, lines).map { StopBus(it.line.id, it.dirIndex, it.info.badge, it.info.text, 0) }
 
     /** City line directions for the trip planner, with departures around [today]. */
     fun tripPatterns(lines: List<BusLine>, today: java.time.LocalDate): List<TripPattern> = lines

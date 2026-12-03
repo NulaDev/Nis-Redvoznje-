@@ -93,7 +93,7 @@ class StopArrivals(private val context: Context) {
         val radius = (here + SAME_STOP_M).coerceAtMost(MATCH_RADIUS_M)
         val out = mutableListOf<Pair<BusLine, Int>>()
         for (line in lines) {
-            if (line.group == LineGroup.SUBURBAN) continue
+            if (!GtfsData.mapped(line)) continue
             val routes = cityRoutes(gtfs, line)
             if (routes.isEmpty()) continue
             line.directions.forEachIndexed { i, dir ->
@@ -145,7 +145,7 @@ class StopArrivals(private val context: Context) {
 
     private var runs: List<Run> = emptyList()
 
-    private fun runsOf(lines: List<BusLine>): List<Run> = lines.filter { it.group != LineGroup.SUBURBAN }.flatMap { line ->
+    private fun runsOf(lines: List<BusLine>): List<Run> = lines.filter { GtfsData.mapped(it) }.flatMap { line ->
         val routes = cityRoutes(gtfs, line)
         line.directions.mapIndexedNotNull { i, dir -> pickRoute(routes, dir, i)?.let { Run(line, i, dir, it, describe(line, i, it)) } }
     }
@@ -232,7 +232,7 @@ class StopArrivals(private val context: Context) {
 
     /** The ways [line] runs, for the pills on its map (none for suburban lines). */
     fun wayChoices(line: BusLine): List<WayChoice> =
-        if (line.group == LineGroup.SUBURBAN) emptyList()
+        if (!GtfsData.mapped(line)) emptyList()
         else cityRoutes(gtfs, line).let { routes -> WayNames.choices(line) { i -> pickRoute(routes, line.directions[i], i) } }
 
     fun arrivals(
@@ -254,7 +254,7 @@ class StopArrivals(private val context: Context) {
                         badge = m.info.badge,
                         lineId = m.line.id,
                         lineNumber = m.line.number,
-                        suburban = false,
+                        suburban = m.line.group == LineGroup.SUBURBAN,
                         dirIndex = m.dirIndex,
                         towards = name,
                         minutes = t,
@@ -350,7 +350,7 @@ class StopArrivals(private val context: Context) {
      */
     fun describe(line: BusLine, index: Int, known: OsmRoute? = null): DirectionInfo {
         val dir = line.directions.getOrNull(index)
-        val route = known ?: if (line.group == LineGroup.SUBURBAN) null
+        val route = known ?: if (!GtfsData.mapped(line)) null
             else pickRoute(cityRoutes(gtfs, line), dir, index)
         val parts = dir?.name?.split(DASH).orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
         val start = parts.firstOrNull() ?: route?.from.orEmpty()
@@ -394,7 +394,7 @@ class StopArrivals(private val context: Context) {
 
     /** City line directions for the trip planner, with departures around [today]; trips running only a part are their own entry. */
     fun tripPatterns(lines: List<BusLine>, today: java.time.LocalDate): List<TripPattern> = lines
-        .filter { it.group != LineGroup.SUBURBAN }
+        .filter { GtfsData.mapped(it) }
         .flatMap { line ->
             val routes = cityRoutes(gtfs, line)
             line.directions.flatMapIndexed { i, dir ->
@@ -438,8 +438,12 @@ class StopArrivals(private val context: Context) {
         ): List<TripPattern> = (-1..1).flatMap { d ->
             val date = today.plusDays(d.toLong())
             dir.departures(DayType.today(date), SchoolCalendar.isSchoolFree(date)).map { it to d }
-        }.groupBy { (t, _) -> TimeUtils.marker(t) }.mapNotNull { (mark, times) ->
-            val span = TripSpans.of(route, dir, mark) ?: return@mapNotNull null
+        }.groupBy { (t, _) -> TripSpans.key(route, t) }.values
+            .mapNotNull { times -> TripSpans.ofTime(route, dir, times[0].first)?.let { it to times } }
+            .groupBy { (span, _) -> Triple(System.identityHashCode(span.route), span.first, span.last) }.values
+            .mapNotNull { same ->
+            val span = same[0].first
+            val times = same.flatMap { it.second }
             val base = span.route.stops[span.first].offset ?: return@mapNotNull null
             TripPattern(
                 line.id, line.number, i, info.badge, if (WayNames.isLoop(route)) info.text else WayNames.destination(dir, route, span),

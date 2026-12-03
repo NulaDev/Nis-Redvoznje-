@@ -239,7 +239,7 @@
     <string name="src_walk">Walking routes</string>
     <string name="src_walk_desc">FOSSGIS routing server (OSRM, foot profile), OpenStreetMap data</string>
     <string name="src_suburban">Suburban line routes</string>
-    <string name="src_suburban_desc">OpenStreetMap via the Overpass API</string>
+    <string name="src_suburban_desc">DJP Niš data, prepared by vekejsn (gtfs-generators)</string>
     <string name="trip_title">Plan a trip</string>
     <string name="trip_from">From</string>
     <string name="trip_to">To</string>
@@ -249,7 +249,7 @@
     <string name="trip_pick">Pick a station</string>
     <string name="trip_locating">Finding your location…</string>
     <string name="trip_no_location">Your location isn\'t available.</string>
-    <string name="trip_none">No city bus connection found in the next 24 hours.</string>
+    <string name="trip_none">No bus connection found in the next 24 hours.</string>
     <string name="trip_no_data">Timetables aren\'t loaded. Connect to the internet and try again.</string>
     <string name="trip_start">Choose where you are going from and to.</string>
     <string name="trip_walk">Walk %1$d min</string>
@@ -259,7 +259,7 @@
     <string name="trip_direct">Direct</string>
     <string name="trip_changes">Changes: %1$d</string>
     <string name="trip_tomorrow">Tomorrow</string>
-    <string name="trip_note">City lines only. Times are estimates. Departures marked * are left out when it isn\'t clear which part they run.</string>
+    <string name="trip_note">Times are estimates. Departures marked * are left out when it isn\'t clear which part they run.</string>
     <string name="trip_ok">OK</string>
     <string name="trip_cancel">Cancel</string>
     <string name="riding">Riding</string>
@@ -277,7 +277,7 @@
     <string name="alerts_title">Walk alerts</string>
     <string name="alert_add">Add walk alert</string>
     <string name="alerts_empty">Get a notification when it\'s time to walk to your stop. Tap + to add one.</string>
-    <string name="alerts_note">City lines only. Bus times are estimates from the timetable, not live.</string>
+    <string name="alerts_note">Bus times are estimates from the timetable, not live.</string>
     <string name="alert_summary">Start walking %1$s · at the stop %2$s</string>
     <string name="alert_expired">finished</string>
     <string name="alert_arrive">Be at the stop at %1$s</string>
@@ -326,4 +326,8 @@
     <string name="alert_adapt_desc">In the 75 minutes before, the app checks your location and moves the alert. To work out the walk, your location and the stop are sent to a walking-route service (routing.openstreetmap.de).</string>
     <string name="alert_adapt_allow">Allow location all the time</string>
     <string name="alert_walk_here">%1$d min walk from where you are, at the stop at %2$s</string>
+    <string name="spot_hint">Move the map so the pin is on the spot</string>
+    <string name="spot_choose">Choose this spot</string>
+    <string name="spot_on_map">Choose on the map</string>
+    <string name="spot_name">Spot on the map</string>
 </resources>

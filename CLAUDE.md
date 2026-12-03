@@ -38,7 +38,8 @@ Glance widgets, MapLibre). Languages: English + Serbian (Latin script). The owne
 - City lines (routes, stops, minutes between stops, both weekday modes): City of Niš GTFS (data.gov.rs),
   bundled as `app/src/main/assets/gtfs_routes.json`, built by `tools/build_routes.py`. Only 17 city lines.
 - Suburban routes: OpenStreetMap via Overpass at runtime (`OverpassSource`), often missing/slow.
-  A fuller community GTFS (193 routes incl. suburban): gitlab `vekejsn/gtfs-generators` nis-gtfs.
+  Suburban routes + stops are bundled in `assets/suburban_routes.json` (`tools/build_suburban.py`, from the community
+  GTFS at gitlab `vekejsn/gtfs-generators`; no license stated). Overpass is only a fallback. Timetables always follow jgpnis.rs.
 - Map: OpenFreeMap tiles + MapLibre; walking routes: FOSSGIS OSRM foot profile (`WalkingRouter`).
 - Fare zones: `assets/zones.geojson` (from `tools/build_zones.py`).
 

@@ -255,7 +255,7 @@ fun SettingsScreen(
                     Triple(R.string.src_map, R.string.src_map_desc, "https://www.openstreetmap.org/copyright"),
                     Triple(R.string.src_tiles, R.string.src_tiles_desc, "https://openfreemap.org"),
                     Triple(R.string.src_walk, R.string.src_walk_desc, "https://routing.openstreetmap.de"),
-                    Triple(R.string.src_suburban, R.string.src_suburban_desc, "https://overpass-api.de"),
+                    Triple(R.string.src_suburban, R.string.src_suburban_desc, "https://gitlab.com/vekejsn/gtfs-generators"),
                 ).forEach { (title, desc, link) ->
                     Row(
                         Modifier

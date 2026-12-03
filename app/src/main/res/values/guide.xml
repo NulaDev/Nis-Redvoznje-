@@ -60,7 +60,7 @@
         <item>Tap the round button at the bottom right of the map.</item>
     </string-array>
     <string name="guide_trip_title">Plan a trip</string>
-    <string name="guide_trip_what">Find which city buses to take and where to change.</string>
+    <string name="guide_trip_what">Find which buses to take and where to change.</string>
     <string-array name="guide_trip_steps">
         <item>Tap the route button at the top of the screen.</item>
         <item>Choose From and To.</item>
@@ -85,7 +85,7 @@
     <string name="guide_places_what">Plan a regular trip with one tap.</string>
     <string-array name="guide_places_steps">
         <item>Open Plan a trip.</item>
-        <item>Tap Home, Work or School and choose a station or your location.</item>
+        <item>Tap Home, Work or School and choose the spot on the map.</item>
         <item>Tap it again to plan the trip from where you are.</item>
         <item>Press and hold it to change or remove it.</item>
     </string-array>

@@ -85,6 +85,21 @@ class RoutesTest {
         assertEquals(listOf(false, false, true, true), c.map { it.showFrom })
     }
 
+    @Test fun suburbanLines() {
+        val sub = Json { ignoreUnknownKeys = true }
+            .decodeFromString(GtfsRouteBundle.serializer(), File("src/main/assets/suburban_routes.json").readText()).lines
+        assertTrue(sub.size >= 36)
+        val out = Direction("A", "NIŠ – Supovac - Sečanica")
+        val back = Direction("B", "SEČANICA - SUPOVAC - Niš")
+        assertEquals("Sečanica MK", pickRoute(sub.getValue("39"), out, 0)!!.to)
+        assertEquals("Sečanica MK", pickRoute(sub.getValue("39"), back, 1)!!.from)
+        // Only data toward Niš: no route the other way, rather than a backwards one
+        assertNull(pickRoute(sub.getValue("18"), Direction("A", "NIŠ - Sićevo"), 0))
+        assertEquals("PAS Niš", pickRoute(sub.getValue("18"), Direction("B", "SIĆEVO - Niš"), 1)!!.to)
+        // Every stop has a place and a time
+        assertTrue(sub.values.flatten().flatMap { it.ways }.all { w -> w.stops.all { it.lat != null && it.lon != null && it.offset != null } })
+    }
+
     @Test fun pillLayout() {
         fun w(to: String, from: String = "X") = WayChoice(0, OsmRoute(to), from, to)
         val logic = com.nisredvoznje.app.ui.PillLogic

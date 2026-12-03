@@ -39,6 +39,8 @@ data class OsmRoute(
     val holiday: List<String> = emptyList(),
     /** City data: other ways trips of this direction run (line 6 to Skopska instead of Duvanište). */
     val variants: List<OsmRoute> = emptyList(),
+    /** First departures ("HH:mm") that run this way, when the data says so (suburban lines). */
+    val byTime: Set<String> = emptySet(),
 ) {
     val ways: List<OsmRoute> get() = listOf(this) + variants
 }
@@ -171,6 +173,13 @@ fun pickRoute(routes: List<OsmRoute>, direction: Direction?, index: Int): OsmRou
             ?.let { return it }
     }
     // The route whose start and end fit best; a tie or no match is decided below
+    // The only route runs the other way (line 18 has data only toward Niš): better none than backwards
+    if (routes.size == 1 && direction != null) {
+        val (a, b) = PlaceNames.ends(direction)
+        val r = routes[0]
+        val back = PlaceNames.score(a, r.to) + PlaceNames.score(b, r.from)
+        if (r.from.searchKey() != r.to.searchKey() && back > PlaceNames.fit(r, direction) + 0.5) return null
+    }
     val fits = routes.map { PlaceNames.fit(it, direction) }
     val best = fits.max()
     if (best >= 0.5 && fits.count { it > best - 0.15 } == 1) return routes[fits.indexOf(best)]

@@ -136,7 +136,8 @@ class TransitRepository(
      */
     suspend fun loadRoute(line: BusLine, dirIndex: Int): LoadResult<OsmRoute?> = withContext(Dispatchers.IO) {
         val dir = line.directions.getOrNull(dirIndex)
-        if (line.group != LineGroup.SUBURBAN) {
+        gtfsRoutes // loaded, so it is known which suburban lines have a route
+        if (GtfsData.mapped(line)) {
             cityRoutes(gtfsRoutes, line).takeIf { it.isNotEmpty() }?.let { routes ->
                 return@withContext LoadResult(overpass.pick(routes, dir, dirIndex), DataOrigin.BUNDLED)
             }

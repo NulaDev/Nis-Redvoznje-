@@ -24,7 +24,8 @@ Glance widgets, MapLibre). Languages: English + Serbian (Latin script). The owne
   `.master` id). In-app updates (`update/Updater.kt`): Master sees pre-releases, the public app only the "latest"
   release. The owner approves in Master (starts `approve.yml`). **Never approve or un-prerelease a release yourself
   unless Stefan asks.** An already released version is never rebuilt: raise the version, and add it to
-  `changelog.xml` (3 languages) + `Changelog.kt` (the release text comes from there). The repo uses **SHA-256 git objects**, so the workflow clones with
+  `changelog.xml` (3 languages) + `Changelog.kt` (the release text comes from there).
+  A new feature people can use also gets steps in `guide.xml` (3 languages) + `Guide.kt`: shown after the update and in Settings. The repo uses **SHA-256 git objects**, so the workflow clones with
   plain `git` (actions/checkout can't fetch it) and uses the runner's preinstalled Android SDK.
 - Signing: `app/release.keystore` + `app/keystore.properties` are private and git-ignored, **never commit them**
   (backup in `~/keys/nis-redvoznje/`; GitHub uses the secrets KEYSTORE_BASE64 / KEYSTORE_PROPERTIES).

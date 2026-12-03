@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Feature guide (see ui/Guide.kt). A new feature: add it here in all three languages and in Guide.kt -->
+<resources>
+    <string name="guide_open">Kako se koristi aplikacija</string>
+    <string name="guide_title">Uputstvo</string>
+    <string name="guide_new_in">Novo u %1$s</string>
+    <string name="guide_try">Isprobaj</string>
+    <string name="guide_next">Dalje</string>
+    <string name="guide_done">Gotovo</string>
+    <string name="guide_skip">Preskoči</string>
+    <string name="guide_whats_new">Šta je novo (%1$d od %2$d)</string>
+    <string name="guide_how">Kako se koristi</string>
+    <string name="guide_guide_title">Šta je novo i uputstva</string>
+    <string name="guide_guide_what">Posle ažuriranja vidite šta je novo. Uputstvo pokazuje kako se koristi svaka funkcija.</string>
+    <string-array name="guide_guide_steps">
+        <item>Otvorite Podešavanja.</item>
+        <item>U delu Šta je novo dodirnite Kako se koristi aplikacija.</item>
+        <item>Dodirnite funkciju da vidite korake.</item>
+    </string-array>
+    <string name="guide_alerts_title">Podsetnici za polazak na stanicu</string>
+    <string name="guide_alerts_what">Dobijte obaveštenje kada treba da krenete na stanicu i kada stiže autobus.</string>
+    <string-array name="guide_alerts_steps">
+        <item>Otvorite Moje stanice i dodirnite Podsetnici za polazak na stanicu.</item>
+        <item>Dodirnite + i izaberite stanicu.</item>
+        <item>Podesite kada želite da budete tamo, dane i vreme hoda.</item>
+        <item>Izaberite autobuse i dodirnite dugme za čuvanje.</item>
+    </string-array>
+    <string name="guide_updates_title">Ažuriranja</string>
+    <string name="guide_updates_what">Aplikacija vam javlja da postoji nova verzija i instalira je.</string>
+    <string-array name="guide_updates_steps">
+        <item>Otvorite Podešavanja i pronađite Ažuriranja.</item>
+        <item>Dodirnite Proveri ažuriranja.</item>
+        <item>Ako postoji nova verzija, dodirnite Ažuriraj i potvrdite.</item>
+    </string-array>
+    <string name="guide_riding_title">U vožnji</string>
+    <string name="guide_riding_what">Dok se krećete brzinom vozila, mapa sakriva put pešice.</string>
+    <string-array name="guide_riding_steps">
+        <item>Izaberite stanicu na mapi i dozvolite lokaciju.</item>
+        <item>Kada se vozite, mapa prikazuje U vožnji.</item>
+        <item>Kada siđete i hodate oko pola minuta, put pešice se vraća.</item>
+    </string-array>
+    <string name="guide_pins_title">Zakačene linije</string>
+    <string name="guide_pins_what">Linije koje najčešće koristite stoje na vrhu spiska.</string>
+    <string-array name="guide_pins_steps">
+        <item>Otvorite Linije.</item>
+        <item>Dugo pritisnite liniju da je zakačite.</item>
+        <item>Dugo je pritisnite ponovo da je otkačite.</item>
+    </string-array>
+    <string name="guide_theme_title">Pregled teme</string>
+    <string name="guide_theme_what">Pogledajte kako će aplikacija izgledati pre promene.</string>
+    <string-array name="guide_theme_steps">
+        <item>Otvorite Podešavanja.</item>
+        <item>Dodirnite izgled ili temu.</item>
+        <item>Pogledajte pregled, pa dodirnite Primeni ili Otkaži.</item>
+    </string-array>
+    <string name="guide_location_title">Moja lokacija na mapi</string>
+    <string name="guide_location_what">Pronađite sebe i osvežite stanice u blizini.</string>
+    <string-array name="guide_location_steps">
+        <item>Otvorite U blizini i dozvolite lokaciju.</item>
+        <item>Dodirnite okruglo dugme dole desno na mapi.</item>
+    </string-array>
+    <string name="guide_trip_title">Planer puta</string>
+    <string name="guide_trip_what">Saznajte kojim gradskim autobusima da idete i gde da presedate.</string>
+    <string-array name="guide_trip_steps">
+        <item>Dodirnite dugme za rutu na vrhu ekrana.</item>
+        <item>Izaberite Polazak i Odredište.</item>
+        <item>Izaberite Odmah ili drugo vreme.</item>
+        <item>Dodirnite autobus u rezultatu da vidite red vožnje.</item>
+    </string-array>
+    <string name="guide_reminder_title">Podsetnici za polazak autobusa</string>
+    <string name="guide_reminder_what">Dobijte podsetnik pre polaska autobusa. Radi i posle ponovnog pokretanja telefona.</string>
+    <string-array name="guide_reminder_steps">
+        <item>Otvorite liniju.</item>
+        <item>Dodirnite vreme polaska.</item>
+        <item>Izaberite koliko minuta ranije želite podsetnik.</item>
+    </string-array>
+</resources>

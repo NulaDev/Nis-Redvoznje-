@@ -54,6 +54,7 @@ private object Routes {
     const val NEARBY = "nearby"
     const val NEWS = "news"
     const val TRIP = "trip"
+    const val GUIDE = "guide"
     const val ALERTS = "alerts?lat={lat}&lon={lon}"
     const val SETTINGS = "settings"
     const val LINE = "line/{id}?dir={dir}&stop={stop}&offset={offset}"
@@ -81,6 +82,18 @@ fun NisRedvoznjeApp(
     // A week before school holidays start / end: small pop-up about the weekday timetable change
     ScheduleChangeNotice()
     UpdateOffer()
+    val openFeature: (String) -> Unit = { r ->
+        if (r == Routes.LINES || r == Routes.FAVORITES || r == Routes.NEARBY) {
+            // A bottom tab: same as tapping it
+            if (!nav.popBackStack(r, inclusive = false)) nav.navigate(r) {
+                popUpTo(nav.graph.findStartDestination().id)
+                launchSingleTop = true
+            }
+        } else nav.navigate(r) { launchSingleTop = true }
+    }
+    // Not when a widget or notification opened a certain screen
+    val plainStart = androidx.compose.runtime.saveable.rememberSaveable { openRoute == null && openLineId == null }
+    if (plainStart) WhatsNew(onTry = openFeature)
     // From the widget: a station on the map, or a line with times at a stop
     LaunchedEffect(openRoute) {
         if (openRoute != null) {
@@ -135,7 +148,7 @@ fun NisRedvoznjeApp(
         bottomBar = {
             AnimatedVisibility(
                 visible = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS &&
-                    route != Routes.NEWS && route != Routes.TRIP && route != Routes.ALERTS && route != Routes.NEWS_ITEM,
+                    route != Routes.NEWS && route != Routes.TRIP && route != Routes.GUIDE && route != Routes.ALERTS && route != Routes.NEWS_ITEM,
                 enter = slideInVertically { it },
                 exit = slideOutVertically { it },
             ) {
@@ -233,7 +246,10 @@ fun NisRedvoznjeApp(
             composable(Routes.NEWS_ITEM) { e ->
                 NewsDetailScreen(vm, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
             }
-            composable(Routes.SETTINGS) { SettingsScreen(vm, onBack = { nav.popBackStack() }) }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(vm, onBack = { nav.popBackStack() }, onOpenGuide = { openFeature(Routes.GUIDE) })
+            }
+            composable(Routes.GUIDE) { GuideScreen(onBack = { nav.popBackStack() }, onTry = openFeature) }
             composable(
                 Routes.LINE,
                 arguments = listOf(

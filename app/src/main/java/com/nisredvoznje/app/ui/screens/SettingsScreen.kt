@@ -69,7 +69,7 @@ import com.nisredvoznje.app.ui.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}) {
+fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}, onOpenGuide: () -> Unit = {}) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     // A look being tried out in the preview window, applied only when confirmed
     var pending by remember { mutableStateOf<com.nisredvoznje.app.data.AppSettings?>(null) }
@@ -359,6 +359,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}) {
 
             // What's new: the newest version, the rest behind a button
             SettingsCard(stringResource(R.string.changelog_title)) {
+                Button(onClick = onOpenGuide, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.guide_open)) }
                 var all by rememberSaveable { mutableStateOf(false) }
                 val shown = if (all) com.nisredvoznje.app.ui.changelog else com.nisredvoznje.app.ui.changelog.take(1)
                 shown.forEach { (name, items) ->

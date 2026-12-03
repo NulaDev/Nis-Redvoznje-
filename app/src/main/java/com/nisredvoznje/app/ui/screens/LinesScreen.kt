@@ -1258,6 +1258,7 @@ fun StationMapScreen(
     var here by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var walk by remember { mutableStateOf<com.nisredvoznje.app.data.WalkRoute?>(null) }
     var walkLoading by remember { mutableStateOf(false) }
+    var riding by remember { mutableStateOf(false) }
     fun granted() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
     var hasLocation by remember { mutableStateOf(granted()) }
@@ -1287,6 +1288,7 @@ fun StationMapScreen(
             legendTop = 64.dp,
             bottomInset = 340.dp,
             onWalk = { w -> walk = w; walkLoading = false }, // also when it failed (no internet): no endless spinner
+            onRiding = { riding = it },
             recenterTick = recenter,
             modifier = Modifier.fillMaxSize(),
         )
@@ -1344,6 +1346,20 @@ fun StationMapScreen(
                         Spacer(Modifier.width(4.dp))
                         Text(
                             "${kotlin.math.ceil(w.seconds / 60.0).toInt().coerceAtLeast(1)} min · ${formatDistance(w.meters)}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.tertiary,
+                        )
+                    } else if (riding) {
+                        Icon(
+                            Icons.Rounded.DirectionsBus,
+                            null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            stringResource(R.string.riding),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.tertiary,

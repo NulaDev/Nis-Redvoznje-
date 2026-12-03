@@ -3,6 +3,11 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_12_0">
+        <item>Home, Work and School in the trip planner</item>
+        <item>Walk alerts can adapt to where you are</item>
+        <item>Timetables work from the first launch, also without internet</item>
+    </string-array>
     <string-array name="changelog_3_11_2">
         <item>Route buttons adapt to their names and show the next departure</item>
         <item>Line maps always show the whole route</item>

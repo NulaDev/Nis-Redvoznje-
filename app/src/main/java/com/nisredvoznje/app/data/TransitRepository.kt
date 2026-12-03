@@ -58,6 +58,12 @@ class TransitRepository(
     suspend fun loadLines(force: Boolean): LoadResult<List<BusLine>> =
         loadLinesRaw(force).let { r -> r.copy(data = WeekdayModes.apply(r.data, gtfsRoutes)) }
 
+    /** The timetable built into the app, for a first launch before (or without) the download; null once one is saved. */
+    suspend fun firstLines(): List<BusLine>? = withContext(Dispatchers.IO) {
+        if (linesFile.exists() || prefs.settings.value.customDataUrl.isNotBlank()) null
+        else WeekdayModes.apply(bundled, gtfsRoutes).takeIf { it.isNotEmpty() }
+    }
+
     private suspend fun loadLinesRaw(force: Boolean): LoadResult<List<BusLine>> = withContext(Dispatchers.IO) {
         val cached = runCatching { json.decodeFromString(linesSerializer, linesFile.readText()) }.getOrNull()
         // Saved by an older version: footnotes are incomplete, so download again once

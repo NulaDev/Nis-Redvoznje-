@@ -131,20 +131,48 @@ object WalkAlerts {
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(context, i))
     }
 
-    private fun schedule(context: Context, alert: WalkAlert) {
-        val next = alert.next(LocalDateTime.now())
+    private fun schedule(context: Context, alert: WalkAlert, rung: LocalDate? = null) {
+        val next = alert.nextWake(LocalDateTime.now(), rung)
         if (next == null) {
             waiting(context).edit(commit = true) { remove(walkKey(alert.id)) }
             return
         }
         val (at, day) = next
         waiting(context).edit(commit = true) { putLong(walkKey(alert.id), day.toEpochDay()) }
-        setAlarm(context, millis(at), intent(context, alert.id, KIND_WALK).putExtra(EXTRA_DAY, day.toEpochDay()))
+        setAlarm(context, millis(at), walkIntent(context, alert.id, day))
     }
 
+    private fun walkIntent(context: Context, id: Int, day: LocalDate) =
+        intent(context, id, KIND_WALK).putExtra(EXTRA_DAY, day.toEpochDay())
+
+    /** May the app see where you are while it's closed? ("Allow all the time") */
+    fun mayLocate(context: Context): Boolean {
+        fun has(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
+        val any = has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
+        return any && (Build.VERSION.SDK_INT < 29 || has(Manifest.permission.ACCESS_BACKGROUND_LOCATION))
+    }
+
+    /** Minutes on foot from where you are to the stop; null = not known. Quick: an alarm has only seconds. */
+    private fun walkFromHere(context: Context, alert: WalkAlert): Int? = runCatching {
+        kotlinx.coroutines.runBlocking {
+            val here = kotlinx.coroutines.withTimeoutOrNull(4_000) { com.nisredvoznje.app.data.Locator.current(context) }
+                ?: return@runBlocking null
+            // An old position says nothing about where you are now
+            if (System.currentTimeMillis() - here.time > 15 * 60_000) return@runBlocking null
+            val quick = com.nisredvoznje.app.data.Http.client.newBuilder().callTimeout(3, java.util.concurrent.TimeUnit.SECONDS).build()
+            val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.nisredvoznje.app.data.WalkingRouter(quick).route(here.latitude, here.longitude, alert.lat, alert.lon)
+            }
+            // Straight line (no internet): streets are longer
+            kotlin.math.ceil(r.seconds / 60.0 * (if (r.exact) 1.0 else 1.3)).toInt().coerceAtLeast(1)
+        }
+    }.getOrNull()
+
+    private val looking = java.util.Collections.synchronizedSet(HashSet<Int>())
+
     /** The first watched bus at the stop when you get there, or later. */
-    fun busFor(arrivals: StopArrivals, alert: WalkAlert, day: LocalDate): StopBus? =
-        arrivals.busesOn(FavoriteStop(alert.stop, alert.lat, alert.lon), day, alert.arriveBy)
+    fun busFor(arrivals: StopArrivals, alert: WalkAlert, day: LocalDate, from: Int = alert.arriveBy): StopBus? =
+        arrivals.busesOn(FavoriteStop(alert.stop, alert.lat, alert.lon), day, from)
             .firstOrNull { alert.lines.isEmpty() || "${it.lineId}|${it.dirIndex}" in alert.lines }
 
     internal fun onAlarm(context: Context, i: Intent) {
@@ -155,16 +183,48 @@ object WalkAlerts {
 
     /** "Start walking" for [day], if that's what is being waited for and it's time; each one rings once. */
     private fun ringWalk(context: Context, id: Int, day: LocalDate) {
-        val alert = synchronized(this) {
-            val a = all(context).firstOrNull { it.id == id && it.on } ?: return
-            if (waiting(context).getLong(walkKey(id), NONE) != day.toEpochDay()) return // has rung already
-            val due = a.due(day, LocalDateTime.now())
-            schedule(context, a) // again (not yet), or the next day
-            if (due != WalkAlert.Due.NOW) return
+        if (!looking.add(id)) return // already looking where you are
+        try {
+            ringWalkOnce(context, id, day)
+        } finally {
+            looking.remove(id)
+        }
+    }
+
+    private fun ringWalkOnce(context: Context, id: Int, day: LocalDate) {
+        fun waitingAlert(): WalkAlert? = all(context).firstOrNull { it.id == id && it.on }
+            ?.takeIf { waiting(context).getLong(walkKey(id), NONE) == day.toEpochDay() } // else it has rung already
+        val first = synchronized(this) {
+            val a = waitingAlert() ?: return
+            when (a.due(day, LocalDateTime.now())) {
+                WalkAlert.Due.WAIT -> { schedule(context, a); return }
+                WalkAlert.Due.MISSED -> { schedule(context, a, day); return }
+                WalkAlert.Due.NOW -> Unit
+            }
+            // In case looking fails: ring at the usual time anyway
+            if (a.adaptive && a.leaveOn(day).isAfter(LocalDateTime.now())) {
+                setAlarm(context, millis(minOf(a.leaveOn(day), LocalDateTime.now().plusMinutes(WalkAlert.LOOK_EVERY))), walkIntent(context, id, day))
+            }
             a
         }
-        val bus = runCatching { busFor(StopArrivals(context), alert, day) }.getOrNull()
-        val walk = context.getString(R.string.alert_walk_text, alert.walkMinutes, TimeUtils.format(alert.arriveBy))
+        val measured = if (first.adaptive && mayLocate(context)) walkFromHere(context, first) else null
+        val walkMin = measured ?: first.walkMinutes
+        val alert = synchronized(this) {
+            val a = waitingAlert()?.takeIf { it == first } ?: return
+            if (a.adaptive) a.lookAgain(day, LocalDateTime.now(), walkMin)?.let { at ->
+                setAlarm(context, millis(at), walkIntent(context, id, day))
+                return
+            }
+            schedule(context, a, day) // the next day
+            a
+        }
+        // The first bus you can still catch
+        val nowMin = java.time.Duration.between(day.atStartOfDay(), LocalDateTime.now()).toMinutes().toInt()
+        val there = maxOf(alert.arriveBy, nowMin + walkMin)
+        val bus = runCatching { busFor(StopArrivals(context), alert, day, there) }.getOrNull()
+        val walk = context.getString(
+            if (measured != null) R.string.alert_walk_here else R.string.alert_walk_text, walkMin, TimeUtils.format(there),
+        )
         val busText = bus?.let { context.getString(R.string.alert_bus_text, it.badge, it.towards, TimeUtils.format(it.minutes)) }
         notify(
             context, alert, KIND_WALK,

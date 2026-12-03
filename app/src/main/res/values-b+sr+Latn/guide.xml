@@ -81,4 +81,20 @@
         <item>Dodirnite kategoriju.</item>
         <item>Ili dodirnite ikonicu za pretragu i upišite šta tražite.</item>
     </string-array>
+    <string name="guide_places_title">Kuća, posao i škola</string>
+    <string name="guide_places_what">Isplanirajte čest put jednim dodirom.</string>
+    <string-array name="guide_places_steps">
+        <item>Otvorite Planer puta.</item>
+        <item>Dodirnite Kuća, Posao ili Škola i izaberite stanicu ili svoju lokaciju.</item>
+        <item>Dodirnite ponovo da isplanirate put odavde.</item>
+        <item>Dugo pritisnite da promenite ili uklonite.</item>
+    </string-array>
+    <string name="guide_adapt_title">Podsetnici koji se prilagođavaju</string>
+    <string name="guide_adapt_what">Podsetnik se pomera kada ste bliže stanici ili dalje od nje.</string>
+    <string-array name="guide_adapt_steps">
+        <item>Otvorite podsetnik za polazak na stanicu.</item>
+        <item>Uključite Prilagodi mestu gde sam.</item>
+        <item>Dodirnite Dozvolite lokaciju sve vreme i izaberite to u podešavanjima telefona.</item>
+        <item>Sačuvajte podsetnik.</item>
+    </string-array>
 </resources>

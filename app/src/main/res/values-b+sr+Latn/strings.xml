@@ -67,7 +67,7 @@
     <string name="version">Verzija %1$s</string>
 
     <string name="origin_cache">Bez interneta: prikazani su sačuvani podaci.</string>
-    <string name="origin_bundled">jgpnis.rs nije dostupan, pa su prikazani ugrađeni primer podaci.</string>
+    <string name="origin_bundled">jgpnis.rs nije dostupan. Prikazan je red vožnje ugrađen u aplikaciju (decembar 2026).</string>
     <string name="error_reason">Razlog: %1$s</string>
 
     <string name="group_all">Sve</string>
@@ -318,4 +318,12 @@
     <string name="pill_starts">Polazi iz</string>
     <string name="pill_goes">Ide do</string>
     <string name="pill_none">nema više danas</string>
+    <string name="place_school">Škola</string>
+    <string name="place_set">Podesi</string>
+    <string name="place_change">Promeni</string>
+    <string name="place_remove">Ukloni</string>
+    <string name="alert_adapt">Prilagodi mestu gde sam</string>
+    <string name="alert_adapt_desc">U poslednjih 75 minuta aplikacija proverava vašu lokaciju i pomera podsetnik. Radi računanja puta, vaša lokacija i stanica šalju se servisu za pešačke rute (routing.openstreetmap.de).</string>
+    <string name="alert_adapt_allow">Dozvolite lokaciju sve vreme</string>
+    <string name="alert_walk_here">%1$d min pešice odavde, na stanici u %2$s</string>
 </resources>

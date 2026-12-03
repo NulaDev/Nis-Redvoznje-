@@ -92,6 +92,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshLines(force: Boolean) {
         viewModelScope.launch {
             _linesRefreshing.value = true
+            // First launch: show the built-in timetable right away, then the downloaded one
+            if (_lines.value is UiState.Loading) repo.firstLines()?.let { _lines.value = UiState.Ready(it, DataOrigin.CACHE) }
             val r = repo.loadLines(force)
             _lines.value = UiState.Ready(r.data, r.origin, r.error)
             _linesRefreshing.value = false
@@ -235,6 +237,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------- Trip planner (kept here so opening a line and coming back doesn't lose it) ----------
     val tripFrom = MutableStateFlow<com.nisredvoznje.app.data.TripPlace?>(null)
+    /** Opened from a saved place: start from where you are. */
+    val tripFromHere = MutableStateFlow(false)
     val tripTo = MutableStateFlow<com.nisredvoznje.app.data.TripPlace?>(null)
     /** Chosen departure time (minutes since midnight), null = now. */
     val tripTime = MutableStateFlow<Int?>(null)

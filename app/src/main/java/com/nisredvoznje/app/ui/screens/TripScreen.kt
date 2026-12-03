@@ -93,6 +93,20 @@ fun TripScreen(
         }
     }
 
+    // Home / Work / School: from where you are to there
+    var setting by rememberSaveable { mutableStateOf<String?>(null) }
+    fun goTo(p: SavedPlace) {
+        vm.tripTo.value = TripPlace(p.name, p.lat, p.lon)
+        useLocation(true)
+    }
+    val fromHere by vm.tripFromHere.collectAsStateWithLifecycle()
+    LaunchedEffect(fromHere) {
+        if (fromHere) {
+            vm.tripFromHere.value = false
+            useLocation(true)
+        }
+    }
+
     Scaffold(topBar = { AppTopBar(title = stringResource(R.string.trip_title), onBack = onBack) }) { inner ->
         LazyColumn(
             Modifier.fillMaxSize().padding(inner),
@@ -112,6 +126,7 @@ fun TripScreen(
                     }) { Icon(Icons.Rounded.SwapVert, stringResource(R.string.trip_swap)) }
                 }
             }
+            item { SavedPlacesRow(onGo = ::goTo, onSet = { setting = it }) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
@@ -163,6 +178,37 @@ fun TripScreen(
         }
     }
 
+    setting?.let { kind ->
+        PlacePicker(
+            places = vm.tripPlaces,
+            title = placeKindName(kind),
+            onMe = {
+                setting = null
+                scope.launch {
+                    val ok = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                        .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
+                    val here = if (ok) Locator.current(ctx) else null
+                    if (here == null) Toast.makeText(ctx, R.string.trip_no_location, Toast.LENGTH_SHORT).show()
+                    else SavedPlaces.set(
+                        ctx, kind,
+                        SavedPlace(
+                            when (kind) {
+                                "home" -> ctx.getString(R.string.place_home)
+                                "work" -> ctx.getString(R.string.place_work)
+                                else -> ctx.getString(R.string.place_school)
+                            },
+                            here.latitude, here.longitude,
+                        ),
+                    )
+                }
+            },
+            onPick = { p ->
+                SavedPlaces.set(ctx, kind, SavedPlace(p.name, p.lat, p.lon))
+                setting = null
+            },
+            onDismiss = { setting = null },
+        )
+    }
     picking?.let { isFrom ->
         PlacePicker(
             places = vm.tripPlaces,

@@ -42,4 +42,17 @@ class WalkAlertTest {
     @Test fun finishedStartsSevenNewDays() =
         assertEquals(thu.plusDays(6).toEpochDay(), alert(setOf(4), last = thu.minusDays(1)).switched(true, thu).lastDay)
     @Test fun everyWeekStaysEveryWeek() = assertNull(alert(setOf(4)).switched(true, thu).lastDay)
+
+    // ---- adapting to where you are: be there at 13:15, usual walk 15 min ----
+    private val smart = alert(setOf(4)).copy(adaptive = true)
+
+    @Test fun looksAheadOfTime() = assertEquals(thu.atTime(12, 0) to thu, smart.nextWake(thu.atTime(9, 0)))
+    @Test fun savedLateLooksRightAway() = assertEquals(thu, smart.nextWake(thu.atTime(12, 40))!!.second)
+    @Test fun rungDayIsNotRepeated() = assertEquals(thu.plusDays(7), smart.nextWake(thu.atTime(12, 30), thu)!!.second)
+    @Test fun normalAlertWakesToWalk() = assertEquals(thu.atTime(13, 0), alert(setOf(4)).nextWake(thu.atTime(9, 0))!!.first)
+    @Test fun farAwayRingsNow() = assertNull(smart.lookAgain(thu, thu.atTime(12, 15), 60))
+    @Test fun nearbyLooksAgain() = assertEquals(thu.atTime(12, 15), smart.lookAgain(thu, thu.atTime(12, 0), 5))
+    @Test fun closeToTimeWakesExactly() = assertEquals(thu.atTime(13, 10), smart.lookAgain(thu, thu.atTime(13, 0), 5))
+    @Test fun closerRingsLater() = assertNull(smart.lookAgain(thu, thu.atTime(13, 10), 5))
+    @Test fun smartIsDueFromFirstLook() = assertEquals(WalkAlert.Due.NOW, smart.due(thu, thu.atTime(12, 0)))
 }

@@ -77,6 +77,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsBus
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -1846,5 +1847,108 @@ private suspend fun animateNearWalk(style: Style, walk: WalkRoute) {
         val coords = pts.take(n).joinToString(",") { "[${it[0]},${it[1]}]" }
         source.setGeoJson("""{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[$coords]}}""")
         delay(16)
+    }
+}
+
+/** Full-screen map to choose any spot: move the map under the pin, then "Choose this spot". */
+@Composable
+fun SpotPicker(title: String, start: Pair<Double, Double>?, onPick: (Double, Double) -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        val context = LocalContext.current
+        val scheme = MaterialTheme.colorScheme
+        val dark = scheme.surface.luminance() < 0.5f
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        val mapView = remember {
+            MapLibre.getInstance(context)
+            MapView(context).apply { onCreate(null) }
+        }
+        var map by remember { mutableStateOf<MapLibreMap?>(null) }
+        DisposableEffect(lifecycle) {
+            mapView.onStart()
+            mapView.onResume()
+            val observer = LifecycleEventObserver { _, e ->
+                when (e) {
+                    Lifecycle.Event.ON_RESUME -> { mapView.onStart(); mapView.onResume() }
+                    Lifecycle.Event.ON_PAUSE -> { mapView.onPause(); mapView.onStop() }
+                    else -> Unit
+                }
+            }
+            lifecycle.addObserver(observer)
+            onDispose {
+                lifecycle.removeObserver(observer)
+                mapView.onPause()
+                mapView.onStop()
+                mapView.onDestroy()
+            }
+        }
+        LaunchedEffect(Unit) {
+            mapView.getMapAsync { m ->
+                m.cameraPosition = CameraPosition.Builder()
+                    .target(start?.let { LatLng(it.first, it.second) } ?: NIS_CENTER).zoom(if (start != null) 16.0 else 13.5).build()
+                m.uiSettings.isCompassEnabled = false
+                m.uiSettings.isRotateGesturesEnabled = false
+                m.uiSettings.isTiltGesturesEnabled = false
+                m.uiSettings.isLogoEnabled = false
+                m.uiSettings.isAttributionEnabled = false
+                m.setStyle(Style.Builder().fromUri(if (dark) STYLE_DARK else STYLE_LIGHT))
+                // Tap: that spot goes under the pin
+                m.addOnMapClickListener { p -> m.easeCamera(CameraUpdateFactory.newLatLng(p), 300); true }
+                map = m
+            }
+        }
+        fun goToMe() = scope.launch {
+            val here = com.nisredvoznje.app.data.Locator.current(context)
+            if (here == null) Toast.makeText(context, R.string.trip_no_location, Toast.LENGTH_SHORT).show()
+            else map?.easeCamera(CameraUpdateFactory.newLatLngZoom(LatLng(here.latitude, here.longitude), 16.5), 600)
+        }
+        val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+            if (r.values.any { it }) goToMe()
+        }
+        Box(Modifier.fillMaxSize().background(scheme.background)) {
+            AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+            // The pin's tip is exactly the middle of the map
+            Icon(
+                Icons.Rounded.Place,
+                null,
+                tint = scheme.primary,
+                modifier = Modifier.align(Alignment.Center).padding(bottom = 52.dp).size(52.dp),
+            )
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = scheme.surfaceContainerHigh,
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp),
+            ) {
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.spot_hint), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Column(
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                    Box(Modifier.weight(1f)) { MapCredit() }
+                    SmallFloatingActionButton(
+                        onClick = {
+                            val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                            if (p.any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }) goToMe() else ask.launch(p)
+                        },
+                        containerColor = scheme.surfaceContainerHigh,
+                    ) { Icon(Icons.Rounded.MyLocation, stringResource(R.string.my_location)) }
+                }
+                androidx.compose.material3.Button(
+                    onClick = { map?.cameraPosition?.target?.let { onPick(it.latitude, it.longitude) } },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                ) { Text(stringResource(R.string.spot_choose)) }
+                androidx.compose.material3.FilledTonalButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        }
     }
 }

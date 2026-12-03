@@ -37,13 +37,14 @@ object WayNames {
 
     /** The ways that some trip in the timetable runs, the usual one first; one per start and end. */
     fun used(d: Direction, main: OsmRoute): List<OsmRoute> {
-        val markers = (d.weekday + d.saturday + d.sunday + d.schoolWeekday + d.breakWeekday).map { TimeUtils.marker(it) }.distinct()
-        val ways = markers.sortedBy { it.length }.mapNotNull { TripSpans.of(main, d, it)?.route }
+        val times = d.weekday + d.saturday + d.sunday + d.schoolWeekday + d.breakWeekday
         // The usual one first, then by how many buses run that way
         val count = java.util.IdentityHashMap<OsmRoute, Int>()
-        (d.weekday + d.saturday + d.sunday).groupBy { TimeUtils.marker(it) }
-            .forEach { (m, t) -> TripSpans.of(main, d, m)?.route?.let { count[it] = (count[it] ?: 0) + t.size } }
-        return ways.ifEmpty { listOf(main) }.sortedWith(compareBy({ if (it === main) 0 else 1 }, { -(count[it] ?: 0) })).distinctBy { it.from to it.to }
+        times.groupBy { TripSpans.key(main, it) }.forEach { (_, t) ->
+            TripSpans.ofTime(main, d, t[0])?.route?.let { count[it] = (count[it] ?: 0) + t.size }
+        }
+        return main.ways.filter { it in count }.ifEmpty { listOf(main) }
+            .sortedWith(compareBy({ if (it === main) 0 else 1 }, { -(count[it] ?: 0) })).distinctBy { it.from to it.to }
     }
 
     fun choices(line: BusLine, routeOf: (Int) -> OsmRoute?): List<WayChoice> {

@@ -3,6 +3,12 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_13_0">
+        <item>Suburban lines: stops, maps, trip planner and walk alerts</item>
+    </string-array>
+    <string-array name="changelog_3_12_1">
+        <item>Home, Work and School can be any spot on the map</item>
+    </string-array>
     <string-array name="changelog_3_12_0">
         <item>Home, Work and School in the trip planner</item>
         <item>Walk alerts can adapt to where you are</item>

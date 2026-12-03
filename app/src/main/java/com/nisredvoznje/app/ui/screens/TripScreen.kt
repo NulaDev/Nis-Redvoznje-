@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SwapVert
@@ -95,6 +96,7 @@ fun TripScreen(
 
     // Home / Work / School: from where you are to there
     var setting by rememberSaveable { mutableStateOf<String?>(null) }
+    var spotFor by rememberSaveable { mutableStateOf<Boolean?>(null) } // choosing from / to on the map
     fun goTo(p: SavedPlace) {
         vm.tripTo.value = TripPlace(p.name, p.lat, p.lon)
         useLocation(true)
@@ -179,34 +181,28 @@ fun TripScreen(
     }
 
     setting?.let { kind ->
-        PlacePicker(
-            places = vm.tripPlaces,
-            title = placeKindName(kind),
-            onMe = {
-                setting = null
-                scope.launch {
-                    val ok = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-                        .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
-                    val here = if (ok) Locator.current(ctx) else null
-                    if (here == null) Toast.makeText(ctx, R.string.trip_no_location, Toast.LENGTH_SHORT).show()
-                    else SavedPlaces.set(
-                        ctx, kind,
-                        SavedPlace(
-                            when (kind) {
-                                "home" -> ctx.getString(R.string.place_home)
-                                "work" -> ctx.getString(R.string.place_work)
-                                else -> ctx.getString(R.string.place_school)
-                            },
-                            here.latitude, here.longitude,
-                        ),
-                    )
-                }
-            },
-            onPick = { p ->
-                SavedPlaces.set(ctx, kind, SavedPlace(p.name, p.lat, p.lon))
+        val name = placeKindName(kind)
+        SpotPicker(
+            title = name,
+            start = SavedPlaces.all(ctx)[kind]?.let { it.lat to it.lon },
+            onPick = { lat, lon ->
+                SavedPlaces.set(ctx, kind, SavedPlace(name, lat, lon))
                 setting = null
             },
             onDismiss = { setting = null },
+        )
+    }
+    spotFor?.let { isFrom ->
+        val name = stringResource(R.string.spot_name)
+        SpotPicker(
+            title = stringResource(if (isFrom) R.string.trip_from else R.string.trip_to),
+            start = null,
+            onPick = { lat, lon ->
+                val p = TripPlace(name, lat, lon)
+                if (isFrom) vm.tripFrom.value = p else vm.tripTo.value = p
+                spotFor = null
+            },
+            onDismiss = { spotFor = null },
         )
     }
     picking?.let { isFrom ->
@@ -214,6 +210,7 @@ fun TripScreen(
             places = vm.tripPlaces,
             title = stringResource(if (isFrom) R.string.trip_from else R.string.trip_to),
             onMe = { picking = null; useLocation(isFrom) },
+            onMap = { picking = null; spotFor = isFrom },
             onPick = { p ->
                 if (isFrom) vm.tripFrom.value = p else vm.tripTo.value = p
                 picking = null
@@ -322,6 +319,7 @@ private fun PlacePicker(
     places: List<TripPlace>,
     title: String,
     onMe: () -> Unit,
+    onMap: () -> Unit,
     onPick: (TripPlace) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -353,6 +351,16 @@ private fun PlacePicker(
                     Icon(Icons.Rounded.MyLocation, null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(12.dp))
                     Text(stringResource(R.string.my_location), fontWeight = FontWeight.Bold)
+                }
+            }
+            item {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onMap).padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.Place, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Text(stringResource(R.string.spot_on_map), fontWeight = FontWeight.Bold)
                 }
             }
             items(shown) { p ->

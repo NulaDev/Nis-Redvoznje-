@@ -3,6 +3,12 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_13_0">
+        <item>Prigradske linije: stanice, mape, planer puta i podsetnici</item>
+    </string-array>
+    <string-array name="changelog_3_12_1">
+        <item>Kuća, posao i škola mogu biti bilo koje mesto na mapi</item>
+    </string-array>
     <string-array name="changelog_3_12_0">
         <item>Kuća, posao i škola u planeru puta</item>
         <item>Podsetnici mogu da se prilagode mestu gde ste</item>

@@ -53,6 +53,7 @@ object PlaceNames {
  * but the "A" variant fits (line 11 now runs only to Trg Pavla Stojkovića, as 11A does), that one is used.
  */
 fun cityRoutes(gtfs: Map<String, List<OsmRoute>>, line: BusLine): List<OsmRoute> {
+    if (line.group == LineGroup.SUBURBAN) return if (GtfsData.mapped(line)) gtfs[GtfsData.key(line.number)].orEmpty() else emptyList()
     val own = gtfs[line.number].orEmpty()
     val alt = gtfs[line.number + "A"].orEmpty()
     if (own.isEmpty() || alt.isEmpty() || line.directions.isEmpty()) return own
@@ -77,6 +78,18 @@ object TripSpans {
     private val ALIASES = listOf(Regex("""(?:ulice\s+)?marina drzica""") to "delisjki vis")
 
     private fun whole(r: OsmRoute) = TripSpan(r, 0, r.stops.lastIndex)
+
+    /** Which way the trip leaving at [time] runs: by its exact time when the data has it, otherwise by its footnote. */
+    fun ofTime(route: OsmRoute, dir: Direction, time: String): TripSpan? {
+        if (route.byTime.isNotEmpty()) {
+            val t = TimeUtils.toMinutes(time)?.let { TimeUtils.format(it) }
+            route.ways.filter { t in it.byTime }.let { hits -> if (hits.size == 1) return whole(hits[0]) }
+        }
+        return of(route, dir, TimeUtils.marker(time))
+    }
+
+    /** Trips with the same key run the same way. */
+    fun key(route: OsmRoute, time: String) = if (route.byTime.isEmpty()) TimeUtils.marker(time) else time
 
     /** null = can't tell which way it runs. */
     fun of(route: OsmRoute, dir: Direction, marker: String): TripSpan? {
@@ -138,7 +151,7 @@ object TripSpans {
     /** When the trip leaving at [time] ("05:30**") is at a stop; [index] = where that stop is on each way. */
     fun at(route: OsmRoute, dir: Direction, time: String, index: (OsmRoute) -> Int?): Int? {
         val t = TimeUtils.toMinutes(time) ?: return null
-        val span = of(route, dir, TimeUtils.marker(time)) ?: return null
+        val span = ofTime(route, dir, time) ?: return null
         return timeAt(span, t, index(span.route))
     }
 
@@ -150,8 +163,8 @@ object TripSpans {
     ): List<Pair<Int, TripSpan>> {
         return dir.departures(DayType.today(date), SchoolCalendar.isSchoolFree(date)).mapNotNull { time ->
             val t = TimeUtils.toMinutes(time) ?: return@mapNotNull null
-            val mark = TimeUtils.marker(time)
-            val span = (if (mark in known) known[mark] else of(route, dir, mark).also { known[mark] = it }) ?: return@mapNotNull null
+            val mark = key(route, time)
+            val span = (if (mark in known) known[mark] else ofTime(route, dir, time).also { known[mark] = it }) ?: return@mapNotNull null
             timeAt(span, t, index(span.route))?.let { it to span }
         }
     }

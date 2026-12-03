@@ -45,6 +45,7 @@ data class Trip(val rides: List<TripRide>, val walkAfter: Int) {
 object TripPlanner {
     const val MAX_RIDES = 3
     private const val ACCESS_M = 600.0
+    private const val FAR_ACCESS_M = 2000.0
     private const val TRANSFER_M = 300.0
     /** Times are estimates: spare minutes to catch the next bus. */
     private const val TRANSFER_SPARE = 2
@@ -92,8 +93,9 @@ object TripPlanner {
                 if (m <= max) put(i, walkMinutes(m))
             }
         }
-        val access = reach(from.lat, from.lon, ACCESS_M)
-        val egress = reach(to.lat, to.lon, ACCESS_M)
+        // Any spot on the map: with no stop close by, walk farther
+        val access = reach(from.lat, from.lon, ACCESS_M).ifEmpty { reach(from.lat, from.lon, FAR_ACCESS_M) }
+        val egress = reach(to.lat, to.lon, ACCESS_M).ifEmpty { reach(to.lat, to.lon, FAR_ACCESS_M) }
         if (access.isEmpty() || egress.isEmpty()) return emptyList()
         val footpaths = nodes.map { n ->
             nodes.indices.mapNotNull { j ->

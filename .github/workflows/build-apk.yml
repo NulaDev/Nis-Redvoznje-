@@ -1,0 +1,63 @@
+# Builds the signed APK on GitHub's servers.
+#  - Every push to main: builds and publishes a GitHub Release "v<versionName>" with the APK
+#    (download it on the phone from the repo's Releases page, or let Obtainium update it).
+#  - Pull requests and other branches: builds only, APK is attached to the run as an artifact.
+name: Build APK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to create the release on main
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      # Checks gradle-wrapper.jar is the real one from Gradle, then caches downloads
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Read app version
+        id: version
+        run: |
+          name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Building version $name"
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/NisRedvoznje-${{ steps.version.outputs.name }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NisRedvoznje-${{ steps.version.outputs.name }}
+          path: out/*.apk
+
+      # Only main makes a release. Same version again = the release's APK is replaced.
+      - name: Publish release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}
+          name: Nis Redvoznje ${{ steps.version.outputs.name }}
+          files: out/*.apk
+          make_latest: true
+          generate_release_notes: true

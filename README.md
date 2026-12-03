@@ -30,10 +30,14 @@ Material 3 Expressive parts used: `MaterialExpressiveTheme`, `MotionScheme.expre
 
 ### Option A: GitHub builds it for you (easiest)
 
-1. Create a new repository on GitHub and upload this folder (or `git push` it).
-2. Open the **Actions** tab. The **Build APK** workflow runs automatically.
-3. When it finishes (green check), open the run and download **NisRedvoznje-apk** from *Artifacts*.
-4. Unzip it and install `app-release.apk` on your phone.
+Every push to `main` builds the signed APK on GitHub and publishes it as a **Release**:
+
+1. Change the version in `app/build.gradle.kts` (`versionCode` +1 and `versionName`), commit and push to `main`.
+2. Wait for the green check in the **Actions** tab (a few minutes).
+3. On the phone, open **Releases** on this repository and download `NisRedvoznje-<version>.apk`, then install it.
+   Or install **Obtainium** and add this repository's URL: it notifies you of new versions and installs them.
+
+Pull requests and other branches are built too: the APK is attached to the workflow run under *Artifacts*.
 
 ### Option B: Build on CachyOS (fish shell)
 
@@ -52,7 +56,7 @@ yes | sdkmanager --licenses
 sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
 # 4. Build
-cd NisRedvoznje
+cd Nis-Redvoznje-
 chmod +x gradlew
 ./gradlew assembleRelease
 

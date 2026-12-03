@@ -85,14 +85,15 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
     }
     Scaffold(
         topBar = {
-            AppTopBar(title = stringResource(R.string.alerts_title), onBack = onBack, actions = {
-                IconButton(onClick = { picking = true }) { Icon(Icons.Rounded.Add, stringResource(R.string.alert_add)) }
-            })
+            AppTopBar(title = stringResource(R.string.alerts_title), onBack = onBack)
         },
+        // Big + at the bottom center; with no alerts yet it's in the middle, under the text
+        floatingActionButton = { if (alerts.isNotEmpty()) AddButton { picking = true } },
+        floatingActionButtonPosition = FabPosition.Center,
     ) { inner ->
         LazyColumn(
             Modifier.fillMaxSize().padding(inner),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (alerts.isEmpty()) 24.dp else 136.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (alerts.any { it.on } && !WalkAlerts.mayNotify(ctx)) item {
@@ -112,7 +113,10 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                 ) { Text(stringResource(R.string.alert_allow_exact)) }
             }
             if (alerts.isEmpty()) item {
-                EmptyState(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.alerts_empty))
+                Column(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    EmptyState(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.alerts_empty))
+                    AddButton { picking = true }
+                }
             }
             items(alerts, key = { it.id }) { a ->
                 val expired = a.lastDay != null && a.next(LocalDateTime.now()) == null && a.on
@@ -167,6 +171,15 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
             onDismiss = { editing = null },
         )
     }
+}
+
+@Composable
+private fun AddButton(onClick: () -> Unit) {
+    LargeFloatingActionButton(
+        onClick = onClick,
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+    ) { Icon(Icons.Rounded.Add, stringResource(R.string.alert_add), Modifier.size(44.dp)) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)

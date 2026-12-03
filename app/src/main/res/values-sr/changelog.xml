@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_9_1">
+        <item>Veće dugme + za podsetnike</item>
+    </string-array>
     <string-array name="changelog_3_9_0">
         <item>10 popularnih tema boja, kao što su Catppuccin, Dracula i Nord</item>
     </string-array>

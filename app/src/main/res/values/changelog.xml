@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_5_1">
+        <item>New icon for the Master test app</item>
+    </string-array>
     <string-array name="changelog_3_5_0">
         <item>The app offers updates itself</item>
     </string-array>

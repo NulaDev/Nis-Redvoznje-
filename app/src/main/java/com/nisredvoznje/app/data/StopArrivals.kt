@@ -281,6 +281,35 @@ class StopArrivals(private val context: Context) {
         )
     }
 
+    /** City line directions for the trip planner, with departures around [today]. */
+    fun tripPatterns(lines: List<BusLine>, today: java.time.LocalDate): List<TripPattern> = lines
+        .filter { it.group != LineGroup.SUBURBAN }
+        .flatMap { line ->
+            val routes = gtfs[line.number] ?: return@flatMap emptyList()
+            line.directions.mapIndexedNotNull { i, dir ->
+                val route = pickRoute(routes, dir, i) ?: return@mapIndexedNotNull null
+                val info = describe(line, i, route)
+                TripPattern(
+                    line.id, line.number, i, info.badge, info.text,
+                    route.stops.map { it.copy(name = nice(it.name)) },
+                    TripPlanner.departures(dir, today),
+                )
+            }
+        }
+
+    /** One entry per station for the trip planner: both sides of the street together. */
+    val tripPlaces: List<TripPlace> by lazy {
+        allStops.groupBy { it.name.searchKey() }.values.flatMap { same ->
+            // The same name in two parts of the city stays two entries
+            val clusters = mutableListOf<MutableList<StopChoice>>()
+            same.forEach { s ->
+                (clusters.firstOrNull { metres(it[0].lat, it[0].lon, s.lat, s.lon) <= 250.0 }
+                    ?: mutableListOf<StopChoice>().also { clusters += it }) += s
+            }
+            clusters.map { c -> TripPlace(c[0].name, c.map { it.lat }.average(), c.map { it.lon }.average()) }
+        }
+    }
+
     companion object {
         private val DASH = Regex("""\s+[-–]\s+""")
 

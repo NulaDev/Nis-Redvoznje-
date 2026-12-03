@@ -15,7 +15,7 @@ Glance widgets, MapLibre). Languages: English + Serbian (Latin script). The owne
   ```fish
   cd ~/Projects/Nis-Redvoznje-
   ./gradlew assembleRelease
-  and adb install -r app/build/outputs/apk/release/app-release.apk
+  and adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
   ```
 - **Every change bumps the version** in `app/build.gradle.kts`: `versionCode` +1 and `versionName`
   (patch for fixes, minor for features). APK/zip copies kept on the PC are named `NisRedvoznje-<version>.apk`.

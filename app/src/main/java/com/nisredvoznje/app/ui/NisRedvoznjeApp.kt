@@ -53,6 +53,7 @@ private object Routes {
     const val FAVORITES = "favorites"
     const val NEARBY = "nearby"
     const val NEWS = "news"
+    const val TRIP = "trip"
     const val SETTINGS = "settings"
     const val LINE = "line/{id}?dir={dir}&stop={stop}&offset={offset}"
     const val MAP = "map/{id}/{dir}?lat={lat}&lon={lon}"
@@ -125,13 +126,14 @@ fun NisRedvoznjeApp(
     }
 
     val openNews: () -> Unit = { nav.navigate(Routes.NEWS) { launchSingleTop = true } }
-    androidx.compose.runtime.CompositionLocalProvider(LocalOpenNews provides openNews) {
+    val openPlanner: () -> Unit = { nav.navigate(Routes.TRIP) { launchSingleTop = true } }
+    androidx.compose.runtime.CompositionLocalProvider(LocalOpenNews provides openNews, LocalOpenPlanner provides openPlanner) {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             AnimatedVisibility(
                 visible = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS &&
-                    route != Routes.NEWS && route != Routes.NEWS_ITEM,
+                    route != Routes.NEWS && route != Routes.TRIP && route != Routes.NEWS_ITEM,
                 enter = slideInVertically { it },
                 exit = slideOutVertically { it },
             ) {
@@ -203,6 +205,9 @@ fun NisRedvoznjeApp(
                     onOpenSettings = openSettings,
                     onOpenLineAt = openLineAt,
                 )
+            }
+            composable(Routes.TRIP) {
+                com.nisredvoznje.app.ui.screens.TripScreen(vm, onBack = { nav.popBackStack() }, onOpenLineAt = openLineAt)
             }
             composable(Routes.NEWS) {
                 NewsScreen(vm, onOpen = { id -> nav.navigate("newsItem/${Uri.encode(id)}") }, onBack = { nav.popBackStack() })

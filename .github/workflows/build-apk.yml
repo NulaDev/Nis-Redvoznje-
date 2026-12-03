@@ -33,7 +33,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      # GitHub's servers already have the Android SDK; just accept its licences
+      # (Gradle then downloads any missing SDK parts by itself)
+      - name: Android SDK licences
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)
+          yes | "$SDKM" --licenses > /dev/null || true
 
       # Checks gradle-wrapper.jar is the real one from Gradle, then caches downloads
       - uses: gradle/actions/setup-gradle@v4

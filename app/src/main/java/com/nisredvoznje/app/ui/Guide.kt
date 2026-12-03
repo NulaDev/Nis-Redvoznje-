@@ -1,0 +1,163 @@
+package com.nisredvoznje.app.ui
+
+import android.content.Context
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nisredvoznje.app.BuildConfig
+import com.nisredvoznje.app.R
+import com.nisredvoznje.app.update.Updater
+
+/** One feature: what it does and how to use it. [route] = screen that "Try it" opens ("" = none). */
+class GuideItem(val id: String, val version: String, val route: String, val title: Int, val what: Int, val steps: Int)
+
+/** Newest first. Texts are in res/values…/guide.xml. */
+val guide: List<GuideItem> = listOf(
+    GuideItem("guide", "3.7.0", "guide", R.string.guide_guide_title, R.string.guide_guide_what, R.array.guide_guide_steps),
+    GuideItem("alerts", "3.6.0", "alerts", R.string.guide_alerts_title, R.string.guide_alerts_what, R.array.guide_alerts_steps),
+    GuideItem("updates", "3.5.0", "settings", R.string.guide_updates_title, R.string.guide_updates_what, R.array.guide_updates_steps),
+    GuideItem("riding", "3.4.0", "", R.string.guide_riding_title, R.string.guide_riding_what, R.array.guide_riding_steps),
+    GuideItem("pins", "3.3.0", "lines", R.string.guide_pins_title, R.string.guide_pins_what, R.array.guide_pins_steps),
+    GuideItem("theme", "3.3.0", "settings", R.string.guide_theme_title, R.string.guide_theme_what, R.array.guide_theme_steps),
+    GuideItem("location", "3.2.0", "nearby", R.string.guide_location_title, R.string.guide_location_what, R.array.guide_location_steps),
+    GuideItem("trip", "3.1.0", "trip", R.string.guide_trip_title, R.string.guide_trip_what, R.array.guide_trip_steps),
+    GuideItem("reminder", "3.1.0", "lines", R.string.guide_reminder_title, R.string.guide_reminder_what, R.array.guide_reminder_steps),
+)
+
+/** Remembers the last version whose news was shown. */
+object GuideSeen {
+    private const val KEY = "last_version"
+    /** The last version without this system that the public had. */
+    private const val BEFORE = "3.4.0"
+
+    private fun prefs(context: Context) = context.getSharedPreferences("guide", Context.MODE_PRIVATE)
+
+    /** Features added since the version used before; nothing on a new install. */
+    fun unseen(context: Context): List<GuideItem> {
+        val last = prefs(context).getString(KEY, null) ?: run {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            if (info.firstInstallTime == info.lastUpdateTime) BuildConfig.VERSION_NAME else BEFORE
+        }
+        return between(last, BuildConfig.VERSION_NAME)
+    }
+
+    internal fun between(last: String, current: String) =
+        guide.filter { Updater.compare(it.version, last) > 0 && Updater.compare(it.version, current) <= 0 }
+
+    fun markSeen(context: Context) = prefs(context).edit { putString(KEY, BuildConfig.VERSION_NAME) }
+}
+
+@Composable
+private fun Steps(item: GuideItem) {
+    Text(stringResource(R.string.guide_how), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+    stringArrayResource(item.steps).forEachIndexed { i, s -> Text("${i + 1}. $s", style = MaterialTheme.typography.bodyMedium) }
+}
+
+/** After an update: the new features one by one. */
+@Composable
+fun WhatsNew(onTry: (String) -> Unit) {
+    val context = LocalContext.current
+    val offer by Updater.offer.collectAsStateWithLifecycle()
+    var open by rememberSaveable { mutableStateOf(true) }
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    val items = remember { GuideSeen.unseen(context) }
+    LaunchedEffect(Unit) { if (items.isEmpty()) GuideSeen.markSeen(context) }
+    // One window at a time: an offered update comes first
+    if (!open || items.isEmpty() || offer != null) return
+    val item = items[index.coerceIn(0, items.lastIndex)]
+    fun close() {
+        GuideSeen.markSeen(context)
+        open = false
+    }
+    val last = index >= items.lastIndex
+    AlertDialog(
+        onDismissRequest = { close() },
+        title = { Text(stringResource(item.title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(R.string.guide_whats_new, index + 1, items.size),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(stringResource(item.what))
+                Steps(item)
+                if (item.route.isNotEmpty()) {
+                    FilledTonalButton(onClick = { close(); onTry(item.route) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.guide_try))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { if (last) close() else index++ }) {
+                Text(stringResource(if (last) R.string.guide_done else R.string.guide_next))
+            }
+        },
+        dismissButton = if (last) null else ({
+            TextButton(onClick = { close() }) { Text(stringResource(R.string.guide_skip)) }
+        }),
+    )
+}
+
+/** Settings: every feature with its steps. */
+@Composable
+fun GuideScreen(onBack: () -> Unit, onTry: (String) -> Unit) {
+    var opened by rememberSaveable { mutableStateOf("") }
+    Scaffold(topBar = { AppTopBar(title = stringResource(R.string.guide_title), onBack = onBack) }) { inner ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(inner),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(guide, key = { it.id }) { g ->
+                val isOpen = opened == g.id
+                Card(
+                    onClick = { opened = if (isOpen) "" else g.id },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(g.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(
+                                    stringResource(R.string.guide_new_in, g.version),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                            Icon(if (isOpen) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
+                        }
+                        Text(stringResource(g.what), style = MaterialTheme.typography.bodyMedium)
+                        if (isOpen) {
+                            Steps(g)
+                            // "Try it" for the guide itself would open this same screen
+                            if (g.route.isNotEmpty() && g.route != "guide") {
+                                FilledTonalButton(onClick = { onTry(g.route) }) { Text(stringResource(R.string.guide_try)) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

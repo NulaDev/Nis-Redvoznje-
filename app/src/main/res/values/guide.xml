@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Feature guide (see ui/Guide.kt). A new feature: add it here in all three languages and in Guide.kt -->
+<resources>
+    <string name="guide_open">How to use the app</string>
+    <string name="guide_title">How to use</string>
+    <string name="guide_new_in">New in %1$s</string>
+    <string name="guide_try">Try it</string>
+    <string name="guide_next">Next</string>
+    <string name="guide_done">Done</string>
+    <string name="guide_skip">Skip</string>
+    <string name="guide_whats_new">What\'s new (%1$d of %2$d)</string>
+    <string name="guide_how">How to use it</string>
+    <string name="guide_guide_title">What\'s new and how-to</string>
+    <string name="guide_guide_what">After an update you see what\'s new. The guide shows how to use each feature.</string>
+    <string-array name="guide_guide_steps">
+        <item>Open Settings.</item>
+        <item>Under What\'s new, tap How to use the app.</item>
+        <item>Tap a feature to see its steps.</item>
+    </string-array>
+    <string name="guide_alerts_title">Walk alerts</string>
+    <string name="guide_alerts_what">Get a notification when it\'s time to walk to your stop, and when the bus is due.</string>
+    <string-array name="guide_alerts_steps">
+        <item>Open My stops and tap Walk alerts.</item>
+        <item>Tap + and choose a stop.</item>
+        <item>Set when you want to be there, the days and the walking time.</item>
+        <item>Choose your buses and tap Save.</item>
+    </string-array>
+    <string name="guide_updates_title">Updates</string>
+    <string name="guide_updates_what">The app can tell you about new versions and install them.</string>
+    <string-array name="guide_updates_steps">
+        <item>Open Settings and find Updates.</item>
+        <item>Tap Check for updates.</item>
+        <item>If there is a new version, tap Update and confirm.</item>
+    </string-array>
+    <string name="guide_riding_title">Riding</string>
+    <string name="guide_riding_what">While you move at vehicle speed, the map hides the walking path.</string>
+    <string-array name="guide_riding_steps">
+        <item>Choose a stop on a map and allow location.</item>
+        <item>When you ride, the map shows Riding.</item>
+        <item>After you get off and walk for about half a minute, the walk comes back.</item>
+    </string-array>
+    <string name="guide_pins_title">Pinned lines</string>
+    <string name="guide_pins_what">Keep the lines you use most at the top of the list.</string>
+    <string-array name="guide_pins_steps">
+        <item>Open Lines.</item>
+        <item>Press and hold a line to pin it.</item>
+        <item>Press and hold it again to unpin it.</item>
+    </string-array>
+    <string name="guide_theme_title">Theme preview</string>
+    <string name="guide_theme_what">See how the app will look before you change it.</string>
+    <string-array name="guide_theme_steps">
+        <item>Open Settings.</item>
+        <item>Tap a style or theme.</item>
+        <item>Look at the preview, then tap Apply or Cancel.</item>
+    </string-array>
+    <string name="guide_location_title">My location on the map</string>
+    <string name="guide_location_what">Find yourself and refresh the stops near you.</string>
+    <string-array name="guide_location_steps">
+        <item>Open Nearby and allow location.</item>
+        <item>Tap the round button at the bottom right of the map.</item>
+    </string-array>
+    <string name="guide_trip_title">Plan a trip</string>
+    <string name="guide_trip_what">Find which city buses to take and where to change.</string>
+    <string-array name="guide_trip_steps">
+        <item>Tap the route button at the top of the screen.</item>
+        <item>Choose From and To.</item>
+        <item>Choose Leave now or another time.</item>
+        <item>Tap a bus in a result to see its timetable.</item>
+    </string-array>
+    <string name="guide_reminder_title">Departure reminders</string>
+    <string name="guide_reminder_what">Get a reminder before a bus leaves. It still works after the phone restarts.</string>
+    <string-array name="guide_reminder_steps">
+        <item>Open a line.</item>
+        <item>Tap a departure time.</item>
+        <item>Choose how many minutes before you want the reminder.</item>
+    </string-array>
+</resources>

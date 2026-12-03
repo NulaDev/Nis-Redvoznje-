@@ -25,6 +25,7 @@ import java.time.ZoneId
 /** "Remind me X minutes before this bus leaves." */
 object Reminders {
     private const val CHANNEL = "departures"
+    private const val EXTRA_ID = "reminder_id"
     private const val EXTRA_NUMBER = "number"
     private const val EXTRA_DIRECTION = "direction"
     private const val EXTRA_TIME = "time"
@@ -58,18 +59,36 @@ object Reminders {
             } ?: return null
         val depart = date.atStartOfDay().plusMinutes(departure.toLong())
         val at = depart.minusMinutes(before.toLong())
-        val millis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val reminder = SavedReminder(
+            id = "$lineId|$departure|$date".hashCode(),
+            lineId = lineId,
+            number = lineNumber,
+            direction = direction,
+            time = TimeUtils.format(departure),
+            before = before,
+            at = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+            departAt = depart.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+        )
+        ReminderStore.put(context, reminder)
+        setAlarm(context, reminder)
+        return depart
+    }
 
-        val intent = Intent(context, ReminderReceiver::class.java)
-            .putExtra(EXTRA_LINE_ID, lineId)
-            .putExtra(EXTRA_NUMBER, lineNumber)
-            .putExtra(EXTRA_DIRECTION, direction)
-            .putExtra(EXTRA_TIME, TimeUtils.format(departure))
-            .putExtra(EXTRA_BEFORE, before)
+    private fun intentFor(context: Context, r: SavedReminder) =
+        Intent(context, ReminderReceiver::class.java)
+            .putExtra(EXTRA_ID, r.id)
+            .putExtra(EXTRA_LINE_ID, r.lineId)
+            .putExtra(EXTRA_NUMBER, r.number)
+            .putExtra(EXTRA_DIRECTION, r.direction)
+            .putExtra(EXTRA_TIME, r.time)
+            .putExtra(EXTRA_BEFORE, r.before)
+
+    private fun setAlarm(context: Context, r: SavedReminder) {
+        val millis = r.at
         val pi = PendingIntent.getBroadcast(
             context,
-            "$lineId|$departure|$date".hashCode(),
-            intent,
+            r.id,
+            intentFor(context, r),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val am = context.getSystemService(AlarmManager::class.java)
@@ -79,7 +98,22 @@ object Reminders {
             // Without "Alarms & reminders" permission Android may deliver it a few minutes late.
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pi)
         }
-        return depart
+    }
+
+    /** Android forgets alarms when the phone restarts: set the saved ones again. */
+    fun restore(context: Context) {
+        val now = System.currentTimeMillis()
+        ReminderStore.all(context).forEach { r ->
+            when {
+                r.departAt <= now -> ReminderStore.remove(context, r.id) // the bus has left
+                r.at > now -> setAlarm(context, r)
+                else -> {
+                    // Its time passed while the phone was off, but the bus hasn't left yet
+                    val left = ((r.departAt - now) / 60_000).toInt()
+                    show(context, intentFor(context, r.copy(before = left)))
+                }
+            }
+        }
     }
 
     /**
@@ -138,6 +172,7 @@ object Reminders {
             context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
     internal fun show(context: Context, intent: Intent) {
+        ReminderStore.remove(context, intent.getIntExtra(EXTRA_ID, 0))
         val nm = context.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             nm.createNotificationChannel(
@@ -170,6 +205,15 @@ object Reminders {
             .setAutoCancel(true)
             .build()
         runCatching { NotificationManagerCompat.from(context).notify(intent.hashCode(), notification) }
+    }
+}
+
+/** After a restart (or app update): sets the reminders again. */
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            Reminders.restore(context)
+        }
     }
 }
 

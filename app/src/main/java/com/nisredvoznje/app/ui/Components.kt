@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Newspaper
+import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.PushPin
@@ -273,6 +274,9 @@ fun formatNewsDate(iso: String): String {
 /** Opens the news list (the 📰 button in the top bar on the main screens). */
 val LocalOpenNews = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
+/** Opens the trip planner (button in the top bar on the main screens). */
+val LocalOpenPlanner = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
 /**
  * Compact top bar used on every main screen: big bold title, actions, and ⚙ Settings on the right.
  * (Replaces the tall collapsing bar that left empty space above the list.)
@@ -303,6 +307,12 @@ fun AppTopBar(
         },
         actions = {
             actions()
+            val openPlanner = LocalOpenPlanner.current
+            if (onOpenSettings != null && openPlanner != null) {
+                androidx.compose.material3.IconButton(onClick = openPlanner) {
+                    Icon(Icons.Rounded.Route, stringResource(R.string.trip_title))
+                }
+            }
             // Main screens: news next to settings (News is no longer a bottom tab)
             val openNews = LocalOpenNews.current
             if (onOpenSettings != null && openNews != null) {

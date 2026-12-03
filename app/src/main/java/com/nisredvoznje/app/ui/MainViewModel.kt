@@ -217,6 +217,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return stopArrivals.arrivals(stop, lines, now)
     }
 
+    // ---------- Trip planner (kept here so opening a line and coming back doesn't lose it) ----------
+    val tripFrom = MutableStateFlow<com.nisredvoznje.app.data.TripPlace?>(null)
+    val tripTo = MutableStateFlow<com.nisredvoznje.app.data.TripPlace?>(null)
+    /** Chosen departure time (minutes since midnight), null = now. */
+    val tripTime = MutableStateFlow<Int?>(null)
+    val tripPlaces: List<com.nisredvoznje.app.data.TripPlace> get() = stopArrivals.tripPlaces
+
+    suspend fun planTrip(
+        from: com.nisredvoznje.app.data.TripPlace,
+        to: com.nisredvoznje.app.data.TripPlace,
+        start: Int,
+        lines: List<BusLine>,
+    ): List<com.nisredvoznje.app.data.Trip> =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            com.nisredvoznje.app.data.TripPlanner.plan(
+                from, to, stopArrivals.tripPatterns(lines, java.time.LocalDate.now()), start,
+            )
+        }
+
     fun liveApiKey(): String = LiveBus.apiKey(getApplication())
     fun setLiveApiKey(key: String) = LiveBus.setApiKey(getApplication(), key)
 

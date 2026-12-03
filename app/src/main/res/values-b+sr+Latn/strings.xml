@@ -247,4 +247,26 @@
     <string name="src_walk_desc">FOSSGIS server za rute (OSRM, pešački profil), podaci OpenStreetMap</string>
     <string name="src_suburban">Trase prigradskih linija</string>
     <string name="src_suburban_desc">OpenStreetMap preko Overpass API</string>
+    <string name="trip_title">Planer puta</string>
+    <string name="trip_from">Polazak</string>
+    <string name="trip_to">Odredište</string>
+    <string name="trip_swap">Zameni</string>
+    <string name="trip_now">Odmah</string>
+    <string name="trip_leave_at">Kreni u %1$s</string>
+    <string name="trip_pick">Izaberite stanicu</string>
+    <string name="trip_locating">Tražim vašu lokaciju…</string>
+    <string name="trip_no_location">Lokacija nije dostupna.</string>
+    <string name="trip_none">Nema veze gradskim autobusima u naredna 24 sata.</string>
+    <string name="trip_no_data">Red vožnje nije učitan. Povežite se na internet i pokušajte ponovo.</string>
+    <string name="trip_start">Izaberite polazak i odredište.</string>
+    <string name="trip_walk">Pešice %1$d min</string>
+    <string name="trip_walk_only">Pešice: oko %1$d min</string>
+    <string name="trip_ride">%1$s u %2$s</string>
+    <string name="trip_stops">Broj stanica: %1$d</string>
+    <string name="trip_direct">Bez presedanja</string>
+    <string name="trip_changes">Presedanja: %1$d</string>
+    <string name="trip_tomorrow">Sutra</string>
+    <string name="trip_note">Samo gradske linije. Vremena su procene. Polasci sa * koji možda ne idu celom trasom nisu uključeni.</string>
+    <string name="trip_ok">U redu</string>
+    <string name="trip_cancel">Otkaži</string>
 </resources>

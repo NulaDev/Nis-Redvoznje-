@@ -35,6 +35,7 @@ Every push to `main` builds the signed APK on GitHub and publishes it as a **Rel
 1. Change the version in `app/build.gradle.kts` (`versionCode` +1 and `versionName`), commit and push to `main`.
 2. Wait for the green check in the **Actions** tab (a few minutes).
 3. On the phone, open **Releases** on this repository and download `NisRedvoznje-<version>.apk`, then install it.
+   Old 32-bit phones need `NisRedvoznje-<version>-old-phones-armv7.apk` instead.
    Or install **Obtainium** and add this repository's URL: it notifies you of new versions and installs them.
 
 Pull requests and other branches are built too: the APK is attached to the workflow run under *Artifacts*.
@@ -61,7 +62,7 @@ chmod +x gradlew
 ./gradlew assembleRelease
 
 # 5. Install over USB (enable USB debugging on the phone first)
-adb install -r app/build/outputs/apk/release/app-release.apk
+adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ```
 
 Or install **Android Studio** (`paru -S android-studio`), choose *Open*, select this folder, then **Build → Build APK(s)**.

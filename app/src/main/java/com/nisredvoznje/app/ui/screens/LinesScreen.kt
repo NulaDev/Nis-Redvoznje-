@@ -582,7 +582,7 @@ private fun ColorSwatches(selected: Int?, onPick: (Int?) -> Unit) {
 
 /** Bold, filled search field that stays visible above the list. */
 @Composable
-private fun SearchBarField(
+internal fun SearchBarField(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,

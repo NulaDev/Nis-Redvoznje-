@@ -247,4 +247,26 @@
     <string name="src_walk_desc">FOSSGIS routing server (OSRM, foot profile), OpenStreetMap data</string>
     <string name="src_suburban">Suburban line routes</string>
     <string name="src_suburban_desc">OpenStreetMap via the Overpass API</string>
+    <string name="trip_title">Plan a trip</string>
+    <string name="trip_from">From</string>
+    <string name="trip_to">To</string>
+    <string name="trip_swap">Swap</string>
+    <string name="trip_now">Leave now</string>
+    <string name="trip_leave_at">Leave at %1$s</string>
+    <string name="trip_pick">Pick a station</string>
+    <string name="trip_locating">Finding your location…</string>
+    <string name="trip_no_location">Your location isn\'t available.</string>
+    <string name="trip_none">No city bus connection found in the next 24 hours.</string>
+    <string name="trip_no_data">Timetables aren\'t loaded. Connect to the internet and try again.</string>
+    <string name="trip_start">Choose where you are going from and to.</string>
+    <string name="trip_walk">Walk %1$d min</string>
+    <string name="trip_walk_only">On foot: about %1$d min</string>
+    <string name="trip_ride">%1$s at %2$s</string>
+    <string name="trip_stops">Stops: %1$d</string>
+    <string name="trip_direct">Direct</string>
+    <string name="trip_changes">Changes: %1$d</string>
+    <string name="trip_tomorrow">Tomorrow</string>
+    <string name="trip_note">City lines only. Times are estimates. Departures marked * that may not run the whole route are left out.</string>
+    <string name="trip_ok">OK</string>
+    <string name="trip_cancel">Cancel</string>
 </resources>

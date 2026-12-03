@@ -76,15 +76,37 @@ for rid, r in routes.items():
             by_dir[t["direction_id"]].append(t)
     for d in sorted(by_dir):
         ts = by_dir[d]
-        shape_id = collections.Counter(t["shape_id"] for t in ts).most_common(1)[0][0]
-        rep = max((t for t in ts if t["shape_id"] == shape_id), key=lambda t: len(times[t["trip_id"]]))
-        rows = [(sid, minute) for _, sid, minute in sorted(times[rep["trip_id"]], key=lambda x: x[0]) if sid in stops]
-        seq = [stops[sid] for sid, _ in rows]
-        start = next((mi for _, mi in rows if mi is not None), None)
-        # minutes from the first stop (terminus) to each stop, from the city's schedule
-        offsets = [(mi - start) if (mi is not None and start is not None) else None for _, mi in rows]
-        offsets = interpolate(offsets, [(float(st["stop_lat"]), float(st["stop_lon"])) for st in seq])
-        pts = [[lon, lat] for _, lon, lat in sorted(shapes[shape_id])]
+        # Trips grouped by the stops they serve: the most common group is the route, the others its variants
+        # (line 6 to Duvanište / Skopska, line 13 to Trošarina / Delijski vis…)
+        groups = collections.defaultdict(list)
+        for t in ts:
+            groups[tuple(sid for _, sid, _ in sorted(times[t["trip_id"]], key=lambda x: x[0]) if sid in stops)].append(t)
+        ordered = sorted((g for g in groups.items() if len(g[0]) > 1), key=lambda g: -len(g[1]))
+
+        def describe(group):
+            rep = group[0]
+            shape_id = collections.Counter(t["shape_id"] for t in group).most_common(1)[0][0]
+            rows = [(sid, mi) for _, sid, mi in sorted(times[rep["trip_id"]], key=lambda x: x[0]) if sid in stops]
+            seq = [stops[sid] for sid, _ in rows]
+            start = next((mi for _, mi in rows if mi is not None), None)
+            # minutes from the first stop (terminus) to each stop, from the city's schedule
+            offsets = [(mi - start) if (mi is not None and start is not None) else None for _, mi in rows]
+            offsets = interpolate(offsets, [(float(st["stop_lat"]), float(st["stop_lon"])) for st in seq])
+            return rep, rows, seq, offsets, [[lon, lat] for _, lon, lat in sorted(shapes[shape_id])]
+
+        def stop_list(seq, offsets):
+            return [
+                {"name": st["stop_name"], "lat": round(float(st["stop_lat"]), 6), "lon": round(float(st["stop_lon"]), 6),
+                 "offset": off}
+                for st, off in zip(seq, offsets)
+            ]
+
+        rep, rows, seq, offsets, pts = describe(ordered[0][1])
+        variants = []
+        for _, group in ordered[1:]:
+            v, _, vseq, voff, vpts = describe(group)
+            variants.append({"name": v["trip_headsign"], "from": vseq[0]["stop_name"], "to": vseq[-1]["stop_name"],
+                             "segments": [vpts], "stops": stop_list(vseq, voff)})
         # Weekday departures from the first stop, for the two weekday modes the city runs:
         # "mtwtf" = school days (full), "mtwtf_summer" = school holidays (reduced)
         rep_off = {sid: off for (sid, _), off in zip(rows, offsets) if off is not None}
@@ -111,11 +133,8 @@ for rid, r in routes.items():
             "segments": [pts],
             "school": school,
             "holiday": holiday,
-            "stops": [
-                {"name": st["stop_name"], "lat": round(float(st["stop_lat"]), 6), "lon": round(float(st["stop_lon"]), 6),
-                 "offset": off}
-                for st, off in zip(seq, offsets)
-            ],
+            "stops": stop_list(seq, offsets),
+            **({"variants": variants} if variants else {}),
         })
 for k in bundle:
     bundle[k].sort(key=lambda x: x["ref"])

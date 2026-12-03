@@ -48,22 +48,30 @@ class RoutesTest {
         val l = line("1", "NIŠKA BANJA - MINOVO NASELJE", "MINOVO NASELJE - NIŠKA BANJA", notes = listOf("** saobraćaju od Šivare do MIN-ovog naselja"))
         val r = route(l, 0)
         val d = l.directions[0]
-        val start = r.stops.indexOfFirst { it.name == "Šivara" }
-        assertEquals(330, TripSpans.at(r, d, "05:30**", start)) // the time is the one at Šivara
-        assertNull(TripSpans.at(r, d, "05:30**", start - 1))
-        assertEquals(330, TripSpans.at(r, d, "05:30", 0))
-        assertNull("unknown footnote", TripSpans.at(r, d, "05:30***", start))
+        fun at(time: String, shift: Int) = TripSpans.at(r, d, time) { w -> w.stops.indexOfFirst { it.name == "Šivara" } + shift }
+        assertEquals(330, at("05:30**", 0)) // the time is the one at Šivara
+        assertNull(at("05:30**", -1))
+        assertNull("unknown footnote", at("05:30***", 0))
     }
 
-    @Test fun splitEnds() {
-        val two = line("2", "BUBANJ - DONJA VREŽINA", "DONJA VREŽINA - BUBANJ", notes = listOf("** saobraćaju do Skopske"))
-        val r = route(two, 0)
-        assertEquals("Durlan", r.stops[TripSpans.of(r, two.directions[0], "")!!.last].name)
-        assertEquals("SKOPSKA", r.stops[TripSpans.of(r, two.directions[0], "**")!!.last].name)
-        val six = line("6", "ŽEL. STANICA - DUVANIŠTE - SKOPSKA", "DUVANIŠTE - SKOPSKA - ŽEL. STANICA", notes = listOf("* saobraćaju do SKOPSKE"))
-        val s = route(six, 0)
-        assertEquals("DUVANIŠTE", s.stops[TripSpans.of(s, six.directions[0], "")!!.last].name)
-        assertEquals("Krive livade", s.stops[TripSpans.of(s, six.directions[0], "*")!!.last].name)
+    private fun ends(l: BusLine, i: Int, marker: String) = TripSpans.of(route(l, i), l.directions[i], marker)?.let { it.route.stops[it.first].name to it.route.stops[it.last].name }
+
+    @Test fun variantsFromFootnotes() {
+        val two = line("2", "BUBANJ - DONJA VREŽINA", "DONJA VREŽINA - BUBANJ", notes = listOf("* saobraćaju DO DONJE VREŽINE 1", "** saobraćaju do Skopske"))
+        assertEquals("Bubanj" to "DONJA VREŽINA", ends(two, 0, ""))
+        assertEquals("Bubanj" to "DONJA VREŽINA 1", ends(two, 0, "*"))
+        assertEquals("Bubanj" to "SKOPSKA", ends(two, 0, "**"))
+        val six = line("6", "ŽEL. STANICA - DUVANIŠTE - SKOPSKA", "DUVANIŠTE - SKOPSKA - ŽEL. STANICA", notes = listOf("* saobraćaju do SKOPSKE", "** saobraćaju od SKOPSKE"))
+        assertEquals("Železnička stanica" to "DUVANIŠTE", ends(six, 0, ""))
+        assertEquals("Železnička stanica" to "SKOPSKA", ends(six, 0, "*"))
+        assertEquals("SKOPSKA" to "Železnička stanica - parking", ends(six, 1, "**"))
+        val three = line("3", "BRZI BROD - NAS. R. JOVIĆ", "NAS. R. JOVIĆ - BRZI BROD", notes = listOf("* Polasci označeni zvezdicom kreću iz Suvog Dola", "*** Polasci označeni zvezdicom saobraćaju do Velproa", "** svraćaju u Suvi Do"))
+        assertEquals("SUVI DO trafo" to "NASELJE Ratko Jović - od centra", ends(three, 0, "*"))
+        assertEquals("BRZI BROD" to "VELPRO (raskrsnica)", ends(three, 0, "***"))
+        assertTrue(TripSpans.of(route(three, 0), three.directions[0], "**")!!.route.stops.any { it.name.startsWith("SUVI DO") })
+        val thirteen = line("13", "TRG K. ALEKSANDRA - BUL. NEMANJIĆA - DELIJSKI VIS", "DELIJSKI VIS - BUL. NEMANJIĆA - TRG K. ALEKSANDRA", notes = listOf("* saobraćaju do ulice Marina Držića"))
+        assertEquals("Trošarina", ends(thirteen, 0, "")!!.second)
+        assertEquals("DELISJKI VIS", ends(thirteen, 0, "*")!!.second)
     }
 
     @Test fun onlySomeDaysIsUnknown() {

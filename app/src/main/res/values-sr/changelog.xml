@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_10_0">
+        <item>Sve trase linija 2, 3, 6 i 13, na primer linija 6 do Skopske</item>
+    </string-array>
     <string-array name="changelog_3_9_2">
         <item>Linije 8 i 11 koriste ispravnu trasu i smer</item>
         <item>Polasci sa * prikazani su samo na stanicama gde zaista staju</item>

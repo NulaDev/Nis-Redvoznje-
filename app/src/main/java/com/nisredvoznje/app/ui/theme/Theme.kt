@@ -123,13 +123,11 @@ fun NisRedvoznjeTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val styled = styleScheme(style, darkTheme)
     val finalColors = appColorScheme(context, darkTheme, dynamicColor, amoled, style)
     MaterialExpressiveTheme(
         colorScheme = finalColors.animated(),
-        // Phone-maker styles move calmer (standard motion) than Material Expressive
-        motionScheme = if (styled == null) MotionScheme.expressive() else MotionScheme.standard(),
-        shapes = styleShapes(style) ?: ExpressiveShapes,
+        motionScheme = MotionScheme.expressive(),
+        shapes = ExpressiveShapes,
         typography = Typography(),
         content = content,
     )

@@ -191,13 +191,6 @@
     <string name="nearby_explain">Dozvolite lokaciju da vidite najbliže stanice i kada stižu sledeći autobusi.</string>
     <string name="toward_stop">smer %1$s</string>
     <string name="then_at">pa %1$s</string>
-    <string name="app_style">Izgled aplikacije</string>
-    <string name="style_material">Material You</string>
-    <string name="style_one_ui">Samsung stil</string>
-    <string name="style_harmony">Huawei stil</string>
-    <string name="style_hyper">Xiaomi stil</string>
-    <string name="style_magic">Honor stil</string>
-    <string name="style_moto">Motorola stil</string>
     <string name="times_at_stop">≈ Na stanici %1$s</string>
     <string name="times_at_start">Sa početne</string>
     <string name="estimated_arrival_at">Procenjeni dolazak na %1$s</string>

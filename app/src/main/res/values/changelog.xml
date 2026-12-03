@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_9_0">
+        <item>10 popular color themes, such as Catppuccin, Dracula and Nord</item>
+    </string-array>
     <string-array name="changelog_3_8_0">
         <item>New Settings: clear categories and search</item>
         <item>Themes shown as preview cards</item>

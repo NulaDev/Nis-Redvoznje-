@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Newest first. A new version: add an array here, in the other two languages, and in Changelog.kt -->
+<resources>
+    <string name="changelog_title">What\'s new</string>
+    <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_2_0">
+        <item>My location button moved onto the Nearby map</item>
+        <item>Changelog in Settings</item>
+    </string-array>
+    <string-array name="changelog_3_1_0">
+        <item>Trip planner for city lines, with up to two changes</item>
+        <item>Reminders are set again after the phone restarts</item>
+        <item>Much smaller download: 28 MB instead of 62 MB</item>
+    </string-array>
+    <string-array name="changelog_3_0_1">
+        <item>New, private signing key</item>
+        <item>Version 3.0.0 must be uninstalled first</item>
+    </string-array>
+    <string-array name="changelog_3_0_0">
+        <item>Winter and summer weekday timetables, switched automatically</item>
+        <item>A notice before the timetable changes</item>
+        <item>The walking path follows you live</item>
+        <item>Bus rows show the minutes in large text</item>
+        <item>News moved to the top bar</item>
+        <item>List of data sources in Settings</item>
+    </string-array>
+    <string-array name="changelog_2_25_2">
+        <item>Station map with every bus through it</item>
+        <item>Widgets refresh on their own; tap a row to open it</item>
+        <item>Correct night buses just after midnight</item>
+        <item>The line map opens at the stop closest to you</item>
+    </string-array>
+    <string-array name="changelog_2_20_0">
+        <item>The Nearby map stays in place while the list scrolls</item>
+        <item>Pick a stop to see its bus routes on the map</item>
+        <item>All city stops shown on the Nearby map</item>
+    </string-array>
+    <string-array name="changelog_2_19_1">
+        <item>Estimated times at your stop</item>
+        <item>Stops show whether buses go toward or away from the centre</item>
+        <item>Map of nearby stops with the walking path</item>
+        <item>Favorites renamed to My stops</item>
+    </string-array>
+</resources>

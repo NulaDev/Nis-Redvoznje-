@@ -63,13 +63,7 @@ class StopArrivals(private val context: Context) {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    private val gtfs: Map<String, List<OsmRoute>> by lazy {
-        runCatching {
-            context.assets.open("gtfs_routes.json").bufferedReader().use {
-                json.decodeFromString(GtfsRouteBundle.serializer(), it.readText()).lines
-            }
-        }.getOrDefault(emptyMap())
-    }
+    private val gtfs: Map<String, List<OsmRoute>> by lazy { GtfsData.get(context) }
 
     /** Lines saved by the app (for widgets), with both weekday timetables (school days / breaks). */
     fun savedLines(): List<BusLine> = runCatching {
@@ -127,17 +121,25 @@ class StopArrivals(private val context: Context) {
     private class Match(val line: BusLine, val dirIndex: Int, val offset: Int, val info: DirectionInfo)
 
     /** Which lines stop where doesn't change while the app runs: work it out once per stop. */
-    private val matchCache = java.util.concurrent.ConcurrentHashMap<String, List<Match>>()
+    private val matchCache = HashMap<String, List<Match>>()
+    private var matchedLines: List<BusLine>? = null
 
     private fun matches(stop: FavoriteStop, lines: List<BusLine>): List<Match> {
-        if (matchCache.size > 300) matchCache.clear()
-        return matchCache.getOrPut(stop.key + "|" + System.identityHashCode(lines)) {
+        // Another timetable: nothing from the old one may be used
+        synchronized(matchCache) {
+            if (matchedLines !== lines || matchCache.size > 300) {
+                matchCache.clear()
+                matchedLines = lines
+            }
+            matchCache[stop.key]?.let { return it }
+        }
+        val found = run {
             // Where exactly is this stop? Its distance to the closest GTFS stop of any line.
             // Only lines that stop at that same spot count — not the stop across the street
             // (e.g. Staro groblje: 34B on one side, 34A on the other).
             val here = gtfs.values.asSequence().flatten().flatMap { it.stops.asSequence() }
                 .filter { it.lat != null && it.lon != null }
-                .minOfOrNull { metres(stop.lat, stop.lon, it.lat!!, it.lon!!) } ?: return@getOrPut emptyList()
+                .minOfOrNull { metres(stop.lat, stop.lon, it.lat!!, it.lon!!) } ?: return@run emptyList()
             val radius = (here + SAME_STOP_M).coerceAtMost(MATCH_RADIUS_M)
             val out = mutableListOf<Match>()
             for (line in lines) {
@@ -155,6 +157,8 @@ class StopArrivals(private val context: Context) {
             }
             out
         }
+        synchronized(matchCache) { if (matchedLines === lines) matchCache[stop.key] = found }
+        return found
     }
 
     fun arrivals(
@@ -186,7 +190,9 @@ class StopArrivals(private val context: Context) {
      * Every city bus stop (from the city's GTFS data), one entry per side of the street,
      * with the lines that stop there: "1 → Niška Banja · 34A".
      */
-    val allStops: List<StopChoice> by lazy {
+    val allStops: List<StopChoice> get() = sharedStops ?: buildStops().also { if (it.isNotEmpty()) sharedStops = it }
+
+    private fun buildStops(): List<StopChoice> {
         data class Acc(
             val name: String, val lat: Double, val lon: Double, val lines: LinkedHashSet<String>,
             val next: HashMap<String, Int> = HashMap(),
@@ -231,7 +237,7 @@ class StopArrivals(private val context: Context) {
                     }
                 }
             }
-        byKey.values
+        return byKey.values
             .map { a ->
                 val inCenter = metres(a.lat, a.lon, CENTER_LAT, CENTER_LON) < CENTER_RADIUS_M
                 StopChoice(
@@ -332,6 +338,10 @@ class StopArrivals(private val context: Context) {
     }
 
     companion object {
+        /** Worked out once for the whole app, also for widgets. */
+        @Volatile
+        private var sharedStops: List<StopChoice>? = null
+
         private val DASH = Regex("""\s+[-–]\s+""")
 
         /** "AERODROM" → "Aerodrom" (GTFS names are all capitals). */

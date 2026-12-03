@@ -22,8 +22,8 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 105
-        versionName = "3.7.3"
+        versionCode = 106
+        versionName = "3.7.4"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -48,7 +48,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (hasKey) signingConfig = signingConfigs.getByName("release")
         }
         debug {

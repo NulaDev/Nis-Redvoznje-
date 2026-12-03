@@ -88,7 +88,7 @@
     <string name="widget_no_data">Otvorite aplikaciju jednom da se učita red vožnje.</string>
     <string name="widget_no_more">Nema više danas</string>
     <string name="pinned_title">Zakačene</string>
-    <string name="pin_hint">Savet: dugo pritisnite liniju da je zakačite u Omiljene.</string>
+    <string name="pin_hint">Savet: dugo pritisnite liniju da je zakačite u Moje stanice.</string>
     <string name="move_to_top">Pomeri na vrh</string>
     <string name="widget_order">Redosled u vidžetu</string>
     <string name="widget_sort_auto">Najčešće</string>
@@ -172,7 +172,7 @@
         <item>novembar</item>
         <item>decembar</item>
     </string-array>
-    <string name="lines_pin_hint">Dugo pritisnite da zakačite · zakačene linije su u Omiljenim</string>
+    <string name="lines_pin_hint">Dugo pritisnite da zakačite · zakačene linije su i u Mojim stanicama</string>
     <string name="via_stop">preko %1$s</string>
     <string name="next_here">Sledeći ovde</string>
     <string name="advanced">Napredno</string>

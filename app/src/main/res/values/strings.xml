@@ -88,7 +88,7 @@
     <string name="widget_no_data">Open the app once to load the timetable.</string>
     <string name="widget_no_more">No more today</string>
     <string name="pinned_title">Pinned</string>
-    <string name="pin_hint">Tip: long-press a line to pin it to Favorites.</string>
+    <string name="pin_hint">Tip: long-press a line to pin it to My stops.</string>
     <string name="move_to_top">Move to top</string>
     <string name="widget_order">Widget order</string>
     <string name="widget_sort_auto">Most used</string>
@@ -172,7 +172,7 @@
         <item>November</item>
         <item>December</item>
     </string-array>
-    <string name="lines_pin_hint">Long-press to pin · pinned lines show in Favorites</string>
+    <string name="lines_pin_hint">Long-press to pin · pinned lines also show in My stops</string>
     <string name="via_stop">via %1$s</string>
     <string name="next_here">Next here</string>
     <string name="advanced">Advanced</string>

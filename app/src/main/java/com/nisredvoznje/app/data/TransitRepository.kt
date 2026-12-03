@@ -37,6 +37,16 @@ class TransitRepository(
         }.getOrDefault(emptyList())
     }
 
+    /** Whole or not at all: a widget reading at the same moment never sees half a file. */
+    private fun File.writeSafely(text: String) {
+        val tmp = File.createTempFile(name, ".tmp", parentFile)
+        tmp.writeText(text)
+        if (!tmp.renameTo(this)) {
+            writeText(text)
+            tmp.delete()
+        }
+    }
+
     private fun File.isFresh(maxAgeMs: Long) =
         exists() && System.currentTimeMillis() - lastModified() < maxAgeMs
 
@@ -61,7 +71,7 @@ class TransitRepository(
                 source.fetchLineIndex() to DataOrigin.LIVE
             }
             require(fresh.isNotEmpty()) { "No lines found on the page" }
-            linesFile.writeText(json.encodeToString(linesSerializer, fresh))
+            linesFile.writeSafely(json.encodeToString(linesSerializer, fresh))
             LoadResult(fresh, origin)
         } catch (e: Exception) {
             if (cached != null) LoadResult(cached, DataOrigin.CACHE, errorText(e))
@@ -92,7 +102,7 @@ class TransitRepository(
             try {
                 val detail = source.fetchLineDetail(line)
                 require(detail.directions.any { it.hasAnyDepartures() }) { "No departures found on the line page" }
-                file.writeText(json.encodeToString(BusLine.serializer(), detail))
+                file.writeSafely(json.encodeToString(BusLine.serializer(), detail))
                 LoadResult(detail, DataOrigin.LIVE)
             } catch (e: Exception) {
                 when {
@@ -108,13 +118,7 @@ class TransitRepository(
     private val routeSerializer = ListSerializer(OsmRoute.serializer())
 
     /** Official city routes bundled in the app (works offline, instant). */
-    private val gtfsRoutes: Map<String, List<OsmRoute>> by lazy {
-        runCatching {
-            context.assets.open("gtfs_routes.json").bufferedReader().use {
-                json.decodeFromString(GtfsRouteBundle.serializer(), it.readText()).lines
-            }
-        }.getOrDefault(emptyMap())
-    }
+    private val gtfsRoutes: Map<String, List<OsmRoute>> by lazy { GtfsData.get(context) }
 
     /**
      * Route for the map and stop list:
@@ -137,7 +141,7 @@ class TransitRepository(
         }
         try {
             val routes = overpass.fetchRoutes(line.number)
-            file.writeText(json.encodeToString(routeSerializer, routes))
+            file.writeSafely(json.encodeToString(routeSerializer, routes))
             LoadResult(overpass.pick(routes, dir, dirIndex), DataOrigin.LIVE)
         } catch (e: Exception) {
             LoadResult(cached?.let { overpass.pick(it, dir, dirIndex) }, DataOrigin.CACHE, errorText(e))
@@ -176,11 +180,17 @@ class TransitRepository(
      */
     suspend fun checkPinnedChanges(pinned: Set<String>): List<String> = withContext(Dispatchers.IO) {
         if (pinned.isEmpty()) return@withContext emptyList()
-        val before = runCatching { json.decodeFromString(linesSerializer, linesFile.readText()) }.getOrNull()
-            ?: return@withContext emptyList()
+        // Compared with the last CHECK, not the saved timetable: opening the app refreshes that one,
+        // and the change would never be noticed.
+        val baseline = File(context.filesDir, "checked_lines.json")
+        val before = runCatching { json.decodeFromString(linesSerializer, baseline.readText()) }.getOrNull()
+            ?: runCatching { json.decodeFromString(linesSerializer, linesFile.readText()) }.getOrNull().orEmpty()
         val after = runCatching { source.fetchLineIndex() }.getOrNull()?.takeIf { it.isNotEmpty() }
             ?: return@withContext emptyList()
-        linesFile.writeText(json.encodeToString(linesSerializer, after))
+        json.encodeToString(linesSerializer, after).let {
+            linesFile.writeSafely(it)
+            baseline.writeSafely(it)
+        }
         val old = before.associateBy { it.id }
         after.filter { it.id in pinned }
             .filter { new -> old[new.id]?.let { it.directions != new.directions } ?: false }
@@ -196,7 +206,7 @@ class TransitRepository(
         }
         try {
             val fresh = source.fetchNews()
-            newsFile.writeText(json.encodeToString(newsSerializer, fresh))
+            newsFile.writeSafely(json.encodeToString(newsSerializer, fresh))
             LoadResult(fresh, DataOrigin.LIVE)
         } catch (e: Exception) {
             LoadResult(cached.orEmpty(), if (cached != null) DataOrigin.CACHE else DataOrigin.BUNDLED, errorText(e))

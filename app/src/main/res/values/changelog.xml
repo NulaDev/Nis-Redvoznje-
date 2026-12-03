@@ -3,6 +3,11 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_7_3">
+        <item>Walk alerts are not lost when they are late or the phone restarts</item>
+        <item>Walk alerts refresh the timetable every day</item>
+        <item>The My stops title fits on small screens</item>
+    </string-array>
     <string-array name="changelog_3_7_2">
         <item>Walk alerts are easier to find: at the top of My stops and as a bell on stops</item>
     </string-array>

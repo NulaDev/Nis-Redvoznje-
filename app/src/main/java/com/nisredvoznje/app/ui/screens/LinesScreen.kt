@@ -204,7 +204,7 @@ fun LinesScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = stringResource(if (favoritesOnly) R.string.favorites_title else R.string.lines_title),
+                title = stringResource(if (favoritesOnly) R.string.tab_favorites else R.string.lines_title),
                 onOpenSettings = onOpenSettings,
                 actions = {
                     if (favoritesOnly) {
@@ -216,10 +216,6 @@ fun LinesScreen(
                                 Text(stringResource(R.string.done))
                             }
                         } else {
-                            // Quick add: search all stations and star them
-                            IconButton(onClick = { showPicker = true }) {
-                                Icon(Icons.Rounded.AddLocationAlt, stringResource(R.string.add_favorite_stop_title))
-                            }
                             IconButton(onClick = { editMode = true }) {
                                 Icon(Icons.Rounded.Edit, stringResource(R.string.edit))
                             }
@@ -326,7 +322,17 @@ fun LinesScreen(
                         if (favoritesOnly && (favoriteStops.isNotEmpty() || editMode)) {
                             item(key = "fav-stops-header") {
                                 Column {
-                                    SectionHeader(stringResource(R.string.favorite_stops), pin = false)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(Modifier.weight(1f)) { SectionHeader(stringResource(R.string.favorite_stops), pin = false) }
+                                        // Quick add: search all stations and star them
+                                        if (!editMode) IconButton(onClick = { showPicker = true }) {
+                                            Icon(
+                                                Icons.Rounded.AddLocationAlt,
+                                                stringResource(R.string.add_favorite_stop_title),
+                                                tint = MaterialTheme.colorScheme.primary,
+                                            )
+                                        }
+                                    }
                                     // Said once here instead of "≈" on every row
                                     if (!editMode) {
                                         Text(

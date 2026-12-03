@@ -22,8 +22,8 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 104
-        versionName = "3.7.2"
+        versionCode = 105
+        versionName = "3.7.3"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -91,6 +91,8 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+
     val composeBom = platform("androidx.compose:compose-bom:2025.05.00")
     implementation(composeBom)
 

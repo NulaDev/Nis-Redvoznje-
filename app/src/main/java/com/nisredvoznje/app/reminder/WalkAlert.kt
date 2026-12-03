@@ -24,6 +24,26 @@ data class WalkAlert(
     val lastDay: Long? = null,
     val on: Boolean = true,
 ) {
+    /** When to start walking to be at the stop on [day]. */
+    fun leaveOn(day: LocalDate): LocalDateTime = day.atStartOfDay().plusMinutes((arriveBy - walkMinutes).toLong())
+
+    /** For an alarm set for [day]: wait, ring now (also a late one, while it still helps), or too late. */
+    fun due(day: LocalDate, now: LocalDateTime): Due = when {
+        leaveOn(day).isAfter(now) -> Due.WAIT
+        now.isAfter(day.atStartOfDay().plusMinutes(arriveBy + LATE_MIN)) -> Due.MISSED
+        else -> Due.NOW
+    }
+
+    enum class Due { WAIT, NOW, MISSED }
+
+    /** Turned on / off. Turning a finished "next 7 days" alert on starts 7 new days. */
+    fun switched(on: Boolean, today: LocalDate): WalkAlert =
+        copy(on = on, lastDay = if (on && lastDay != null && lastDay < today.toEpochDay()) today.plusDays(6).toEpochDay() else lastDay)
+
+    companion object {
+        private const val LATE_MIN = 15L
+    }
+
     /** The next time to start walking after [after], with the day you need to be at the stop; null = none. */
     fun next(after: LocalDateTime): Pair<LocalDateTime, LocalDate>? {
         if (!on || days.isEmpty()) return null

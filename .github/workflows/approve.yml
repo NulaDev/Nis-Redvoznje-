@@ -1,0 +1,43 @@
+# Makes a tested release public: the public app offers the "latest" release.
+# Started by the Approve button in Master, or by hand in the Actions tab.
+name: Approve release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to make public, e.g. v3.5.0
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: approve
+
+jobs:
+  approve:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Approve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a version tag"; exit 1; }
+          V="${TAG#v}"
+          if [ "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" != "true" ]; then
+            echo "::error::$TAG is not waiting for approval"; exit 1
+          fi
+          NAMES=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          for f in "NisRedvoznje-$V.apk" "NisRedvoznje-$V-old-phones-armv7.apk"; do
+            grep -qxF "$f" <<< "$NAMES" || { echo "::error::$f is missing"; exit 1; }
+          done
+          # Never go back to an older version
+          CUR=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          if [ "$(printf '%s\n%s\n' "$CUR" "$TAG" | sort -V | tail -n 1)" != "$TAG" ] || [ "$CUR" = "$TAG" ]; then
+            echo "::error::$TAG is not newer than the public $CUR"; exit 1
+          fi
+          gh release edit "$TAG" --prerelease=false --latest

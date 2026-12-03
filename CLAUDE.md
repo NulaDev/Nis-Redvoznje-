@@ -15,14 +15,20 @@ Glance widgets, MapLibre). Languages: English + Serbian (Latin script). The owne
   ```fish
   cd ~/Projects/Nis-Redvoznje-
   ./gradlew assembleRelease
-  and adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
+  and adb install -r app/build/outputs/apk/pub/release/app-pub-arm64-v8a-release.apk
   ```
 - **Every change bumps the version** in `app/build.gradle.kts`: `versionCode` +1 and `versionName`
   (patch for fixes, minor for features). APK/zip copies kept on the PC are named `NisRedvoznje-<version>.apk`.
 - GitHub Actions (`.github/workflows/build-apk.yml`) builds every push; a push to `main` publishes
-  Release `v<versionName>` with the APK. The repo uses **SHA-256 git objects**, so the workflow clones with
+  pre-release `v<versionName>` with the APKs of both flavors: `pub` (everyone) and `master` (owner's test app,
+  `.master` id). In-app updates (`update/Updater.kt`): Master sees pre-releases, the public app only the "latest"
+  release. The owner approves in Master (starts `approve.yml`). **Never approve or un-prerelease a release yourself
+  unless Stefan asks.** An already released version is never rebuilt: raise the version, and add it to
+  `changelog.xml` (3 languages) + `Changelog.kt` (the release text comes from there). The repo uses **SHA-256 git objects**, so the workflow clones with
   plain `git` (actions/checkout can't fetch it) and uses the runner's preinstalled Android SDK.
-- Signing: `app/release.keystore` + `app/keystore.properties` (committed; the repo is public by the owner's choice).
+- Signing: `app/release.keystore` + `app/keystore.properties` are private and git-ignored, **never commit them**
+  (backup in `~/keys/nis-redvoznje/`; GitHub uses the secrets KEYSTORE_BASE64 / KEYSTORE_PROPERTIES).
+  The old key in the git history is public: never use it again.
   Never change the key without asking: a new key forces uninstalling the app (favorites lost).
 
 ## Data sources

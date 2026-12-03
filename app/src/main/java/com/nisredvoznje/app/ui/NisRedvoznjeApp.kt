@@ -79,6 +79,7 @@ fun NisRedvoznjeApp(
     val nav = rememberNavController()
     // A week before school holidays start / end: small pop-up about the weekday timetable change
     ScheduleChangeNotice()
+    UpdateOffer()
     // From the widget: a station on the map, or a line with times at a stop
     LaunchedEffect(openRoute) {
         if (openRoute != null) {

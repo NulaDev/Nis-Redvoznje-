@@ -1,0 +1,188 @@
+package com.nisredvoznje.app.update
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.content.FileProvider
+import androidx.core.content.edit
+import com.nisredvoznje.app.BuildConfig
+import com.nisredvoznje.app.data.Http
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import okhttp3.Request
+import java.io.File
+
+@Serializable
+data class ReleaseAsset(
+    val name: String,
+    @SerialName("browser_download_url") val url: String,
+    val size: Long = 0,
+)
+
+@Serializable
+data class Release(
+    @SerialName("tag_name") val tag: String,
+    val body: String? = null,
+    val draft: Boolean = false,
+    val prerelease: Boolean = false,
+    val assets: List<ReleaseAsset> = emptyList(),
+) {
+    val version: String get() = tag.removePrefix("v")
+}
+
+/**
+ * Updates from GitHub releases. The public app only sees the approved ("latest") release;
+ * Master also sees the ones waiting for approval (pre-releases).
+ */
+object Updater {
+    const val REPO_API = "https://api.github.com/repos/acicstefan-svg/Nis-Redvoznje-"
+    val isMaster: Boolean get() = BuildConfig.FLAVOR == "master"
+
+    private const val KEY_AUTO = "auto"
+    private const val KEY_LAST = "last_check"
+    private const val DAY_MS = 24L * 60 * 60 * 1000
+    private const val HOUR_MS = 60L * 60 * 1000
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    /** A newer version to offer in the window (null = none, or "Later"). */
+    val offer = MutableStateFlow<Release?>(null)
+
+    private fun prefs(context: Context) = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+
+    fun autoCheck(context: Context) = prefs(context).getBoolean(KEY_AUTO, true)
+    fun setAutoCheck(context: Context, on: Boolean) = prefs(context).edit { putBoolean(KEY_AUTO, on) }
+
+    /** On opening the app: at most once a day (Master: once an hour). Quiet when offline. */
+    suspend fun checkOnOpen(context: Context) {
+        if (!autoCheck(context)) return
+        val now = System.currentTimeMillis()
+        val since = now - prefs(context).getLong(KEY_LAST, 0)
+        if (since in 0 until (if (isMaster) HOUR_MS else DAY_MS)) return
+        runCatching { check() }.onSuccess {
+            prefs(context).edit { putLong(KEY_LAST, now) }
+            if (it != null) offer.value = it
+        }
+    }
+
+    /** The newer version for this app, or null when up to date. Throws when GitHub can't be reached. */
+    suspend fun check(): Release? {
+        val r = if (isMaster) newest() else latestPublic()
+        return r?.takeIf { compare(it.version, BuildConfig.VERSION_NAME) > 0 && assetFor(it) != null }
+    }
+
+    /** What everyone gets now. */
+    suspend fun latestPublic(): Release? = get("$REPO_API/releases/latest")?.let { json.decodeFromString(Release.serializer(), it) }
+
+    /** The newest version, approved or not. */
+    suspend fun newest(): Release? = get("$REPO_API/releases?per_page=20")
+        ?.let { json.decodeFromString(ListSerializer(Release.serializer()), it) }
+        ?.filter { !it.draft && VERSION.matches(it.version) }
+        ?.maxWithOrNull { a, b -> compare(a.version, b.version) }
+
+    private suspend fun get(url: String): String? = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url(url).header("Accept", "application/vnd.github+json").build()
+        Http.client.newCall(request).execute().use { r ->
+            if (r.code == 404) return@use null
+            check(r.isSuccessful) { "HTTP ${r.code}" }
+            r.body?.string()
+        }
+    }
+
+    private val VERSION = Regex("""\d+\.\d+\.\d+""")
+
+    internal fun compare(a: String, b: String): Int {
+        val x = a.split('.').map { it.toIntOrNull() ?: 0 }
+        val y = b.split('.').map { it.toIntOrNull() ?: 0 }
+        for (i in 0 until maxOf(x.size, y.size)) {
+            val c = (x.getOrElse(i) { 0 }).compareTo(y.getOrElse(i) { 0 })
+            if (c != 0) return c
+        }
+        return 0
+    }
+
+    private fun assetFor(r: Release): ReleaseAsset? {
+        val arm64 = "arm64-v8a" in Build.SUPPORTED_ABIS
+        val name = "NisRedvoznje-" + (if (isMaster) "Master-" else "") + r.version + (if (arm64) "" else "-old-phones-armv7") + ".apk"
+        return r.assets.firstOrNull { it.name == name }
+    }
+
+    /** "What's new" in the app's language from the release text. */
+    fun notes(r: Release, serbian: Boolean): String {
+        val want = if (serbian) "## Šta je novo" else "## What's new"
+        return r.body.orEmpty().replace("\r", "").substringAfter(want, "").substringBefore("\n## ").trim()
+            .lines().joinToString("\n") { it.replaceFirst(Regex("^- "), "• ") }
+    }
+
+    /** Downloads the update and checks it's this app, newer, and signed with the same key. */
+    suspend fun download(context: Context, r: Release, onProgress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
+        val asset = checkNotNull(assetFor(r))
+        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+        val file = File(dir, asset.name)
+        if (file.exists() && file.length() == asset.size && trusted(context, file)) return@withContext file
+        dir.listFiles()?.forEach { it.delete() }
+        val part = File(dir, asset.name + ".part")
+        Http.client.newCall(Request.Builder().url(asset.url).build()).execute().use { resp ->
+            check(resp.isSuccessful) { "HTTP ${resp.code}" }
+            val body = checkNotNull(resp.body)
+            val total = asset.size.coerceAtLeast(1)
+            body.byteStream().use { input ->
+                part.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var done = 0L
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        done += n
+                        onProgress((done.toFloat() / total).coerceAtMost(1f))
+                    }
+                }
+            }
+        }
+        check(part.length() == asset.size) { "Incomplete download" }
+        check(trusted(context, part)) { "Not signed with this app's key" }
+        check(part.renameTo(file))
+        file
+    }
+
+    private fun trusted(context: Context, apk: File): Boolean = runCatching {
+        val pm = context.packageManager
+        @Suppress("DEPRECATION")
+        val flag = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val theirs = pm.getPackageArchiveInfo(apk.path, flag) ?: return false
+        val mine = pm.getPackageInfo(context.packageName, flag)
+        @Suppress("DEPRECATION")
+        fun signers(p: android.content.pm.PackageInfo): Set<String> =
+            (if (Build.VERSION.SDK_INT >= 28) p.signingInfo?.apkContentsSigners else p.signatures)
+                .orEmpty().map { it.toCharsString() }.toSet()
+        @Suppress("DEPRECATION")
+        theirs.packageName == context.packageName && theirs.versionCode > mine.versionCode &&
+            signers(theirs).isNotEmpty() && signers(theirs) == signers(mine)
+    }.getOrDefault(false)
+
+    /** May this app ask Android to install updates? (the person allows it once) */
+    fun mayInstall(context: Context) = context.packageManager.canRequestPackageInstalls()
+
+    fun askPermission(context: Context) = context.startActivity(
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+
+    fun install(context: Context, apk: File) {
+        val uri = FileProvider.getUriForFile(context, context.packageName + ".updates", apk)
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+}

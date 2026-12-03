@@ -272,4 +272,15 @@
     <string name="preview_title">Pregled</string>
     <string name="preview_apply">Primeni</string>
     <string name="riding">U vožnji</string>
+    <string name="update_settings">Ažuriranja</string>
+    <string name="update_title">Dostupna je verzija %1$s</string>
+    <string name="update_now">Ažuriraj</string>
+    <string name="update_later">Kasnije</string>
+    <string name="update_allow">Dozvolite ovoj aplikaciji da instalira ažuriranja, pa se vratite i ponovo dodirnite Ažuriraj.</string>
+    <string name="update_failed">Ažuriranje nije preuzeto ili provereno. Pokušajte ponovo.</string>
+    <string name="update_auto">Proveravaj automatski</string>
+    <string name="update_auto_desc">Proverava na GitHubu da li postoji nova verzija kada otvorite aplikaciju</string>
+    <string name="update_check">Proveri ažuriranja</string>
+    <string name="update_none">Imate najnoviju verziju</string>
+    <string name="update_check_failed">GitHub nije dostupan. Pokušajte kasnije.</string>
 </resources>

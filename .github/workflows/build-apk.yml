@@ -1,5 +1,5 @@
 # Builds the signed APK on GitHub's servers.
-#  - Every push to main: builds and publishes a GitHub Release "v<versionName>" with the APK
+#  - Every push to main: builds and publishes a GitHub pre-release "v<versionName>" with the APKs
 #    (download it on the phone from the repo's Releases page, or let Obtainium update it).
 #  - Pull requests and other branches: builds only, APK is attached to the run as an artifact.
 name: Build APK
@@ -68,21 +68,33 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
           mkdir -p out
-          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk "out/NisRedvoznje-${{ steps.version.outputs.name }}.apk"
-          cp app/build/outputs/apk/release/app-armeabi-v7a-release.apk "out/NisRedvoznje-${{ steps.version.outputs.name }}-old-phones-armv7.apk"
+          V="${{ steps.version.outputs.name }}"
+          A=app/build/outputs/apk
+          cp $A/pub/release/app-pub-arm64-v8a-release.apk "out/NisRedvoznje-$V.apk"
+          cp $A/pub/release/app-pub-armeabi-v7a-release.apk "out/NisRedvoznje-$V-old-phones-armv7.apk"
+          cp $A/master/release/app-master-arm64-v8a-release.apk "out/NisRedvoznje-Master-$V.apk"
+          cp $A/master/release/app-master-armeabi-v7a-release.apk "out/NisRedvoznje-Master-$V-old-phones-armv7.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: NisRedvoznje-${{ steps.version.outputs.name }}
           path: out/*.apk
 
-      # Only main makes a release. Same version again = the release's APK is replaced.
-      - name: Publish release
+      # Only main makes a release, as a pre-release: Master is offered it, the public app only after
+      # approval (approve.yml). A version that was already released is never replaced: raise the version.
+      - name: Publish for Master
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.name }}
-          name: Nis Redvoznje ${{ steps.version.outputs.name }}
-          files: out/*.apk
-          make_latest: true
-          generate_release_notes: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          V: ${{ steps.version.outputs.name }}
+        run: |
+          if gh release view "v$V" > /dev/null 2>&1; then
+            echo "::notice::v$V was already released, nothing published. Raise the version for a new release."
+            exit 0
+          fi
+          python3 tools/release_notes.py "$V" > notes.md
+          git tag "v$V"
+          git push origin "v$V"
+          gh release create "v$V" out/*.apk --verify-tag --prerelease --latest=false \
+            --title "Nis Redvoznje $V" --notes-file notes.md

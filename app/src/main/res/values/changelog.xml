@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_13_1">
+        <item>Theme preview and cards look like the Lines screen</item>
+    </string-array>
     <string-array name="changelog_3_13_0">
         <item>Suburban lines: stops, maps, trip planner and walk alerts</item>
     </string-array>

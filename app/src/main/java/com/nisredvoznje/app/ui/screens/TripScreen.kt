@@ -176,18 +176,13 @@ fun TripScreen(
         )
     }
     if (pickTime) {
-        val initial = chosen ?: now
-        val time = rememberTimePickerState(initial / 60, initial % 60, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { pickTime = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.tripTime.value = time.hour * 60 + time.minute
-                    pickTime = false
-                }) { Text(stringResource(R.string.trip_ok)) }
+        TimeWheelDialog(
+            initial = chosen ?: now,
+            onPick = {
+                vm.tripTime.value = it
+                pickTime = false
             },
-            dismissButton = { TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.trip_cancel)) } },
-            text = { TimeInput(time) },
+            onDismiss = { pickTime = false },
         )
     }
 }

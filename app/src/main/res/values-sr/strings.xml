@@ -307,4 +307,6 @@
     <string name="alert_no_bus">U redu vožnje nema autobusa u naredna 3 sata posle toga.</string>
     <string name="alert_need_notifications">Dozvolite obaveštenja za ovu aplikaciju u podešavanjima telefona, inače se podsetnici neće prikazati.</string>
     <string name="alert_allow_exact">Dozvolite tačne alarme da podsetnici ne kasne</string>
+    <string name="wheel_hours">Sati</string>
+    <string name="wheel_minutes">Minuti</string>
 </resources>

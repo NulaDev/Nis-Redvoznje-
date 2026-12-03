@@ -7,6 +7,7 @@ import com.nisredvoznje.app.R
  * Older entries cover several versions: they come from comparing the saved copies of the code.
  */
 val changelog: List<Pair<String, Int>> = listOf(
+    "3.7.1" to R.array.changelog_3_7_1,
     "3.7.0" to R.array.changelog_3_7_0,
     "3.6.0" to R.array.changelog_3_6_0,
     "3.5.1" to R.array.changelog_3_5_1,

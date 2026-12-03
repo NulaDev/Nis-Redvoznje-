@@ -310,17 +310,13 @@ private fun AlertEditor(
         }
     }
     if (pickTime) {
-        val time = rememberTimePickerState(a.arriveBy / 60, a.arriveBy % 60, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { pickTime = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    a = a.copy(arriveBy = time.hour * 60 + time.minute)
-                    pickTime = false
-                }) { Text(stringResource(R.string.trip_ok)) }
+        TimeWheelDialog(
+            initial = a.arriveBy,
+            onPick = {
+                a = a.copy(arriveBy = it)
+                pickTime = false
             },
-            dismissButton = { TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.cancel)) } },
-            text = { TimeInput(time) },
+            onDismiss = { pickTime = false },
         )
     }
 }

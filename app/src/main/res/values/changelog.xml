@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_7_1">
+        <item>Choose the time by scrolling hours and minutes</item>
+    </string-array>
     <string-array name="changelog_3_7_0">
         <item>What\'s new window after updates, and a guide to the features</item>
     </string-array>

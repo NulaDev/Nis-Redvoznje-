@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_3_0">
+        <item>Pinned lines are at the top of Lines</item>
+        <item>Preview window before changing the theme or style</item>
+    </string-array>
     <string-array name="changelog_3_2_0">
         <item>My location button moved onto the Nearby map</item>
         <item>Changelog in Settings</item>

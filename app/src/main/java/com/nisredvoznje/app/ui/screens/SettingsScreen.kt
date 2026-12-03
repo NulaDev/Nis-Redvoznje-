@@ -71,6 +71,22 @@ import com.nisredvoznje.app.ui.MainViewModel
 @Composable
 fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}) {
     val settings by vm.settings.collectAsStateWithLifecycle()
+    // A look being tried out in the preview window, applied only when confirmed
+    var pending by remember { mutableStateOf<com.nisredvoznje.app.data.AppSettings?>(null) }
+    pending?.let { p ->
+        ThemePreviewDialog(
+            look = p,
+            amoledChanged = p.amoled != settings.amoled,
+            onApply = {
+                if (p.style != settings.style) vm.setStyle(p.style)
+                if (p.themeMode != settings.themeMode) vm.setThemeMode(p.themeMode)
+                if (p.dynamicColor != settings.dynamicColor) vm.setDynamicColor(p.dynamicColor)
+                if (p.amoled != settings.amoled) vm.setAmoled(p.amoled)
+                pending = null
+            },
+            onDismiss = { pending = null },
+        )
+    }
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     var url by rememberSaveable(settings.customDataUrl) { mutableStateOf(settings.customDataUrl) }
@@ -198,7 +214,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}) {
                                 preview = styleScheme(style, dark) ?: MaterialTheme.colorScheme.takeIf { settings.style == AppStyle.MATERIAL }
                                     ?: if (dark) DarkColors else LightColors,
                                 selected = settings.style == style,
-                                onClick = { vm.setStyle(style) },
+                                onClick = { if (style != settings.style) pending = settings.copy(style = style) },
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -213,7 +229,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}) {
                     modes.forEachIndexed { i, mode ->
                         SegmentedButton(
                             selected = settings.themeMode == mode,
-                            onClick = { vm.setThemeMode(mode) },
+                            onClick = { if (mode != settings.themeMode) pending = settings.copy(themeMode = mode) },
                             shape = SegmentedButtonDefaults.itemShape(i, modes.size),
                         ) { Text(stringResource(labels[i])) }
                     }
@@ -228,14 +244,14 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Switch(checked = settings.dynamicColor, onCheckedChange = vm::setDynamicColor)
+                        Switch(checked = settings.dynamicColor, onCheckedChange = { pending = settings.copy(dynamicColor = it) })
                     }
                 }
                 SwitchRow(
                     title = stringResource(R.string.amoled),
                     subtitle = stringResource(R.string.amoled_desc),
                     checked = settings.amoled,
-                    onChange = vm::setAmoled,
+                    onChange = { pending = settings.copy(amoled = it) },
                 )
             }
 

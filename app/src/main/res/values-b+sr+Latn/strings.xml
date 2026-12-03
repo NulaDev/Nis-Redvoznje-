@@ -269,4 +269,6 @@
     <string name="trip_note">Samo gradske linije. Vremena su procene. Polasci sa * koji možda ne idu celom trasom nisu uključeni.</string>
     <string name="trip_ok">U redu</string>
     <string name="trip_cancel">Otkaži</string>
+    <string name="preview_title">Pregled</string>
+    <string name="preview_apply">Primeni</string>
 </resources>

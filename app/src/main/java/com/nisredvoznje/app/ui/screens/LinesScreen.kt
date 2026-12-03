@@ -138,6 +138,7 @@ fun LinesScreen(
     vm: MainViewModel,
     onOpenLine: (String) -> Unit,
     favoritesOnly: Boolean = false,
+    onOpenAlerts: () -> Unit = {},
     /** Opens line [lineId] direction [dir] on the map with the stop at lat/lon selected. */
     onOpenStopMap: (lineId: String, dir: Int, lat: Double, lon: Double) -> Unit = { _, _, _, _ -> },
     onOpenSettings: () -> Unit = {},
@@ -383,6 +384,18 @@ fun LinesScreen(
                             }
                         }
 
+                        if (favoritesOnly) {
+                            item(key = "walk-alerts") {
+                                FilledTonalButton(
+                                    onClick = onOpenAlerts,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                                ) {
+                                    Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.alerts_title))
+                                }
+                            }
+                        }
                         if (favoritesOnly && pinnedLines.isNotEmpty()) {
                             item(key = "pinned-header") { SectionHeader(stringResource(R.string.pinned_title), pin = true) }
                             if (editMode && pinnedLines.size > 1) {
@@ -1141,7 +1154,7 @@ private fun ArrivalRows(
 
 /** "Ka centru · sledeća: Marger" — which way buses go from this side of the street. */
 @Composable
-private fun sideSubtitle(c: StopChoice?): String? {
+internal fun sideSubtitle(c: StopChoice?): String? {
     if (c == null) return null
     val side = when (c.toCenter) {
         true -> stringResource(R.string.to_center)
@@ -1241,6 +1254,7 @@ fun StationMapScreen(
     lon: Double,
     onClose: () -> Unit,
     onOpenLineAt: (lineId: String, dir: Int, stop: String, offset: Int) -> Unit,
+    onNewAlert: (lat: Double, lon: Double) -> Unit = { _, _ -> },
 ) {
     val ctx = LocalContext.current
     val state by vm.lines.collectAsStateWithLifecycle()
@@ -1376,7 +1390,11 @@ fun StationMapScreen(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                Spacer(Modifier.height(4.dp))
+                androidx.compose.material3.TextButton(onClick = { onNewAlert(choice.lat, choice.lon) }) {
+                    Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.alert_add))
+                }
                 // Compact: the 3 soonest lines; a button shows how many more there are
                 val total = remember(arrivals) { arrivals.map { it.lineId to it.dirIndex }.distinct().size }
                 ArrivalRows(

@@ -217,6 +217,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return stopArrivals.arrivals(stop, lines, now)
     }
 
+    fun alertLines(stop: FavoriteStop): List<com.nisredvoznje.app.data.StopBus> =
+        (_lines.value as? UiState.Ready)?.data?.let { stopArrivals.linesAt(stop, it) }.orEmpty()
+
+    fun alertBus(alert: com.nisredvoznje.app.reminder.WalkAlert, day: java.time.LocalDate): com.nisredvoznje.app.data.StopBus? {
+        val lines = (_lines.value as? UiState.Ready)?.data ?: return null
+        return stopArrivals.busesOn(FavoriteStop(alert.stop, alert.lat, alert.lon), day, alert.arriveBy, lines)
+            .firstOrNull { alert.lines.isEmpty() || "${it.lineId}|${it.dirIndex}" in alert.lines }
+    }
+
     // ---------- Trip planner (kept here so opening a line and coming back doesn't lose it) ----------
     val tripFrom = MutableStateFlow<com.nisredvoznje.app.data.TripPlace?>(null)
     val tripTo = MutableStateFlow<com.nisredvoznje.app.data.TripPlace?>(null)

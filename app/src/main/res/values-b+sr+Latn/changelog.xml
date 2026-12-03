@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_6_0">
+        <item>Podsetnici: kada da krenete na stanicu i kada stiže autobus</item>
+    </string-array>
     <string-array name="changelog_3_5_1">
         <item>Nova ikonica za probnu aplikaciju Master</item>
     </string-array>

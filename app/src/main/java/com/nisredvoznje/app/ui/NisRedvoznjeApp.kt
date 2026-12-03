@@ -54,6 +54,7 @@ private object Routes {
     const val NEARBY = "nearby"
     const val NEWS = "news"
     const val TRIP = "trip"
+    const val ALERTS = "alerts?lat={lat}&lon={lon}"
     const val SETTINGS = "settings"
     const val LINE = "line/{id}?dir={dir}&stop={stop}&offset={offset}"
     const val MAP = "map/{id}/{dir}?lat={lat}&lon={lon}"
@@ -134,7 +135,7 @@ fun NisRedvoznjeApp(
         bottomBar = {
             AnimatedVisibility(
                 visible = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS &&
-                    route != Routes.NEWS && route != Routes.TRIP && route != Routes.NEWS_ITEM,
+                    route != Routes.NEWS && route != Routes.TRIP && route != Routes.ALERTS && route != Routes.NEWS_ITEM,
                 enter = slideInVertically { it },
                 exit = slideOutVertically { it },
             ) {
@@ -183,6 +184,7 @@ fun NisRedvoznjeApp(
                     vm,
                     onOpenLine = openLine,
                     favoritesOnly = true,
+                    onOpenAlerts = { nav.navigate("alerts") { launchSingleTop = true } },
                     // Map icon on a favorite stop → the line map with that stop selected
                     onOpenStopMap = openStopMap,
                     onOpenSettings = openSettings,
@@ -205,6 +207,21 @@ fun NisRedvoznjeApp(
                     onOpenStopMap = openStopMap,
                     onOpenSettings = openSettings,
                     onOpenLineAt = openLineAt,
+                )
+            }
+            composable(
+                Routes.ALERTS,
+                arguments = listOf(
+                    navArgument("lat") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("lon") { type = NavType.StringType; defaultValue = "" },
+                ),
+            ) { e ->
+                com.nisredvoznje.app.ui.screens.AlertsScreen(
+                    vm,
+                    newAt = e.arguments?.getString("lat")?.toDoubleOrNull()?.let { la ->
+                        e.arguments?.getString("lon")?.toDoubleOrNull()?.let { lo -> la to lo }
+                    },
+                    onBack = { nav.popBackStack() },
                 )
             }
             composable(Routes.TRIP) {
@@ -256,6 +273,7 @@ fun NisRedvoznjeApp(
                     lon = e.arguments?.getString("lon")?.toDoubleOrNull() ?: 0.0,
                     onClose = { nav.popBackStack() },
                     onOpenLineAt = openLineAt,
+                    onNewAlert = { la, lo -> nav.navigate("alerts?lat=$la&lon=$lo") },
                 )
             }
             composable(

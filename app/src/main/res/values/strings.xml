@@ -191,13 +191,6 @@
     <string name="nearby_explain">Allow location to see the bus stops closest to you and when the next buses come.</string>
     <string name="toward_stop">toward %1$s</string>
     <string name="then_at">then %1$s</string>
-    <string name="app_style">App style</string>
-    <string name="style_material">Material You</string>
-    <string name="style_one_ui">Samsung style</string>
-    <string name="style_harmony">Huawei style</string>
-    <string name="style_hyper">Xiaomi style</string>
-    <string name="style_magic">Honor style</string>
-    <string name="style_moto">Motorola style</string>
     <string name="times_at_stop">≈ At %1$s</string>
     <string name="times_at_start">From first stop</string>
     <string name="estimated_arrival_at">Estimated arrival at %1$s</string>

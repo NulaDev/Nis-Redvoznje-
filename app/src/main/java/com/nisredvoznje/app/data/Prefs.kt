@@ -7,9 +7,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Overall look: Material 3 Expressive (default) or a style like Samsung / Xiaomi / Honor / Motorola / Huawei phones. */
-enum class AppStyle {
-    MATERIAL, ONE_UI, HARMONY, HYPER, MAGIC, MOTO;
+/** Color theme: Material (default or wallpaper colors) or a popular palette. Older saved names fall back to Material. */
+enum class AppStyle(val label: String) {
+    MATERIAL(""),
+    CATPPUCCIN("Catppuccin"),
+    DRACULA("Dracula"),
+    NORD("Nord"),
+    TOKYO_NIGHT("Tokyo Night"),
+    GRUVBOX("Gruvbox"),
+    ROSE_PINE("Rosé Pine"),
+    EVERFOREST("Everforest"),
+    SOLARIZED("Solarized"),
+    ONE_DARK("One Dark"),
+    MONOKAI("Monokai");
 
     companion object {
         const val KEY = "app_style"

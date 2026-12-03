@@ -104,6 +104,7 @@ fun SettingsList(onBack: () -> Unit, onOpen: (String) -> Unit) {
     }
 }
 
+/** [label] 0 = the theme's own name (the same in every language). */
 private class Look(val style: AppStyle, val dynamic: Boolean, val label: Int)
 
 /** Looks side by side; tap one to use it. */
@@ -115,13 +116,7 @@ fun ThemeCards(vm: MainViewModel, settings: AppSettings) {
         listOfNotNull(
             Look(AppStyle.MATERIAL, false, R.string.look_default),
             Look(AppStyle.MATERIAL, true, R.string.look_dynamic).takeIf { Build.VERSION.SDK_INT >= 31 },
-            // ordered by how common the phones are in Serbia (Statcounter 2026)
-            Look(AppStyle.ONE_UI, false, R.string.style_one_ui),
-            Look(AppStyle.HYPER, false, R.string.style_hyper),
-            Look(AppStyle.MAGIC, false, R.string.style_magic),
-            Look(AppStyle.MOTO, false, R.string.style_moto),
-            Look(AppStyle.HARMONY, false, R.string.style_harmony),
-        )
+        ) + AppStyle.entries.filter { it != AppStyle.MATERIAL }.map { Look(it, false, 0) }
     }
     fun chosen(l: Look) = l.style == settings.style &&
         (l.style != AppStyle.MATERIAL || l.dynamic == (settings.dynamicColor && Build.VERSION.SDK_INT >= 31))
@@ -131,7 +126,7 @@ fun ThemeCards(vm: MainViewModel, settings: AppSettings) {
     ) {
         items(looks) { l ->
             val colors = remember(l, dark, settings.amoled) { appColorScheme(context, dark, l.dynamic, settings.amoled, l.style) }
-            ThemeCard(stringResource(l.label), colors, chosen(l)) {
+            ThemeCard(if (l.label != 0) stringResource(l.label) else l.style.label, colors, chosen(l)) {
                 if (l.style == AppStyle.MATERIAL) vm.setDynamicColor(l.dynamic)
                 vm.setStyle(l.style)
             }

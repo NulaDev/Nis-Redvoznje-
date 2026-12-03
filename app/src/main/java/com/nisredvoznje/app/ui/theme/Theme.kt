@@ -85,6 +85,34 @@ private val ExpressiveShapes = Shapes(
     extraLarge = RoundedCornerShape(36.dp),
 )
 
+/** The colors of a look (also for its small preview in Settings). */
+fun appColorScheme(
+    context: android.content.Context,
+    darkTheme: Boolean,
+    dynamicColor: Boolean,
+    amoled: Boolean,
+    style: com.nisredvoznje.app.data.AppStyle,
+): ColorScheme {
+    val styled = styleScheme(style, darkTheme)
+    val colors = when {
+        styled != null -> styled
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        darkTheme -> DarkColors
+        else -> LightColors
+    }
+    // Pure black backgrounds in dark mode (OLED screens save battery).
+    return if (darkTheme && amoled) colors.copy(
+        background = Color.Black,
+        surface = Color.Black,
+        surfaceContainerLowest = Color.Black,
+        surfaceContainerLow = Color(0xFF0B0B0D),
+        surfaceContainer = Color(0xFF121215),
+        surfaceContainerHigh = Color(0xFF1A1A1E),
+        surfaceContainerHighest = Color(0xFF232328),
+    ) else colors
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NisRedvoznjeTheme(
@@ -96,23 +124,7 @@ fun NisRedvoznjeTheme(
 ) {
     val context = LocalContext.current
     val styled = styleScheme(style, darkTheme)
-    val colors = when {
-        styled != null -> styled
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        darkTheme -> DarkColors
-        else -> LightColors
-    }
-    // Pure black backgrounds in dark mode (OLED screens save battery).
-    val finalColors = if (darkTheme && amoled) colors.copy(
-        background = Color.Black,
-        surface = Color.Black,
-        surfaceContainerLowest = Color.Black,
-        surfaceContainerLow = Color(0xFF0B0B0D),
-        surfaceContainer = Color(0xFF121215),
-        surfaceContainerHigh = Color(0xFF1A1A1E),
-        surfaceContainerHighest = Color(0xFF232328),
-    ) else colors
+    val finalColors = appColorScheme(context, darkTheme, dynamicColor, amoled, style)
     MaterialExpressiveTheme(
         colorScheme = finalColors.animated(),
         // Phone-maker styles move calmer (standard motion) than Material Expressive

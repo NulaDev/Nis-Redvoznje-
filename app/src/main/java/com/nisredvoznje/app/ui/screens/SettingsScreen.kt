@@ -69,24 +69,19 @@ import com.nisredvoznje.app.ui.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}, onOpenGuide: () -> Unit = {}) {
-    val settings by vm.settings.collectAsStateWithLifecycle()
-    // A look being tried out in the preview window, applied only when confirmed
-    var pending by remember { mutableStateOf<com.nisredvoznje.app.data.AppSettings?>(null) }
-    pending?.let { p ->
-        ThemePreviewDialog(
-            look = p,
-            amoledChanged = p.amoled != settings.amoled,
-            onApply = {
-                if (p.style != settings.style) vm.setStyle(p.style)
-                if (p.themeMode != settings.themeMode) vm.setThemeMode(p.themeMode)
-                if (p.dynamicColor != settings.dynamicColor) vm.setDynamicColor(p.dynamicColor)
-                if (p.amoled != settings.amoled) vm.setAmoled(p.amoled)
-                pending = null
-            },
-            onDismiss = { pending = null },
-        )
+fun SettingsScreen(
+    vm: MainViewModel,
+    /** "" = the list of categories, otherwise one of [settingsPages]. */
+    page: String = "",
+    onBack: () -> Unit = {},
+    onOpenPage: (String) -> Unit = {},
+    onOpenGuide: () -> Unit = {},
+) {
+    if (page.isEmpty()) {
+        SettingsList(onBack, onOpenPage)
+        return
     }
+    val settings by vm.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     var url by rememberSaveable(settings.customDataUrl) { mutableStateOf(settings.customDataUrl) }
@@ -97,7 +92,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}, onOpenGuide: () -
 
     Scaffold(
         topBar = {
-            AppTopBar(title = stringResource(R.string.settings_title), onBack = onBack)
+            AppTopBar(title = stringResource(settingsPages.firstOrNull { it.id == page }?.title ?: R.string.settings_title), onBack = onBack)
         },
     ) { inner ->
         Column(
@@ -108,6 +103,29 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}, onOpenGuide: () -
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (page == "appearance") {
+            // Light / dark, then one card per look (a small picture of the app in its colors), applied at once
+            SettingsCard(stringResource(R.string.theme)) {
+                val modes = ThemeMode.entries
+                val labels = listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    modes.forEachIndexed { i, mode ->
+                        SegmentedButton(
+                            selected = settings.themeMode == mode,
+                            onClick = { vm.setThemeMode(mode) },
+                            shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                        ) { Text(stringResource(labels[i])) }
+                    }
+                }
+                ThemeCards(vm, settings)
+                SwitchRow(
+                    title = stringResource(R.string.amoled),
+                    subtitle = stringResource(R.string.amoled_desc),
+                    checked = settings.amoled,
+                    onChange = vm::setAmoled,
+                )
+            }
+
             // Language
             SettingsCard(stringResource(R.string.language)) {
                 val tags = listOf("", "en", "sr")
@@ -136,6 +154,8 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}, onOpenGuide: () -
                 }
             }
 
+            }
+            if (page == "timetable") {
             // Weekday timetable: school days (full) or school break (reduced); automatic by the school calendar
             SettingsCard(stringResource(R.string.weekday_timetable)) {
                 val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -194,78 +214,79 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}, onOpenGuide: () -
                 )
             }
 
-            // Theme
-            // App style: Material (default) or looks like Samsung / Huawei / Xiaomi phones
-            SettingsCard(stringResource(R.string.app_style)) {
-                val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-                listOf(
-                    // ordered by how common the phones are in Serbia (Statcounter 2026)
-                    AppStyle.MATERIAL to R.string.style_material,
-                    AppStyle.ONE_UI to R.string.style_one_ui,
-                    AppStyle.HYPER to R.string.style_hyper,
-                    AppStyle.MAGIC to R.string.style_magic,
-                    AppStyle.MOTO to R.string.style_moto,
-                    AppStyle.HARMONY to R.string.style_harmony,
-                ).chunked(2).forEach { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        pair.forEach { (style, label) ->
-                            StyleOption(
-                                label = stringResource(label),
-                                preview = styleScheme(style, dark) ?: MaterialTheme.colorScheme.takeIf { settings.style == AppStyle.MATERIAL }
-                                    ?: if (dark) DarkColors else LightColors,
-                                selected = settings.style == style,
-                                onClick = { if (style != settings.style) pending = settings.copy(style = style) },
-                                modifier = Modifier.weight(1f),
-                            )
+            }
+            if (page == "updates") {
+            SettingsCard(stringResource(R.string.update_settings)) {
+                com.nisredvoznje.app.ui.UpdateSettings()
+                if (com.nisredvoznje.app.ui.HAS_CHANNEL_PANEL) com.nisredvoznje.app.ui.ChannelPanel()
+            }
+
+            }
+            if (page == "news") {
+            // What's new: the newest version, the rest behind a button
+            SettingsCard(stringResource(R.string.changelog_title)) {
+                Button(onClick = onOpenGuide, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.guide_open)) }
+                var all by rememberSaveable { mutableStateOf(false) }
+                val shown = if (all) com.nisredvoznje.app.ui.changelog else com.nisredvoznje.app.ui.changelog.take(1)
+                shown.forEach { (name, items) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        androidx.compose.ui.res.stringArrayResource(items).forEach {
+                            Text("• $it", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
+                TextButton(onClick = { all = !all }) {
+                    Icon(if (all) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(if (all) R.string.show_less else R.string.changelog_all))
+                }
             }
 
-            SettingsCard(stringResource(R.string.theme)) {
-                val modes = ThemeMode.entries
-                val labels = listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    modes.forEachIndexed { i, mode ->
-                        SegmentedButton(
-                            selected = settings.themeMode == mode,
-                            onClick = { if (mode != settings.themeMode) pending = settings.copy(themeMode = mode) },
-                            shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                        ) { Text(stringResource(labels[i])) }
-                    }
-                }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && settings.style == AppStyle.MATERIAL) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+            }
+            if (page == "sources") {
+            // Where every piece of data comes from (tap to open)
+            SettingsCard(stringResource(R.string.sources_title)) {
+                listOf(
+                    Triple(R.string.src_timetable, R.string.src_timetable_desc, "https://jgpnis.rs/red-voznje/"),
+                    Triple(R.string.src_gtfs, R.string.src_gtfs_desc, "https://data.gov.rs/sr/datasets/gtfs-nish/"),
+                    Triple(R.string.src_school, R.string.src_school_desc, "https://prosveta.gov.rs"),
+                    Triple(R.string.src_holidays, R.string.src_holidays_desc, "https://www.paragraf.rs/propisi/zakon_o_drzavnim_i_drugim_praznicima_u_republici_srbiji.html"),
+                    Triple(R.string.src_map, R.string.src_map_desc, "https://www.openstreetmap.org/copyright"),
+                    Triple(R.string.src_tiles, R.string.src_tiles_desc, "https://openfreemap.org"),
+                    Triple(R.string.src_walk, R.string.src_walk_desc, "https://routing.openstreetmap.de"),
+                    Triple(R.string.src_suburban, R.string.src_suburban_desc, "https://overpass-api.de"),
+                ).forEach { (title, desc, link) ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { uriHandler.openUri(link) }
+                            .padding(vertical = 6.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.dynamic_color), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text(
-                                stringResource(R.string.dynamic_color_desc),
+                                stringResource(desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Switch(checked = settings.dynamicColor, onCheckedChange = { pending = settings.copy(dynamicColor = it) })
+                        Icon(
+                            Icons.AutoMirrored.Rounded.OpenInNew,
+                            null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
                     }
                 }
-                SwitchRow(
-                    title = stringResource(R.string.amoled),
-                    subtitle = stringResource(R.string.amoled_desc),
-                    checked = settings.amoled,
-                    onChange = { pending = settings.copy(amoled = it) },
-                )
             }
 
-            // Advanced: live data key + custom data source (most people never need these)
-            var showAdvanced by rememberSaveable { mutableStateOf(false) }
-            OutlinedButton(onClick = { showAdvanced = !showAdvanced }, modifier = Modifier.fillMaxWidth()) {
-                Icon(
-                    if (showAdvanced) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                    contentDescription = null,
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.advanced))
             }
-            if (showAdvanced) {
+            if (page == "advanced") {
+            // Advanced: live data key + custom data source (most people never need these)
+            run {
                 // Live bus data (space for a future API key)
                 SettingsCard(stringResource(R.string.live_data)) {
                     var liveKey by rememberSaveable { mutableStateOf(vm.liveApiKey()) }
@@ -314,69 +335,8 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}, onOpenGuide: () -
                 }
             }
 
-            // Where every piece of data comes from (tap to open)
-            SettingsCard(stringResource(R.string.sources_title)) {
-                listOf(
-                    Triple(R.string.src_timetable, R.string.src_timetable_desc, "https://jgpnis.rs/red-voznje/"),
-                    Triple(R.string.src_gtfs, R.string.src_gtfs_desc, "https://data.gov.rs/sr/datasets/gtfs-nish/"),
-                    Triple(R.string.src_school, R.string.src_school_desc, "https://prosveta.gov.rs"),
-                    Triple(R.string.src_holidays, R.string.src_holidays_desc, "https://www.paragraf.rs/propisi/zakon_o_drzavnim_i_drugim_praznicima_u_republici_srbiji.html"),
-                    Triple(R.string.src_map, R.string.src_map_desc, "https://www.openstreetmap.org/copyright"),
-                    Triple(R.string.src_tiles, R.string.src_tiles_desc, "https://openfreemap.org"),
-                    Triple(R.string.src_walk, R.string.src_walk_desc, "https://routing.openstreetmap.de"),
-                    Triple(R.string.src_suburban, R.string.src_suburban_desc, "https://overpass-api.de"),
-                ).forEach { (title, desc, link) ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { uriHandler.openUri(link) }
-                            .padding(vertical = 6.dp, horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            Text(
-                                stringResource(desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Icon(
-                            Icons.AutoMirrored.Rounded.OpenInNew,
-                            null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
-                    }
-                }
             }
-
-            SettingsCard(stringResource(R.string.update_settings)) {
-                com.nisredvoznje.app.ui.UpdateSettings()
-                if (com.nisredvoznje.app.ui.HAS_CHANNEL_PANEL) com.nisredvoznje.app.ui.ChannelPanel()
-            }
-
-            // What's new: the newest version, the rest behind a button
-            SettingsCard(stringResource(R.string.changelog_title)) {
-                Button(onClick = onOpenGuide, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.guide_open)) }
-                var all by rememberSaveable { mutableStateOf(false) }
-                val shown = if (all) com.nisredvoznje.app.ui.changelog else com.nisredvoznje.app.ui.changelog.take(1)
-                shown.forEach { (name, items) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        androidx.compose.ui.res.stringArrayResource(items).forEach {
-                            Text("• $it", style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-                TextButton(onClick = { all = !all }) {
-                    Icon(if (all) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(if (all) R.string.show_less else R.string.changelog_all))
-                }
-            }
-
+            if (page == "about") {
             // About
             SettingsCard(stringResource(R.string.about)) {
                 Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
@@ -391,23 +351,25 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}, onOpenGuide: () -
                     Text("jgpnis.rs")
                 }
             }
+            }
         }
     }
 }
 
+/** A section: small colored title, then its settings (no box around it). */
 @Composable
 private fun SettingsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    Column(
+        Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(
-            Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            content()
-        }
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+        content()
     }
 }
 
@@ -423,43 +385,5 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
             )
         }
         Switch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
-/** One selectable style tile: three color dots in that style's colors + its name. */
-@Composable
-private fun StyleOption(
-    label: String,
-    preview: androidx.compose.material3.ColorScheme,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Card(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = preview.surfaceContainerHigh),
-        border = androidx.compose.foundation.BorderStroke(
-            if (selected) 3.dp else 1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(preview.primary, preview.tertiary, preview.primaryContainer).forEach { c ->
-                    androidx.compose.foundation.layout.Box(
-                        Modifier.size(20.dp).background(c, androidx.compose.foundation.shape.CircleShape),
-                    )
-                }
-            }
-            Text(
-                label,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = preview.onSurface,
-                maxLines = 1,
-            )
-        }
     }
 }

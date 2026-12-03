@@ -20,14 +20,16 @@ object WeekdayModes {
             publishedIsBreak(lines, gtfs).also { if (lines.size >= 10) lastPublishedIsBreak = it }
         } else lastPublishedIsBreak!!
         return lines.map { line ->
-            val routes = gtfs[line.number]
-            if (line.group == LineGroup.SUBURBAN || routes.isNullOrEmpty() || line.directions.isEmpty()) return@map line
+            val routes = cityRoutes(gtfs, line)
+            if (line.group == LineGroup.SUBURBAN || routes.isEmpty() || line.directions.isEmpty()) return@map line
             line.copy(directions = line.directions.mapIndexed { i, dir ->
                 val r = pickRoute(routes, dir, i) ?: return@mapIndexed dir
                 val school = r.school
                 val holiday = r.holiday
                 // No holiday trips in the city data for this direction, or both the same: one timetable
                 if (dir.weekday.isEmpty() || school.isEmpty() || holiday.isEmpty() || school == holiday) return@mapIndexed dir
+                // The city's data has far fewer trips than the timetable (line 11): not the same service
+                if (minOf(school.size, holiday.size) * 2 < dir.weekday.size) return@mapIndexed dir
                 if (publishedIsBreak) {
                     dir.copy(breakWeekday = dir.weekday, schoolWeekday = school, altFromCity = true)
                 } else {
@@ -43,7 +45,8 @@ object WeekdayModes {
         var holiday = 0.0
         for (line in lines) {
             if (line.group == LineGroup.SUBURBAN) continue
-            val routes = gtfs[line.number] ?: continue
+            val routes = cityRoutes(gtfs, line)
+            if (routes.isEmpty()) continue
             line.directions.forEachIndexed { i, dir ->
                 val r = pickRoute(routes, dir, i) ?: return@forEachIndexed
                 if (dir.weekday.isEmpty() || r.school.isEmpty() || r.holiday.isEmpty() || r.school == r.holiday) return@forEachIndexed

@@ -84,10 +84,7 @@ object JgpNisPageParser {
             titles.zip(contents).forEach { (title, content) ->
                 val day = TimetableParser.dayFrom(title) ?: return@forEach
                 days[day] = format(sequence(cityTimes(content)))
-                content.select("p").forEach { p ->
-                    val t = p.text().trim()
-                    if (t.startsWith("*")) latin(t).let { if (it !in notes) notes += it }
-                }
+                footnotes(content).forEach { if (it !in notes) notes += it }
             }
             if (days.values.all { it.isEmpty() }) continue
 
@@ -95,6 +92,19 @@ object JgpNisPageParser {
             b.dirs += DirData(dirName, days, notes)
         }
     }
+
+    /** "*saobraća do A pojasci označeni ** saobraćaju od B" → one note per marker, "* saobraća do A", "** saobraćaju od B". */
+    internal fun footnotes(content: Element): List<String> {
+        val text = content.clone()
+        text.select("table").remove()
+        return NOTE.findAll(latin(text.text())).mapNotNull { m ->
+            val words = m.groupValues[2].replace('\u00a0', ' ').replace(LEAD, "").trim().trim('-', '–', ' ')
+            if (words.count { it.isLetter() } < 6) null else m.groupValues[1] + " " + words
+        }.toList()
+    }
+
+    private val NOTE = Regex("""(\*+)([^*]+)""")
+    private val LEAD = Regex("""\s*(?:polasci\s+)?(?:označeni\s*)?$|\s*polasci\s*$""", RegexOption.IGNORE_CASE)
 
     private fun cityTimes(content: Element): List<Triple<Int, Int, String>> {
         val times = mutableListOf<Triple<Int, Int, String>>()

@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_9_2">
+        <item>Lines 8 and 11 use the right route and direction</item>
+        <item>Buses marked * are shown only at stops they really serve</item>
+    </string-array>
     <string-array name="changelog_3_9_1">
         <item>Bigger + button for walk alerts</item>
     </string-array>

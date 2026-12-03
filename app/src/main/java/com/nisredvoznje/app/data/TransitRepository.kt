@@ -60,7 +60,9 @@ class TransitRepository(
 
     private suspend fun loadLinesRaw(force: Boolean): LoadResult<List<BusLine>> = withContext(Dispatchers.IO) {
         val cached = runCatching { json.decodeFromString(linesSerializer, linesFile.readText()) }.getOrNull()
-        if (!force && cached != null && linesFile.isFresh(LINES_MAX_AGE)) {
+        // Saved by an older version: footnotes are incomplete, so download again once
+        val notesRead = File(context.filesDir, "footnotes_v2")
+        if (!force && cached != null && notesRead.exists() && linesFile.isFresh(LINES_MAX_AGE)) {
             return@withContext LoadResult(cached, DataOrigin.CACHE)
         }
         val customUrl = prefs.settings.value.customDataUrl
@@ -72,6 +74,7 @@ class TransitRepository(
             }
             require(fresh.isNotEmpty()) { "No lines found on the page" }
             linesFile.writeSafely(json.encodeToString(linesSerializer, fresh))
+            notesRead.writeText("1")
             LoadResult(fresh, origin)
         } catch (e: Exception) {
             if (cached != null) LoadResult(cached, DataOrigin.CACHE, errorText(e))
@@ -128,7 +131,7 @@ class TransitRepository(
     suspend fun loadRoute(line: BusLine, dirIndex: Int): LoadResult<OsmRoute?> = withContext(Dispatchers.IO) {
         val dir = line.directions.getOrNull(dirIndex)
         if (line.group != LineGroup.SUBURBAN) {
-            gtfsRoutes[line.number]?.takeIf { it.isNotEmpty() }?.let { routes ->
+            cityRoutes(gtfsRoutes, line).takeIf { it.isNotEmpty() }?.let { routes ->
                 return@withContext LoadResult(overpass.pick(routes, dir, dirIndex), DataOrigin.BUNDLED)
             }
         }

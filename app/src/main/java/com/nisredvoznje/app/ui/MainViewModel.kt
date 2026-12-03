@@ -226,6 +226,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .firstOrNull { alert.lines.isEmpty() || "${it.lineId}|${it.dirIndex}" in alert.lines }
     }
 
+    fun depsAtStop(line: BusLine, dir: Int, stop: String, offset: Int, deps: List<String>): List<String> =
+        stopArrivals.depsAtStop(line, dir, stop, offset, deps)
+
     // ---------- Trip planner (kept here so opening a line and coming back doesn't lose it) ----------
     val tripFrom = MutableStateFlow<com.nisredvoznje.app.data.TripPlace?>(null)
     val tripTo = MutableStateFlow<com.nisredvoznje.app.data.TripPlace?>(null)

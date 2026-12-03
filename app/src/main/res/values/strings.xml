@@ -259,7 +259,7 @@
     <string name="trip_direct">Direct</string>
     <string name="trip_changes">Changes: %1$d</string>
     <string name="trip_tomorrow">Tomorrow</string>
-    <string name="trip_note">City lines only. Times are estimates. Departures marked * that may not run the whole route are left out.</string>
+    <string name="trip_note">City lines only. Times are estimates. Departures marked * are left out when it isn\'t clear which part they run.</string>
     <string name="trip_ok">OK</string>
     <string name="trip_cancel">Cancel</string>
     <string name="riding">Riding</string>

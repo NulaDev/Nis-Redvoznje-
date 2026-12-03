@@ -1,0 +1,79 @@
+package com.nisredvoznje.app.data
+
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Directions as named on jgpnis.rs (December 2026) against the bundled routes. */
+class RoutesTest {
+    private val gtfs = Json { ignoreUnknownKeys = true }
+        .decodeFromString(GtfsRouteBundle.serializer(), File("src/main/assets/gtfs_routes.json").readText()).lines
+
+    private fun line(n: String, vararg dirs: String, notes: List<String> = emptyList()) =
+        BusLine("c-$n", n, dirs[0], group = LineGroup.CITY, directions = dirs.mapIndexed { i, d -> Direction("AB"[i].toString(), d, notes = notes) })
+
+    private fun route(l: BusLine, i: Int) = pickRoute(cityRoutes(gtfs, l), l.directions[i], i)!!
+
+    private val expected = listOf(
+        Triple(line("1", "NIŠKA BANJA - MINOVO NASELJE", "MINOVO NASELJE - NIŠKA BANJA"), "NIŠKA BANJA", "MINOVO NASELJE I"),
+        Triple(line("2", "BUBANJ - DONJA VREŽINA", "DONJA VREŽINA - BUBANJ"), "Bubanj", "DONJA VREŽINA"),
+        Triple(line("3", "BRZI BROD - NAS. R. JOVIĆ", "NAS. R. JOVIĆ - BRZI BROD"), "BRZI BROD", "NASELJE Ratko Jović - ka centru"),
+        Triple(line("4", "ČALIJE - BUBANJ", "BUBANJ - ČALIJE"), "ČALIJE", "Bubanj"),
+        Triple(line("5", "ŽEL. STANICA - BULEVAR SV. PANTELEJMONA", "BULEVAR SV. PANTELEJMONA - ŽEL. STANICA"), "Železnička stanica", "SOMBORSKA - Despota Đurđa"),
+        Triple(line("6", "ŽEL. STANICA - DUVANIŠTE - SKOPSKA", "DUVANIŠTE - SKOPSKA - ŽEL. STANICA"), "Železnička stanica", "DUVANIŠTE"),
+        Triple(line("7", "63. Padobranske brigade - KALAČ B.", "KALAČ B. - 63. Padobranske brigade"), "Sarajevska - ložionica", "Kalač brdo"),
+        Triple(line("8", "GAB. REKA (PASI POLJANA) - N.GROBLJE", "N.GROBLJE - GAB. REKA (PASI POLJANA)"), "Gabrovačka reka", "NOVO GROBLJE"),
+        Triple(line("9", "MOKRANJČEVA - B. BJEGOVIĆ", "B. BJEGOVIĆ - MOKRANJČEVA"), "Mokranjčeva", "PODVINIK II"),
+        Triple(line("10", "NASELJE „9. maj“ - EKONOMSKA ŠKOLA", "EKONOMSKA ŠKOLA - NASELJE „9. maj“"), "Naselje \"9. maj\" MK", "Ekonomska škola"),
+        Triple(line("11", "MEDOŠEVAC - TRG PAVLA STOJKOVIĆA", "TRG PAVLA STOJKOVIĆA - MEDOŠEVAC"), "Medoševac okretnica", "Trg Pavla Stojkovića"),
+        Triple(line("12", "DONJI KOMREN - NJEGOŠEVA", "NJEGOŠEVA - DONJI KOMREN"), "DONJI KOMREN", "Njegoševa"),
+        Triple(line("13", "TRG K. ALEKSANDRA - BUL. NEMANJIĆA - DELIJSKI VIS", "DELIJSKI VIS - BUL. NEMANJIĆA - TRG K. ALEKSANDRA"), "Trg kralja Aleksandra", "Ćele Kula 1"),
+        Triple(line("36", "TRG K. ALEKSANDRA - MRAMOR", "MRAMOR - TRG K. ALEKSANDRA"), "Trg kralja Aleksandra", "MRAMOR"),
+    )
+
+    @Test fun everyDirectionHasItsRoute() = expected.forEach { (l, a, b) ->
+        assertEquals(l.number, a, route(l, 0).from)
+        assertEquals(l.number, b, route(l, 1).from)
+    }
+
+    @Test fun bothLoopsOf34() {
+        val l = line("34", "AERODROM - A. STANICA – Ž.STANICA - AERODROM", "AERODROM - Ž. STANICA – A.STANICA - AERODROM")
+        assertTrue(route(l, 0) !== route(l, 1))
+    }
+
+    @Test fun partOfRouteAndItsTime() {
+        val l = line("1", "NIŠKA BANJA - MINOVO NASELJE", "MINOVO NASELJE - NIŠKA BANJA", notes = listOf("** saobraćaju od Šivare do MIN-ovog naselja"))
+        val r = route(l, 0)
+        val d = l.directions[0]
+        val start = r.stops.indexOfFirst { it.name == "Šivara" }
+        assertEquals(330, TripSpans.at(r, d, "05:30**", start)) // the time is the one at Šivara
+        assertNull(TripSpans.at(r, d, "05:30**", start - 1))
+        assertEquals(330, TripSpans.at(r, d, "05:30", 0))
+        assertNull("unknown footnote", TripSpans.at(r, d, "05:30***", start))
+    }
+
+    @Test fun splitEnds() {
+        val two = line("2", "BUBANJ - DONJA VREŽINA", "DONJA VREŽINA - BUBANJ", notes = listOf("** saobraćaju do Skopske"))
+        val r = route(two, 0)
+        assertEquals("Durlan", r.stops[TripSpans.of(r, two.directions[0], "")!!.last].name)
+        assertEquals("SKOPSKA", r.stops[TripSpans.of(r, two.directions[0], "**")!!.last].name)
+        val six = line("6", "ŽEL. STANICA - DUVANIŠTE - SKOPSKA", "DUVANIŠTE - SKOPSKA - ŽEL. STANICA", notes = listOf("* saobraćaju do SKOPSKE"))
+        val s = route(six, 0)
+        assertEquals("DUVANIŠTE", s.stops[TripSpans.of(s, six.directions[0], "")!!.last].name)
+        assertEquals("Krive livade", s.stops[TripSpans.of(s, six.directions[0], "*")!!.last].name)
+    }
+
+    @Test fun onlySomeDaysIsUnknown() {
+        val l = line("4", "ČALIJE - BUBANJ", "BUBANJ - ČALIJE", notes = listOf("* noćni polazak – saobraća samo petkom"))
+        assertNull(TripSpans.of(route(l, 0), l.directions[0], "*"))
+    }
+
+    @Test fun severalFootnotesInOneParagraph() {
+        val html = "<div><p>*поласци означени звездицом саобраћају ДО ЛЕДЕНЕ СТЕНЕ<br>поласци означени ** саобраћају од Шиваре до МИН-овог насеља</p></div>"
+        val notes = JgpNisPageParser.footnotes(org.jsoup.Jsoup.parse(html).selectFirst("div")!!)
+        assertEquals(listOf("*", "**"), notes.map { it.takeWhile { c -> c == '*' } })
+    }
+}

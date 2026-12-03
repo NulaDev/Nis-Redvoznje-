@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_7_4">
+        <item>Smaller and faster app</item>
+        <item>Timetable change notices work again</item>
+    </string-array>
     <string-array name="changelog_3_7_3">
         <item>Walk alerts are not lost when they are late or the phone restarts</item>
         <item>Walk alerts refresh the timetable every day</item>

@@ -52,9 +52,17 @@ object WalkAlerts {
     /** Changes when the list changes (the screen reads it again). */
     val version = MutableStateFlow(0)
 
-    fun all(context: Context): List<WalkAlert> = runCatching {
-        json.decodeFromString(serializer, PinStore.prefs(context).getString(KEY, null) ?: return emptyList())
-    }.getOrDefault(emptyList())
+    fun all(context: Context): List<WalkAlert> {
+        val raw = PinStore.prefs(context).getString(KEY, null) ?: return emptyList()
+        // Every bell on the screen asks: read the text only when it changed
+        last?.let { (text, list) -> if (text == raw) return list }
+        val list = runCatching { json.decodeFromString(serializer, raw) }.getOrDefault(emptyList())
+        last = raw to list
+        return list
+    }
+
+    @Volatile
+    private var last: Pair<String, List<WalkAlert>>? = null
 
     @Synchronized
     private fun store(context: Context, list: List<WalkAlert>) {

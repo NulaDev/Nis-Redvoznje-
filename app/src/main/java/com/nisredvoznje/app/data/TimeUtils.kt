@@ -68,7 +68,14 @@ object TimeUtils {
 }
 
 /** Lowercase, accent-free key so "niska" matches "NIŠKA". */
-fun String.searchKey(): String =
-    Normalizer.normalize(lowercase(), Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "")
-        .replace('đ', 'd')
+fun String.searchKey(): String {
+    searchKeys[this]?.let { return it }
+    val key = Normalizer.normalize(lowercase(), Normalizer.Form.NFD).replace(MARKS, "").replace('đ', 'd')
+    if (searchKeys.size > 4000) searchKeys.clear()
+    searchKeys[this] = key
+    return key
+}
+
+private val MARKS = Regex("\\p{M}+")
+/** The same names are compared again with every letter typed. */
+private val searchKeys = java.util.concurrent.ConcurrentHashMap<String, String>()

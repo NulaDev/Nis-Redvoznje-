@@ -36,3 +36,8 @@ local.properties
 *.apk
 *.aab
 .idea/
+
+# Signing key and passwords: never commit these
+*.keystore
+*.jks
+keystore.properties

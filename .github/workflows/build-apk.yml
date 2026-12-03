@@ -50,6 +50,19 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "Building version $name"
 
+      # Signing key comes from repository secrets; without it the build stops here
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PROPERTIES" ]; then
+            echo "::error::Add the KEYSTORE_BASE64 and KEYSTORE_PROPERTIES repository secrets first"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
+          printf '%s\n' "$KEYSTORE_PROPERTIES" > app/keystore.properties
+
       - name: Build release APK
         run: |
           chmod +x gradlew

@@ -22,20 +22,23 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 93
-        versionName = "3.0.0"
+        versionCode = 94
+        versionName = "3.0.1"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
     // so new versions always install as updates and pinned lines / settings are kept.
-    // Keep app/release.keystore + app/keystore.properties safe: losing them means
-    // the next version can't update the installed app.
+    // The key is NOT in the repository. Locally: app/release.keystore + app/keystore.properties
+    // (git-ignored). On GitHub: restored from repository secrets.
+    // Keep a backup: losing the key means the next version can't update the installed app.
+    // Without the key, release builds are unsigned and debug builds use the normal debug key.
     val keystoreProps = Properties().apply {
         val f = file("keystore.properties")
         if (f.exists()) f.inputStream().use { load(it) }
     }
+    val hasKey = !keystoreProps.isEmpty
     signingConfigs {
-        create("release") {
+        if (hasKey) create("release") {
             storeFile = file(keystoreProps.getProperty("storeFile", "release.keystore"))
             storePassword = keystoreProps.getProperty("storePassword")
             keyAlias = keystoreProps.getProperty("keyAlias")
@@ -46,10 +49,10 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            if (hasKey) signingConfig = signingConfigs.getByName("release")
         }
         debug {
-            signingConfig = signingConfigs.getByName("release")
+            if (hasKey) signingConfig = signingConfigs.getByName("release")
         }
     }
 

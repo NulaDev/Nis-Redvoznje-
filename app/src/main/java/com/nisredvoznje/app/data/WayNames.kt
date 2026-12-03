@@ -39,7 +39,11 @@ object WayNames {
     fun used(d: Direction, main: OsmRoute): List<OsmRoute> {
         val markers = (d.weekday + d.saturday + d.sunday + d.schoolWeekday + d.breakWeekday).map { TimeUtils.marker(it) }.distinct()
         val ways = markers.sortedBy { it.length }.mapNotNull { TripSpans.of(main, d, it)?.route }
-        return ways.ifEmpty { listOf(main) }.sortedBy { if (it === main) 0 else 1 }.distinctBy { it.from to it.to }
+        // The usual one first, then by how many buses run that way
+        val count = java.util.IdentityHashMap<OsmRoute, Int>()
+        (d.weekday + d.saturday + d.sunday).groupBy { TimeUtils.marker(it) }
+            .forEach { (m, t) -> TripSpans.of(main, d, m)?.route?.let { count[it] = (count[it] ?: 0) + t.size } }
+        return ways.ifEmpty { listOf(main) }.sortedWith(compareBy({ if (it === main) 0 else 1 }, { -(count[it] ?: 0) })).distinctBy { it.from to it.to }
     }
 
     fun choices(line: BusLine, routeOf: (Int) -> OsmRoute?): List<WayChoice> {

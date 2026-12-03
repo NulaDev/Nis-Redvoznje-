@@ -307,4 +307,6 @@
     <string name="alert_no_bus">No bus found in the timetable in the 3 hours after that.</string>
     <string name="alert_need_notifications">Allow notifications for this app in the phone\'s settings, or alerts won\'t show.</string>
     <string name="alert_allow_exact">Allow exact alarms, so alerts aren\'t late</string>
+    <string name="wheel_hours">Hours</string>
+    <string name="wheel_minutes">Minutes</string>
 </resources>

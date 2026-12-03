@@ -268,6 +268,39 @@ private fun AlertEditor(
                 },
             ) { Text(stringResource(if (measuring) R.string.trip_locating else R.string.alert_measure)) }
 
+            // Adapts to where you are: needs location "all the time", asked step by step
+            var allowed by remember { mutableStateOf(WalkAlerts.mayLocate(ctx)) }
+            androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                allowed = WalkAlerts.mayLocate(ctx)
+                onPauseOrDispose { }
+            }
+            val askAlways = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = WalkAlerts.mayLocate(ctx) }
+            fun always() {
+                if (Build.VERSION.SDK_INT >= 29 && !WalkAlerts.mayLocate(ctx)) askAlways.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                else allowed = WalkAlerts.mayLocate(ctx)
+            }
+            val askFirst = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+                if (r.values.any { it }) always()
+            }
+            fun allow() {
+                val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) always() else askFirst.launch(p)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.alert_adapt), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(R.string.alert_adapt_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = a.adaptive, onCheckedChange = { a = a.copy(adaptive = it) })
+            }
+            if (a.adaptive && !allowed) OutlinedButton(onClick = ::allow, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.alert_adapt_allow))
+            }
+
             if (lines.isNotEmpty()) {
                 Text(stringResource(R.string.alert_lines), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -81,4 +81,20 @@
         <item>Tap a category.</item>
         <item>Or tap the search icon and type what you need.</item>
     </string-array>
+    <string name="guide_places_title">Home, Work and School</string>
+    <string name="guide_places_what">Plan a regular trip with one tap.</string>
+    <string-array name="guide_places_steps">
+        <item>Open Plan a trip.</item>
+        <item>Tap Home, Work or School and choose a station or your location.</item>
+        <item>Tap it again to plan the trip from where you are.</item>
+        <item>Press and hold it to change or remove it.</item>
+    </string-array>
+    <string name="guide_adapt_title">Walk alerts that adapt</string>
+    <string name="guide_adapt_what">The alert moves when you are closer to the stop or farther away.</string>
+    <string-array name="guide_adapt_steps">
+        <item>Open a walk alert.</item>
+        <item>Turn on Adapt to where I am.</item>
+        <item>Tap Allow location all the time and choose it in the phone settings.</item>
+        <item>Tap Save.</item>
+    </string-array>
 </resources>

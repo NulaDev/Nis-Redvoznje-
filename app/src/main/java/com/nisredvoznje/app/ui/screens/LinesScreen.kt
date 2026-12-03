@@ -318,6 +318,19 @@ fun LinesScreen(
                         // First thing on My stops
                         if (favoritesOnly && !editMode && key.isBlank()) {
                             item(key = "walk-alerts") { com.nisredvoznje.app.ui.AlertsCard(onOpenAlerts) }
+                            // Saved places: one tap to plan the trip from here
+                            item(key = "saved-places") {
+                                val openTrip = com.nisredvoznje.app.ui.LocalOpenPlanner.current
+                                com.nisredvoznje.app.ui.SavedPlacesRow(
+                                    onGo = { p ->
+                                        vm.tripTo.value = com.nisredvoznje.app.data.TripPlace(p.name, p.lat, p.lon)
+                                        vm.tripFromHere.value = true
+                                        openTrip?.invoke()
+                                    },
+                                    onSet = { openTrip?.invoke() },
+                                    onlySaved = true,
+                                )
+                            }
                         }
                         if (favoritesOnly && (favoriteStops.isNotEmpty() || editMode)) {
                             item(key = "fav-stops-header") {

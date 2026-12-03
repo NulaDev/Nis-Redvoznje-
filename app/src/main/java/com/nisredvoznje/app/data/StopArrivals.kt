@@ -73,6 +73,11 @@ class StopArrivals(private val context: Context) {
     /** Lines saved by the app (for widgets), with both weekday timetables (school days / breaks). */
     fun savedLines(): List<BusLine> = runCatching {
         json.decodeFromString(ListSerializer(BusLine.serializer()), File(context.filesDir, LINES_CACHE_FILE).readText())
+    }.recoverCatching {
+        // Nothing downloaded yet: the timetable built into the app
+        context.assets.open("fallback_timetable.json").bufferedReader().use { r ->
+            json.decodeFromString(TimetableBundle.serializer(), r.readText()).lines
+        }
     }.getOrDefault(emptyList()).let { WeekdayModes.apply(it, gtfs) }
 
     init {

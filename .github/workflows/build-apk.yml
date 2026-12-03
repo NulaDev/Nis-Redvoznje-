@@ -20,7 +20,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses Git's SHA-256 format, which actions/checkout can't fetch yet:
+      # clone the branch with plain git instead.
+      - name: Get the code
+        run: |
+          git clone --depth 1 --branch "${{ github.head_ref || github.ref_name }}" \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git log -1 --oneline
 
       - uses: actions/setup-java@v4
         with:

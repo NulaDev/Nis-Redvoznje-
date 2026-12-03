@@ -226,6 +226,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .firstOrNull { alert.lines.isEmpty() || "${it.lineId}|${it.dirIndex}" in alert.lines }
     }
 
+    fun wayChoices(line: BusLine) = stopArrivals.wayChoices(line)
+
     fun depsAtStop(line: BusLine, dir: Int, stop: String, offset: Int, deps: List<String>): List<String> =
         stopArrivals.depsAtStop(line, dir, stop, offset, deps)
 

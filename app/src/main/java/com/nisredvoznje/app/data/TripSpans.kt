@@ -142,20 +142,22 @@ object TripSpans {
         return timeAt(span, t, index(span.route))
     }
 
-    /** All times at a stop on [date] (minutes since its midnight). */
-    fun timesOn(route: OsmRoute, dir: Direction, index: (OsmRoute) -> Int?, date: java.time.LocalDate): List<Int> {
+    /** All times at a stop on [date] (minutes since its midnight), with the way each trip runs. */
+    fun timesOn(route: OsmRoute, dir: Direction, index: (OsmRoute) -> Int?, date: java.time.LocalDate): List<Pair<Int, TripSpan>> {
         val known = HashMap<String, TripSpan?>()
         return dir.departures(DayType.today(date), SchoolCalendar.isSchoolFree(date)).mapNotNull { time ->
             val t = TimeUtils.toMinutes(time) ?: return@mapNotNull null
             val span = known.getOrPut(TimeUtils.marker(time)) { of(route, dir, TimeUtils.marker(time)) } ?: return@mapNotNull null
-            timeAt(span, t, index(span.route))
+            timeAt(span, t, index(span.route))?.let { it to span }
         }
     }
 
-    /** Next [count] times at a stop from [now] on (also last night's buses just after midnight). */
-    fun upcoming(route: OsmRoute, dir: Direction, index: (OsmRoute) -> Int?, now: Int, count: Int, date: java.time.LocalDate): List<Int> {
-        val today = timesOn(route, dir, index, date).filter { it >= now && it < now + 20 * 60 }
-        val night = if (now < 5 * 60) timesOn(route, dir, index, date.minusDays(1)).map { it - 1440 }.filter { it >= now } else emptyList()
-        return (today + night).distinct().sorted().take(count)
+    /** Times at a stop from [now] on, soonest first (also last night's buses just after midnight). */
+    fun upcoming(route: OsmRoute, dir: Direction, index: (OsmRoute) -> Int?, now: Int, date: java.time.LocalDate): List<Pair<Int, TripSpan>> {
+        val today = timesOn(route, dir, index, date).filter { it.first >= now && it.first < now + 20 * 60 }
+        val night = if (now < 5 * 60) {
+            timesOn(route, dir, index, date.minusDays(1)).map { (t, s) -> t - 1440 to s }.filter { it.first >= now }
+        } else emptyList()
+        return (today + night).distinct().sortedBy { it.first }
     }
 }

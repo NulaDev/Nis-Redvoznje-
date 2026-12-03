@@ -74,6 +74,17 @@ class RoutesTest {
         assertEquals("DELISJKI VIS", ends(thirteen, 0, "*")!!.second)
     }
 
+    @Test fun pillsOfLine6() {
+        val six = BusLine("c-6", "6", "6", group = LineGroup.CITY, directions = listOf(
+            Direction("A", "ŽEL. STANICA - DUVANIŠTE - SKOPSKA", weekday = listOf("05:00", "05:10*"), notes = listOf("* saobraćaju do SKOPSKE")),
+            Direction("B", "DUVANIŠTE - SKOPSKA - ŽEL. STANICA", weekday = listOf("05:00", "05:10*"), notes = listOf("* saobraćaju od SKOPSKE")),
+        ))
+        val c = WayNames.choices(six) { route(six, it) }
+        assertEquals(listOf("Duvanište", "Skopska", "Žel. Stanica", "Žel. Stanica"), c.map { it.to })
+        assertEquals(listOf("Duvanište", "Skopska"), c.drop(2).map { it.from })
+        assertEquals(listOf(false, false, true, true), c.map { it.showFrom })
+    }
+
     @Test fun onlySomeDaysIsUnknown() {
         val l = line("4", "ČALIJE - BUBANJ", "BUBANJ - ČALIJE", notes = listOf("* noćni polazak – saobraća samo petkom"))
         assertNull(TripSpans.of(route(l, 0), l.directions[0], "*"))

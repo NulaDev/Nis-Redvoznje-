@@ -1087,7 +1087,7 @@ private fun ArrivalRows(
     maxRows: Int,
 ) {
     val groups = arrivals
-        .groupBy { it.lineId to it.dirIndex }
+        .groupBy { it.rowKey }
         .values
         .sortedBy { g -> g.minOf { it.minutes } }
         .take(maxRows)
@@ -1396,7 +1396,7 @@ fun StationMapScreen(
                     Text(stringResource(R.string.alert_add))
                 }
                 // Compact: the 3 soonest lines; a button shows how many more there are
-                val total = remember(arrivals) { arrivals.map { it.lineId to it.dirIndex }.distinct().size }
+                val total = remember(arrivals) { arrivals.map { it.rowKey }.distinct().size }
                 ArrivalRows(
                     arrivals,
                     now,

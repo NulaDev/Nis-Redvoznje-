@@ -67,6 +67,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DirectionsBus
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -634,7 +635,7 @@ fun MapScreen(
                         Column(Modifier.fillMaxWidth()) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
-                                        Icons.AutoMirrored.Rounded.DirectionsWalk,
+                                        if (live.riding) Icons.Rounded.DirectionsBus else Icons.AutoMirrored.Rounded.DirectionsWalk,
                                         contentDescription = null,
                                         tint = scheme.tertiary,
                                     )
@@ -650,6 +651,13 @@ fun MapScreen(
                                     if (wTop != null) {
                                         Text(
                                             "${ceil(wTop.seconds / 60.0).toInt().coerceAtLeast(1)} min · ${formatDistance(wTop.meters)}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = scheme.tertiary,
+                                        )
+                                    } else if (live.riding) {
+                                        Text(
+                                            stringResource(R.string.riding),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = scheme.tertiary,
@@ -1150,6 +1158,8 @@ fun NearbyMap(
     endInset: androidx.compose.ui.unit.Dp = 0.dp,
     /** Walking route from you to the picked stop, once it's known (null while there is none). */
     onWalk: ((WalkRoute?) -> Unit)? = null,
+    /** You started / stopped moving at vehicle speed. */
+    onRiding: ((Boolean) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     // Walk to the picked stop, following you live (shrinks as you walk, re-routes, gone at the stop)
@@ -1159,6 +1169,7 @@ fun NearbyMap(
     val live = rememberLiveWalk(liveTarget)
     val walk = live.route
     LaunchedEffect(live) { if (!live.loading) onWalk?.invoke(live.route) }
+    LaunchedEffect(live.riding) { onRiding?.invoke(live.riding) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f
@@ -1638,7 +1649,8 @@ fun NearbyMap(
                     color = scheme.surfaceContainerHigh.copy(alpha = 0.94f),
                 ) {
                     Text(
-                        selectedLabel + (w?.let { " · ${ceil(it.seconds / 60.0).toInt().coerceAtLeast(1)} min · ${formatDistance(it.meters)}" } ?: ""),
+                        selectedLabel + (w?.let { " · ${ceil(it.seconds / 60.0).toInt().coerceAtLeast(1)} min · ${formatDistance(it.meters)}" }
+                            ?: if (live.riding) " · " + stringResource(R.string.riding) else ""),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = scheme.onSurface,

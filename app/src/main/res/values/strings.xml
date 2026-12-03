@@ -269,4 +269,6 @@
     <string name="trip_note">City lines only. Times are estimates. Departures marked * that may not run the whole route are left out.</string>
     <string name="trip_ok">OK</string>
     <string name="trip_cancel">Cancel</string>
+    <string name="preview_title">Preview</string>
+    <string name="preview_apply">Apply</string>
 </resources>

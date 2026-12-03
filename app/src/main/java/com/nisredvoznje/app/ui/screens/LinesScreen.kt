@@ -252,6 +252,8 @@ fun LinesScreen(
                 val others = if (favoritesOnly) emptyList() else s.data
                     .filter { activeGroup == null || it.group == activeGroup }
                     .filter(::matches)
+                    // Pinned lines on top, in the order set in My stops (the sort keeps the rest as it is)
+                    .sortedBy { line -> pinOrder.indexOf(line.id).let { if (it < 0) Int.MAX_VALUE else it } }
                 val togglePin: (String) -> Unit = { id ->
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     vm.toggleFavorite(id)

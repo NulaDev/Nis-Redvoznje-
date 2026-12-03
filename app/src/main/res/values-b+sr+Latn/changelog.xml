@@ -3,6 +3,12 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_11_1">
+        <item>Velika tačka na mapi linije je samo za stanicu koju izaberete</item>
+        <item>Mape i stanice su brže</item>
+        <item>Dugmad za trase staju na ekran</item>
+        <item>Svaka trasa je nacrtana samo do svog kraja</item>
+    </string-array>
     <string-array name="changelog_3_11_0">
         <item>Stanice prikazuju gde autobus zaista završava</item>
         <item>Mape linija imaju dugme za svaku trasu, na primer 6 do Skopske</item>

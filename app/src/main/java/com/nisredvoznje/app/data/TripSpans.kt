@@ -61,7 +61,7 @@ fun cityRoutes(gtfs: Map<String, List<OsmRoute>>, line: BusLine): List<OsmRoute>
 }
 
 /** Which way a trip runs ([route], one of the direction's ways) and its first and last stop there. */
-data class TripSpan(val route: OsmRoute, val first: Int, val last: Int)
+class TripSpan(val route: OsmRoute, val first: Int, val last: Int)
 
 /**
  * Footnotes of the timetable: "** saobraća od Šivare do MIN-ovog naselja" = runs only that part,
@@ -143,21 +143,25 @@ object TripSpans {
     }
 
     /** All times at a stop on [date] (minutes since its midnight), with the way each trip runs. */
-    fun timesOn(route: OsmRoute, dir: Direction, index: (OsmRoute) -> Int?, date: java.time.LocalDate): List<Pair<Int, TripSpan>> {
-        val known = HashMap<String, TripSpan?>()
+    fun timesOn(
+        route: OsmRoute, dir: Direction, index: (OsmRoute) -> Int?, date: java.time.LocalDate,
+        /** Footnote → way, kept by the caller so it's worked out once. */
+        known: MutableMap<String, TripSpan?> = HashMap(),
+    ): List<Pair<Int, TripSpan>> {
         return dir.departures(DayType.today(date), SchoolCalendar.isSchoolFree(date)).mapNotNull { time ->
             val t = TimeUtils.toMinutes(time) ?: return@mapNotNull null
-            val span = known.getOrPut(TimeUtils.marker(time)) { of(route, dir, TimeUtils.marker(time)) } ?: return@mapNotNull null
+            val mark = TimeUtils.marker(time)
+            val span = (if (mark in known) known[mark] else of(route, dir, mark).also { known[mark] = it }) ?: return@mapNotNull null
             timeAt(span, t, index(span.route))?.let { it to span }
         }
     }
 
     /** Times at a stop from [now] on, soonest first (also last night's buses just after midnight). */
-    fun upcoming(route: OsmRoute, dir: Direction, index: (OsmRoute) -> Int?, now: Int, date: java.time.LocalDate): List<Pair<Int, TripSpan>> {
-        val today = timesOn(route, dir, index, date).filter { it.first >= now && it.first < now + 20 * 60 }
+    fun upcoming(route: OsmRoute, dir: Direction, index: (OsmRoute) -> Int?, now: Int, date: java.time.LocalDate, known: MutableMap<String, TripSpan?> = HashMap()): List<Pair<Int, TripSpan>> {
+        val today = timesOn(route, dir, index, date, known).filter { it.first >= now && it.first < now + 20 * 60 }
         val night = if (now < 5 * 60) {
-            timesOn(route, dir, index, date.minusDays(1)).map { (t, s) -> t - 1440 to s }.filter { it.first >= now }
+            timesOn(route, dir, index, date.minusDays(1), known).map { (t, s) -> t - 1440 to s }.filter { it.first >= now }
         } else emptyList()
-        return (today + night).distinct().sortedBy { it.first }
+        return (today + night).distinctBy { (t, s) -> t to System.identityHashCode(s) }.sortedBy { it.first }
     }
 }

@@ -3,6 +3,12 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_11_1">
+        <item>The big dot on line maps shows only for a stop you pick</item>
+        <item>Maps and stops are faster</item>
+        <item>Route buttons fit the screen</item>
+        <item>Each route is drawn only to its end</item>
+    </string-array>
     <string-array name="changelog_3_11_0">
         <item>Stops show where each bus really ends</item>
         <item>Line maps have a button for every route, such as 6 to Skopska</item>

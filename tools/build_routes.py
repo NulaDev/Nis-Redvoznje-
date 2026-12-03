@@ -67,6 +67,40 @@ def interpolate(offsets, coords):
     return [round(v) if v is not None else None for v in out]
 
 
+def clip(segs, shape, own_stops, limit=130):
+    """The parts of [segs] within [limit] m of this way's own rough line; the rough line if stops would be left out."""
+    import math
+    lat0 = math.radians(own_stops[0][0])
+    def xy(lon, lat):
+        return lon * 111320 * math.cos(lat0), lat * 110540
+    path = [xy(*p) for p in shape]
+    def near(pt):
+        x, y = xy(*pt)
+        best = 1e9
+        for (ax, ay), (bx, by) in zip(path, path[1:]):
+            dx, dy = bx - ax, by - ay
+            l2 = dx * dx + dy * dy
+            t = 0 if l2 == 0 else max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / l2))
+            best = min(best, math.hypot(ax + t * dx - x, ay + t * dy - y))
+        return best <= limit
+    out = []
+    for seg in segs:
+        part = []
+        for pt in seg:
+            if near(pt):
+                part.append(pt)
+            else:
+                if len(part) > 1:
+                    out.append(part)
+                part = []
+        if len(part) > 1:
+            out.append(part)
+    # Past the first / last stop the line must not go on
+    pts = [p for s in out for p in s]
+    ok = pts and all(min(dist((la, lo), (p[1], p[0])) for p in pts) < 160 for la, lo in own_stops)
+    return out if ok else [shape]
+
+
 bundle = collections.defaultdict(list)
 for rid, r in routes.items():
     short = r["route_short_name"].strip()
@@ -156,7 +190,10 @@ for f in geo["features"]:
         shape_pts = sum(len(x) for x in r["segments"])
         rough = shape_pts < 4 * max(len(r["stops"]), 1)
         if rough and geo_pts > 1.5 * shape_pts:
-            r["segments"] = segs
+            # The drawing has every way of the line: keep the part this way runs
+            for w in [r] + r.get("variants", []):
+                own = [(s["lat"], s["lon"]) for s in w["stops"]]
+                w["segments"] = clip(segs, w["segments"][0], own) if r.get("variants") else segs
             improved.add((line, i))
 
 json.dump(

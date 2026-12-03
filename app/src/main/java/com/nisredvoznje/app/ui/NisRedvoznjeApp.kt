@@ -141,8 +141,9 @@ fun NisRedvoznjeApp(
     }
 
     val openNews: () -> Unit = { nav.navigate(Routes.NEWS) { launchSingleTop = true } }
+    val openAlert: (Double, Double) -> Unit = { la, lo -> nav.navigate("alerts?lat=$la&lon=$lo") }
     val openPlanner: () -> Unit = { nav.navigate(Routes.TRIP) { launchSingleTop = true } }
-    androidx.compose.runtime.CompositionLocalProvider(LocalOpenNews provides openNews, LocalOpenPlanner provides openPlanner) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalOpenNews provides openNews, LocalOpenPlanner provides openPlanner, LocalOpenAlert provides openAlert) {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
@@ -289,7 +290,7 @@ fun NisRedvoznjeApp(
                     lon = e.arguments?.getString("lon")?.toDoubleOrNull() ?: 0.0,
                     onClose = { nav.popBackStack() },
                     onOpenLineAt = openLineAt,
-                    onNewAlert = { la, lo -> nav.navigate("alerts?lat=$la&lon=$lo") },
+                    onNewAlert = openAlert,
                 )
             }
             composable(

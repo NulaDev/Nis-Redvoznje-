@@ -319,6 +319,10 @@ fun LinesScreen(
                                 )
                             }
                         }
+                        // First thing on My stops
+                        if (favoritesOnly && !editMode && key.isBlank()) {
+                            item(key = "walk-alerts") { com.nisredvoznje.app.ui.AlertsCard(onOpenAlerts) }
+                        }
                         if (favoritesOnly && (favoriteStops.isNotEmpty() || editMode)) {
                             item(key = "fav-stops-header") {
                                 Column {
@@ -384,18 +388,6 @@ fun LinesScreen(
                             }
                         }
 
-                        if (favoritesOnly) {
-                            item(key = "walk-alerts") {
-                                FilledTonalButton(
-                                    onClick = onOpenAlerts,
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                                ) {
-                                    Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(R.string.alerts_title))
-                                }
-                            }
-                        }
                         if (favoritesOnly && pinnedLines.isNotEmpty()) {
                             item(key = "pinned-header") { SectionHeader(stringResource(R.string.pinned_title), pin = true) }
                             if (editMode && pinnedLines.size > 1) {
@@ -693,6 +685,7 @@ private fun FavoriteStopCard(
                         )
                     }
                 }
+                if (!editMode) com.nisredvoznje.app.ui.AlertBell(stop.lat, stop.lon, onPill)
                 if (editMode) {
                     IconButton(onClick = onRemove) {
                         Icon(Icons.Rounded.Delete, stringResource(R.string.remove_favorite_stop), tint = MaterialTheme.colorScheme.error)
@@ -1227,6 +1220,7 @@ private fun NearbyGroupCard(
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
+                    com.nisredvoznje.app.ui.AlertBell(c.lat, c.lon)
                     val isFav = c.key in favKeys
                     IconButton(onClick = { onToggleFav(c) }) {
                         Icon(

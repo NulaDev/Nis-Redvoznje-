@@ -49,7 +49,7 @@ import java.util.Locale
 import kotlin.math.ceil
 
 @Composable
-private fun dayName(day: Int): String {
+internal fun dayName(day: Int): String {
     val l = LocalConfiguration.current.locales[0]
     // Serbian in this app is always in Latin script
     val locale = if (l.language == "sr") Locale.forLanguageTag("sr-Latn") else l
@@ -77,7 +77,10 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
     LaunchedEffect(Unit) {
         if (!startedNew && newAt != null) {
             startedNew = true
-            vm.allStops.minByOrNull { TripPlanner.metres(it.lat, it.lon, newAt.first, newAt.second) }?.let { new(it) }
+            // The stop's own alert if it has one, otherwise a new one
+            val mine = WalkAlerts.all(ctx).firstOrNull { TripPlanner.metres(it.lat, it.lon, newAt.first, newAt.second) <= 8.0 }
+            if (mine != null) editing = mine
+            else vm.allStops.minByOrNull { TripPlanner.metres(it.lat, it.lon, newAt.first, newAt.second) }?.let { new(it) }
         }
     }
     Scaffold(

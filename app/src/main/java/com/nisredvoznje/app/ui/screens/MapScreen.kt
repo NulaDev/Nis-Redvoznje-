@@ -601,6 +601,7 @@ fun MapScreen(
                         // ☆ / ★ for the selected stop, top right (shows in Favorites and the stop widget)
                         val sel = selectedStop
                         if (sel?.lat != null && sel.lon != null) {
+                            com.nisredvoznje.app.ui.AlertBell(sel.lat, sel.lon)
                             val favStopsTop by vm.favoriteStops.collectAsStateWithLifecycle()
                             val favTop = FavoriteStop(sel.name, sel.lat, sel.lon)
                             val isFavTop = favStopsTop.any { it.key == favTop.key }

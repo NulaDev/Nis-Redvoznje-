@@ -20,8 +20,8 @@
     <string name="guide_alerts_title">Podsetnici za polazak na stanicu</string>
     <string name="guide_alerts_what">Dobijte obaveštenje kada treba da krenete na stanicu i kada stiže autobus.</string>
     <string-array name="guide_alerts_steps">
-        <item>Otvorite Moje stanice i dodirnite Podsetnici za polazak na stanicu.</item>
-        <item>Dodirnite + i izaberite stanicu.</item>
+        <item>Dodirnite zvono na stanici ili Podsetnici za polazak na stanicu na vrhu Mojih stanica.</item>
+        <item>Ako ste otvorili spisak podsetnika, dodirnite + i izaberite stanicu.</item>
         <item>Podesite kada želite da budete tamo, dane i vreme hoda.</item>
         <item>Izaberite autobuse i dodirnite dugme za čuvanje.</item>
     </string-array>

@@ -315,6 +315,7 @@
     <string name="look_default">Default</string>
     <string name="look_dynamic">Dynamic</string>
     <string name="from_start">from %1$s</string>
-    <string name="way_to">To %1$s</string>
-    <string name="way_from">From %1$s</string>
+    <string name="pill_starts">Starts at</string>
+    <string name="pill_goes">Goes to</string>
+    <string name="pill_none">no more today</string>
 </resources>

@@ -211,6 +211,20 @@ class StopArrivals(private val context: Context) {
         else end + FROM_MARK + context.getString(com.nisredvoznje.app.R.string.from_start, WayNames.start(r.dir, r.route, span.route))
     }
 
+    /** Next departure of each way from its own first stop (null = none any more today). */
+    fun nextOf(line: BusLine, choices: List<WayChoice>, now: Int): List<Int?> {
+        val routes = cityRoutes(gtfs, line)
+        val known = HashMap<Int, MutableMap<String, TripSpan?>>()
+        return choices.map { c ->
+            val dir = line.directions.getOrNull(c.dirIndex) ?: return@map null
+            val main = pickRoute(routes, dir, c.dirIndex) ?: return@map null
+            TripSpans.upcoming(
+                main, dir, { w -> if (w.from == c.way.from && w.to == c.way.to) 0 else null },
+                now, java.time.LocalDate.now(), known.getOrPut(c.dirIndex) { HashMap() },
+            ).firstOrNull()?.first
+        }
+    }
+
     /** The ways [line] runs, for the pills on its map (none for suburban lines). */
     fun wayChoices(line: BusLine): List<WayChoice> =
         if (line.group == LineGroup.SUBURBAN) emptyList()

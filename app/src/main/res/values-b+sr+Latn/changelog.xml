@@ -3,6 +3,13 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_11_2">
+        <item>Dugmad za trase se prilagođavaju nazivima i prikazuju sledeći polazak</item>
+        <item>Mapa linije uvek prikazuje celu trasu</item>
+        <item>Lokacija se na mapi linije koristi samo kada dodirnete dugme</item>
+        <item>Glatke promene na panelu mape</item>
+        <item>Linije u istoj ulici, na primer 2 i 4, crtaju se jedna pored druge</item>
+    </string-array>
     <string-array name="changelog_3_11_1">
         <item>Velika tačka na mapi linije je samo za stanicu koju izaberete</item>
         <item>Mape i stanice su brže</item>

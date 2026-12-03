@@ -85,6 +85,18 @@ class RoutesTest {
         assertEquals(listOf(false, false, true, true), c.map { it.showFrom })
     }
 
+    @Test fun pillLayout() {
+        fun w(to: String, from: String = "X") = WayChoice(0, OsmRoute(to), from, to)
+        val logic = com.nisredvoznje.app.ui.PillLogic
+        assertEquals("Duvanište / Skopska", logic.direction(listOf(w("Duvanište"), w("Skopska"))))
+        assertEquals("Žel. Stanica", logic.direction(listOf(w("Žel. Stanica", "Duvanište"), w("Žel. Stanica", "Skopska"))))
+        assertEquals("Donja Vrežina +2", logic.direction(listOf(w("Donja Vrežina"), w("Donja Vrežina 1"), w("Skopska"))))
+        assertEquals(1, logic.rows(listOf("Duvanište", "Skopska")).size)
+        assertEquals(1, logic.rows(listOf("Velpro", "Suvi Do", "Brzi Brod")).size)
+        assertEquals(2, logic.rows(listOf("Donja Vrežina", "Donja Vrežina 1", "Skopska")).size)
+        assertTrue(logic.weight("Nas. R. Jović") > logic.weight("Velpro"))
+    }
+
     @Test fun onlySomeDaysIsUnknown() {
         val l = line("4", "ČALIJE - BUBANJ", "BUBANJ - ČALIJE", notes = listOf("* noćni polazak – saobraća samo petkom"))
         assertNull(TripSpans.of(route(l, 0), l.directions[0], "*"))

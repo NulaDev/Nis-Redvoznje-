@@ -37,7 +37,11 @@ data class OsmRoute(
     val school: List<String> = emptyList(),
     /** City data: weekday departures when schools are closed (reduced timetable). */
     val holiday: List<String> = emptyList(),
-)
+    /** City data: other ways trips of this direction run (line 6 to Skopska instead of Duvanište). */
+    val variants: List<OsmRoute> = emptyList(),
+) {
+    val ways: List<OsmRoute> get() = listOf(this) + variants
+}
 
 /**
  * Gets bus routes (path + stops) from OpenStreetMap through the free Overpass API.

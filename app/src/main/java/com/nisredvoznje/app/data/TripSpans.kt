@@ -3,7 +3,7 @@ package com.nisredvoznje.app.data
 /** Names on jgpnis.rs ("GAB. REKA (PASI POLJANA)") against the city's route names ("Gabrovačka reka"). */
 object PlaceNames {
     fun words(name: String): List<String> = name.searchKey().replace("-", "")
-        .split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() }
+        .split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
 
     /** Same word, also shortened ("n." = novo) or in another grammatical case ("trga" = trg). */
     private fun same(a: String, b: String): Boolean {
@@ -60,85 +60,100 @@ fun cityRoutes(gtfs: Map<String, List<OsmRoute>>, line: BusLine): List<OsmRoute>
     return if (total(alt) > total(own) + 0.5) alt else own
 }
 
-/** Which part of a route a trip runs: stop indexes of its first and last stop. */
-data class TripSpan(val first: Int, val last: Int)
+/** Which way a trip runs ([route], one of the direction's ways) and its first and last stop there. */
+data class TripSpan(val route: OsmRoute, val first: Int, val last: Int)
 
 /**
  * Footnotes of the timetable: "** saobraća od Šivare do MIN-ovog naselja" = runs only that part,
  * and its time is the time at Šivara.
  */
 object TripSpans {
-    private val RUNS = Regex("""(?:saobrac\w*|krec\w*)\s*(.*)$""")
+    private val RUNS = Regex("""(?:saobrac\w*|krec\w*|\bidu)\s*(.*)$""")
     private val FROM = Regex("""^(?:od|iz|sa)\s+(.+?)(?:\s+do\s+.+)?$""")
     private val TO = Regex("""(?:^|\s)do\s+(.+)$""")
+    private val VISITS = Regex("""svrac\w*\s+u\s+(.+)$""")
 
-    /** null = can't tell which part it runs. */
+    /** Names in footnotes for places the city's data calls differently (checked by comparing departure times). */
+    private val ALIASES = listOf(Regex("""(?:ulice\s+)?marina drzica""") to "delisjki vis")
+
+    private fun whole(r: OsmRoute) = TripSpan(r, 0, r.stops.lastIndex)
+
+    /** null = can't tell which way it runs. */
     fun of(route: OsmRoute, dir: Direction, marker: String): TripSpan? {
-        val full = TripSpan(0, normalEnd(route, dir))
-        if (marker.isEmpty()) return full
+        if (marker.isEmpty()) return whole(route)
         val note = dir.notes.firstOrNull { n -> n.trimStart().takeWhile { it == '*' } == marker } ?: return null
-        val text = note.trimStart('*', ' ', '-', '–', '\u00a0').replace('\u00a0', ' ').searchKey().replace(Regex("\\s+"), " ").trim()
+        var text = note.trimStart('*', ' ', '-', '–', '\u00a0').replace('\u00a0', ' ').searchKey().replace(Regex("\\s+"), " ").trim()
+        ALIASES.forEach { (a, b) -> text = text.replace(a, b) }
         // Only on some days: the app doesn't know which ones
         if ("petk" in text || "radnim dan" in text) return null
-        if ("svrac" in text) return full // a small detour on the way
-        val part = RUNS.find(text)?.groupValues?.get(1)?.trim() ?: return if (text.startsWith("nocni")) full else null
+        VISITS.find(text)?.let { m ->
+            // A detour: the way with that stop, if the city's data has it; otherwise the usual one
+            val place = m.groupValues[1]
+            val detour = route.variants.firstOrNull { v ->
+                v.from == route.from && v.to == route.to && v.stops.any { PlaceNames.covers(place, it.name) }
+            }
+            return whole(detour ?: route)
+        }
+        if ("svrac" in text) return whole(route)
+        val part = RUNS.find(text)?.groupValues?.get(1)?.trim() ?: return if (text.startsWith("nocni")) whole(route) else null
         val from = FROM.find(part)?.groupValues?.get(1)
         val to = TO.find(part)?.groupValues?.get(1)
         if (from == null && to == null) return null
-        val (startName, endName) = PlaceNames.ends(dir)
-        val a = if (from == null) 0 else stop(route, from) ?: if (PlaceNames.covers(from, startName)) 0 else return null
-        val b = if (to == null) full.last
-            else stop(route, to) ?: if (PlaceNames.covers(to, endName)) branchEnd(route, to) ?: full.last else return null
-        return if (a < b) TripSpan(a, b) else null
-    }
-
-    // The city's data has one route per line and direction, but these lines split near the end.
-    // Past the split it isn't known which stops a trip serves, so it counts only up to there.
-
-    /** Line 2: the route in the data goes to Skopska; the other trips turn off to Donja Vrežina after Durlan. */
-    private fun normalEnd(route: OsmRoute, dir: Direction): Int {
-        val end = PlaceNames.ends(dir).second
-        if (PlaceNames.covers("Skopska", route.to) && !PlaceNames.covers("Skopska", end)) {
-            route.stops.indexOfFirst { it.name.searchKey() == "durlan" }.takeIf { it > 0 }?.let { return it }
+        // The way that really starts / ends there is best, then one that has the stop on the way
+        val spans = route.ways.mapNotNull { r ->
+            val a = if (from == null) 0 else stop(r, from, 0) ?: return@mapNotNull null
+            val b = if (to == null) r.stops.lastIndex else stop(r, to, r.stops.lastIndex) ?: return@mapNotNull null
+            if (a >= b) return@mapNotNull null
+            var rank = 0
+            if (from != null) rank += quality(r, from, a, 0)
+            if (to != null) rank += quality(r, to, b, r.stops.lastIndex)
+            // The other end is the usual one
+            if (from == null && r.from == route.from) rank += 1
+            if (to == null && r.to == route.to) rank += 1
+            TripSpan(r, a, b) to rank
         }
-        return route.stops.lastIndex
+        val top = spans.maxOfOrNull { it.second } ?: return null
+        return spans.first { it.second == top }.first
     }
 
-    /** Line 6: the route in the data goes to Duvanište; trips to Skopska are sure only up to Krive livade. */
-    private fun branchEnd(route: OsmRoute, to: String): Int? =
-        if (PlaceNames.covers(to, "Skopska") && !PlaceNames.covers(to, route.to)) stop(route, "Krive livade") else null
+    private fun quality(r: OsmRoute, name: String, at: Int, end: Int): Int =
+        (if (at == end) 4 else 0) + (if (PlaceNames.words(r.stops[at].name).size == PlaceNames.words(name).size) 2 else 0)
 
-    /** The one stop with that name; null when there is none, or more than one. */
-    private fun stop(route: OsmRoute, name: String): Int? {
-        val hits = route.stops.indices.filter { PlaceNames.covers(name, route.stops[it].name) }
+    /** The stop with that name: [end] if it fits, otherwise the only one; null when there is none, or more than one. */
+    private fun stop(r: OsmRoute, name: String, end: Int): Int? {
+        if (PlaceNames.covers(name, r.stops[end].name)) return end
+        val hits = r.stops.indices.filter { PlaceNames.covers(name, r.stops[it].name) }
         return hits.singleOrNull()
-            ?: hits.filter { PlaceNames.words(route.stops[it].name).size == PlaceNames.words(name).size }.singleOrNull()
+            ?: hits.filter { PlaceNames.words(r.stops[it].name).size == PlaceNames.words(name).size }.singleOrNull()
     }
 
-    /** When the trip leaving at [time] ("05:30**") is at stop [index]; null = it doesn't come there (or unknown). */
-    fun at(route: OsmRoute, dir: Direction, time: String, index: Int): Int? {
-        val t = TimeUtils.toMinutes(time) ?: return null
-        val span = of(route, dir, TimeUtils.marker(time)) ?: return null
-        if (index !in span.first..span.last) return null
-        val here = route.stops[index].offset ?: return null
-        val start = route.stops[span.first].offset ?: return null
+    /** Minutes a trip leaving at [t] with [span] needs to be at stop [index] of its way; null = doesn't come there. */
+    private fun timeAt(span: TripSpan, t: Int, index: Int?): Int? {
+        if (index == null || index !in span.first..span.last) return null
+        val here = span.route.stops[index].offset ?: return null
+        val start = span.route.stops[span.first].offset ?: return null
         return t + here - start
     }
 
-    /** All times at stop [index] on [date] (minutes since its midnight). */
-    fun timesOn(route: OsmRoute, dir: Direction, index: Int, date: java.time.LocalDate): List<Int> {
+    /** When the trip leaving at [time] ("05:30**") is at a stop; [index] = where that stop is on each way. */
+    fun at(route: OsmRoute, dir: Direction, time: String, index: (OsmRoute) -> Int?): Int? {
+        val t = TimeUtils.toMinutes(time) ?: return null
+        val span = of(route, dir, TimeUtils.marker(time)) ?: return null
+        return timeAt(span, t, index(span.route))
+    }
+
+    /** All times at a stop on [date] (minutes since its midnight). */
+    fun timesOn(route: OsmRoute, dir: Direction, index: (OsmRoute) -> Int?, date: java.time.LocalDate): List<Int> {
         val known = HashMap<String, TripSpan?>()
         return dir.departures(DayType.today(date), SchoolCalendar.isSchoolFree(date)).mapNotNull { time ->
             val t = TimeUtils.toMinutes(time) ?: return@mapNotNull null
             val span = known.getOrPut(TimeUtils.marker(time)) { of(route, dir, TimeUtils.marker(time)) } ?: return@mapNotNull null
-            val here = route.stops[index].offset ?: return@mapNotNull null
-            val start = route.stops[span.first].offset ?: return@mapNotNull null
-            if (index in span.first..span.last) t + here - start else null
+            timeAt(span, t, index(span.route))
         }
     }
 
-    /** Next [count] times at stop [index] from [now] on (also last night's buses just after midnight). */
-    fun upcoming(route: OsmRoute, dir: Direction, index: Int, now: Int, count: Int, date: java.time.LocalDate): List<Int> {
+    /** Next [count] times at a stop from [now] on (also last night's buses just after midnight). */
+    fun upcoming(route: OsmRoute, dir: Direction, index: (OsmRoute) -> Int?, now: Int, count: Int, date: java.time.LocalDate): List<Int> {
         val today = timesOn(route, dir, index, date).filter { it >= now && it < now + 20 * 60 }
         val night = if (now < 5 * 60) timesOn(route, dir, index, date.minusDays(1)).map { it - 1440 }.filter { it >= now } else emptyList()
         return (today + night).distinct().sorted().take(count)

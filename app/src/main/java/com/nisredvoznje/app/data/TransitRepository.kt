@@ -132,7 +132,7 @@ class TransitRepository(
         val dir = line.directions.getOrNull(dirIndex)
         if (line.group != LineGroup.SUBURBAN) {
             cityRoutes(gtfsRoutes, line).takeIf { it.isNotEmpty() }?.let { routes ->
-                return@withContext LoadResult(overpass.pick(routes, dir, dirIndex), DataOrigin.BUNDLED)
+                return@withContext LoadResult(overpass.pick(routes, dir, dirIndex)?.let(::withVariants), DataOrigin.BUNDLED)
             }
         }
         val file = File(context.filesDir, "route2_" + line.id.replace(Regex("[^A-Za-z0-9_-]"), "_") + ".json")
@@ -151,6 +151,14 @@ class TransitRepository(
         }
     }
 
+    /** For the map: the other ways of this direction drawn too, with their stops (first and last stop stay the main ones). */
+    private fun withVariants(r: OsmRoute): OsmRoute {
+        if (r.variants.isEmpty()) return r
+        val have = r.stops.map { it.lat to it.lon }.toSet()
+        val extra = r.variants.flatMap { it.stops }.distinctBy { it.lat to it.lon }.filter { (it.lat to it.lon) !in have }
+        return r.copy(segments = r.segments + r.variants.flatMap { it.segments }, stops = r.stops.dropLast(1) + extra + r.stops.takeLast(1))
+    }
+
     /** When the saved line list / timetable was last downloaded (null = never). */
     fun linesUpdatedAt(): Long? = linesFile.takeIf { it.exists() }?.lastModified()
 
@@ -159,7 +167,7 @@ class TransitRepository(
         val map = HashMap<String, MutableSet<String>>()
         gtfsRoutes.forEach { (number, routes) ->
             routes.forEach { r ->
-                r.stops.forEach { s ->
+                r.ways.flatMap { it.stops }.forEach { s ->
                     if (s.lat != null && s.lon != null) map.getOrPut(stopKey(s.lat, s.lon)) { mutableSetOf() } += number
                 }
             }

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Newest first. A new version: add an array here, in the other two languages, and in Changelog.kt -->
+<resources>
+    <string name="changelog_title">Šta je novo</string>
+    <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_2_0">
+        <item>Dugme Moja lokacija premešteno na mapu u blizini</item>
+        <item>Lista izmena u podešavanjima</item>
+    </string-array>
+    <string-array name="changelog_3_1_0">
+        <item>Planer puta za gradske linije, sa najviše dva presedanja</item>
+        <item>Podsetnici se ponovo podešavaju kada se telefon ponovo pokrene</item>
+        <item>Mnogo manje preuzimanje: 28 MB umesto 62 MB</item>
+    </string-array>
+    <string-array name="changelog_3_0_1">
+        <item>Novi, privatni ključ za potpisivanje</item>
+        <item>Verzija 3.0.0 prvo mora da se deinstalira</item>
+    </string-array>
+    <string-array name="changelog_3_0_0">
+        <item>Zimski i letnji red vožnje radnim danima, sa automatskom promenom</item>
+        <item>Obaveštenje pre promene reda vožnje</item>
+        <item>Put pešice vas prati uživo</item>
+        <item>Minuti do autobusa prikazani su krupno</item>
+        <item>Vesti su premeštene u gornju traku</item>
+        <item>Spisak izvora podataka u podešavanjima</item>
+    </string-array>
+    <string-array name="changelog_2_25_2">
+        <item>Mapa stanice sa svim autobusima koji tu staju</item>
+        <item>Vidžeti se sami osvežavaju; dodirnite red da ga otvorite</item>
+        <item>Ispravni noćni polasci odmah posle ponoći</item>
+        <item>Mapa linije se otvara na vama najbližoj stanici</item>
+    </string-array>
+    <string-array name="changelog_2_20_0">
+        <item>Mapa u blizini ostaje na mestu dok se lista pomera</item>
+        <item>Izaberite stanicu da vidite trase autobusa na mapi</item>
+        <item>Sve gradske stanice na mapi u blizini</item>
+    </string-array>
+    <string-array name="changelog_2_19_1">
+        <item>Procenjena vremena na vašoj stanici</item>
+        <item>Stanice pokazuju da li autobusi idu ka centru ili od centra</item>
+        <item>Mapa stanica u blizini sa putem pešice</item>
+        <item>Omiljeno je preimenovano u Moje stanice</item>
+    </string-array>
+</resources>

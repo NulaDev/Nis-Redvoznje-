@@ -1146,6 +1146,8 @@ fun NearbyMap(
     legendTop: androidx.compose.ui.unit.Dp = 0.dp,
     /** Room taken by a card over the bottom of the map: the camera keeps things above it. */
     bottomInset: androidx.compose.ui.unit.Dp = 0.dp,
+    /** Room on the right for a button over the bottom of the map. */
+    endInset: androidx.compose.ui.unit.Dp = 0.dp,
     /** Walking route from you to the picked stop, once it's known (null while there is none). */
     onWalk: ((WalkRoute?) -> Unit)? = null,
 ) {
@@ -1628,7 +1630,7 @@ fun NearbyMap(
         // Embedded map (Nearby): credit in the bottom right corner. Full-screen maps put it above their card.
         // Bottom left: the picked stop + walking time, and under it the map credit
         // (embedded map, Nearby; full-screen maps put the credit above their card)
-        Column(Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 10.dp + if (fullScreen) 0.dp else bottomInset)) {
+        Column(Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = 10.dp + endInset, top = 10.dp, bottom = 10.dp + if (fullScreen) 0.dp else bottomInset)) {
             if (selectedLabel != null) {
                 val w = walk
                 Surface(

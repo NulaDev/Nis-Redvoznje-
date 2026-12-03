@@ -65,6 +65,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -926,7 +927,8 @@ fun NearbyScreen(
                 title = stringResource(R.string.nearby_stops),
                 onOpenSettings = onOpenSettings,
                 actions = {
-                    if (locationGranted) {
+                    // With the map showing, ⌖ is on the map; here only to try again when no stops were found
+                    if (locationGranted && nearby?.isEmpty() == true) {
                         // ⌖ : find where you are now, refresh the stops and centre the map on you
                         IconButton(onClick = { if (!loading) tick++ }) {
                             if (loading) {
@@ -967,10 +969,29 @@ fun NearbyScreen(
                 // Edge to edge, like the other maps: the list below is a sheet with rounded TOP corners
                 // lying over the bottom of the map (same as the cards on the line and station maps)
                 bottomInset = 28.dp,
+                endInset = 56.dp, // room for ⌖
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(308.dp),
             )
+            // ⌖ bottom right of the map, just above the list: your position now, refresh the stops
+            androidx.compose.material3.SmallFloatingActionButton(
+                onClick = { if (!loading) tick++ },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(end = 10.dp)
+                    .offset(y = 222.dp), // map shows 280 dp; button 48 dp + 10 dp gap
+            ) {
+                if (loading) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.5.dp,
+                    )
+                } else {
+                    Icon(Icons.Rounded.MyLocation, stringResource(R.string.my_location))
+                }
+            }
         }
         Surface(
             modifier = Modifier

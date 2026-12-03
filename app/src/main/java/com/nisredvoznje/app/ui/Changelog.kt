@@ -1,0 +1,17 @@
+package com.nisredvoznje.app.ui
+
+import com.nisredvoznje.app.R
+
+/**
+ * Changes per version, newest first (texts in res/values…/changelog.xml).
+ * Older entries cover several versions: they come from comparing the saved copies of the code.
+ */
+val changelog: List<Pair<String, Int>> = listOf(
+    "3.2.0" to R.array.changelog_3_2_0,
+    "3.1.0" to R.array.changelog_3_1_0,
+    "3.0.1" to R.array.changelog_3_0_1,
+    "2.25.3 – 3.0.0" to R.array.changelog_3_0_0,
+    "2.20.1 – 2.25.2" to R.array.changelog_2_25_2,
+    "2.19.2 – 2.20.0" to R.array.changelog_2_20_0,
+    "2.15.2 – 2.19.1" to R.array.changelog_2_19_1,
+)

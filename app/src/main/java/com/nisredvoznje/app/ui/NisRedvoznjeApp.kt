@@ -57,6 +57,7 @@ private object Routes {
     const val GUIDE = "guide"
     const val ALERTS = "alerts?lat={lat}&lon={lon}"
     const val SETTINGS = "settings"
+    const val SETTINGS_PAGE = "settings/{page}"
     const val LINE = "line/{id}?dir={dir}&stop={stop}&offset={offset}"
     const val MAP = "map/{id}/{dir}?lat={lat}&lon={lon}"
     const val STATION = "station?lat={lat}&lon={lon}"
@@ -148,7 +149,7 @@ fun NisRedvoznjeApp(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             AnimatedVisibility(
-                visible = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS &&
+                visible = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS && route != Routes.SETTINGS_PAGE &&
                     route != Routes.NEWS && route != Routes.TRIP && route != Routes.GUIDE && route != Routes.ALERTS && route != Routes.NEWS_ITEM,
                 enter = slideInVertically { it },
                 exit = slideOutVertically { it },
@@ -248,7 +249,19 @@ fun NisRedvoznjeApp(
                 NewsDetailScreen(vm, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
             }
             composable(Routes.SETTINGS) {
-                SettingsScreen(vm, onBack = { nav.popBackStack() }, onOpenGuide = { openFeature(Routes.GUIDE) })
+                SettingsScreen(
+                    vm,
+                    onBack = { nav.popBackStack() },
+                    onOpenPage = { nav.navigate("settings/$it") { launchSingleTop = true } },
+                )
+            }
+            composable(Routes.SETTINGS_PAGE) { e ->
+                SettingsScreen(
+                    vm,
+                    page = e.arguments?.getString("page").orEmpty(),
+                    onBack = { nav.popBackStack() },
+                    onOpenGuide = { openFeature(Routes.GUIDE) },
+                )
             }
             composable(Routes.GUIDE) { GuideScreen(onBack = { nav.popBackStack() }, onTry = openFeature) }
             composable(

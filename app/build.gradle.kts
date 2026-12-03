@@ -22,8 +22,8 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 98
-        versionName = "3.4.0"
+        versionCode = 99
+        versionName = "3.5.0"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -67,6 +67,16 @@ android {
         }
     }
 
+    // pub = for everyone; master = the owner's test app (installs next to it, can approve releases).
+    flavorDimensions += "channel"
+    productFlavors {
+        create("pub") { dimension = "channel" }
+        create("master") {
+            dimension = "channel"
+            applicationIdSuffix = ".master"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -76,6 +86,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

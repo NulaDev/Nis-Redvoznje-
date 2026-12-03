@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Niš Red vožnje Master</string>
+    <string name="approve_public">Javna verzija: %1$s</string>
+    <string name="approve_mine">Instalirano ovde: %1$s</string>
+    <string name="approve_newest">Najnovija na GitHubu: %1$s</string>
+    <string name="approve_token">GitHub token</string>
+    <string name="approve_token_help">Fine-grained token samo za ovaj repozitorijum, sa jedinom dozvolom Actions: Read and write. Čuva se šifrovan na ovom telefonu.</string>
+    <string name="approve_remove_token">Ukloni token</string>
+    <string name="approve_button">Odobri %1$s za sve</string>
+    <string name="approve_confirm">Svima sa javnom aplikacijom biće ponuđena ova verzija. Za one koji je instaliraju to se ne može poništiti.</string>
+    <string name="approve_yes">Odobri</string>
+    <string name="approve_started">Odobravanje je pokrenuto, čeka se GitHub…</string>
+    <string name="approve_done">Verzija %1$s je sada javna</string>
+    <string name="approve_done_already">Ova verzija je već javna.</string>
+    <string name="approve_not_now">Prvo ovde instalirajte najnoviju verziju, pa je odobrite.</string>
+    <string name="approve_failed">GitHub je odbio (kod %1$d). Proverite token.</string>
+</resources>

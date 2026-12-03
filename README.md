@@ -30,7 +30,8 @@ Material 3 Expressive parts used: `MaterialExpressiveTheme`, `MotionScheme.expre
 
 ### Option A: GitHub builds it for you (easiest)
 
-Every push to `main` builds the signed APK on GitHub and publishes it as a **Release**:
+Every push to `main` builds the signed APK on GitHub and publishes it as a **pre-release**
+(offered to the owner's Master app; the public app gets it once the owner approves it there):
 
 1. Change the version in `app/build.gradle.kts` (`versionCode` +1 and `versionName`), commit and push to `main`.
 2. Wait for the green check in the **Actions** tab (a few minutes).
@@ -62,7 +63,7 @@ chmod +x gradlew
 ./gradlew assembleRelease
 
 # 5. Install over USB (enable USB debugging on the phone first)
-adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
+adb install -r app/build/outputs/apk/pub/release/app-pub-arm64-v8a-release.apk
 ```
 
 Or install **Android Studio** (`paru -S android-studio`), choose *Open*, select this folder, then **Build → Build APK(s)**.

@@ -352,6 +352,11 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit = {}) {
                 }
             }
 
+            SettingsCard(stringResource(R.string.update_settings)) {
+                com.nisredvoznje.app.ui.UpdateSettings()
+                if (com.nisredvoznje.app.ui.HAS_CHANNEL_PANEL) com.nisredvoznje.app.ui.ChannelPanel()
+            }
+
             // What's new: the newest version, the rest behind a button
             SettingsCard(stringResource(R.string.changelog_title)) {
                 var all by rememberSaveable { mutableStateOf(false) }

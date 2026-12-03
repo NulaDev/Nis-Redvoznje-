@@ -166,6 +166,10 @@ fun pickRoute(routes: List<OsmRoute>, direction: Direction?, index: Int): OsmRou
         routes.firstOrNull { it.ref.isNotEmpty() && !it.ref.last().isDigit() && it.ref.last().toString() == label }
             ?.let { return it }
     }
+    // The route whose start and end fit best; a tie or no match is decided below
+    val fits = routes.map { PlaceNames.fit(it, direction) }
+    val best = fits.max()
+    if (best >= 0.5 && fits.count { it > best - 0.15 } == 1) return routes[fits.indexOf(best)]
     val parts = direction?.name?.split(Regex("""\s+[-–]\s+""")).orEmpty()
     val start = parts.firstOrNull()?.searchKey()?.take(6).orEmpty()
     val end = parts.lastOrNull()?.searchKey()?.take(6).orEmpty()

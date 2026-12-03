@@ -84,7 +84,8 @@ class StopArrivals(private val context: Context) {
         val out = mutableListOf<Pair<BusLine, Int>>()
         for (line in lines) {
             if (line.group == LineGroup.SUBURBAN) continue
-            val routes = gtfs[line.number] ?: continue
+            val routes = cityRoutes(gtfs, line)
+            if (routes.isEmpty()) continue
             line.directions.forEachIndexed { i, dir ->
                 val route = pickRoute(routes, dir, i) ?: return@forEachIndexed
                 val d = route.stops.filter { it.lat != null && it.lon != null }
@@ -98,7 +99,7 @@ class StopArrivals(private val context: Context) {
     /** Shapes ([lon, lat] segments) of the bus routes that stop exactly here, in the direction they go. */
     fun routesAt(stop: FavoriteStop, lines: List<BusLine> = savedLines()): List<StopRoute> =
         servingDirections(stop, lines).mapNotNull { (line, i) ->
-            gtfs[line.number]?.let { pickRoute(it, line.directions.getOrNull(i), i) }?.let { r ->
+            pickRoute(cityRoutes(gtfs, line), line.directions.getOrNull(i), i)?.let { r ->
                 val info = describe(line, i, r)
                 // "7 A" for normal lines, "34A" for the loops (badge already says it)
                 StopRoute(if (info.badge != line.number) info.badge else "${line.number} ${'A' + i}", r)
@@ -108,7 +109,7 @@ class StopArrivals(private val context: Context) {
     /** Where [name] is on this line's route in direction [dirIndex] (the one [offset] minutes from the start). */
     fun stopPosition(line: BusLine, dirIndex: Int, name: String, offset: Int): Pair<Double, Double>? {
         val dir = line.directions.getOrNull(dirIndex) ?: return null
-        val route = gtfs[line.number]?.let { pickRoute(it, dir, dirIndex) } ?: return null
+        val route = pickRoute(cityRoutes(gtfs, line), dir, dirIndex) ?: return null
         val stops = route.stops.filter { it.lat != null && it.lon != null }
         val key = name.searchKey()
         val named = stops.filter { nice(it.name).searchKey() == key }
@@ -118,17 +119,21 @@ class StopArrivals(private val context: Context) {
     }
 
     /** A line direction that stops at a stop, [offset] minutes after its first station. */
-    private class Match(val line: BusLine, val dirIndex: Int, val offset: Int, val info: DirectionInfo)
+    private class Match(val line: BusLine, val dirIndex: Int, val offset: Int, val info: DirectionInfo, val route: OsmRoute, val index: Int)
 
     /** Which lines stop where doesn't change while the app runs: work it out once per stop. */
     private val matchCache = HashMap<String, List<Match>>()
     private var matchedLines: List<BusLine>? = null
+    private var matchedLanguage = ""
 
     private fun matches(stop: FavoriteStop, lines: List<BusLine>): List<Match> {
         // Another timetable: nothing from the old one may be used
         synchronized(matchCache) {
-            if (matchedLines !== lines || matchCache.size > 300) {
+            val language = androidx.core.os.ConfigurationCompat.getLocales(context.resources.configuration).toLanguageTags() +
+                androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()
+            if (matchedLines !== lines || matchedLanguage != language || matchCache.size > 300) {
                 matchCache.clear()
+                matchedLanguage = language
                 matchedLines = lines
             }
             matchCache[stop.key]?.let { return it }
@@ -144,7 +149,8 @@ class StopArrivals(private val context: Context) {
             val out = mutableListOf<Match>()
             for (line in lines) {
                 if (line.group == LineGroup.SUBURBAN) continue
-                val routes = gtfs[line.number] ?: continue
+                val routes = cityRoutes(gtfs, line)
+                if (routes.isEmpty()) continue
                 line.directions.forEachIndexed { i, dir ->
                     val route = pickRoute(routes, dir, i) ?: return@forEachIndexed
                     val match = route.stops
@@ -152,7 +158,7 @@ class StopArrivals(private val context: Context) {
                         .minByOrNull { metres(stop.lat, stop.lon, it.lat!!, it.lon!!) }
                         ?: return@forEachIndexed
                     if (metres(stop.lat, stop.lon, match.lat!!, match.lon!!) > radius) return@forEachIndexed
-                    out += Match(line, i, match.offset!!, describe(line, i, route))
+                    out += Match(line, i, match.offset!!, describe(line, i, route), route, route.stops.indexOf(match))
                 }
             }
             out
@@ -170,7 +176,7 @@ class StopArrivals(private val context: Context) {
         val out = mutableListOf<Arrival>()
         for (m in matches(stop, lines)) {
             val dir = m.line.directions.getOrNull(m.dirIndex) ?: continue
-            dir.upcomingAt(m.offset, now, perDirection).forEach { t ->
+            TripSpans.upcoming(m.route, dir, m.index, now, perDirection, java.time.LocalDate.now()).forEach { t ->
                 out += Arrival(
                     badge = m.info.badge,
                     lineId = m.line.id,
@@ -271,7 +277,7 @@ class StopArrivals(private val context: Context) {
     fun describe(line: BusLine, index: Int, known: OsmRoute? = null): DirectionInfo {
         val dir = line.directions.getOrNull(index)
         val route = known ?: if (line.group == LineGroup.SUBURBAN) null
-            else gtfs[line.number]?.let { pickRoute(it, dir, index) }
+            else pickRoute(cityRoutes(gtfs, line), dir, index)
         val parts = dir?.name?.split(DASH).orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
         val start = parts.firstOrNull() ?: route?.from.orEmpty()
         val end = parts.lastOrNull()?.takeIf { parts.size > 1 } ?: route?.to?.takeIf { it.isNotBlank() } ?: dir?.name.orEmpty()
@@ -292,14 +298,13 @@ class StopArrivals(private val context: Context) {
 
     /**
      * Buses at [stop] on [day] from [from] (minutes since that day's midnight) for the next 3 hours.
-     * Times marked * are used only if they surely run the whole route (same rule as the trip planner).
+     * Trips marked * only where they really run, see [TripSpans].
      */
     fun busesOn(stop: FavoriteStop, day: java.time.LocalDate, from: Int, lines: List<BusLine> = savedLines()): List<StopBus> =
         matches(stop, lines).flatMap { m ->
             val dir = m.line.directions.getOrNull(m.dirIndex) ?: return@flatMap emptyList()
             // Also yesterday's night buses ("24:15")
-            TripPlanner.departures(dir, day)
-                .map { it + m.offset }
+            (-1..1).flatMap { d -> TripSpans.timesOn(m.route, dir, m.index, day.plusDays(d.toLong())).map { it + d * 1440 } }
                 .filter { it in from..from + 180 }
                 .map { StopBus(m.line.id, m.dirIndex, m.info.badge, m.info.text, it) }
         }.sortedBy { it.minutes }
@@ -308,21 +313,26 @@ class StopArrivals(private val context: Context) {
     fun linesAt(stop: FavoriteStop, lines: List<BusLine> = savedLines()): List<StopBus> =
         matches(stop, lines).map { StopBus(it.line.id, it.dirIndex, it.info.badge, it.info.text, 0) }
 
-    /** City line directions for the trip planner, with departures around [today]. */
+    /** City line directions for the trip planner, with departures around [today]; trips running only a part are their own entry. */
     fun tripPatterns(lines: List<BusLine>, today: java.time.LocalDate): List<TripPattern> = lines
         .filter { it.group != LineGroup.SUBURBAN }
         .flatMap { line ->
-            val routes = gtfs[line.number] ?: return@flatMap emptyList()
-            line.directions.mapIndexedNotNull { i, dir ->
-                val route = pickRoute(routes, dir, i) ?: return@mapIndexedNotNull null
-                val info = describe(line, i, route)
-                TripPattern(
-                    line.id, line.number, i, info.badge, info.text,
-                    route.stops.map { it.copy(name = nice(it.name)) },
-                    TripPlanner.departures(dir, today),
-                )
+            val routes = cityRoutes(gtfs, line)
+            line.directions.flatMapIndexed { i, dir ->
+                val route = pickRoute(routes, dir, i) ?: return@flatMapIndexed emptyList()
+                patternsOf(line, i, dir, route, describe(line, i, route), today)
             }
         }
+
+    /** [deps] of a direction as times at the stop [offset] minutes after its first one; trips that don't come there are left out. */
+    fun depsAtStop(line: BusLine, dirIndex: Int, name: String, offset: Int, deps: List<String>): List<String> {
+        val dir = line.directions.getOrNull(dirIndex) ?: return emptyList()
+        val route = pickRoute(cityRoutes(gtfs, line), dir, dirIndex) ?: return emptyList()
+        val key = name.searchKey()
+        val same = route.stops.indices.filter { route.stops[it].offset == offset }
+        val index = same.firstOrNull { nice(route.stops[it].name).searchKey() == key } ?: same.firstOrNull() ?: return emptyList()
+        return deps.mapNotNull { t -> TripSpans.at(route, dir, t, index)?.let { TimeUtils.store(it) + TimeUtils.marker(t) } }
+    }
 
     /** One entry per station for the trip planner: both sides of the street together. */
     val tripPlaces: List<TripPlace> by lazy {
@@ -343,6 +353,22 @@ class StopArrivals(private val context: Context) {
         private var sharedStops: List<StopChoice>? = null
 
         private val DASH = Regex("""\s+[-–]\s+""")
+
+        internal fun patternsOf(
+            line: BusLine, i: Int, dir: Direction, route: OsmRoute, info: DirectionInfo, today: java.time.LocalDate,
+        ): List<TripPattern> = (-1..1).flatMap { d ->
+            val date = today.plusDays(d.toLong())
+            dir.departures(DayType.today(date), SchoolCalendar.isSchoolFree(date)).map { it to d }
+        }.groupBy { (t, _) -> TripSpans.of(route, dir, TimeUtils.marker(t)) }.mapNotNull { (span, times) ->
+            if (span == null) return@mapNotNull null
+            val base = route.stops[span.first].offset ?: return@mapNotNull null
+            TripPattern(
+                line.id, line.number, i, info.badge, info.text,
+                route.stops.subList(span.first, span.last + 1).map { it.copy(name = nice(it.name), offset = it.offset?.minus(base)) },
+                times.mapNotNull { (t, d) -> TimeUtils.toMinutes(t)?.plus(d * 1440) }.distinct().sorted(),
+                base,
+            )
+        }
 
         /** "AERODROM" → "Aerodrom" (GTFS names are all capitals). */
         fun nice(name: String): String {

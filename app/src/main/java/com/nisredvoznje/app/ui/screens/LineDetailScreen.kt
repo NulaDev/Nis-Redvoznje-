@@ -180,7 +180,7 @@ fun LineDetailScreen(
         val atStopHere = atStop.isNotBlank() && atOffset >= 0 && safeIndex == startDir
         val rawDeps = dir?.departures(day, schoolFree).orEmpty()
         val deps = if (atStopHere && showAtStop && atOffset > 0) {
-            rawDeps.mapNotNull { t -> TimeUtils.toMinutes(t)?.let { TimeUtils.store(it + atOffset) + TimeUtils.marker(t) } }
+            remember(line, safeIndex, rawDeps) { vm.depsAtStop(line, safeIndex, atStop, atOffset, rawDeps) }
         } else rawDeps
         // "Today" only when it's also today's weekday mode (school / break)
         val isToday = day == DayType.today() && (day != DayType.WEEKDAY || schoolFree == todaySchoolFree)

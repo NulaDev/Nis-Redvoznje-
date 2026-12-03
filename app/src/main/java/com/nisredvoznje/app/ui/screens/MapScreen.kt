@@ -677,7 +677,9 @@ fun MapScreen(
                                 // When the next buses of this direction pass this stop (terminus time + offset).
                                 val now by rememberNowMinutes()
                                 val atStop = remember(stop, dir, now) {
-                                    stop.offset?.let { off -> dir?.upcomingAt(off, now, 3) }
+                                    if (stop.lat == null || stop.lon == null) null
+                                    else vm.scheduledArrivals(FavoriteStop(stop.name, stop.lat, stop.lon), now)
+                                        .filter { it.lineId == lineId && it.dirIndex == dirIndex }.map { it.minutes }
                                 }
                                 // (bus times for every line are in "Next here" below)
                                 // "Leave now": walk time + the first bus you can still catch here

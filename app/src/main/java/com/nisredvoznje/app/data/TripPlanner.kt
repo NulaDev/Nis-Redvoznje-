@@ -16,6 +16,8 @@ class TripPattern(
     val towards: String,
     val stops: List<Stop>,
     val departures: List<Int>,
+    /** Minutes from the route's first stop to this trip's first stop. */
+    val base: Int = 0,
 )
 
 data class TripRide(
@@ -70,26 +72,6 @@ object TripPlanner {
 
     /** Minutes on foot; a place's own stops (both sides of the street) count as being there. */
     fun walkMinutes(m: Double): Int = if (m <= 60) 0 else ceil(m * DETOUR / WALK_M_PER_MIN).toInt()
-
-    /**
-     * Departures of [dir] around today, as minutes from [today]'s midnight (yesterday's night buses
-     * are negative or small, tomorrow's are past 24:00). Times marked * often run only part of the
-     * route or only on Fridays: only those whose footnote is clearly harmless are used.
-     */
-    fun departures(dir: Direction, today: java.time.LocalDate): List<Int> = (-1..1).flatMap { d ->
-        val date = today.plusDays(d.toLong())
-        dir.departures(DayType.today(date), SchoolCalendar.isSchoolFree(date))
-            .filter { runsWholeRoute(TimeUtils.marker(it), dir.notes) }
-            .mapNotNull(TimeUtils::toMinutes)
-            .map { it + d * 1440 }
-    }.distinct().sorted()
-
-    internal fun runsWholeRoute(marker: String, notes: List<String>): Boolean {
-        if (marker.isEmpty()) return true
-        val note = notes.firstOrNull { n -> n.trimStart().takeWhile { it == '*' } == marker }?.searchKey() ?: return false
-        if ("petk" in note || "radnim" in note) return false
-        return "svrac" in note || "nocni" in note
-    }
 
     fun plan(from: TripPlace, to: TripPlace, patterns: List<TripPattern>, start: Int): List<Trip> {
         // Every stop position is one node

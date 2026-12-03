@@ -240,7 +240,7 @@ private fun TripCard(trip: Trip, onOpenLineAt: (String, Int, String, Int) -> Uni
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .clickable { onOpenLineAt(r.pattern.lineId, r.pattern.dirIndex, r.from, r.fromOffset) }
+                        .clickable { onOpenLineAt(r.pattern.lineId, r.pattern.dirIndex, r.from, r.fromOffset + r.pattern.base) }
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

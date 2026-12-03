@@ -1,0 +1,1369 @@
+package com.nisredvoznje.app.ui.screens
+
+import com.nisredvoznje.app.data.upcomingAt
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.rounded.MyLocation
+import com.nisredvoznje.app.data.Locator
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.AddLocationAlt
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.layout.height
+import com.nisredvoznje.app.data.StopChoice
+import com.nisredvoznje.app.data.Arrival
+import com.nisredvoznje.app.data.FavoriteStop
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import com.nisredvoznje.app.data.BusLine
+import com.nisredvoznje.app.data.DayType
+import com.nisredvoznje.app.data.LineColors
+import com.nisredvoznje.app.data.TimeUtils
+import com.nisredvoznje.app.data.minutesSince
+import com.nisredvoznje.app.data.nextAtStop
+import com.nisredvoznje.app.ui.LineNumberBadge
+import com.nisredvoznje.app.ui.AppTopBar
+import com.nisredvoznje.app.ui.rememberNowMinutes
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.DirectionsBus
+import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nisredvoznje.app.R
+import com.nisredvoznje.app.data.LineGroup
+import com.nisredvoznje.app.data.searchKey
+import com.nisredvoznje.app.ui.EmptyState
+import com.nisredvoznje.app.ui.LineCard
+import com.nisredvoznje.app.ui.LoadingBox
+import com.nisredvoznje.app.ui.MainViewModel
+import com.nisredvoznje.app.ui.OriginBanner
+import com.nisredvoznje.app.ui.UiState
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
+
+private const val FILTER_ALL = "ALL"
+
+/**
+ * Two tabs share this screen:
+ *  - Favorites (favoritesOnly = true): favorite stops, Home/Work, pinned lines (drag to reorder)
+ *  - Lines: every line, filtered by City (default) / Suburban / All; long-press pins/unpins
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LinesScreen(
+    vm: MainViewModel,
+    onOpenLine: (String) -> Unit,
+    favoritesOnly: Boolean = false,
+    /** Opens line [lineId] direction [dir] on the map with the stop at lat/lon selected. */
+    onOpenStopMap: (lineId: String, dir: Int, lat: Double, lon: Double) -> Unit = { _, _, _, _ -> },
+    onOpenSettings: () -> Unit = {},
+    /** Line [lineId] in direction [dir], showing times at [stop] (+[offset] min from the first station). */
+    onOpenLineAt: (lineId: String, dir: Int, stop: String, offset: Int) -> Unit = { id, _, _, _ -> onOpenLine(id) },
+) {
+    val state by vm.lines.collectAsStateWithLifecycle()
+    val refreshing by vm.linesRefreshing.collectAsStateWithLifecycle()
+    val haptics = LocalHapticFeedback.current
+    val pinned by vm.favorites.collectAsStateWithLifecycle()
+    val pinOrder by vm.pinOrder.collectAsStateWithLifecycle()
+    val lineColors by vm.lineColors.collectAsStateWithLifecycle()
+    val favoriteStops by vm.favoriteStops.collectAsStateWithLifecycle()
+    val updatedAt by vm.linesUpdatedAt.collectAsStateWithLifecycle()
+    val now by rememberNowMinutes()
+    val ctx = LocalContext.current
+    /** "next in 6 min" for a line (soonest departure in any direction today). */
+    fun countdown(line: BusLine): String? {
+        if (line.directions.isEmpty()) return null
+        val next = line.directions.flatMap { it.upcomingAt(0, now, 1) }
+            .minOrNull() ?: return ctx.getString(R.string.no_more_today)
+        val wait = next - now
+        return if (wait <= 0) ctx.getString(R.string.departing_now) else ctx.getString(R.string.next_in, wait)
+    }
+    var menuFor by rememberSaveable { mutableStateOf<String?>(null) }
+    // Order while a drag is in progress; saved when the finger lifts.
+    var dragOrder by remember { mutableStateOf<List<String>?>(null) }
+    val listState = rememberLazyListState()
+    // Favorites tab: Edit (top right) shows drag handles, remove buttons and "Add favorite stop".
+    var editMode by rememberSaveable { mutableStateOf(false) }
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+    var dragStops by remember { mutableStateOf<List<String>?>(null) }
+    val stopOrder = favoriteStops.map { it.key }
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+        val fromKey = from.key as? String ?: return@rememberReorderableLazyListState
+        val toKey = to.key as? String ?: return@rememberReorderableLazyListState
+        if (fromKey.startsWith("fav-") && toKey.startsWith("fav-")) {
+            val list = (dragStops ?: stopOrder).toMutableList()
+            val fi = list.indexOf(fromKey.removePrefix("fav-"))
+            val ti = list.indexOf(toKey.removePrefix("fav-"))
+            if (fi >= 0 && ti >= 0) {
+                list.add(ti, list.removeAt(fi))
+                dragStops = list
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            }
+            return@rememberReorderableLazyListState
+        }
+        if (!fromKey.startsWith("pin-") || !toKey.startsWith("pin-")) return@rememberReorderableLazyListState
+        val fromId = fromKey.removePrefix("pin-")
+        val toId = toKey.removePrefix("pin-")
+        val list = (dragOrder ?: pinOrder).toMutableList()
+        val fi = list.indexOf(fromId)
+        val ti = list.indexOf(toId)
+        if (fi >= 0 && ti >= 0) {
+            list.add(ti, list.removeAt(fi))
+            dragOrder = list
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
+    var query by rememberSaveable { mutableStateOf("") }
+    var groupFilter by rememberSaveable { mutableStateOf(LineGroup.CITY.name) }
+
+    Scaffold(
+        topBar = {
+            AppTopBar(
+                title = stringResource(if (favoritesOnly) R.string.favorites_title else R.string.lines_title),
+                onOpenSettings = onOpenSettings,
+                actions = {
+                    if (favoritesOnly) {
+                        // Edit ↔ Done
+                        if (editMode) {
+                            FilledTonalButton(onClick = { editMode = false }, modifier = Modifier.padding(end = 8.dp)) {
+                                Icon(Icons.Rounded.Check, null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.done))
+                            }
+                        } else {
+                            // Quick add: search all stations and star them
+                            IconButton(onClick = { showPicker = true }) {
+                                Icon(Icons.Rounded.AddLocationAlt, stringResource(R.string.add_favorite_stop_title))
+                            }
+                            IconButton(onClick = { editMode = true }) {
+                                Icon(Icons.Rounded.Edit, stringResource(R.string.edit))
+                            }
+                        }
+                    } else {
+                        IconButton(onClick = { vm.refreshLines(force = true) }) {
+                            Icon(Icons.Rounded.Refresh, stringResource(R.string.refresh))
+                        }
+                    }
+                },
+            )
+        },
+    ) { inner ->
+        when (val s = state) {
+            UiState.Loading -> LoadingBox(Modifier.padding(inner))
+            is UiState.Ready -> {
+                val key = query.searchKey()
+                // Typing in the search bar also finds stations (☆ to add to favorites)
+                val stopHits = remember(key) {
+                    if (key.length < 2) emptyList()
+                    else vm.allStops.filter { key in it.name.searchKey() }.take(8)
+                }
+                val favKeys = favoriteStops.map { it.key }.toSet()
+                fun matches(line: com.nisredvoznje.app.data.BusLine) =
+                    key.isBlank() || line.number.searchKey().startsWith(key) || key in line.name.searchKey()
+
+                val groups = s.data.map { it.group }.distinct().sortedBy { it.ordinal }
+                val activeGroup = LineGroup.entries.firstOrNull { it.name == groupFilter }?.takeIf { it in groups }
+                val byId = s.data.associateBy { it.id }
+                val pinnedLines = (dragOrder ?: pinOrder).mapNotNull { byId[it] }.filter { matches(it) }
+                val others = if (favoritesOnly) emptyList() else s.data
+                    .filter { activeGroup == null || it.group == activeGroup }
+                    .filter(::matches)
+                val togglePin: (String) -> Unit = { id ->
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    vm.toggleFavorite(id)
+                }
+
+                Column(Modifier.fillMaxSize().padding(inner)) {
+                // Search stays at the top while the list scrolls under it.
+                SearchBarField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+                )
+                // No pull-to-refresh here: scrolling up should only scroll (timetables refresh on their own;
+                // Lines has a ⟳ button at the top for a manual update).
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    if (refreshing) {
+                        androidx.compose.material3.LinearProgressIndicator(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp).align(Alignment.TopCenter),
+                        )
+                    }
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (!favoritesOnly) item(key = "banner") { OriginBanner(s.origin, s.error) }
+                        if (stopHits.isNotEmpty()) {
+                            item(key = "stop-hits-header") {
+                                SectionHeader(stringResource(R.string.stations_found), pin = false)
+                            }
+                            items(stopHits, key = { "hit-" + it.key }) { c ->
+                                Card(
+                                    shape = RoundedCornerShape(20.dp),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                                ) {
+                                    // Tap the station → its map with every bus; ☆ → favorite
+                                    StopChoiceRow(
+                                        c,
+                                        isFav = c.key in favKeys,
+                                        onOpen = { onOpenStopMap("", 0, c.lat, c.lon) },
+                                    ) {
+                                        vm.toggleFavoriteStop(FavoriteStop(c.name, c.lat, c.lon))
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    }
+                                }
+                            }
+                        }
+                        if (!favoritesOnly) updatedAt?.let { t ->
+                            item(key = "updated") {
+                                val mins = minutesSince(t)
+                                Text(
+                                    when {
+                                        mins < 2 -> stringResource(R.string.updated_now)
+                                        mins < 60 -> stringResource(R.string.updated_minutes, mins.toInt())
+                                        mins < 48 * 60 -> stringResource(R.string.updated_hours, (mins / 60).toInt())
+                                        else -> stringResource(R.string.updated_days, (mins / 1440).toInt())
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                )
+                            }
+                        }
+                        if (favoritesOnly && (favoriteStops.isNotEmpty() || editMode)) {
+                            item(key = "fav-stops-header") {
+                                Column {
+                                    SectionHeader(stringResource(R.string.favorite_stops), pin = false)
+                                    // Said once here instead of "≈" on every row
+                                    if (!editMode) {
+                                        Text(
+                                            stringResource(R.string.times_estimated),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(start = 6.dp, bottom = 2.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (favoritesOnly && (editMode || favoriteStops.isEmpty())) {
+                            // Big tap target to add a stop (list with search, no map needed)
+                            item(key = "fav-add") {
+                                AddStopCard(onClick = { showPicker = true })
+                            }
+                        }
+                        if (favoritesOnly && favoriteStops.isNotEmpty()) {
+                            val byKey = favoriteStops.associateBy { it.key }
+                            val shown = (dragStops ?: stopOrder).mapNotNull { byKey[it] }
+                            items(shown, key = { "fav-" + it.key }) { stop ->
+                                ReorderableItem(reorderState, key = "fav-" + stop.key, enabled = editMode) { isDragging ->
+                                    val lift by animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "stopLift")
+                                    Box(Modifier.shadow(lift, RoundedCornerShape(24.dp))) {
+                                        FavoriteStopCard(
+                                            stop = stop,
+                                            towards = sideSubtitle(remember(stop.key) { vm.choiceOf(stop) }),
+                                            arrivals = remember(stop, now, s.data) { vm.scheduledArrivals(stop, now) },
+                                            now = now,
+                                            lineColors = lineColors,
+                                            onOpenArrival = { a -> onOpenLineAt(a.lineId, a.dirIndex, stop.name, a.offset) },
+                                            editMode = editMode,
+                                            onRemove = { vm.toggleFavoriteStop(stop) },
+                                            onOpenMap = { onOpenStopMap("", 0, stop.lat, stop.lon) },
+                                            dragHandle = {
+                                                IconButton(
+                                                    onClick = {},
+                                                    modifier = Modifier.draggableHandle(
+                                                        onDragStarted = {
+                                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                        },
+                                                        onDragStopped = {
+                                                            dragStops?.let { vm.setFavoriteStopOrder(it) }
+                                                            dragStops = null
+                                                        },
+                                                    ),
+                                                ) {
+                                                    Icon(
+                                                        Icons.Rounded.DragHandle,
+                                                        contentDescription = stringResource(R.string.drag_to_reorder),
+                                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                    )
+                                                }
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (favoritesOnly && pinnedLines.isNotEmpty()) {
+                            item(key = "pinned-header") { SectionHeader(stringResource(R.string.pinned_title), pin = true) }
+                            if (editMode && pinnedLines.size > 1) {
+                                item(key = "pinned-drag-hint") {
+                                    Text(
+                                        stringResource(R.string.pinned_drag_hint),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 8.dp),
+                                    )
+                                }
+                            }
+                            items(pinnedLines, key = { "pin-" + it.id }) { line ->
+                                // Drag ≡ to reorder; long-press to unpin
+                                ReorderableItem(reorderState, key = "pin-" + line.id, enabled = editMode) { isDragging ->
+                                val lift by animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "dragLift")
+                                Box(Modifier.shadow(lift, RoundedCornerShape(24.dp))) {
+                                    LineCard(
+                                        line = line,
+                                        isFavorite = true,
+                                        subtitle = countdown(line),
+                                        badgeColor = LineColors.of(lineColors[line.id]),
+                                        onClick = { onOpenLine(line.id) },
+                                        onLongClick = {
+                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            menuFor = line.id
+                                        },
+                                        trailing = if (!editMode) null else ({
+                                            IconButton(
+                                                onClick = {},
+                                                modifier = Modifier.draggableHandle(
+                                                    onDragStarted = {
+                                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                    },
+                                                    onDragStopped = {
+                                                        dragOrder?.let { vm.setPinOrder(it) }
+                                                        dragOrder = null
+                                                    },
+                                                ),
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.DragHandle,
+                                                    contentDescription = stringResource(R.string.drag_to_reorder),
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                        }),
+                                    )
+                                    DropdownMenu(
+                                        expanded = menuFor == line.id,
+                                        onDismissRequest = { menuFor = null },
+                                        shape = RoundedCornerShape(20.dp),
+                                    ) {
+                                        // Badge color for this line
+                                        Text(
+                                            stringResource(R.string.line_color),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                        )
+                                        ColorSwatches(
+                                            selected = lineColors[line.id],
+                                            onPick = { vm.setLineColor(line.id, it); menuFor = null },
+                                        )
+                                        HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.remove_favorite)) },
+                                            leadingIcon = { Icon(Icons.Rounded.PushPin, null) },
+                                            onClick = { vm.toggleFavorite(line.id); menuFor = null },
+                                        )
+                                    }
+                                }
+                                }
+                            }
+                        }
+
+                        if (favoritesOnly) {
+                            val nothing = favoriteStops.isEmpty() && pinned.isEmpty()
+                            if (nothing) {
+                                item(key = "fav-empty") {
+                                    EmptyState(Icons.Rounded.Star, stringResource(R.string.favorites_empty))
+                                }
+                            }
+                        }
+                        if (!favoritesOnly && groups.size > 1) {
+                            item(key = "groups") {
+                                GroupSelector(groups, activeGroup) { groupFilter = it?.name ?: FILTER_ALL }
+                            }
+                        }
+                        if (!favoritesOnly) {
+                            item(key = "pin-hint") {
+                                Text(
+                                    stringResource(if (pinned.isEmpty()) R.string.pin_hint else R.string.lines_pin_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                )
+                            }
+                        }
+                        if (!favoritesOnly && others.isEmpty() && stopHits.isEmpty()) {
+                            item(key = "empty") {
+                                EmptyState(Icons.Rounded.DirectionsBus, stringResource(R.string.lines_empty))
+                            }
+                        }
+                        items(others, key = { it.id }) { line ->
+                            LineCard(
+                                line = line,
+                                isFavorite = line.id in pinned,
+                                badgeColor = LineColors.of(lineColors[line.id]),
+                                subtitle = countdown(line),
+                                onClick = { onOpenLine(line.id) },
+                                onLongClick = { togglePin(line.id) },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                    }
+                }
+                }
+            }
+        }
+    }
+    if (showPicker) {
+        StopPickerSheet(
+            stops = vm.allStops,
+            favorites = favoriteStops.map { it.key }.toSet(),
+            onPick = { c ->
+                vm.toggleFavoriteStop(FavoriteStop(c.name, c.lat, c.lon))
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            },
+            onDismiss = { showPicker = false },
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(text: String, pin: Boolean) {
+    Row(Modifier.padding(start = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (pin) {
+            Icon(Icons.Rounded.PushPin, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+@Composable
+private fun GroupSelector(groups: List<LineGroup>, selected: LineGroup?, onSelect: (LineGroup?) -> Unit) {
+    val options = groups + listOf<LineGroup?>(null) // Gradske, Prigradske, Sve
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        options.forEachIndexed { i, g ->
+            SegmentedButton(
+                selected = selected == g,
+                onClick = { onSelect(g) },
+                shape = SegmentedButtonDefaults.itemShape(i, options.size),
+            ) {
+                Text(
+                    stringResource(
+                        when (g) {
+                            null -> R.string.group_all
+                            LineGroup.CITY -> R.string.group_city
+                            LineGroup.SUBURBAN -> R.string.group_suburban
+                            LineGroup.OTHER -> R.string.group_other
+                        },
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorSwatches(selected: Int?, onPick: (Int?) -> Unit) {
+    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LineColors.palette.chunked(4).forEachIndexed { row, colors ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                colors.forEachIndexed { i, c ->
+                    val index = row * 4 + i
+                    Box(
+                        Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(c)
+                            .border(
+                                width = if (selected == index) 3.dp else 0.dp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                shape = CircleShape,
+                            )
+                            .clickable { onPick(index) },
+                    )
+                }
+            }
+        }
+        TextButton(onClick = { onPick(null) }) { Text(stringResource(R.string.default_color)) }
+    }
+}
+
+/** Bold, filled search field that stays visible above the list. */
+@Composable
+private fun SearchBarField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth().heightIn(min = 58.dp),
+        singleLine = true,
+        shape = RoundedCornerShape(30.dp),
+        textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+        placeholder = {
+            Text(
+                placeholder ?: stringResource(R.string.search_lines),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        },
+        leadingIcon = { Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Rounded.Clear, stringResource(R.string.clear)) }
+            }
+        },
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+        ),
+    )
+}
+
+/** A favorite stop with the next buses of every line that stops there. */
+@Composable
+private fun FavoriteStopCard(
+    stop: FavoriteStop,
+    arrivals: List<Arrival>,
+    now: Int,
+    lineColors: Map<String, Int>,
+    /** Tap a bus: its line, in that direction, with times at this stop. */
+    onOpenArrival: (Arrival) -> Unit,
+    onRemove: () -> Unit,
+    editMode: Boolean = false,
+    dragHandle: @Composable () -> Unit = {},
+    onOpenMap: () -> Unit = {},
+    towards: String? = null,
+) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(Modifier.padding(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 12.dp)) {
+            // Tap the station name: opens it on the map with the walking path from you.
+            // A filled pill in its own color, so it's clear it can be tapped.
+            // (tertiary: a different color from the line number badges)
+            val pill = MaterialTheme.colorScheme.tertiaryContainer
+            val onPill = MaterialTheme.colorScheme.onTertiaryContainer
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .padding(end = 12.dp, top = 4.dp, bottom = 2.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .then(if (editMode) Modifier else Modifier.background(pill).clickable(onClick = onOpenMap))
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            ) {
+                Icon(
+                    Icons.Rounded.Star,
+                    null,
+                    tint = if (editMode) MaterialTheme.colorScheme.primary else onPill,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stop.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (editMode) MaterialTheme.colorScheme.onSecondaryContainer else onPill,
+                        maxLines = 1,
+                    )
+                    // Which way buses leave from this side of the street
+                    if (towards != null) {
+                        Text(
+                            towards,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (editMode) MaterialTheme.colorScheme.primary else onPill.copy(alpha = 0.8f),
+                            maxLines = 1,
+                        )
+                    }
+                }
+                if (editMode) {
+                    IconButton(onClick = onRemove) {
+                        Icon(Icons.Rounded.Delete, stringResource(R.string.remove_favorite_stop), tint = MaterialTheme.colorScheme.error)
+                    }
+                    dragHandle()
+                }
+            }
+            Column(Modifier.padding(end = 12.dp)) {
+                ArrivalRows(arrivals, now, lineColors, onOpenArrival, MaterialTheme.colorScheme.onSecondaryContainer, maxRows = 4)
+            }
+        }
+    }
+}
+
+/** Dashed-looking "+ Add favorite stop" card shown in edit mode. */
+@Composable
+private fun AddStopCard(onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(Icons.Rounded.AddLocationAlt, null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(R.string.add_favorite_stop_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+/** Bottom sheet: search all city stops and tap one (☆/★) to add or remove it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StopPickerSheet(
+    stops: List<StopChoice>,
+    favorites: Set<String>,
+    onPick: (StopChoice) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var q by rememberSaveable { mutableStateOf("") }
+    val key = q.searchKey()
+    val shown = remember(key, stops) {
+        if (key.isBlank()) stops else stops.filter { key in it.name.searchKey() || key in it.lines.searchKey() }
+    }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Text(
+            stringResource(R.string.add_favorite_stop_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 20.dp),
+        )
+        Text(
+            stringResource(R.string.add_stop_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        )
+        SearchBarField(
+            query = q,
+            onQueryChange = { q = it },
+            placeholder = stringResource(R.string.search_stops),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        LazyColumn(
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 32.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
+        ) {
+            items(shown, key = { it.key }) { c ->
+                StopChoiceRow(c, isFav = c.key in favorites) { onPick(c) }
+            }
+        }
+    }
+}
+
+/** One station: ☆/★, name, and the lines (with direction) that stop on this side of the street. */
+@Composable
+private fun StopChoiceRow(
+    c: StopChoice,
+    isFav: Boolean,
+    /** When set: tapping the row opens the station map and only ☆ toggles the favorite. */
+    onOpen: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onOpen ?: onClick)
+            .padding(start = if (onOpen != null) 2.dp else 12.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onOpen != null) {
+            IconButton(onClick = onClick) {
+                Icon(
+                    if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    contentDescription = stringResource(if (isFav) R.string.remove_favorite_stop else R.string.add_favorite_stop),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+        } else {
+            Icon(
+                if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                contentDescription = stringResource(if (isFav) R.string.remove_favorite_stop else R.string.add_favorite_stop),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp),
+            )
+        }
+        Spacer(Modifier.width(if (onOpen != null) 4.dp else 12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(c.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (c.towards != null) {
+                Text(
+                    sideSubtitle(c) ?: "",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Text(
+                c.lines,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+            )
+        }
+        if (onOpen != null) {
+            Icon(Icons.Rounded.Map, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+/** A stop near you: name, distance, ☆, map icon and the next buses there. */
+@Composable
+private fun NearbyStopCard(
+    choice: StopChoice,
+    meters: Int,
+    isFav: Boolean,
+    arrivals: List<Arrival>,
+    now: Int,
+    lineColors: Map<String, Int>,
+    /** Tap a bus: its line, in that direction, with times at this stop. */
+    onOpenArrival: (Arrival) -> Unit,
+    onToggleFav: () -> Unit,
+    onOpenMap: () -> Unit,
+) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        choice.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                    Text(
+                        (if (meters < 1000) "$meters m" else String.format(java.util.Locale.getDefault(), "%.1f km", meters / 1000.0)) +
+                            (choice.towards?.let { " · " + stringResource(R.string.toward_stop, it) } ?: ""),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.tertiary,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                IconButton(onClick = onToggleFav) {
+                    Icon(
+                        if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                        stringResource(if (isFav) R.string.remove_favorite_stop else R.string.add_favorite_stop),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                FilledTonalIconButton(onClick = onOpenMap) {
+                    Icon(Icons.Rounded.Map, stringResource(R.string.map))
+                }
+            }
+            ArrivalRows(arrivals, now, lineColors, onOpenArrival, MaterialTheme.colorScheme.onSurface, maxRows = 3)
+        }
+    }
+}
+
+/** "U blizini" tab: your location → the closest stops with the next buses there. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NearbyScreen(
+    vm: MainViewModel,
+    onOpenLine: (String) -> Unit,
+    onOpenStopMap: (lineId: String, dir: Int, lat: Double, lon: Double) -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenLineAt: (lineId: String, dir: Int, stop: String, offset: Int) -> Unit = { id, _, _, _ -> onOpenLine(id) },
+) {
+    val ctx = LocalContext.current
+    val state by vm.lines.collectAsStateWithLifecycle()
+    val lineColors by vm.lineColors.collectAsStateWithLifecycle()
+    val favoriteStops by vm.favoriteStops.collectAsStateWithLifecycle()
+    val favKeys = favoriteStops.map { it.key }.toSet()
+    val now by rememberNowMinutes()
+
+    fun hasLocation() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
+    var locationGranted by remember { mutableStateOf(hasLocation()) }
+    var nearby by remember { mutableStateOf<List<Pair<StopChoice, Int>>?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    var tick by remember { mutableStateOf(0) }
+    var herePos by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    // Stop picked on the map or in the list (map glows it, list scrolls to it)
+    var selectedKey by remember { mutableStateOf<String?>(null) }
+    val nearbyListState = rememberLazyListState()
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        locationGranted = r.values.any { it }
+    }
+    LaunchedEffect(locationGranted, tick, state is UiState.Ready) {
+        if (!locationGranted || state !is UiState.Ready) return@LaunchedEffect
+        loading = true
+        val here = Locator.current(ctx, fresh = tick > 0)
+        herePos = here?.let { it.latitude to it.longitude }
+        nearby = here?.let { vm.nearbyStops(it.latitude, it.longitude, count = 12) } ?: emptyList()
+        loading = false
+    }
+    // Both sides of the street under one stop name
+    val groups = remember(nearby) {
+        nearby.orEmpty()
+            .groupBy { it.first.name.searchKey() }
+            .values
+            .map { g -> g.sortedBy { it.second }.take(2) }
+            .sortedBy { g -> g.first().second }
+            .take(6)
+    }
+    val scope = rememberCoroutineScope()
+
+    Scaffold(
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.nearby_stops),
+                onOpenSettings = onOpenSettings,
+                actions = {
+                    if (locationGranted) {
+                        // ⌖ : find where you are now, refresh the stops and centre the map on you
+                        IconButton(onClick = { if (!loading) tick++ }) {
+                            if (loading) {
+                                androidx.compose.material3.CircularProgressIndicator(
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 2.5.dp,
+                                )
+                            } else {
+                                Icon(Icons.Rounded.MyLocation, stringResource(R.string.refresh))
+                            }
+                        }
+                    }
+                },
+            )
+        },
+    ) { inner ->
+        val list = nearby
+        Box(Modifier.fillMaxSize().padding(inner)) {
+        // Map stays fixed at the top (so it can be zoomed and moved); the stop list scrolls under it
+        if (!list.isNullOrEmpty()) {
+            NearbyMap(
+                stops = groups.flatten().map { it.first },
+                here = herePos,
+                selectedKey = selectedKey,
+                // Tap a stop: show the walking path and the bus routes through it
+                onSelect = { key -> selectedKey = key },
+                onClear = { selectedKey = null },
+                selectedLabel = (groups.flatten().map { it.first } + vm.allStops).firstOrNull { it.key == selectedKey }?.let { c ->
+                    c.name + when (c.toCenter) {
+                        true -> " · " + stringResource(R.string.to_center)
+                        false -> " · " + stringResource(R.string.from_center)
+                        null -> ""
+                    }
+                },
+                routesFor = { c -> vm.routesAt(FavoriteStop(c.name, c.lat, c.lon)) },
+                recenterTick = tick,
+                allStops = vm.allStops,
+                // Edge to edge, like the other maps: the list below is a sheet with rounded TOP corners
+                // lying over the bottom of the map (same as the cards on the line and station maps)
+                bottomInset = 28.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(308.dp),
+            )
+        }
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = if (!list.isNullOrEmpty()) 280.dp else 0.dp),
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            LazyColumn(
+                state = nearbyListState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                when {
+                    !locationGranted -> item(key = "ask") {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            EmptyState(Icons.Rounded.MyLocation, stringResource(R.string.nearby_explain))
+                            FilledTonalButton(
+                                onClick = {
+                                    launcher.launch(
+                                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                                    )
+                                },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                            ) {
+                                Icon(Icons.Rounded.MyLocation, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.nearby_show), style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
+                    }
+                    list == null || (loading && list.isEmpty()) -> item(key = "loading") {
+                        Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                stringResource(R.string.nearby_finding),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    list.isNullOrEmpty() -> item(key = "none") {
+                        EmptyState(Icons.Rounded.MyLocation, stringResource(R.string.nearby_none))
+                    }
+                    else -> {
+                        items(groups, key = { g -> g.first().first.key }) { g ->
+                            NearbyGroupCard(
+                                sides = g,
+                                selectedKey = selectedKey,
+                                onSelect = { key -> selectedKey = key },
+                                favKeys = favKeys,
+                                arrivalsFor = { c -> vm.scheduledArrivals(FavoriteStop(c.name, c.lat, c.lon), now) },
+                                stateKey = now to state,
+                                now = now,
+                                lineColors = lineColors,
+                                onOpenArrival = { a, c -> onOpenLineAt(a.lineId, a.dirIndex, c.name, a.offset) },
+                                onToggleFav = { c -> vm.toggleFavoriteStop(FavoriteStop(c.name, c.lat, c.lon)) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        }
+    }
+}
+
+/**
+ * Next buses at a stop, one row per line and direction (no repeated rows):
+ * "9  Mokranjčeva   21:32 · 23 min" with "then 21:57" under it.
+ */
+@Composable
+private fun ArrivalRows(
+    arrivals: List<Arrival>,
+    now: Int,
+    lineColors: Map<String, Int>,
+    onOpen: (Arrival) -> Unit,
+    textColor: androidx.compose.ui.graphics.Color,
+    maxRows: Int,
+) {
+    val groups = arrivals
+        .groupBy { it.lineId to it.dirIndex }
+        .values
+        .sortedBy { g -> g.minOf { it.minutes } }
+        .take(maxRows)
+    if (groups.isEmpty()) {
+        Text(
+            stringResource(R.string.bus_at_stop_none),
+            style = MaterialTheme.typography.bodySmall,
+            color = textColor,
+        )
+    }
+    groups.forEach { g ->
+        val first = g.minBy { it.minutes }
+        val later = g.map { it.minutes }.filter { it != first.minutes }.sorted().firstOrNull()
+        // Outlined pill so each bus row reads as a button you can tap.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 3.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .border(
+                    androidx.compose.foundation.BorderStroke(1.dp, textColor.copy(alpha = 0.28f)),
+                    RoundedCornerShape(16.dp),
+                )
+                .background(textColor.copy(alpha = 0.04f))
+                .clickable { onOpen(first) }
+                .padding(vertical = 6.dp, horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The line as riders know it ("34B" for the loop lines), no A/B chip; the destination says the way
+            LineNumberBadge(
+                if (first.badge != first.lineNumber) first.badge else first.lineNumber,
+                height = 32.dp,
+                corner = 10.dp,
+                customColor = LineColors.of(lineColors[first.lineId]),
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                first.towards,
+                style = MaterialTheme.typography.bodyLarge,
+                color = textColor,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+            )
+            // One big number ("14 min"), the clock time and the next bus small under it
+            Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(end = 4.dp)) {
+                val wait = first.minutes - now
+                Text(
+                    if (wait <= 0) stringResource(R.string.due_now) else stringResource(R.string.min_short, wait),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (first.live) MaterialTheme.colorScheme.tertiary else textColor,
+                )
+                Text(
+                    TimeUtils.format(first.minutes) +
+                        (later?.let { " · " + stringResource(R.string.then_at, TimeUtils.format(it)) } ?: ""),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = textColor.copy(alpha = 0.7f),
+                )
+            }
+        }
+    }
+}
+
+/** "Ka centru · sledeća: Marger" — which way buses go from this side of the street. */
+@Composable
+private fun sideSubtitle(c: StopChoice?): String? {
+    if (c == null) return null
+    val side = when (c.toCenter) {
+        true -> stringResource(R.string.to_center)
+        false -> stringResource(R.string.from_center)
+        null -> null
+    }
+    val next = c.towards?.let { stringResource(R.string.next_stop_is, it) }
+    return listOfNotNull(side, next).joinToString(" · ").ifEmpty { null }
+}
+
+/**
+ * One stop name near you with its sides of the street: "Ka centru" / "Od centra",
+ * each with distance, ☆, map and its own buses.
+ */
+@Composable
+private fun NearbyGroupCard(
+    sides: List<Pair<StopChoice, Int>>,
+    selectedKey: String?,
+    /** Tap a side's header: show that stop on the map above. */
+    onSelect: (String) -> Unit,
+    favKeys: Set<String>,
+    arrivalsFor: (StopChoice) -> List<Arrival>,
+    stateKey: Any,
+    now: Int,
+    lineColors: Map<String, Int>,
+    onOpenArrival: (Arrival, StopChoice) -> Unit,
+    onToggleFav: (StopChoice) -> Unit,
+) {
+    val isSelected = sides.any { it.first.key == selectedKey }
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary) else null,
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 10.dp)) {
+            Text(
+                sides.first().first.name,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
+            sides.forEachIndexed { i, (c, meters) ->
+                if (i > 0) HorizontalDivider(Modifier.padding(top = 6.dp, end = 12.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onSelect(c.key) },
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        val side = when (c.toCenter) {
+                            true -> stringResource(R.string.to_center)
+                            false -> stringResource(R.string.from_center)
+                            null -> c.towards?.let { stringResource(R.string.toward_stop, it) }
+                        }
+                        if (side != null) {
+                            Text(
+                                side,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        Text(
+                            (if (meters < 1000) "$meters m" else String.format(java.util.Locale.getDefault(), "%.1f km", meters / 1000.0)) +
+                                (if (c.toCenter != null) c.towards?.let { " · " + stringResource(R.string.next_stop_is, it) } ?: "" else ""),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.tertiary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                    val isFav = c.key in favKeys
+                    IconButton(onClick = { onToggleFav(c) }) {
+                        Icon(
+                            if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                            stringResource(if (isFav) R.string.remove_favorite_stop else R.string.add_favorite_stop),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+                val arrivals = remember(c.key, stateKey) { arrivalsFor(c) }
+                ArrivalRows(arrivals, now, lineColors, { a -> onOpenArrival(a, c) }, MaterialTheme.colorScheme.onSurface, maxRows = 3)
+            }
+        }
+    }
+}
+
+/**
+ * Map of one station (from "Moje stanice"): every bus route through it in its own colour,
+ * the walk from you, and all the next buses there. Not tied to one line.
+ */
+@Composable
+fun StationMapScreen(
+    vm: MainViewModel,
+    lat: Double,
+    lon: Double,
+    onClose: () -> Unit,
+    onOpenLineAt: (lineId: String, dir: Int, stop: String, offset: Int) -> Unit,
+) {
+    val ctx = LocalContext.current
+    val state by vm.lines.collectAsStateWithLifecycle()
+    val lineColors by vm.lineColors.collectAsStateWithLifecycle()
+    val now by rememberNowMinutes()
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var recenter by remember { mutableStateOf(0) }
+    // The station shown; searching picks another one
+    var at by rememberSaveable { mutableStateOf(lat to lon) }
+    val key = "%.5f,%.5f".format(java.util.Locale.ROOT, at.first, at.second)
+    val choice = remember(key) {
+        vm.allStops.firstOrNull { it.key == key } ?: StopChoice("", at.first, at.second, "")
+    }
+    // Where you are → the walking path to the station is drawn right away
+    var here by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var walk by remember { mutableStateOf<com.nisredvoznje.app.data.WalkRoute?>(null) }
+    var walkLoading by remember { mutableStateOf(false) }
+    fun granted() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
+    var hasLocation by remember { mutableStateOf(granted()) }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        hasLocation = r.values.any { it }
+    }
+    LaunchedEffect(hasLocation) {
+        if (!hasLocation) {
+            askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            return@LaunchedEffect
+        }
+        walkLoading = true
+        here = Locator.current(ctx)?.let { it.latitude to it.longitude }
+        if (here == null) walkLoading = false
+    }
+    val asFav = FavoriteStop(choice.name, choice.lat, choice.lon)
+    val arrivals = remember(key, now, state) { vm.scheduledArrivals(asFav, now) }
+
+    Box(Modifier.fillMaxSize()) {
+        NearbyMap(
+            stops = listOf(choice),
+            here = here,
+            selectedKey = key, // always picked: routes + walk show right away
+            onSelect = {},
+            routesFor = { c -> vm.routesAt(FavoriteStop(c.name, c.lat, c.lon)) },
+            fullScreen = true,
+            legendTop = 64.dp,
+            bottomInset = 340.dp,
+            onWalk = { w -> walk = w; walkLoading = false }, // also when it failed (no internet): no endless spinner
+            recenterTick = recenter,
+            modifier = Modifier.fillMaxSize(),
+        )
+        // Same as the line map: ✕ on the right, 🔍 on the left that stretches into a pill
+        androidx.compose.material3.FilledIconButton(
+            onClick = onClose,
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp),
+            colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+        ) {
+            Icon(Icons.Rounded.Close, stringResource(R.string.close))
+        }
+        StopSearchPill(vm, Modifier.align(Alignment.TopStart).statusBarsPadding()) { c ->
+            at = c.lat to c.lon
+            expanded = false
+            walk = null
+            walkLoading = here != null
+            recenter++ // move the map to the new station
+        }
+        // Station card: edge to edge (side to side, down behind the navigation bar), like the line map;
+        // map credit just above it
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+        MapCredit(Modifier.padding(start = 20.dp, bottom = 6.dp))
+        Card(
+            shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = if (expanded) 460.dp else 370.dp),
+        ) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(start = 20.dp, end = 8.dp, top = 20.dp, bottom = 12.dp),
+            ) {
+                // Name, and the walk from you top right (same as the line map)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 12.dp)) {
+                    Text(
+                        choice.name,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    val w = walk
+                    if (w != null) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.DirectionsWalk,
+                            null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            "${kotlin.math.ceil(w.seconds / 60.0).toInt().coerceAtLeast(1)} min · ${formatDistance(w.meters)}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.tertiary,
+                        )
+                    } else if (walkLoading) {
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    }
+                }
+                sideSubtitle(choice)?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                // Compact: the 3 soonest lines; a button shows how many more there are
+                val total = remember(arrivals) { arrivals.map { it.lineId to it.dirIndex }.distinct().size }
+                ArrivalRows(
+                    arrivals,
+                    now,
+                    lineColors,
+                    { a -> onOpenLineAt(a.lineId, a.dirIndex, choice.name, a.offset) },
+                    MaterialTheme.colorScheme.onSurface,
+                    maxRows = if (expanded) 20 else 3,
+                )
+                if (total > 3) {
+                    androidx.compose.material3.TextButton(
+                        onClick = { expanded = !expanded },
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    ) {
+                        Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            if (expanded) stringResource(R.string.show_less)
+                            else stringResource(R.string.more_lines, total - 3),
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+        }
+        }
+    }
+}

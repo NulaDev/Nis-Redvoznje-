@@ -1,0 +1,275 @@
+package com.nisredvoznje.app.ui
+
+import android.net.Uri
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsBus
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.outlined.DirectionsBus
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Newspaper
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.nisredvoznje.app.R
+import com.nisredvoznje.app.ui.screens.LineDetailScreen
+import com.nisredvoznje.app.ui.screens.LinesScreen
+import com.nisredvoznje.app.ui.screens.MapScreen
+import com.nisredvoznje.app.ui.screens.NewsDetailScreen
+import com.nisredvoznje.app.ui.screens.NewsScreen
+import com.nisredvoznje.app.ui.screens.NearbyScreen
+import com.nisredvoznje.app.ui.screens.StationMapScreen
+import com.nisredvoznje.app.ui.screens.SettingsScreen
+
+private object Routes {
+    const val LINES = "lines"
+    const val FAVORITES = "favorites"
+    const val NEARBY = "nearby"
+    const val NEWS = "news"
+    const val SETTINGS = "settings"
+    const val LINE = "line/{id}?dir={dir}&stop={stop}&offset={offset}"
+    const val MAP = "map/{id}/{dir}?lat={lat}&lon={lon}"
+    const val STATION = "station?lat={lat}&lon={lon}"
+    const val NEWS_ITEM = "newsItem/{id}"
+}
+
+private data class Tab(
+    val route: String,
+    @StringRes val label: Int,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+)
+
+@Composable
+fun NisRedvoznjeApp(
+    vm: MainViewModel,
+    openLineId: String? = null,
+    onLineOpened: () -> Unit = {},
+    openRoute: String? = null,
+    onRouteOpened: () -> Unit = {},
+) {
+    val nav = rememberNavController()
+    // A week before school holidays start / end: small pop-up about the weekday timetable change
+    ScheduleChangeNotice()
+    // From the widget: a station on the map, or a line with times at a stop
+    LaunchedEffect(openRoute) {
+        if (openRoute != null) {
+            runCatching { nav.navigate(openRoute) { launchSingleTop = true } }
+            onRouteOpened()
+        }
+    }
+    LaunchedEffect(openLineId) {
+        if (openLineId != null) {
+            nav.navigate("line/${Uri.encode(openLineId)}") { launchSingleTop = true }
+            onLineOpened()
+        }
+    }
+    val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+
+    val tabs = remember {
+        listOf(
+            Tab(Routes.LINES, R.string.tab_lines, Icons.Outlined.DirectionsBus, Icons.Filled.DirectionsBus),
+            Tab(Routes.FAVORITES, R.string.tab_favorites, Icons.Outlined.StarOutline, Icons.Filled.Star),
+            // A "place" pin for Nearby (the arrow looked like "directions");
+            // News isn't a tab any more: it's the 📰 button at the top, next to settings
+            Tab(Routes.NEARBY, R.string.tab_nearby, Icons.Outlined.Place, Icons.Filled.Place),
+        )
+    }
+    // Open on Favorites when there is something saved there, otherwise on Lines.
+    val startRoute = remember {
+        if (vm.favorites.value.isNotEmpty() || vm.favoriteStops.value.isNotEmpty())
+            Routes.FAVORITES else Routes.LINES
+    }
+    // Which tab a timetable/map was opened from, so it stays highlighted.
+    var lastTab by remember { mutableStateOf(startRoute) }
+    LaunchedEffect(route) {
+        if (route == Routes.FAVORITES || route == Routes.LINES || route == Routes.NEARBY) lastTab = route
+    }
+    val openSettings: () -> Unit = { nav.navigate(Routes.SETTINGS) { launchSingleTop = true } }
+    // From a station (Moje stanice): a map of that station with every bus through it — not tied to one line
+    val openStopMap: (String, Int, Double, Double) -> Unit = { _, _, lat, lon ->
+        nav.navigate("station?lat=$lat&lon=$lon")
+    }
+    val openLine: (String) -> Unit = { id -> nav.navigate("line/${Uri.encode(id)}") }
+    /** From a stop: that line, in the bus's direction, with times at the stop. */
+    val openLineAt: (String, Int, String, Int) -> Unit = { id, dir, stop, offset ->
+        nav.navigate("line/${Uri.encode(id)}?dir=$dir&stop=${Uri.encode(stop)}&offset=$offset")
+    }
+
+    val openNews: () -> Unit = { nav.navigate(Routes.NEWS) { launchSingleTop = true } }
+    androidx.compose.runtime.CompositionLocalProvider(LocalOpenNews provides openNews) {
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            AnimatedVisibility(
+                visible = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS &&
+                    route != Routes.NEWS && route != Routes.NEWS_ITEM,
+                enter = slideInVertically { it },
+                exit = slideOutVertically { it },
+            ) {
+                NavigationBar {
+                    tabs.forEach { tab ->
+                        val selected = when (tab.route) {
+                            Routes.FAVORITES, Routes.LINES, Routes.NEARBY ->
+                                route == tab.route || ((route == Routes.LINE || route == Routes.MAP || route == Routes.STATION) && lastTab == tab.route)
+                            Routes.NEWS -> route == Routes.NEWS || route == Routes.NEWS_ITEM
+                            else -> route == tab.route
+                        }
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                // Tapping a tab always shows that tab's main list.
+                                val tabRoutes = tabs.map { it.route }
+                                // 1) Leave any timetable / map / news post (same as pressing back).
+                                while (nav.currentDestination?.route !in tabRoutes) {
+                                    if (!nav.popBackStack()) break
+                                }
+                                // 2) Then switch to the tapped tab if it isn't the one showing.
+                                if (nav.currentDestination?.route != tab.route &&
+                                    !nav.popBackStack(tab.route, inclusive = false)
+                                ) {
+                                    nav.navigate(tab.route) {
+                                        popUpTo(nav.graph.findStartDestination().id)
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
+                            label = { Text(stringResource(tab.label)) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(
+            navController = nav,
+            startDestination = startRoute,
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+        ) {
+            composable(Routes.FAVORITES) {
+                LinesScreen(
+                    vm,
+                    onOpenLine = openLine,
+                    favoritesOnly = true,
+                    // Map icon on a favorite stop → the line map with that stop selected
+                    onOpenStopMap = openStopMap,
+                    onOpenSettings = openSettings,
+                    onOpenLineAt = openLineAt,
+                )
+            }
+            composable(Routes.LINES) {
+                LinesScreen(
+                    vm,
+                    onOpenLine = openLine,
+                    onOpenSettings = openSettings,
+                    onOpenStopMap = openStopMap,
+                    onOpenLineAt = openLineAt,
+                )
+            }
+            composable(Routes.NEARBY) {
+                NearbyScreen(
+                    vm,
+                    onOpenLine = openLine,
+                    onOpenStopMap = openStopMap,
+                    onOpenSettings = openSettings,
+                    onOpenLineAt = openLineAt,
+                )
+            }
+            composable(Routes.NEWS) {
+                NewsScreen(vm, onOpen = { id -> nav.navigate("newsItem/${Uri.encode(id)}") }, onBack = { nav.popBackStack() })
+            }
+            composable(Routes.NEWS_ITEM) { e ->
+                NewsDetailScreen(vm, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
+            }
+            composable(Routes.SETTINGS) { SettingsScreen(vm, onBack = { nav.popBackStack() }) }
+            composable(
+                Routes.LINE,
+                arguments = listOf(
+                    navArgument("dir") { type = NavType.IntType; defaultValue = -1 },
+                    navArgument("stop") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("offset") { type = NavType.IntType; defaultValue = -1 },
+                ),
+            ) { e ->
+                val id = e.arguments?.getString("id").orEmpty()
+                LineDetailScreen(
+                    vm = vm,
+                    lineId = id,
+                    startDir = e.arguments?.getInt("dir") ?: -1,
+                    atStop = e.arguments?.getString("stop").orEmpty(),
+                    atOffset = e.arguments?.getInt("offset") ?: -1,
+                    onBack = { nav.popBackStack() },
+                    onOpenMap = { dir ->
+                        // Opened from a stop (favorite, nearby, station): the map shows THAT stop, not the one nearest you
+                        val stop = e.arguments?.getString("stop").orEmpty()
+                        val pos = if (stop.isNotBlank() && dir == (e.arguments?.getInt("dir") ?: -1)) {
+                            vm.stopPosition(id, dir, stop, e.arguments?.getInt("offset") ?: -1)
+                        } else null
+                        nav.navigate("map/${Uri.encode(id)}/$dir" + (pos?.let { "?lat=${it.first}&lon=${it.second}" } ?: ""))
+                    },
+                )
+            }
+            composable(
+                Routes.STATION,
+                arguments = listOf(
+                    navArgument("lat") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("lon") { type = NavType.StringType; defaultValue = "" },
+                ),
+            ) { e ->
+                StationMapScreen(
+                    vm = vm,
+                    lat = e.arguments?.getString("lat")?.toDoubleOrNull() ?: 0.0,
+                    lon = e.arguments?.getString("lon")?.toDoubleOrNull() ?: 0.0,
+                    onClose = { nav.popBackStack() },
+                    onOpenLineAt = openLineAt,
+                )
+            }
+            composable(
+                Routes.MAP,
+                arguments = listOf(
+                    navArgument("dir") { type = NavType.IntType },
+                    navArgument("lat") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("lon") { type = NavType.StringType; defaultValue = "" },
+                ),
+            ) { e ->
+                MapScreen(
+                    vm = vm,
+                    lineId = e.arguments?.getString("id").orEmpty(),
+                    startDir = e.arguments?.getInt("dir") ?: 0,
+                    focusLat = e.arguments?.getString("lat")?.toDoubleOrNull(),
+                    focusLon = e.arguments?.getString("lon")?.toDoubleOrNull(),
+                    onClose = { nav.popBackStack() },
+                )
+            }
+        }
+    }
+    }
+}

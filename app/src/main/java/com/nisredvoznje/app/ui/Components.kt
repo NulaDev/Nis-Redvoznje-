@@ -1,0 +1,394 @@
+package com.nisredvoznje.app.ui
+
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Newspaper
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.nisredvoznje.app.R
+import com.nisredvoznje.app.data.BusLine
+import com.nisredvoznje.app.data.DataOrigin
+import com.nisredvoznje.app.data.LineGroup
+import com.nisredvoznje.app.data.TimeUtils
+import kotlinx.coroutines.delay
+import java.time.LocalDate
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun LoadingBox(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        LoadingIndicator()
+    }
+}
+
+@Composable
+fun LineNumberBadge(
+    number: String,
+    modifier: Modifier = Modifier,
+    height: Dp = 56.dp,
+    corner: Dp = 18.dp,
+    suburban: Boolean = false,
+    /** Your own color for this line (pinned lines); white text on it. */
+    customColor: Color? = null,
+) {
+    val container = customColor
+        ?: if (suburban) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer
+    val content = if (customColor != null) Color.White
+        else if (suburban) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
+    Box(
+        modifier
+            .height(height)
+            .widthIn(min = height)
+            .clip(RoundedCornerShape(corner))
+            .background(container)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            number,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Black,
+            color = content,
+            maxLines = 1,
+        )
+    }
+}
+
+/**
+ * Line row. Corners "morph" rounder on press using the expressive motion scheme.
+ * Tap opens the timetable, long-press pins/unpins the line.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
+@Composable
+fun LineCard(
+    line: BusLine,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    /** Replaces the chevron, e.g. with a drag handle. */
+    trailing: (@Composable () -> Unit)? = null,
+    /** Small line under the name, e.g. "next in 6 min". */
+    subtitle: String? = null,
+    badgeColor: Color? = null,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val cardCorner by animateDpAsState(
+        if (pressed) 40.dp else 24.dp,
+        MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "cardCorner",
+    )
+    val badgeCorner by animateDpAsState(
+        if (pressed) 28.dp else 16.dp,
+        MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "badgeCorner",
+    )
+    val shape = RoundedCornerShape(cardCorner)
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
+        shape = shape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isFavorite) MaterialTheme.colorScheme.secondaryContainer
+            else MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            LineNumberBadge(
+                line.number,
+                corner = badgeCorner,
+                suburban = line.group == LineGroup.SUBURBAN,
+                customColor = badgeColor,
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    line.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle != null) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            if (isFavorite) {
+                Icon(
+                    Icons.Rounded.PushPin,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 8.dp).size(20.dp),
+                )
+            }
+            if (trailing != null) {
+                trailing()
+            } else {
+                Icon(
+                    Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun OriginBanner(origin: DataOrigin, error: String?, modifier: Modifier = Modifier) {
+    val message = when {
+        origin == DataOrigin.BUNDLED -> R.string.origin_bundled
+        origin == DataOrigin.CACHE && error != null -> R.string.origin_cache
+        else -> return
+    }
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.CloudOff, contentDescription = null)
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(stringResource(message), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                if (error != null) {
+                    Text(
+                        stringResource(R.string.error_reason, error),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun EmptyState(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(32.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            modifier = Modifier.size(96.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(44.dp))
+            }
+        }
+        Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    }
+}
+
+/** Current time in minutes since midnight, refreshed every 30 s. */
+@Composable
+fun rememberNowMinutes(): State<Int> {
+    val state = remember { mutableIntStateOf(TimeUtils.nowMinutes()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            // wake up right when the minute changes, so "za 3 min" turns into "za 2 min" on time
+            delay(60_000 - System.currentTimeMillis() % 60_000 + 50)
+            state.intValue = TimeUtils.nowMinutes()
+        }
+    }
+    return state
+}
+
+@Composable
+fun formatNewsDate(iso: String): String {
+    val months = stringArrayResource(R.array.months)
+    val date = runCatching { LocalDate.parse(iso.take(10)) }.getOrNull()
+    return if (date == null) iso
+    else stringResource(R.string.date_format, date.dayOfMonth, months[date.monthValue - 1], date.year)
+}
+
+
+/** Opens the news list (the 📰 button in the top bar on the main screens). */
+val LocalOpenNews = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/**
+ * Compact top bar used on every main screen: big bold title, actions, and ⚙ Settings on the right.
+ * (Replaces the tall collapsing bar that left empty space above the list.)
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun AppTopBar(
+    title: String,
+    onOpenSettings: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
+    actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+) {
+    androidx.compose.material3.TopAppBar(
+        title = {
+            Text(
+                title,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+            )
+        },
+        navigationIcon = {
+            if (onBack != null) {
+                androidx.compose.material3.IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
+                }
+            }
+        },
+        actions = {
+            actions()
+            // Main screens: news next to settings (News is no longer a bottom tab)
+            val openNews = LocalOpenNews.current
+            if (onOpenSettings != null && openNews != null) {
+                androidx.compose.material3.IconButton(onClick = openNews) {
+                    Icon(Icons.Rounded.Newspaper, stringResource(R.string.tab_news))
+                }
+            }
+            if (onOpenSettings != null) {
+                androidx.compose.material3.IconButton(onClick = onOpenSettings) {
+                    Icon(Icons.Rounded.Settings, stringResource(R.string.tab_settings))
+                }
+            }
+        },
+    )
+}
+
+/** First and last station of a direction name like "BRZI BROD - NAS. R. JOVIĆ". */
+fun routeEnds(name: String): Pair<String, String> {
+    val parts = name.split(Regex("""\s+[-–]\s+""")).map { it.trim() }.filter { it.isNotEmpty() }
+    val nice = { s: String -> com.nisredvoznje.app.data.StopArrivals.nice(s) }
+    return nice(parts.firstOrNull().orEmpty()) to nice(parts.lastOrNull().orEmpty())
+}
+
+/** Start (green, like on the map) and end (red) colors. */
+@Composable
+fun routeStartColor(): androidx.compose.ui.graphics.Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) androidx.compose.ui.graphics.Color(0xFF7BD88F)
+    else androidx.compose.ui.graphics.Color(0xFF1E8E4E)
+
+@Composable
+fun routeEndColor(): androidx.compose.ui.graphics.Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) androidx.compose.ui.graphics.Color(0xFFFF8A80)
+    else androidx.compose.ui.graphics.Color(0xFFD32F2F)
+
+/**
+ * First station big and bold with a green dot, a short dotted line, then the last station
+ * with a red dot — same colors as the route ends on the map.
+ */
+@Composable
+fun RouteEnds(from: String, to: String, modifier: Modifier = Modifier) {
+    val start = routeStartColor()
+    val end = routeEndColor()
+    Column(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(14.dp).background(start, CircleShape))
+            Spacer(Modifier.width(10.dp))
+            Text(
+                from,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        }
+        // dotted connector
+        Column(Modifier.padding(start = 6.dp, top = 2.dp, bottom = 2.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            repeat(2) { Box(Modifier.size(3.dp).background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)) }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(12.dp).padding(1.dp).background(end, CircleShape))
+            Spacer(Modifier.width(10.dp))
+            Text(
+                to,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Small "A" / "B" tag: which direction of the line this bus runs in. */
+@Composable
+fun DirChip(letter: String) {
+    Box(
+        Modifier
+            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(8.dp))
+            .padding(horizontal = 7.dp, vertical = 2.dp),
+    ) {
+        Text(
+            letter,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+    }
+}

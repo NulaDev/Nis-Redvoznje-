@@ -1,0 +1,1776 @@
+package com.nisredvoznje.app.ui.screens
+
+import com.nisredvoznje.app.data.upcomingAt
+import android.Manifest
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
+import com.nisredvoznje.app.data.FavoriteStop
+import com.nisredvoznje.app.data.StopArrivals
+import android.widget.Toast
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.NearMe
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalIconButton
+import kotlin.math.cos
+import kotlin.math.sqrt
+import com.nisredvoznje.app.data.DayType
+import com.nisredvoznje.app.data.TimeUtils
+import com.nisredvoznje.app.ui.rememberNowMinutes
+import android.graphics.RectF
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import com.nisredvoznje.app.data.Http
+import com.nisredvoznje.app.data.Stop
+import com.nisredvoznje.app.data.WalkRoute
+import com.nisredvoznje.app.data.WalkingRouter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.maplibre.geojson.Point
+import java.util.Locale
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.background
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.animation.animateContentSize
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.ExpandLess
+import com.nisredvoznje.app.data.searchKey
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nisredvoznje.app.R
+import com.nisredvoznje.app.data.OsmRoute
+import com.nisredvoznje.app.ui.LineNumberBadge
+import com.nisredvoznje.app.ui.MainViewModel
+import com.nisredvoznje.app.ui.UiState
+import kotlinx.serialization.json.JsonPrimitive
+import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.location.LocationComponentActivationOptions
+import org.maplibre.android.location.LocationComponentOptions
+import org.maplibre.android.location.modes.RenderMode
+import org.maplibre.android.location.modes.CameraMode
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
+
+// Free OpenFreeMap styles, no API key. Both are OpenMapTiles styles:
+// Positron (light, muted) and Dark Matter (dark).
+private const val STYLE_LIGHT = "https://tiles.openfreemap.org/styles/positron"
+private const val STYLE_DARK = "https://tiles.openfreemap.org/styles/dark"
+private val NIS_CENTER = LatLng(43.3209, 21.8958)
+
+private const val SRC_ROUTE = "nisredvoznje-route"
+private const val SRC_STOPS = "nisredvoznje-stops"
+private const val SRC_ZONES = "nisredvoznje-zones"
+private const val SRC_FIRST = "nisredvoznje-first-stop"
+private const val SRC_LAST = "nisredvoznje-last-stop"
+private const val LAYER_LAST_RING = "nisredvoznje-last-ring"
+private const val LAYER_SELECTED_GLOW = "nisredvoznje-selected-glow"
+private const val LAYER_FIRST_GLOW = "nisredvoznje-first-glow"
+private const val LAYER_FIRST_RING = "nisredvoznje-first-ring"
+private const val LAYER_ZONES = "nisredvoznje-zones-line"
+private const val LAYER_ZONE_LABELS = "nisredvoznje-zones-label"
+private const val LAYER_CASING = "nisredvoznje-route-casing"
+private const val LAYER_ROUTE = "nisredvoznje-route-line"
+private const val LAYER_STOPS = "nisredvoznje-stops"
+private const val LAYER_LABELS = "nisredvoznje-stop-labels"
+private const val SRC_WALK = "nisredvoznje-walk"
+private const val LAYER_WALK = "nisredvoznje-walk-line"
+private const val SRC_SELECTED = "nisredvoznje-selected-stop"
+private const val LAYER_SELECTED = "nisredvoznje-selected-stop"
+
+private data class RouteColors(
+    val walk: Int,
+    val selectedFill: Int,
+    /** First station of the direction: its own color (green = where the bus starts). */
+    val start: Int,
+    /** Last station: red = where the bus ends. */
+    val end: Int,
+    val line: Int,
+    val casing: Int,
+    val stopFill: Int,
+    val stopStroke: Int,
+    val text: Int,
+    val halo: Int,
+)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@SuppressLint("MissingPermission")
+@Composable
+fun MapScreen(
+    vm: MainViewModel,
+    lineId: String,
+    startDir: Int,
+    onClose: () -> Unit,
+    /** Opened from a favorite stop's mini map: select and highlight this stop. */
+    focusLat: Double? = null,
+    focusLon: Double? = null,
+) {
+    // Direction can be switched right here on the map.
+    var dirIndex by rememberSaveable(lineId) { mutableIntStateOf(startDir) }
+    val lineState by vm.line.collectAsStateWithLifecycle()
+    val line = (lineState as? UiState.Ready)?.data?.takeIf { it.id == lineId }
+    val dir = line?.directions?.getOrNull(dirIndex)
+
+    // Opened straight from Favorites: the line's timetable isn't loaded yet
+    LaunchedEffect(lineId) { if (line == null) vm.openLine(lineId) }
+    LaunchedEffect(lineId, dirIndex) { vm.loadRoute(lineId, dirIndex) }
+    val routeState by vm.route.collectAsStateWithLifecycle()
+    val routeReadyNow = routeState?.takeIf { it.lineId == lineId && it.dir == dirIndex }
+    // While the other direction loads, keep showing the last route (no blank map / jumping card)
+    var lastReady by remember { mutableStateOf(routeReadyNow) }
+    if (routeReadyNow != null && routeReadyNow != lastReady) lastReady = routeReadyNow
+    val routeReady = routeReadyNow ?: lastReady?.takeIf { it.lineId == lineId }
+    val route = routeReady?.route
+
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scheme = MaterialTheme.colorScheme
+    val dark = scheme.surface.luminance() < 0.5f
+    val colors = RouteColors(
+        walk = scheme.tertiary.toArgb(),
+        selectedFill = scheme.primaryContainer.toArgb(),
+        start = if (dark) 0xFF7BD88F.toInt() else 0xFF1E8E4E.toInt(),
+        end = if (dark) 0xFFFF8A80.toInt() else 0xFFD32F2F.toInt(),
+        line = scheme.primary.toArgb(),
+        casing = scheme.surface.toArgb(),
+        stopFill = scheme.surface.toArgb(),
+        stopStroke = scheme.primary.toArgb(),
+        text = scheme.onSurface.toArgb(),
+        halo = scheme.surface.toArgb(),
+    )
+
+    val mapView = remember {
+        MapLibre.getInstance(context)
+        MapView(context).apply { onCreate(null) }
+    }
+    var map by remember { mutableStateOf<MapLibreMap?>(null) }
+    var style by remember { mutableStateOf<Style?>(null) }
+
+    // Tap a stop → dotted shortest walking path from your location to it.
+    var selectedStop by remember { mutableStateOf<Stop?>(null) }
+    // After switching direction, re-select the stop with the same name (other side of the street).
+    // After switching direction: jump to the closest stop of the other direction (usually across the street).
+    var reselectAt by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    // Your position (for picking the stop closest to you on this line)
+    var myPos by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var autoPicked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val ok = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+        if (ok) myPos = com.nisredvoznje.app.data.Locator.current(context)?.let { it.latitude to it.longitude }
+    }
+    // Which line+direction the camera was last fitted to (no zoom out/in when switching with a stop selected)
+    var fittedFor by remember { mutableStateOf<String?>(null) }
+    // Direction switch: keep the zoom, don't jump the camera to the walking path
+    var skipWalkCamera by remember { mutableStateOf(false) }
+    /** Height of the bottom sheet (px), so the walking path is framed above it. */
+    var sheetPx by remember { mutableStateOf(0) }
+    // Walk to the picked stop, following you live (shrinks as you walk, re-routes, gone at the stop)
+    val live = rememberLiveWalk(selectedStop?.let { st -> if (st.lat != null && st.lon != null) st.lat to st.lon else null })
+    val walk = live.route
+    val walkLoading = live.loading
+    val walkNeedsLocation = live.noLocation
+    val tapListenerAdded = remember { booleanArrayOf(false) }
+    val density = LocalDensity.current.density
+
+    DisposableEffect(lifecycle) {
+        var started = false
+        var resumed = false
+        fun start() { if (!started) { mapView.onStart(); started = true } }
+        fun resume() { start(); if (!resumed) { mapView.onResume(); resumed = true } }
+        fun pause() { if (resumed) { mapView.onPause(); resumed = false } }
+        fun stop() { pause(); if (started) { mapView.onStop(); started = false } }
+
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) resume()
+        else if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) start()
+
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> start()
+                Lifecycle.Event.ON_RESUME -> resume()
+                Lifecycle.Event.ON_PAUSE -> pause()
+                Lifecycle.Event.ON_STOP -> stop()
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            stop()
+            mapView.onDestroy()
+        }
+    }
+
+    // Load the light or dark style (follows the app theme, which follows the phone).
+    LaunchedEffect(dark) {
+        style = null
+        mapView.getMapAsync { m ->
+            if (map == null) {
+                m.cameraPosition = CameraPosition.Builder().target(NIS_CENTER).zoom(12.0).build()
+            }
+            map = m
+            if (!tapListenerAdded[0]) {
+                tapListenerAdded[0] = true
+                m.addOnMapClickListener { latLng ->
+                    val p = m.projection.toScreenLocation(latLng)
+                    val r = 24f * density
+                    val feature = m.queryRenderedFeatures(RectF(p.x - r, p.y - r, p.x + r, p.y + r), LAYER_STOPS)
+                        .firstOrNull()
+                    val point = feature?.geometry() as? Point
+                    if (feature != null && point != null) {
+                        val name = runCatching { feature.getStringProperty("name") }.getOrNull().orEmpty()
+                        val offset = runCatching { feature.getNumberProperty("offset")?.toInt() }.getOrNull()
+                        selectedStop = Stop(name, point.latitude(), point.longitude(), offset)
+                        true
+                    } else {
+                        selectedStop = null // tap on empty map clears the path
+                        false
+                    }
+                }
+            }
+            m.uiSettings.isCompassEnabled = false
+            m.uiSettings.isRotateGesturesEnabled = false
+            m.uiSettings.isTiltGesturesEnabled = false
+            // Map credits are shown as text just above the bottom card (not a tiny (i) next to the ✕)
+            m.uiSettings.isLogoEnabled = false
+            m.uiSettings.isAttributionEnabled = false
+            m.setStyle(Style.Builder().fromUri(if (dark) STYLE_DARK else STYLE_LIGHT)) { s ->
+                hideClutter(s)
+                style = s
+            }
+        }
+    }
+
+    // Opened from a favorite stop: select the route stop at that spot and zoom to it
+    var focusDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(route, style) {
+        if (focusDone || focusLat == null || focusLon == null) return@LaunchedEffect
+        val r = route ?: return@LaunchedEffect
+        if (style == null) return@LaunchedEffect
+        focusDone = true
+        fittedFor = "$lineId/$dirIndex"
+        val target = r.stops.filter { it.lat != null && it.lon != null }.minByOrNull {
+            val dLat = it.lat!! - focusLat
+            val dLon = (it.lon!! - focusLon) * cos(Math.toRadians(focusLat))
+            dLat * dLat + dLon * dLon
+        }
+        selectedStop = target
+        map?.easeCamera(
+            CameraUpdateFactory.newCameraPosition(
+                CameraPosition.Builder().target(LatLng(focusLat, focusLon)).zoom(16.0).build(),
+            ),
+            900,
+        )
+    }
+
+    // Opening the map: select this line's stop closest to you, with the walking path to it
+    LaunchedEffect(routeReadyNow?.route, myPos) {
+        if (autoPicked || focusLat != null || selectedStop != null) return@LaunchedEffect
+        val r = routeReadyNow?.route ?: return@LaunchedEffect
+        val (pLat, pLon) = myPos ?: return@LaunchedEffect
+        autoPicked = true
+        selectedStop = r.stops.filter { it.lat != null && it.lon != null }.minByOrNull {
+            val dLat = it.lat!! - pLat
+            val dLon = (it.lon!! - pLon) * cos(Math.toRadians(pLat))
+            dLat * dLat + dLon * dLon
+        }
+    }
+
+    LaunchedEffect(route) {
+        val (lat0, lon0) = reselectAt ?: return@LaunchedEffect
+        val r = route ?: return@LaunchedEffect
+        reselectAt = null
+        val nearest = r.stops.filter { it.lat != null && it.lon != null }.minByOrNull {
+            val dLat = it.lat!! - lat0
+            val dLon = (it.lon!! - lon0) * cos(Math.toRadians(lat0))
+            dLat * dLat + dLon * dLon
+        } ?: return@LaunchedEffect
+        fittedFor = "$lineId/$dirIndex" // keep the current zoom
+        skipWalkCamera = true
+        selectedStop = nearest
+        // Just glide over to the stop across the street, same zoom
+        map?.easeCamera(CameraUpdateFactory.newLatLng(LatLng(nearest.lat!!, nearest.lon!!)), 600)
+    }
+
+    // Fare zones (Zona I / Zona II) from the city's GTFS stops, built by tools/build_zones.py
+    val zonesJson = remember {
+        runCatching { context.assets.open("zones.geojson").bufferedReader().use { it.readText() } }.getOrNull()
+    }
+
+    LaunchedEffect(style, route, colors) {
+        val s = style ?: return@LaunchedEffect
+        val m = map ?: return@LaunchedEffect
+        drawZones(s, zonesJson, colors)   // thin dashed fare-zone outlines, under everything else
+        val key = "$lineId/$dirIndex"
+        val fresh = routeReadyNow != null // not the previous direction's route kept on screen
+        val fit = fresh && route != null && fittedFor != key && reselectAt == null
+        if (fresh && route != null) fittedFor = key
+        drawRoute(m, s, route, colors, fitCamera = fit)
+        drawWalk(s, live.shown, selectedStop, colors) // keep the path after a light/dark switch
+    }
+
+    // A new path was found: frame it (only when it's drawn, i.e. the last 500 m or less)
+    LaunchedEffect(live.version) {
+        if (live.version == 0) return@LaunchedEffect
+        if (skipWalkCamera) {
+            skipWalkCamera = false
+            return@LaunchedEffect
+        }
+        val shown = live.shown ?: return@LaunchedEffect
+        val m = map ?: return@LaunchedEffect
+        val pts = shown.points.map { LatLng(it[1], it[0]) }
+        if (pts.size >= 2) {
+            m.easeCamera(
+                CameraUpdateFactory.newLatLngBounds(
+                    LatLngBounds.Builder().includes(pts).build(),
+                    // bottom: above the sheet as it really is (it grows with the stop's info) + the credit row
+                    (48 * density).toInt(), (110 * density).toInt(), (48 * density).toInt(),
+                    (sheetPx + 64 * density).toInt().coerceAtLeast((330 * density).toInt()),
+                ),
+                900,
+            )
+        }
+    }
+
+    // Draw the path: a new one grows from you to the stop; while you walk only its line is updated
+    var revealed by remember { mutableIntStateOf(-1) }
+    var drawnFor by remember { mutableStateOf<Any?>(null) }
+    LaunchedEffect(style, live.shown, selectedStop, colors) {
+        val s = style ?: return@LaunchedEffect
+        val shown = live.shown
+        val key = selectedStop to colors
+        val src = s.getSourceAs<GeoJsonSource>(SRC_WALK)
+        if (shown != null && src != null && live.version == revealed && drawnFor == key) {
+            src.setGeoJson(walkLineJson(shown.points))
+            return@LaunchedEffect
+        }
+        drawWalk(s, shown, selectedStop, colors)
+        drawnFor = key
+        if (shown != null && live.version != revealed) {
+            revealed = live.version
+            animateWalkReveal(s, shown)
+        }
+    }
+
+    val locationColors = LocationColors(
+        dot = scheme.primary.toArgb(),
+        ring = scheme.surface.toArgb(),
+        pulse = scheme.primary.toArgb(),
+    )
+    fun hasLocationPermission() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { result ->
+        if (result.values.any { it }) showMyLocation(context, map, style, locationColors, follow = false)
+    }
+
+    // Show your position (pulsing dot) as soon as the map is ready; ask once if needed.
+    var askedPermission by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(style, locationColors) {
+        if (style == null) return@LaunchedEffect
+        if (hasLocationPermission()) {
+            showMyLocation(context, map, style, locationColors, follow = false)
+        } else if (!askedPermission) {
+            askedPermission = true
+            permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+
+        // ✕ on the right
+        FilledIconButton(
+            onClick = onClose,
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp),
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = scheme.surfaceContainerHigh,
+                contentColor = scheme.onSurface,
+            ),
+        ) {
+            Icon(Icons.Rounded.Close, stringResource(R.string.close))
+        }
+
+        // 🔍 on the left: a round button that stretches into a pill-shaped search field
+        StopSearchPill(vm, Modifier.align(Alignment.TopStart).statusBarsPadding()) { c ->
+            // Show this station: its card lists every bus that stops there
+            selectedStop = Stop(c.name, c.lat, c.lon, null)
+            map?.easeCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition.Builder().target(LatLng(c.lat, c.lon)).zoom(16.0).build(),
+                ),
+                800,
+            )
+        }
+
+        Column(
+            Modifier.align(Alignment.BottomCenter),
+            horizontalAlignment = Alignment.End,
+        ) {
+          // One row just above the sheet: map credit bottom left, the two buttons bottom right
+          // (no empty space under the buttons)
+          Row(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp),
+            verticalAlignment = Alignment.Bottom,
+          ) {
+            // Map data credit (required by OpenStreetMap's licence); tap for details
+            MapCredit(Modifier.weight(1f, fill = false))
+            Spacer(Modifier.weight(1f))
+          Column(horizontalAlignment = Alignment.End) {
+            // Nearest stop of this route to you → selects it (walking path + times)
+            SmallFloatingActionButton(
+                onClick = {
+                    val here = map?.locationComponent?.takeIf { it.isLocationComponentActivated }?.lastKnownLocation
+                    val stops = route?.stops.orEmpty().filter { it.lat != null && it.lon != null }
+                    if (here == null) {
+                        Toast.makeText(context, R.string.walk_need_location, Toast.LENGTH_SHORT).show()
+                    } else if (stops.isNotEmpty()) {
+                        selectedStop = stops.minByOrNull { s ->
+                            val dLat = s.lat!! - here.latitude
+                            val dLon = (s.lon!! - here.longitude) * cos(Math.toRadians(here.latitude))
+                            dLat * dLat + dLon * dLon
+                        }
+                    }
+                },
+                containerColor = scheme.surfaceContainerHigh,
+            ) {
+                Icon(Icons.Rounded.NearMe, stringResource(R.string.nearest_stop))
+            }
+            Spacer(Modifier.height(8.dp))
+            SmallFloatingActionButton(
+                onClick = {
+                    if (hasLocationPermission()) showMyLocation(context, map, style, locationColors, follow = true)
+                    else permissionLauncher.launch(
+                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                    )
+                },
+                containerColor = scheme.surfaceContainerHigh,
+            ) {
+                Icon(Icons.Rounded.MyLocation, stringResource(R.string.my_location))
+            }
+          }
+          }
+            Spacer(Modifier.height(6.dp))
+            // Edge to edge: sheet from side to side, down behind the navigation bar
+            Card(
+                modifier = Modifier.fillMaxWidth().onSizeChanged { sheetPx = it.height },
+                shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+                colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainerLow),
+            ) {
+                Column(
+                    Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    val dirs = line?.directions.orEmpty()
+                    // First and last station of a direction, plain text ("Brzi Brod", "Nas. R. Jović")
+                    fun ends(i: Int): Pair<String, String> {
+                        val parts = dirs.getOrNull(i)?.name.orEmpty()
+                            .split(Regex("""\s+[-–]\s+""")).map { it.trim() }.filter { it.isNotEmpty() }
+                        return StopArrivals.nice(parts.firstOrNull().orEmpty()) to StopArrivals.nice(parts.lastOrNull().orEmpty())
+                    }
+                    if (line != null && dirs.size > 1) {
+                        // Switch direction without leaving the map: each side shows where the bus goes
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(60.dp)) {
+                            dirs.forEachIndexed { i, _ ->
+                                val info = remember(line, i) { vm.describeDirection(line, i) }
+                                SegmentedButton(
+                                    selected = i == dirIndex,
+                                    onClick = {
+                                        if (i != dirIndex) {
+                                            // Other direction: pick ITS stop closest to you (where you'd catch it);
+                                            // without your location, the one closest to the stop you had picked
+                                            reselectAt = myPos ?: selectedStop?.let { st ->
+                                                if (st.lat != null && st.lon != null) st.lat to st.lon else null
+                                            }
+                                            selectedStop = null
+                                            dirIndex = i
+                                        }
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(i, dirs.size),
+                                    icon = {},
+                                    modifier = Modifier.fillMaxHeight(),
+                                ) {
+                                    // Where the bus goes (its last station); loop lines keep 34A / 34B
+                                    Text(
+                                        if (info.badge != line.number) info.badge
+                                        else ends(i).second.ifEmpty { ('A' + i).toString() },
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    // Line number + first and last station, nothing else
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LineNumberBadge(
+                            line?.let { l -> vm.describeDirection(l, dirIndex).badge } ?: lineId.substringAfter('-'),
+                            height = 48.dp,
+                            corner = 16.dp,
+                        )
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            val (from, to) = ends(dirIndex)
+                            // No "Smer A" — the stations say the direction
+                            com.nisredvoznje.app.ui.RouteEnds(from.ifEmpty { line?.name.orEmpty() }, to)
+                        }
+                        // ☆ / ★ for the selected stop, top right (shows in Favorites and the stop widget)
+                        val sel = selectedStop
+                        if (sel?.lat != null && sel.lon != null) {
+                            val favStopsTop by vm.favoriteStops.collectAsStateWithLifecycle()
+                            val favTop = FavoriteStop(sel.name, sel.lat, sel.lon)
+                            val isFavTop = favStopsTop.any { it.key == favTop.key }
+                            FilledTonalIconButton(
+                                onClick = { vm.toggleFavoriteStop(favTop) },
+                                modifier = Modifier.size(56.dp),
+                            ) {
+                                Icon(
+                                    if (isFavTop) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                                    stringResource(if (isFavTop) R.string.remove_favorite_stop else R.string.add_favorite_stop),
+                                    tint = scheme.primary,
+                                    modifier = Modifier.size(30.dp),
+                                )
+                            }
+                        }
+                    }
+                    when {
+                        routeReady == null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            LoadingIndicator(Modifier.size(32.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.route_loading), style = MaterialTheme.typography.bodySmall)
+                        }
+                        route == null -> Text(
+                            stringResource(R.string.route_not_mapped),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                        )
+                    }
+                    val stop = selectedStop
+                    if (stop != null) {
+                        HorizontalDivider()
+                        Column(Modifier.fillMaxWidth()) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        Icons.AutoMirrored.Rounded.DirectionsWalk,
+                                        contentDescription = null,
+                                        tint = scheme.tertiary,
+                                    )
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(
+                                        stop.name,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    // Walk time, top right
+                                    val wTop = walk
+                                    if (wTop != null) {
+                                        Text(
+                                            "${ceil(wTop.seconds / 60.0).toInt().coerceAtLeast(1)} min · ${formatDistance(wTop.meters)}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = scheme.tertiary,
+                                        )
+                                    } else if (live.arrived) {
+                                        Text(
+                                            stringResource(R.string.walk_arrived),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = scheme.tertiary,
+                                        )
+                                    } else if (walkLoading) {
+                                        LoadingIndicator(Modifier.size(28.dp))
+                                    }
+                                }
+                                // When the next buses of this direction pass this stop (terminus time + offset).
+                                val now by rememberNowMinutes()
+                                val atStop = remember(stop, dir, now) {
+                                    stop.offset?.let { off -> dir?.upcomingAt(off, now, 3) }
+                                }
+                                // (bus times for every line are in "Next here" below)
+                                // "Leave now": walk time + the first bus you can still catch here
+                                val w2 = walk
+                                if (w2 != null && !atStop.isNullOrEmpty()) {
+                                    val walkMin = ceil(w2.seconds / 60.0).toInt()
+                                    val catchable = atStop.firstOrNull { it - now >= walkMin }
+                                    if (catchable != null) {
+                                        val leaveIn = catchable - now - walkMin
+                                        Text(
+                                            if (leaveIn <= 0) stringResource(R.string.leave_now, TimeUtils.format(catchable))
+                                            else stringResource(R.string.leave_in, leaveIn, TimeUtils.format(catchable)),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = scheme.tertiary,
+                                        )
+                                    }
+                                }
+                                // Every city line that stops here
+                                val here = remember(stop) {
+                                    if (stop.lat != null && stop.lon != null) vm.linesAtStop(stop.lat, stop.lon) else emptyList()
+                                }
+                                // Each line + its direction at this stop (34A via … / 7 → Bubanj), next bus
+                                val next = remember(stop, now) {
+                                    if (stop.lat != null && stop.lon != null)
+                                        vm.scheduledArrivals(FavoriteStop(stop.name, stop.lat, stop.lon), now)
+                                            .distinctBy { it.lineId to it.dirIndex }
+                                    else emptyList()
+                                }
+                                if (next.isNotEmpty()) {
+                                    Text(
+                                        stringResource(R.string.next_here),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = scheme.primary,
+                                        modifier = Modifier.padding(top = 4.dp),
+                                    )
+                                    // Compact: 3 soonest; the rest behind a "N more lines" button
+                                    var showAll by remember(stop) { mutableStateOf(false) }
+                                    (if (showAll) next else next.take(3)).forEach { a ->
+                                        Row(
+                                            Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            // "34B" for loop lines, no A/B chip
+                                            LineNumberBadge(if (a.badge != a.lineNumber) a.badge else a.lineNumber, height = 28.dp, corner = 9.dp)
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(
+                                                a.towards,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                maxLines = 1,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            // Big "min", clock time small
+                                            Column(horizontalAlignment = Alignment.End) {
+                                                val wait = a.minutes - now
+                                                Text(
+                                                    if (wait <= 0) stringResource(R.string.due_now) else stringResource(R.string.min_short, wait),
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                )
+                                                Text(
+                                                    TimeUtils.format(a.minutes),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = scheme.onSurfaceVariant,
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (next.size > 3) {
+                                        TextButton(
+                                            onClick = { showAll = !showAll },
+                                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                                        ) {
+                                            Icon(if (showAll) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
+                                            Spacer(Modifier.width(4.dp))
+                                            Text(
+                                                if (showAll) stringResource(R.string.show_less)
+                                                else stringResource(R.string.more_lines, next.size - 3),
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                        }
+                                    }
+                                }
+                                // Lines the city's map data has at this stop but the timetable site doesn't list (e.g. 11A)
+                                val known = (vm.lines.value as? com.nisredvoznje.app.ui.UiState.Ready)?.data.orEmpty().map { it.number }.toSet()
+                                val missing = here.filter { n -> next.none { it.lineNumber == n } && n !in known }
+                                if (missing.isNotEmpty()) {
+                                    Text(
+                                        stringResource(R.string.lines_here, missing.joinToString(" · ")),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = scheme.onSurfaceVariant,
+                                    )
+                                }
+                                val w = walk
+                                val note = when {
+                                    walkNeedsLocation -> stringResource(R.string.walk_need_location)
+                                    w != null && !w.exact -> stringResource(R.string.walk_approx)
+                                    else -> null
+                                }
+                                if (note != null) {
+                                    Text(note, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                                }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Dotted walking path + highlighted tapped stop. */
+/** A walking path as GeoJSON (points are [lon, lat]). */
+internal fun walkLineJson(points: List<List<Double>>): String =
+    "{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[" +
+        points.joinToString(",") { "[${it[0]},${it[1]}]" } + "]}}"
+
+private fun drawWalk(style: Style, walk: WalkRoute?, selected: Stop?, c: RouteColors) {
+    if (!style.isFullyLoaded) return
+    listOf(LAYER_WALK, LAYER_SELECTED, LAYER_SELECTED_GLOW).forEach { id -> style.getLayer(id)?.let { style.removeLayer(it) } }
+    listOf(SRC_WALK, SRC_SELECTED).forEach { id -> style.getSource(id)?.let { style.removeSource(it) } }
+
+    if (walk != null && walk.points.size >= 2) {
+        val coords = walk.points.joinToString(",") { "[${it[0]},${it[1]}]" }
+        style.addSource(
+            GeoJsonSource(SRC_WALK, """{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[$coords]}}"""),
+        )
+        val layer = LineLayer(LAYER_WALK, SRC_WALK).withProperties(
+            PropertyFactory.lineColor(c.walk),
+            PropertyFactory.lineWidth(5f),
+            PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+            // zero-length dashes with round caps = dots
+            PropertyFactory.lineDasharray(arrayOf(0f, 2f)),
+        )
+        if (style.getLayer(LAYER_STOPS) != null) style.addLayerBelow(layer, LAYER_STOPS) else style.addLayer(layer)
+    }
+    if (selected?.lat != null && selected.lon != null) {
+        style.addSource(
+            GeoJsonSource(
+                SRC_SELECTED,
+                """{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[${selected.lon},${selected.lat}]}}""",
+            ),
+        )
+        style.getLayer(LAYER_SELECTED_GLOW)?.let { style.removeLayer(it) }
+        style.addLayer(
+            CircleLayer(LAYER_SELECTED_GLOW, SRC_SELECTED).withProperties(
+                PropertyFactory.circleRadius(24f),
+                PropertyFactory.circleColor(c.walk),
+                PropertyFactory.circleOpacity(0.4f),
+                PropertyFactory.circleBlur(0.9f),
+            ),
+        )
+        style.addLayer(
+            CircleLayer(LAYER_SELECTED, SRC_SELECTED).withProperties(
+                PropertyFactory.circleRadius(11f),
+                PropertyFactory.circleColor(c.selectedFill),
+                PropertyFactory.circleStrokeColor(c.line),
+                PropertyFactory.circleStrokeWidth(4f),
+            ),
+        )
+    }
+}
+
+/** Grows the dotted walking path from its start to the stop. */
+private suspend fun animateWalkReveal(style: Style, walk: WalkRoute) {
+    val pts = walk.points
+    if (pts.size < 2) return
+    val source = style.getSourceAs<GeoJsonSource>(SRC_WALK) ?: return
+    val cum = DoubleArray(pts.size)
+    for (i in 1 until pts.size) {
+        val dx = (pts[i][0] - pts[i - 1][0]) * cos(Math.toRadians(pts[i][1]))
+        val dy = pts[i][1] - pts[i - 1][1]
+        cum[i] = cum[i - 1] + sqrt(dx * dx + dy * dy)
+    }
+    val total = cum.last().takeIf { it > 0 } ?: return
+    val frames = 28
+    for (f in 1..frames) {
+        val t = f.toDouble() / frames
+        val eased = 1 - (1 - t) * (1 - t) * (1 - t)   // ease-out
+        val target = total * eased
+        val part = mutableListOf<List<Double>>(pts[0])
+        for (i in 1 until pts.size) {
+            if (cum[i] <= target) {
+                part.add(pts[i])
+            } else {
+                val k = (target - cum[i - 1]) / (cum[i] - cum[i - 1])
+                part.add(
+                    listOf(
+                        pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k,
+                        pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k,
+                    ),
+                )
+                break
+            }
+        }
+        if (part.size >= 2) {
+            val coords = part.joinToString(",") { "[${it[0]},${it[1]}]" }
+            source.setGeoJson("""{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[$coords]}}""")
+        }
+        delay(16)
+    }
+}
+
+internal fun formatDistance(meters: Double): String =
+    if (meters < 1000) "${(meters / 10).roundToInt() * 10} m"
+    else String.format(Locale.getDefault(), "%.1f km", meters / 1000)
+
+/** Keeps streets, water, parks and place names; hides shops, POIs, buildings, house numbers. */
+private fun hideClutter(style: Style) {
+    style.layers.forEach { layer ->
+        val id = layer.id.lowercase()
+        if (id.startsWith("poi") || "building" in id || "housenum" in id || id.startsWith("aeroway")) {
+            layer.setProperties(PropertyFactory.visibility(Property.NONE))
+        }
+    }
+}
+
+/** Fare zones: thin, faded dashed outlines with a small "Zona I / Zona II" label along them. */
+private fun drawZones(style: Style, json: String?, c: RouteColors) {
+    listOf(LAYER_ZONE_LABELS, LAYER_ZONES).forEach { id -> style.getLayer(id)?.let { style.removeLayer(it) } }
+    style.getSource(SRC_ZONES)?.let { style.removeSource(it) }
+    if (json == null) return
+    style.addSource(GeoJsonSource(SRC_ZONES, json))
+    val color = Expression.match(
+        Expression.get("zone"),
+        Expression.literal("I"), Expression.color(c.line),
+        Expression.color(c.walk),
+    )
+    style.addLayer(
+        LineLayer(LAYER_ZONES, SRC_ZONES).withProperties(
+            PropertyFactory.lineColor(color),
+            PropertyFactory.lineOpacity(0.45f),
+            PropertyFactory.lineWidth(1.2f),
+            PropertyFactory.lineDasharray(arrayOf(3f, 3f)),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+        ),
+    )
+    style.addLayer(
+        SymbolLayer(LAYER_ZONE_LABELS, SRC_ZONES).withProperties(
+            PropertyFactory.textField(Expression.get("label")),
+            PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
+            PropertyFactory.textSize(11f),
+            PropertyFactory.textColor(color),
+            PropertyFactory.textOpacity(0.7f),
+            PropertyFactory.textHaloColor(c.halo),
+            PropertyFactory.textHaloWidth(1.5f),
+            PropertyFactory.symbolPlacement(Property.SYMBOL_PLACEMENT_LINE),
+            PropertyFactory.symbolSpacing(700f),
+            PropertyFactory.textOffset(arrayOf(0f, -0.7f)),
+        ),
+    )
+}
+
+private fun drawRoute(map: MapLibreMap, style: Style, route: OsmRoute?, c: RouteColors, fitCamera: Boolean = true) {
+    listOf(LAYER_LABELS, LAYER_LAST_RING, LAYER_FIRST_RING, LAYER_FIRST_GLOW, LAYER_STOPS, LAYER_ROUTE, LAYER_CASING).forEach { id ->
+        style.getLayer(id)?.let { style.removeLayer(it) }
+    }
+    listOf(SRC_LAST, SRC_FIRST, SRC_STOPS, SRC_ROUTE).forEach { id ->
+        style.getSource(id)?.let { style.removeSource(it) }
+    }
+    if (route == null) return
+
+    style.addSource(GeoJsonSource(SRC_ROUTE, routeGeoJson(route)))
+    style.addSource(GeoJsonSource(SRC_STOPS, stopsGeoJson(route)))
+
+    style.addLayer(
+        LineLayer(LAYER_CASING, SRC_ROUTE).withProperties(
+            PropertyFactory.lineColor(c.casing),
+            PropertyFactory.lineWidth(10f),
+            PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+        ),
+    )
+    style.addLayer(
+        LineLayer(LAYER_ROUTE, SRC_ROUTE).withProperties(
+            PropertyFactory.lineColor(c.line),
+            PropertyFactory.lineWidth(6f),
+            PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+        ),
+    )
+    style.addLayer(
+        CircleLayer(LAYER_STOPS, SRC_STOPS).withProperties(
+            PropertyFactory.circleRadius(6f),
+            PropertyFactory.circleColor(c.stopFill),
+            PropertyFactory.circleStrokeColor(c.stopStroke),
+            PropertyFactory.circleStrokeWidth(3f),
+        ),
+    )
+    // First station of this direction: soft glow + bigger ring, so you see where the bus starts
+    route.stops.firstOrNull { it.lat != null && it.lon != null }?.let { first ->
+        style.addSource(
+            GeoJsonSource(
+                SRC_FIRST,
+                """{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[${first.lon},${first.lat}]}}""",
+            ),
+        )
+        style.addLayer(
+            CircleLayer(LAYER_FIRST_GLOW, SRC_FIRST).withProperties(
+                PropertyFactory.circleRadius(22f),
+                PropertyFactory.circleColor(c.start),
+                PropertyFactory.circleOpacity(0.35f),
+                PropertyFactory.circleBlur(0.9f),
+            ),
+        )
+        style.addLayer(
+            CircleLayer(LAYER_FIRST_RING, SRC_FIRST).withProperties(
+                PropertyFactory.circleRadius(10f),
+                PropertyFactory.circleColor(c.start),
+                PropertyFactory.circleStrokeColor(c.casing),
+                PropertyFactory.circleStrokeWidth(4f),
+            ),
+        )
+    }
+    // Last station: red circle (no glow), so both ends of the route are easy to see
+    route.stops.lastOrNull { it.lat != null && it.lon != null }
+        ?.takeIf { last -> route.stops.firstOrNull { it.lat != null }?.let { it.lat != last.lat || it.lon != last.lon } ?: true }
+        ?.let { last ->
+            style.addSource(
+                GeoJsonSource(
+                    SRC_LAST,
+                    """{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[${last.lon},${last.lat}]}}""",
+                ),
+            )
+            style.addLayer(
+                CircleLayer(LAYER_LAST_RING, SRC_LAST).withProperties(
+                    PropertyFactory.circleRadius(9f),
+                    PropertyFactory.circleColor(c.end),
+                    PropertyFactory.circleStrokeColor(c.casing),
+                    PropertyFactory.circleStrokeWidth(3f),
+                ),
+            )
+        }
+    style.addLayer(
+        SymbolLayer(LAYER_LABELS, SRC_STOPS).withProperties(
+            PropertyFactory.textField(Expression.get("name")),
+            PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
+            PropertyFactory.textSize(12f),
+            PropertyFactory.textOffset(arrayOf(0f, 1.1f)),
+            PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
+            PropertyFactory.textColor(c.text),
+            PropertyFactory.textHaloColor(c.halo),
+            PropertyFactory.textHaloWidth(1.5f),
+            PropertyFactory.textOptional(true),
+        ).also { it.minZoom = 13.5f },
+    )
+
+    if (!fitCamera) return
+    val points = route.segments.flatten().map { LatLng(it[1], it[0]) } +
+        route.stops.mapNotNull { s -> if (s.lat != null && s.lon != null) LatLng(s.lat, s.lon) else null }
+    when {
+        points.size >= 2 -> map.easeCamera(
+            CameraUpdateFactory.newLatLngBounds(LatLngBounds.Builder().includes(points).build(), 140),
+            800,
+        )
+        points.size == 1 -> map.easeCamera(CameraUpdateFactory.newLatLngZoom(points[0], 15.0), 800)
+    }
+}
+
+private fun routeGeoJson(route: OsmRoute): String {
+    val lines = route.segments.joinToString(",") { seg ->
+        seg.joinToString(",", "[", "]") { p -> "[${p[0]},${p[1]}]" }
+    }
+    return """{"type":"Feature","properties":{},"geometry":{"type":"MultiLineString","coordinates":[$lines]}}"""
+}
+
+private fun stopsGeoJson(route: OsmRoute): String {
+    val features = route.stops.filter { it.lat != null && it.lon != null }.joinToString(",") { s ->
+        val name = JsonPrimitive(s.name).toString()
+        val offset = s.offset?.toString() ?: "null"
+        """{"type":"Feature","properties":{"name":$name,"offset":$offset},"geometry":{"type":"Point","coordinates":[${s.lon},${s.lat}]}}"""
+    }
+    return """{"type":"FeatureCollection","features":[$features]}"""
+}
+
+private data class LocationColors(val dot: Int, val ring: Int, val pulse: Int)
+
+/**
+ * Your position: a dot with a soft pulsing ring and a compass arrow.
+ * [follow] = true flies the map to you (location button); false only shows the dot.
+ */
+@SuppressLint("MissingPermission")
+private fun showMyLocation(context: Context, map: MapLibreMap?, style: Style?, c: LocationColors, follow: Boolean) {
+    val m = map ?: return
+    val s = style ?: return
+    if (!s.isFullyLoaded) return
+    val lc = m.locationComponent
+    runCatching {
+        val options = LocationComponentOptions.builder(context)
+            .pulseEnabled(true)
+            .pulseFadeEnabled(true)
+            .pulseColor(c.pulse)
+            .pulseAlpha(0.35f)
+            .pulseMaxRadius(40f)
+            .pulseSingleDuration(2200f)
+            .foregroundTintColor(c.dot)
+            .backgroundTintColor(c.ring)
+            .bearingTintColor(c.dot)
+            .accuracyColor(c.pulse)
+            .accuracyAlpha(0.12f)
+            .accuracyAnimationEnabled(true)
+            .trackingGesturesManagement(true)
+            .build()
+        // Re-activate for every style (light/dark switch loads a new style).
+        lc.activateLocationComponent(
+            LocationComponentActivationOptions.builder(context, s)
+                .locationComponentOptions(options)
+                .useDefaultLocationEngine(true)
+                .build(),
+        )
+        lc.isLocationComponentEnabled = true
+        lc.renderMode = RenderMode.COMPASS
+        if (follow) {
+            lc.cameraMode = CameraMode.TRACKING
+            lc.zoomWhileTracking(16.0, 900)
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Small map for the "U blizini" tab: you + the stops near you, tap a stop to pick it.
+// ---------------------------------------------------------------------------------------------
+
+private const val SRC_NEAR = "nisredvoznje-near"
+private const val SRC_ALL = "nisredvoznje-all-stops"
+private const val LAYER_ALL = "nisredvoznje-all-stops-circle"
+private const val LAYER_ALL_LABELS = "nisredvoznje-all-stops-labels"
+private const val LAYER_NEAR = "nisredvoznje-near-stops"
+private const val LAYER_NEAR_LABELS = "nisredvoznje-near-labels"
+private const val SRC_NEAR_SEL = "nisredvoznje-near-sel"
+private const val LAYER_NEAR_SEL_GLOW = "nisredvoznje-near-sel-glow"
+private const val LAYER_NEAR_SEL = "nisredvoznje-near-sel"
+private const val SRC_NEAR_WALK = "nisredvoznje-near-walk"
+private const val SRC_NEAR_ROUTES = "nisredvoznje-near-routes"
+private const val SRC_NEAR_ENDS = "nisredvoznje-near-ends"
+/** Colours for the 2nd, 3rd… line through a picked stop (the 1st uses the app's stop colour). */
+private val ROUTE_PALETTE = listOf(
+    0xFF5CC8FF.toInt(), 0xFFFFB74D.toInt(), 0xFFCE93D8.toInt(), 0xFFF48FB1.toInt(), 0xFF80CBC4.toInt(), 0xFFFFF176.toInt(),
+)
+private const val SRC_ROUTE_STOPS = "nisredvoznje-route-stops"
+private const val LAYER_ROUTE_STOPS = "nisredvoznje-route-stops-circle"
+private const val LAYER_ROUTE_STOP_LABELS = "nisredvoznje-route-stops-labels"
+private const val LAYER_NEAR_ENDS = "nisredvoznje-near-ends-circle"
+private const val LAYER_NEAR_ENDS_GLOW = "nisredvoznje-near-ends-glow"
+private const val LAYER_NEAR_ROUTES = "nisredvoznje-near-routes-line"
+private const val LAYER_NEAR_ROUTES_CASING = "nisredvoznje-near-routes-casing"
+private const val LAYER_NEAR_WALK = "nisredvoznje-near-walk-line"
+/** Extra space around you + the stops when the map fits them. */
+private const val NEAR_MARGIN_M = 50.0
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun NearbyMap(
+    stops: List<com.nisredvoznje.app.data.StopChoice>,
+    here: Pair<Double, Double>?,
+    selectedKey: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    /** Shown over the map for the picked stop, e.g. "Staro groblje · Ka centru". */
+    selectedLabel: String? = null,
+    /** Route shapes of the buses that stop at a stop (drawn when it's picked). */
+    routesFor: (com.nisredvoznje.app.data.StopChoice) -> List<com.nisredvoznje.app.data.StopRoute> = { emptyList() },
+    /** Changes when ⌖ is pressed: fit you + the stops again. */
+    recenterTick: Int = 0,
+    /** Every city stop, drawn small and faded behind the nearby ones (also tappable). */
+    allStops: List<com.nisredvoznje.app.data.StopChoice> = emptyList(),
+    /** Tap on empty map: clear the picked stop. */
+    onClear: () -> Unit = {},
+    /** Full-screen use: keep the legend clear of the status bar. */
+    fullScreen: Boolean = false,
+    /** Full-screen use: ✕ inside the legend panel. */
+    onClose: (() -> Unit)? = null,
+    /** Push the line legend down (room for buttons above it). */
+    legendTop: androidx.compose.ui.unit.Dp = 0.dp,
+    /** Room taken by a card over the bottom of the map: the camera keeps things above it. */
+    bottomInset: androidx.compose.ui.unit.Dp = 0.dp,
+    /** Walking route from you to the picked stop, once it's known (null while there is none). */
+    onWalk: ((WalkRoute?) -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    // Walk to the picked stop, following you live (shrinks as you walk, re-routes, gone at the stop)
+    val liveTarget = remember(selectedKey, stops, allStops) {
+        (stops + allStops).firstOrNull { it.key == selectedKey }?.let { it.lat to it.lon }
+    }
+    val live = rememberLiveWalk(liveTarget)
+    val walk = live.route
+    LaunchedEffect(live) { if (!live.loading) onWalk?.invoke(live.route) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scheme = MaterialTheme.colorScheme
+    val dark = scheme.surface.luminance() < 0.5f
+    val density = LocalDensity.current.density
+    /** Space at the top taken by the buttons + line legend. */
+    val topInsetDp = if (legendTop > 0.dp) legendTop.value + 56f else 0f
+    val stopColor = scheme.primary.toArgb()
+    val ringColor = scheme.surface.toArgb()
+    val selColor = scheme.tertiary.toArgb()
+    val fadedColor = scheme.onSurfaceVariant.toArgb()
+    // Picked stop: a darker shade of the stop color
+    val closestColor = (if (dark) scheme.inversePrimary else scheme.onPrimaryContainer).toArgb()
+    val textColor = scheme.onSurface.toArgb()
+    val locColors = LocationColors(dot = scheme.primary.toArgb(), ring = scheme.surface.toArgb(), pulse = scheme.primary.toArgb())
+    // Route ends: green = first station, red = last station (same as the line map)
+    val startColor = if (dark) 0xFF7BD88F.toInt() else 0xFF1E8E4E.toInt()
+    val endColor = if (dark) 0xFFFF8A80.toInt() else 0xFFD32F2F.toInt()
+
+    val mapView = remember {
+        MapLibre.getInstance(context)
+        MapView(context).apply { onCreate(null) }
+    }
+    var map by remember { mutableStateOf<MapLibreMap?>(null) }
+    var style by remember { mutableStateOf<Style?>(null) }
+    val currentOnSelect by androidx.compose.runtime.rememberUpdatedState(onSelect)
+    val currentOnClear by androidx.compose.runtime.rememberUpdatedState(onClear)
+    var fitted by remember { mutableStateOf(false) }
+
+    DisposableEffect(lifecycle) {
+        var started = false
+        var resumed = false
+        fun start() { if (!started) { mapView.onStart(); started = true } }
+        fun resume() { start(); if (!resumed) { mapView.onResume(); resumed = true } }
+        fun pause() { if (resumed) { mapView.onPause(); resumed = false } }
+        fun stop() { pause(); if (started) { mapView.onStop(); started = false } }
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) resume()
+        else if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) start()
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> start()
+                Lifecycle.Event.ON_RESUME -> resume()
+                Lifecycle.Event.ON_PAUSE -> pause()
+                Lifecycle.Event.ON_STOP -> stop()
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            stop()
+            mapView.onDestroy()
+        }
+    }
+
+    LaunchedEffect(dark) {
+        style = null
+        mapView.getMapAsync { m ->
+            if (map == null) {
+                m.cameraPosition = CameraPosition.Builder()
+                    .target(here?.let { LatLng(it.first, it.second) } ?: NIS_CENTER).zoom(15.0).build()
+                // Tap a stop on the map → pick it in the list
+                m.addOnMapClickListener { latLng ->
+                    val p = m.projection.toScreenLocation(latLng)
+                    val r = 28f * density
+                    val box = RectF(p.x - r, p.y - r, p.x + r, p.y + r)
+                    val f = m.queryRenderedFeatures(box, LAYER_NEAR).firstOrNull()
+                        ?: m.queryRenderedFeatures(box, LAYER_ROUTE_STOPS).firstOrNull()
+                    val key = f?.let { runCatching { it.getStringProperty("key") }.getOrNull() }
+                    if (key != null) { currentOnSelect(key); true } else { currentOnClear(); false }
+                }
+            }
+            map = m
+            m.uiSettings.isCompassEnabled = false
+            m.uiSettings.isRotateGesturesEnabled = false
+            m.uiSettings.isTiltGesturesEnabled = false
+            m.uiSettings.isLogoEnabled = false
+            m.uiSettings.isAttributionEnabled = false
+            m.setStyle(Style.Builder().fromUri(if (dark) STYLE_DARK else STYLE_LIGHT)) { s ->
+                hideClutter(s)
+                style = s
+            }
+        }
+    }
+
+    // Stops (circles + names) and your position
+    var fittedTick by remember { mutableStateOf(0) }
+    // Routes through a stop are worked out once per stop
+    val routeCache = remember { HashMap<String, List<com.nisredvoznje.app.data.StopRoute>>() }
+    // Lines through the picked stop (for the colour legend) and the one shown alone, if tapped
+    var shownRoutes by remember { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
+    var onlyRoute by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(selectedKey) { onlyRoute = null }
+    LaunchedEffect(style, stops, here, recenterTick) {
+        val s = style ?: return@LaunchedEffect
+        val m = map ?: return@LaunchedEffect
+        if (fittedTick != recenterTick) { fitted = false; fittedTick = recenterTick }
+        listOf(LAYER_NEAR_LABELS, LAYER_NEAR, LAYER_ALL_LABELS, LAYER_ALL).forEach { id -> s.getLayer(id)?.let { s.removeLayer(it) } }
+        listOf(SRC_NEAR, SRC_ALL).forEach { id -> s.getSource(id)?.let { s.removeSource(it) } }
+        // All other stops: small and faded; names only when zoomed in
+        val nearKeys = stops.map { it.key }.toSet()
+        val others = allStops.filter { it.key !in nearKeys }
+        if (false && others.isNotEmpty()) { // all city stops: not shown any more (too much on the map)
+            val all = others.joinToString(",") { c ->
+                val name = c.name.replace("\\", "").replace("\"", "'")
+                """{"type":"Feature","properties":{"key":"${c.key}","name":"$name"},"geometry":{"type":"Point","coordinates":[${c.lon},${c.lat}]}}"""
+            }
+            s.addSource(GeoJsonSource(SRC_ALL, """{"type":"FeatureCollection","features":[$all]}"""))
+            s.addLayer(
+                CircleLayer(LAYER_ALL, SRC_ALL).withProperties(
+                    PropertyFactory.circleRadius(5f),
+                    PropertyFactory.circleColor(fadedColor),
+                    PropertyFactory.circleOpacity(0.75f),
+                    PropertyFactory.circleStrokeColor(ringColor),
+                    PropertyFactory.circleStrokeWidth(2f),
+                ),
+            )
+            s.addLayer(
+                SymbolLayer(LAYER_ALL_LABELS, SRC_ALL).withProperties(
+                    PropertyFactory.textField(Expression.get("name")),
+                    PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
+                    PropertyFactory.textSize(10f),
+                    PropertyFactory.textColor(fadedColor),
+                    PropertyFactory.textHaloColor(ringColor),
+                    PropertyFactory.textHaloWidth(1.5f),
+                    PropertyFactory.textOffset(arrayOf(0f, 1.2f)),
+                    PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
+                    PropertyFactory.textOptional(true),
+                ).apply { minZoom = 16f },
+            )
+        }
+        // Nearby stops; the closest one in a slightly different color
+        val closestKey = stops.firstOrNull()?.key
+        val features = stops.joinToString(",") { c ->
+            val name = c.name.replace("\\", "").replace("\"", "'")
+            """{"type":"Feature","properties":{"key":"${c.key}","name":"$name","closest":${c.key == closestKey}},"geometry":{"type":"Point","coordinates":[${c.lon},${c.lat}]}}"""
+        }
+        s.addSource(GeoJsonSource(SRC_NEAR, """{"type":"FeatureCollection","features":[$features]}"""))
+        s.addLayer(
+            CircleLayer(LAYER_NEAR, SRC_NEAR).withProperties(
+                PropertyFactory.circleRadius(8f),
+                PropertyFactory.circleColor(stopColor),
+                PropertyFactory.circleStrokeColor(ringColor),
+                PropertyFactory.circleStrokeWidth(3f),
+            ),
+        )
+        s.addLayer(
+            SymbolLayer(LAYER_NEAR_LABELS, SRC_NEAR).withProperties(
+                PropertyFactory.textField(Expression.get("name")),
+                PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
+                PropertyFactory.textSize(11f),
+                PropertyFactory.textColor(textColor),
+                PropertyFactory.textHaloColor(ringColor),
+                PropertyFactory.textHaloWidth(1.5f),
+                PropertyFactory.textOffset(arrayOf(0f, 1.4f)),
+                PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
+                PropertyFactory.textOptional(true),
+            ),
+        )
+        if (here != null) showMyLocation(context, m, s, locColors, follow = false)
+        // First time: fit you + the stops
+        if (!fitted && stops.isNotEmpty()) {
+            fitted = true
+            val pts0 = stops.map { LatLng(it.lat, it.lon) } + listOfNotNull(here?.let { LatLng(it.first, it.second) })
+            // ~50 m extra around everything
+            val pts = pts0.flatMap { p ->
+                val dLat = NEAR_MARGIN_M / 111_320.0
+                val dLon = NEAR_MARGIN_M / (111_320.0 * cos(Math.toRadians(p.latitude)))
+                listOf(LatLng(p.latitude + dLat, p.longitude + dLon), LatLng(p.latitude - dLat, p.longitude - dLon))
+            }
+            if (pts0.isNotEmpty()) {
+                runCatching {
+                    // Keep everything between the buttons at the top and the card at the bottom
+                    val fit = m.getCameraForLatLngBounds(
+                        LatLngBounds.Builder().includes(pts).build(),
+                        intArrayOf(
+                            (48 * density).toInt(),
+                            ((48 + topInsetDp) * density).toInt(),
+                            (48 * density).toInt(),
+                            ((48 + bottomInset.value) * density).toInt(),
+                        ),
+                    )
+                    if (fit != null) m.easeCamera(CameraUpdateFactory.newCameraPosition(fit), 600)
+                }
+            }
+        }
+    }
+
+    // Selected stop: glowing ring, map glides to it
+    LaunchedEffect(style, selectedKey, stops, onlyRoute) {
+        val s = style ?: return@LaunchedEffect
+        if (selectedKey == null) shownRoutes = emptyList()
+        listOf(
+            LAYER_NEAR_SEL, LAYER_NEAR_SEL_GLOW, LAYER_NEAR_ENDS, LAYER_NEAR_ENDS_GLOW,
+            LAYER_ROUTE_STOP_LABELS, LAYER_ROUTE_STOPS, LAYER_NEAR_ROUTES, LAYER_NEAR_ROUTES_CASING,
+        ).forEach { id -> s.getLayer(id)?.let { s.removeLayer(it) } }
+        listOf(SRC_NEAR_SEL, SRC_NEAR_ROUTES, SRC_NEAR_ENDS, SRC_ROUTE_STOPS).forEach { id -> s.getSource(id)?.let { s.removeSource(it) } }
+        val sel = (stops + allStops).firstOrNull { it.key == selectedKey } ?: return@LaunchedEffect
+        // Glow + glide first, right away (no waiting for the routes)
+        s.addSource(
+            GeoJsonSource(
+                SRC_NEAR_SEL,
+                """{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[${sel.lon},${sel.lat}]}}""",
+            ),
+        )
+        s.addLayerBelow(
+            CircleLayer(LAYER_NEAR_SEL_GLOW, SRC_NEAR_SEL).withProperties(
+                PropertyFactory.circleRadius(24f),
+                PropertyFactory.circleColor(stopColor),
+                PropertyFactory.circleOpacity(0.35f),
+                PropertyFactory.circleBlur(0.9f),
+            ),
+            LAYER_NEAR,
+        )
+        s.addLayerAbove(
+            CircleLayer(LAYER_NEAR_SEL, SRC_NEAR_SEL).withProperties(
+                PropertyFactory.circleRadius(11f),
+                // The picked stop: darker shade of the stop color, so it stands out from the rest
+                PropertyFactory.circleColor(closestColor),
+                PropertyFactory.circleStrokeColor(ringColor),
+                PropertyFactory.circleStrokeWidth(3f),
+            ),
+            LAYER_NEAR,
+        )
+        map?.let { m ->
+            val target = runCatching {
+                // Middle of the free space between the top buttons and the bottom card
+                val p = m.projection.toScreenLocation(LatLng(sel.lat, sel.lon))
+                p.y += ((bottomInset.value - topInsetDp) / 2f) * density
+                m.projection.fromScreenLocation(p)
+            }.getOrNull() ?: LatLng(sel.lat, sel.lon)
+            m.easeCamera(CameraUpdateFactory.newLatLng(target), 500)
+        }
+        // The bus routes through this stop (same look as the line map), under the stops
+        routeCache.getOrPut(sel.key) {
+            withContext(Dispatchers.Default) { runCatching { routesFor(sel) }.getOrDefault(emptyList()) }
+        }
+        if (style !== s) return@LaunchedEffect
+        // Each line its own colour, so two lines through the same stop don't look like one
+        val colored = routeCache[sel.key].orEmpty().mapIndexed { i, r -> r to ROUTE_PALETTE[i % ROUTE_PALETTE.size].let { c -> if (i == 0) stopColor else c } }
+        shownRoutes = colored.map { (r, c) -> r.label to c }
+        val visible = colored.filter { onlyRoute == null || it.first.label == onlyRoute }
+        val routes = visible.map { it.first.route }
+        fun hex(c: Int) = String.format("#%06X", 0xFFFFFF and c)
+        if (routes.isNotEmpty()) {
+            val lineFeats = visible.joinToString(",") { (r, c) ->
+                val segs = r.route.segments.filter { it.size >= 2 }.joinToString(",") { seg ->
+                    "[" + seg.joinToString(",") { "[${it[0]},${it[1]}]" } + "]"
+                }
+                """{"type":"Feature","properties":{"color":"${hex(c)}"},"geometry":{"type":"MultiLineString","coordinates":[$segs]}}"""
+            }
+            s.addSource(GeoJsonSource(SRC_NEAR_ROUTES, """{"type":"FeatureCollection","features":[$lineFeats]}"""))
+            s.addLayerBelow(
+                LineLayer(LAYER_NEAR_ROUTES_CASING, SRC_NEAR_ROUTES).withProperties(
+                    PropertyFactory.lineColor(ringColor),
+                    PropertyFactory.lineWidth(8f),
+                    PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                    PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+                ),
+                LAYER_NEAR,
+            )
+            s.addLayerBelow(
+                LineLayer(LAYER_NEAR_ROUTES, SRC_NEAR_ROUTES).withProperties(
+                    PropertyFactory.lineColor(Expression.toColor(Expression.get("color"))),
+                    PropertyFactory.lineWidth(5f),
+                    PropertyFactory.lineOpacity(0.85f),
+                    PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                    PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+                ),
+                LAYER_NEAR,
+            )
+            // The stops along those routes (only while a stop is picked)
+            val nearKeys = stops.map { it.key }.toSet()
+            val routeStops = routes.flatMap { it.stops }
+                .filter { it.lat != null && it.lon != null }
+                .distinctBy { "%.5f,%.5f".format(java.util.Locale.ROOT, it.lat, it.lon) }
+                .filter { "%.5f,%.5f".format(java.util.Locale.ROOT, it.lat, it.lon) !in nearKeys }
+            if (routeStops.isNotEmpty()) {
+                val feats = routeStops.joinToString(",") { st ->
+                    val name = st.name.replace("\\", "").replace("\"", "'")
+                    val key = "%.5f,%.5f".format(java.util.Locale.ROOT, st.lat, st.lon)
+                    """{"type":"Feature","properties":{"name":"$name","key":"$key"},"geometry":{"type":"Point","coordinates":[${st.lon},${st.lat}]}}"""
+                }
+                s.addSource(GeoJsonSource(SRC_ROUTE_STOPS, """{"type":"FeatureCollection","features":[$feats]}"""))
+                s.addLayerBelow(
+                    CircleLayer(LAYER_ROUTE_STOPS, SRC_ROUTE_STOPS).withProperties(
+                        PropertyFactory.circleRadius(5f),
+                        PropertyFactory.circleColor(ringColor),
+                        PropertyFactory.circleStrokeColor(stopColor),
+                        PropertyFactory.circleStrokeWidth(2.5f),
+                    ),
+                    LAYER_NEAR,
+                )
+                s.addLayerBelow(
+                    SymbolLayer(LAYER_ROUTE_STOP_LABELS, SRC_ROUTE_STOPS).withProperties(
+                        PropertyFactory.textField(Expression.get("name")),
+                        PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
+                        PropertyFactory.textSize(10f),
+                        PropertyFactory.textColor(fadedColor),
+                        PropertyFactory.textHaloColor(ringColor),
+                        PropertyFactory.textHaloWidth(1.5f),
+                        PropertyFactory.textOffset(arrayOf(0f, 1.1f)),
+                        PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
+                        PropertyFactory.textOptional(true),
+                    ).apply { minZoom = 15f },
+                    LAYER_NEAR,
+                )
+            }
+            // First (green, glowing) and last (red) station of each route
+            val ends = routes.flatMap { r ->
+                val withPos = r.stops.filter { it.lat != null && it.lon != null }
+                val first = withPos.firstOrNull()
+                val last = withPos.lastOrNull()
+                val loop = first != null && last != null && first.lat == last.lat && first.lon == last.lon
+                listOfNotNull(
+                    first?.let { Triple(it, "start", 0) },
+                    last?.takeIf { !loop }?.let { Triple(it, "end", 0) },
+                )
+            }.joinToString(",") { (st, kind, _) ->
+                """{"type":"Feature","properties":{"kind":"$kind"},"geometry":{"type":"Point","coordinates":[${st.lon},${st.lat}]}}"""
+            }
+            if (ends.isNotEmpty()) {
+                s.addSource(GeoJsonSource(SRC_NEAR_ENDS, """{"type":"FeatureCollection","features":[$ends]}"""))
+                val endsColor = Expression.match(
+                    Expression.get("kind"),
+                    Expression.literal("start"), Expression.color(startColor),
+                    Expression.color(endColor),
+                )
+                s.addLayerAbove(
+                    CircleLayer(LAYER_NEAR_ENDS_GLOW, SRC_NEAR_ENDS).withProperties(
+                        PropertyFactory.circleRadius(Expression.match(Expression.get("kind"), Expression.literal("start"), Expression.literal(20f), Expression.literal(0f))),
+                        PropertyFactory.circleColor(endsColor),
+                        PropertyFactory.circleOpacity(0.35f),
+                        PropertyFactory.circleBlur(0.9f),
+                    ),
+                    LAYER_NEAR,
+                )
+                s.addLayerAbove(
+                    CircleLayer(LAYER_NEAR_ENDS, SRC_NEAR_ENDS).withProperties(
+                        PropertyFactory.circleRadius(Expression.match(Expression.get("kind"), Expression.literal("start"), Expression.literal(10f), Expression.literal(9f))),
+                        PropertyFactory.circleColor(endsColor),
+                        PropertyFactory.circleStrokeColor(ringColor),
+                        PropertyFactory.circleStrokeWidth(3f),
+                    ),
+                    LAYER_NEAR_ENDS_GLOW,
+                )
+            }
+        }
+    }
+
+    // Draw the path (only the last 500 m or less): a new one grows and the camera shows it;
+    // while you walk only its line is updated
+    var nearRevealed by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(style, live.shown) {
+        val s = style ?: return@LaunchedEffect
+        val w = live.shown
+        val src = s.getSourceAs<GeoJsonSource>(SRC_NEAR_WALK)
+        if (w != null && src != null && live.version == nearRevealed) {
+            src.setGeoJson(walkLineJson(w.points))
+            return@LaunchedEffect
+        }
+        s.getLayer(LAYER_NEAR_WALK)?.let { s.removeLayer(it) }
+        s.getSource(SRC_NEAR_WALK)?.let { s.removeSource(it) }
+        if (w == null) return@LaunchedEffect
+        val firstTime = live.version != nearRevealed
+        nearRevealed = live.version
+        val coords = w.points.joinToString(",") { "[${it[0]},${it[1]}]" }
+        s.addSource(
+            GeoJsonSource(
+                SRC_NEAR_WALK,
+                """{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[$coords]}}""",
+            ),
+        )
+        val line = LineLayer(LAYER_NEAR_WALK, SRC_NEAR_WALK).withProperties(
+            PropertyFactory.lineColor(selColor),
+            PropertyFactory.lineWidth(5f),
+            PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+            PropertyFactory.lineDasharray(arrayOf(0f, 2f)),
+        )
+        if (s.getLayer(LAYER_NEAR) != null) s.addLayerBelow(line, LAYER_NEAR) else s.addLayer(line)
+        if (!firstTime) return@LaunchedEffect // e.g. light/dark switch: no animation or camera move
+        animateNearWalk(s, w)
+        // Show you, the path and the stop together — but zoom out only a little (easy on the eyes)
+        val m = map
+        val pts = w.points.map { LatLng(it[1], it[0]) }
+        if (m != null && pts.size >= 2) {
+            runCatching {
+                val fit = m.getCameraForLatLngBounds(
+                    LatLngBounds.Builder().includes(pts).build(),
+                    intArrayOf(
+                        (40 * density).toInt(),
+                        ((40 + topInsetDp) * density).toInt(),
+                        (40 * density).toInt(),
+                        ((56 + bottomInset.value) * density).toInt(),
+                    ),
+                )
+                if (fit != null) {
+                    // Station screen: the whole path from you to the stop. Nearby: only small zoom changes.
+                    val zoom = if (bottomInset > 0.dp) fit.zoom.coerceAtMost(17.0)
+                        else fit.zoom.coerceIn(m.cameraPosition.zoom - 0.6, m.cameraPosition.zoom + 0.6)
+                    m.easeCamera(
+                        CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(fit.target).zoom(zoom).build()),
+                        700,
+                    )
+                }
+            }
+        }
+    }
+
+    Box(modifier) {
+        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        // Legend: which colour is which line. Tap one to show only that line; tap again for all.
+        // One compact panel: the line chips (wrap onto more rows) and, full-screen, the ✕
+        if (shownRoutes.size > 1 || onClose != null) {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = scheme.surfaceContainerHigh.copy(alpha = 0.95f),
+                shadowElevation = 4.dp,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .then(if (fullScreen) Modifier.statusBarsPadding() else Modifier)
+                    .padding(top = legendTop)
+                    .padding(10.dp)
+                    .then(if (onClose != null) Modifier.fillMaxWidth() else Modifier),
+            ) {
+                Row(verticalAlignment = Alignment.Top) {
+                    androidx.compose.foundation.layout.FlowRow(
+                        Modifier
+                            .then(if (onClose != null) Modifier.weight(1f) else Modifier)
+                            .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = if (onClose != null) 0.dp else 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (shownRoutes.size > 1) shownRoutes.forEach { (label, color) ->
+                            val on = onlyRoute == null || onlyRoute == label
+                            Row(
+                                Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    // darker chips on the lighter panel; the one shown alone is highlighted
+                                    .background(if (onlyRoute == label) scheme.secondaryContainer else scheme.surfaceContainerLowest)
+                                    .clickable { onlyRoute = if (onlyRoute == label) null else label }
+                                    .padding(horizontal = 8.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    Modifier.size(9.dp).background(
+                                        androidx.compose.ui.graphics.Color(color).copy(alpha = if (on) 1f else 0.3f),
+                                        androidx.compose.foundation.shape.CircleShape,
+                                    ),
+                                )
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = scheme.onSurface.copy(alpha = if (on) 1f else 0.45f),
+                                )
+                            }
+                        }
+                    }
+                    if (onClose != null) {
+                        IconButton(onClick = onClose) {
+                            Icon(Icons.Rounded.Close, stringResource(R.string.close))
+                        }
+                    }
+                }
+            }
+        }
+        // Embedded map (Nearby): credit in the bottom right corner. Full-screen maps put it above their card.
+        // Bottom left: the picked stop + walking time, and under it the map credit
+        // (embedded map, Nearby; full-screen maps put the credit above their card)
+        Column(Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 10.dp + if (fullScreen) 0.dp else bottomInset)) {
+            if (selectedLabel != null) {
+                val w = walk
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = scheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                ) {
+                    Text(
+                        selectedLabel + (w?.let { " · ${ceil(it.seconds / 60.0).toInt().coerceAtLeast(1)} min · ${formatDistance(it.meters)}" } ?: ""),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = scheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        maxLines = 1,
+                    )
+                }
+                if (!fullScreen) Spacer(Modifier.height(6.dp))
+            }
+            if (!fullScreen) MapCredit()
+        }
+    }
+}
+
+/** Map data credit (required by OpenStreetMap's licence), the same on every map; tap for details. */
+@Composable
+fun MapCredit(modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    Text(
+        "© OpenStreetMap · OpenFreeMap · MapLibre",
+        style = MaterialTheme.typography.labelSmall,
+        color = scheme.onSurface.copy(alpha = 0.75f),
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(scheme.surface.copy(alpha = 0.7f))
+            .clickable { uriHandler.openUri("https://www.openstreetmap.org/copyright") }
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    )
+}
+
+/** 🔍 round button that stretches into a pill-shaped stop search; results drop down under it. */
+@Composable
+fun StopSearchPill(
+    vm: MainViewModel,
+    modifier: Modifier = Modifier,
+    onPick: (com.nisredvoznje.app.data.StopChoice) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    Column(
+        modifier.padding(start = 16.dp, top = 16.dp, end = if (searchOpen) 76.dp else 16.dp),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = scheme.surfaceContainerHigh,
+            shadowElevation = if (searchOpen) 6.dp else 0.dp,
+            modifier = Modifier.animateContentSize(),
+        ) {
+            if (!searchOpen) {
+                IconButton(onClick = { searchOpen = true }) {
+                    Icon(Icons.Rounded.Search, stringResource(R.string.search_stops))
+                }
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 2.dp),
+                ) {
+                    Icon(Icons.Rounded.Search, null, tint = scheme.primary)
+                    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+                    androidx.compose.foundation.text.BasicTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.titleMedium.copy(color = scheme.onSurface, fontWeight = FontWeight.SemiBold),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(scheme.primary),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 10.dp, vertical = 12.dp)
+                            .focusRequester(focus),
+                        decorationBox = { inner ->
+                            if (searchQuery.isEmpty()) {
+                                Text(stringResource(R.string.search_stops), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+                            }
+                            inner()
+                        },
+                    )
+                    IconButton(onClick = { searchOpen = false; searchQuery = "" }) {
+                        Icon(Icons.Rounded.Close, stringResource(R.string.close))
+                    }
+                }
+            }
+        }
+        val q = searchQuery.searchKey()
+        val hits = remember(q) {
+            if (q.length < 2) emptyList() else vm.allStops.filter { q in it.name.searchKey() }.take(8)
+        }
+        if (searchOpen && hits.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = scheme.surfaceContainerHigh,
+                shadowElevation = 6.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(vertical = 6.dp)) {
+                    hits.forEach { c ->
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    searchOpen = false
+                                    searchQuery = ""
+                                    onPick(c)
+                                }
+                                .padding(horizontal = 18.dp, vertical = 10.dp),
+                        ) {
+                            Text(c.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(
+                                c.lines,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Dots grow from you to the stop. */
+private suspend fun animateNearWalk(style: Style, walk: WalkRoute) {
+    val pts = walk.points
+    if (pts.size < 2) return
+    val source = style.getSourceAs<GeoJsonSource>(SRC_NEAR_WALK) ?: return
+    for (f in 1..24) {
+        val n = (pts.size * (1 - (1 - f / 24.0).let { it * it * it })).toInt().coerceIn(2, pts.size)
+        val coords = pts.take(n).joinToString(",") { "[${it[0]},${it[1]}]" }
+        source.setGeoJson("""{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[$coords]}}""")
+        delay(16)
+    }
+}

@@ -1,0 +1,292 @@
+package com.nisredvoznje.app.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.nisredvoznje.app.data.BusLine
+import com.nisredvoznje.app.data.DataOrigin
+import com.nisredvoznje.app.data.Http
+import com.nisredvoznje.app.data.JgpNisSource
+import com.nisredvoznje.app.data.NewsItem
+import com.nisredvoznje.app.data.OsmRoute
+import com.nisredvoznje.app.data.Prefs
+import com.nisredvoznje.app.data.ThemeMode
+import com.nisredvoznje.app.data.PinStore
+import com.nisredvoznje.app.data.Arrival
+import com.nisredvoznje.app.data.FavoriteStop
+import com.nisredvoznje.app.data.LiveBus
+import com.nisredvoznje.app.data.StopArrivals
+import com.nisredvoznje.app.widget.StopArrivalsWidget
+import com.nisredvoznje.app.Shortcuts
+import com.nisredvoznje.app.data.TransitRepository
+import com.nisredvoznje.app.widget.DeparturesWidget
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+sealed interface UiState<out T> {
+    data object Loading : UiState<Nothing>
+    data class Ready<T>(val data: T, val origin: DataOrigin, val error: String? = null) : UiState<T>
+}
+
+class MainViewModel(app: Application) : AndroidViewModel(app) {
+
+    private val prefs = Prefs(app)
+    private val repo = TransitRepository(app, JgpNisSource(Http.client), prefs)
+
+    val settings = prefs.settings
+    val favorites = prefs.favorites
+
+    private val _lines = MutableStateFlow<UiState<List<BusLine>>>(UiState.Loading)
+    val lines = _lines.asStateFlow()
+    private val _linesUpdatedAt = MutableStateFlow<Long?>(null)
+    val linesUpdatedAt = _linesUpdatedAt.asStateFlow()
+    // (declared before init: the first load sets it, possibly right away from the cache)
+    private val _linesRefreshing = MutableStateFlow(false)
+    val linesRefreshing = _linesRefreshing.asStateFlow()
+
+    private val _news = MutableStateFlow<UiState<List<NewsItem>>>(UiState.Loading)
+    val news = _news.asStateFlow()
+    private val _newsRefreshing = MutableStateFlow(false)
+    val newsRefreshing = _newsRefreshing.asStateFlow()
+
+    private val _line = MutableStateFlow<UiState<BusLine>>(UiState.Loading)
+    val line = _line.asStateFlow()
+
+    /** Route for the map screen; null while loading. */
+    data class RouteState(
+        val lineId: String,
+        val dir: Int,
+        val route: OsmRoute?,
+        val error: String?,
+        /** true = official City of Niš data, false = OpenStreetMap */
+        val official: Boolean = false,
+    )
+
+    private val _route = MutableStateFlow<RouteState?>(null)
+    val route = _route.asStateFlow()
+
+    fun loadRoute(lineId: String, dirIndex: Int) {
+        val current = _route.value
+        if (current != null && current.lineId == lineId && current.dir == dirIndex && current.route != null) return
+        viewModelScope.launch {
+            _route.value = null
+            val all = (lines.first { it is UiState.Ready } as UiState.Ready).data
+            val line = (_line.value as? UiState.Ready)?.data?.takeIf { it.id == lineId }
+                ?: all.firstOrNull { it.id == lineId }
+            if (line == null) {
+                _route.value = RouteState(lineId, dirIndex, null, "Line not found")
+                return@launch
+            }
+            val r = repo.loadRoute(line, dirIndex)
+            _route.value = RouteState(lineId, dirIndex, r.data, r.error, official = r.origin == DataOrigin.BUNDLED)
+        }
+    }
+
+    init {
+        refreshLines(force = false)
+        refreshNews(force = false)
+    }
+
+    fun refreshLines(force: Boolean) {
+        viewModelScope.launch {
+            _linesRefreshing.value = true
+            val r = repo.loadLines(force)
+            _lines.value = UiState.Ready(r.data, r.origin, r.error)
+            _linesRefreshing.value = false
+            _linesUpdatedAt.value = repo.linesUpdatedAt()
+            DeparturesWidget.refreshAll(getApplication())
+            StopArrivalsWidget.refreshAll(getApplication())
+            updateShortcuts()
+        }
+    }
+
+    fun refreshNews(force: Boolean) {
+        viewModelScope.launch {
+            _newsRefreshing.value = true
+            val r = repo.loadNews(force)
+            _news.value = UiState.Ready(r.data, r.origin, r.error)
+            _newsRefreshing.value = false
+        }
+    }
+
+    fun openLine(id: String, force: Boolean = false) {
+        if (!force && id in favorites.value) refreshWidget()
+        val current = (_line.value as? UiState.Ready)?.data
+        if (!force && current?.id == id && current.directions.isNotEmpty()) return
+        viewModelScope.launch {
+            _line.value = UiState.Loading
+            val all = (lines.first { it is UiState.Ready } as UiState.Ready).data
+            val base = all.firstOrNull { it.id == id }
+            if (base == null) {
+                _line.value = UiState.Ready(BusLine(id, id, ""), DataOrigin.BUNDLED, "Line not found")
+                return@launch
+            }
+            val r = repo.loadLineDetail(base, force)
+            _line.value = UiState.Ready(r.data, r.origin, r.error)
+        }
+    }
+
+    val pinOrder = prefs.pinOrder
+    val lineColors = prefs.lineColors
+    val favoriteStops = prefs.favoriteStops
+    private val stopArrivals = StopArrivals(app)
+
+    init {
+        // The list of every city stop takes a moment to build: do it now, off the main thread
+        // (here, after stopArrivals exists)
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) { stopArrivals.allStops }
+    }
+
+    /**
+     * Which line map to open for a favorite stop: the line of the next bus there,
+     * or any line that stops there when nothing more runs today.
+     */
+    fun mapTargetFor(stop: FavoriteStop, now: Int): Pair<String, Int>? {
+        val lines = (_lines.value as? UiState.Ready)?.data ?: return null
+        stopArrivals.arrivals(stop, lines, now).firstOrNull()?.let { return it.lineId to it.dirIndex }
+        return stopArrivals.servingDirections(stop, lines).firstOrNull()?.let { (l, i) -> l.id to i }
+    }
+
+    /** The closest stops to a position (max [count], within [maxMeters]) with their distance in metres. */
+    fun nearbyStops(lat: Double, lon: Double, count: Int = 3, maxMeters: Double = 1000.0): List<Pair<com.nisredvoznje.app.data.StopChoice, Int>> =
+        stopArrivals.allStops
+            .map { c ->
+                val dLat = (c.lat - lat) * 111_320.0
+                val dLon = (c.lon - lon) * 111_320.0 * kotlin.math.cos(Math.toRadians(lat))
+                c to kotlin.math.sqrt(dLat * dLat + dLon * dLon)
+            }
+            .filter { it.second <= maxMeters }
+            .sortedBy { it.second }
+            .take(count)
+            .map { it.first to it.second.toInt() }
+
+    /** Next stop from a saved stop ("smer …"), so both sides of the street are easy to tell apart. */
+    /** Position of the stop [name] on [lineId]'s route (for opening the map right at a favorite stop). */
+    fun stopPosition(lineId: String, dir: Int, name: String, offset: Int): Pair<Double, Double>? {
+        val line = (_lines.value as? UiState.Ready)?.data?.firstOrNull { it.id == lineId } ?: return null
+        return stopArrivals.stopPosition(line, dir, name, offset)
+    }
+
+    fun towardsOf(stop: FavoriteStop): String? = choiceOf(stop)?.towards
+
+    /** Full info for a saved stop (direction toward/away from the centre, next stop). */
+    fun choiceOf(stop: FavoriteStop): com.nisredvoznje.app.data.StopChoice? =
+        stopArrivals.allStops.firstOrNull { it.key == stop.key }
+            // Saved from a slightly different spot (older versions, map taps): the same stop within ~8 m
+            ?: stopArrivals.allStops.minByOrNull { metres(it.lat, it.lon, stop.lat, stop.lon) }
+                ?.takeIf { metres(it.lat, it.lon, stop.lat, stop.lon) <= 8.0 }
+
+    private fun metres(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val dLat = (lat2 - lat1) * 111_320.0
+        val dLon = (lon2 - lon1) * 111_320.0 * kotlin.math.cos(Math.toRadians(lat1))
+        return kotlin.math.sqrt(dLat * dLat + dLon * dLon)
+    }
+
+    /** Route shapes of the buses that stop at [stop] (for the Nearby map). */
+    fun routesAt(stop: FavoriteStop): List<com.nisredvoznje.app.data.StopRoute> {
+        val lines = (_lines.value as? UiState.Ready)?.data ?: return emptyList()
+        return stopArrivals.routesAt(stop, lines)
+    }
+
+    /** All city stops for the "Add favorite stop" picker. */
+    val allStops: List<com.nisredvoznje.app.data.StopChoice> get() = stopArrivals.allStops
+
+    /** New order of favorite stops (drag and drop in edit mode). */
+    fun setFavoriteStopOrder(keys: List<String>) {
+        val list = StopArrivals.favorites(getApplication())
+        val byKey = list.associateBy { it.key }
+        StopArrivals.setFavorites(getApplication(), keys.mapNotNull { byKey[it] } + list.filter { it.key !in keys })
+        refreshWidget()
+    }
+
+    /** Adds/removes a favorite stop; returns true if it is now a favorite. */
+    fun toggleFavoriteStop(stop: FavoriteStop): Boolean {
+        val now = StopArrivals.toggle(getApplication(), stop)
+        refreshWidget()
+        return now
+    }
+
+    /** Scheduled arrivals at a stop for every city line (timetable + city stop timing). */
+    /** "34A via …" / "→ Bubanj" for direction [index] of [line]. */
+    fun describeDirection(line: com.nisredvoznje.app.data.BusLine, index: Int) = stopArrivals.describe(line, index)
+
+    fun scheduledArrivals(stop: FavoriteStop, now: Int): List<Arrival> {
+        val lines = (_lines.value as? UiState.Ready)?.data ?: return emptyList()
+        return stopArrivals.arrivals(stop, lines, now)
+    }
+
+    fun liveApiKey(): String = LiveBus.apiKey(getApplication())
+    fun setLiveApiKey(key: String) = LiveBus.setApiKey(getApplication(), key)
+
+
+    fun setLineColor(lineId: String, index: Int?) {
+        prefs.setLineColor(lineId, index)
+        refreshWidget() // widgets show the line's color too
+    }
+    fun setAmoled(enabled: Boolean) = prefs.setAmoled(enabled)
+    fun linesAtStop(lat: Double, lon: Double): List<String> = repo.linesAtStop(lat, lon)
+
+    fun toggleFavorite(id: String) {
+        prefs.toggleFavorite(id)
+        refreshWidget()
+    }
+
+    /** New order after drag and drop. */
+    fun setPinOrder(order: List<String>) {
+        prefs.setPinOrder(order)
+        refreshWidget()
+    }
+
+
+    private fun refreshWidget() {
+        viewModelScope.launch {
+            DeparturesWidget.refreshAll(getApplication())
+            StopArrivalsWidget.refreshAll(getApplication())
+        }
+        updateShortcuts()
+    }
+
+    /** Long-press app icon → top pinned lines. */
+    private fun updateShortcuts() {
+        val all = (_lines.value as? UiState.Ready)?.data ?: return
+        val byId = all.associateBy { it.id }
+        val pinned = PinStore.ordered(PinStore.prefs(getApplication())).mapNotNull { byId[it] }
+        Shortcuts.update(getApplication(), pinned)
+    }
+    fun setThemeMode(mode: ThemeMode) {
+        prefs.setThemeMode(mode)
+        mode.applyNightMode()
+    }
+
+    /** School days / school break / automatic (school calendar) for weekday timetables. */
+    fun setWeekdayMode(context: android.content.Context, mode: com.nisredvoznje.app.data.SchoolCalendar.Mode) {
+        com.nisredvoznje.app.data.SchoolCalendar.set(context, mode)
+        refreshWidget() // widgets show the other weekday times now
+    }
+
+    fun setStyle(style: com.nisredvoznje.app.data.AppStyle) {
+        prefs.setStyle(style)
+        refreshWidget() // widgets use the same colors
+    }
+
+    fun setDynamicColor(enabled: Boolean) {
+        prefs.setDynamicColor(enabled)
+        viewModelScope.launch { DeparturesWidget.refreshAll(getApplication()) } // widget follows this setting
+    }
+
+    fun setCustomUrl(url: String) {
+        prefs.setCustomUrl(url)
+        refreshLines(force = true)
+    }
+
+    fun clearCacheAndRefresh() {
+        viewModelScope.launch {
+            repo.clearCache()
+            _line.value = UiState.Loading
+            refreshLines(force = true)
+            refreshNews(force = true)
+        }
+    }
+}

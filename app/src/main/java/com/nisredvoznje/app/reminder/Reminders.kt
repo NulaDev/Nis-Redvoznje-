@@ -1,0 +1,178 @@
+package com.nisredvoznje.app.reminder
+
+import android.Manifest
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.nisredvoznje.app.MainActivity
+import com.nisredvoznje.app.R
+import com.nisredvoznje.app.data.DayType
+import com.nisredvoznje.app.data.TimeUtils
+import com.nisredvoznje.app.widget.EXTRA_LINE_ID
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+/** "Remind me X minutes before this bus leaves." */
+object Reminders {
+    private const val CHANNEL = "departures"
+    private const val EXTRA_NUMBER = "number"
+    private const val EXTRA_DIRECTION = "direction"
+    private const val EXTRA_TIME = "time"
+    private const val EXTRA_BEFORE = "before"
+
+    /**
+     * Schedules a notification [before] minutes before [departure] (minutes since midnight,
+     * may be ≥ 24:00) on the next date that uses the [day] timetable.
+     * Returns the departure date-time, or null if it's already too late.
+     */
+    fun schedule(
+        context: Context,
+        lineId: String,
+        lineNumber: String,
+        direction: String,
+        departure: Int,
+        day: DayType,
+        before: Int,
+        /** Weekday time picked from the school-break timetable (true) or the school-day one (false). */
+        schoolFree: Boolean? = null,
+    ): LocalDateTime? {
+        val now = LocalDateTime.now()
+        // Start from yesterday: just after midnight, last night's "24:15" bus belongs to yesterday's timetable.
+        val date = (-1..21).asSequence()
+            .map { LocalDate.now().plusDays(it.toLong()) }
+            .firstOrNull { d ->
+                DayType.today(d) == day &&
+                    // a weekday time only on a day using the same weekday timetable (school / break)
+                    (day != DayType.WEEKDAY || schoolFree == null || com.nisredvoznje.app.data.SchoolCalendar.isSchoolFree(d) == schoolFree) &&
+                    d.atStartOfDay().plusMinutes((departure - before).toLong()).isAfter(now)
+            } ?: return null
+        val depart = date.atStartOfDay().plusMinutes(departure.toLong())
+        val at = depart.minusMinutes(before.toLong())
+        val millis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+        val intent = Intent(context, ReminderReceiver::class.java)
+            .putExtra(EXTRA_LINE_ID, lineId)
+            .putExtra(EXTRA_NUMBER, lineNumber)
+            .putExtra(EXTRA_DIRECTION, direction)
+            .putExtra(EXTRA_TIME, TimeUtils.format(departure))
+            .putExtra(EXTRA_BEFORE, before)
+        val pi = PendingIntent.getBroadcast(
+            context,
+            "$lineId|$departure|$date".hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val am = context.getSystemService(AlarmManager::class.java)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()) {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pi)
+        } else {
+            // Without "Alarms & reminders" permission Android may deliver it a few minutes late.
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pi)
+        }
+        return depart
+    }
+
+    /**
+     * Live notification counting down to a departure today (the system updates the timer itself).
+     * It disappears by itself when the bus leaves.
+     */
+    fun liveCountdown(context: Context, lineId: String, lineNumber: String, direction: String, departure: Int) {
+        ensureChannel(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        // "24:15" tapped at 00:05 is 10 minutes away, not tomorrow night.
+        val dep = if (departure >= 1440 && TimeUtils.nowMinutes() < 300) departure - 1440 else departure
+        val departAt = LocalDate.now().atStartOfDay().plusMinutes(dep.toLong())
+            .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val remaining = departAt - System.currentTimeMillis()
+        if (remaining <= 0) return
+        val open = PendingIntent.getActivity(
+            context,
+            lineId.hashCode(),
+            Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_LINE_ID, lineId)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification_bus)
+            .setContentTitle(context.getString(R.string.reminder_title, lineNumber, TimeUtils.format(departure)))
+            .setContentText(direction)
+            .setWhen(departAt)
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setTimeoutAfter(remaining + 60_000)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setContentIntent(open)
+            .build()
+        runCatching { NotificationManagerCompat.from(context).notify(LIVE_ID, n) }
+    }
+
+    private const val LIVE_ID = 4242
+
+    private fun ensureChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(CHANNEL, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_HIGH),
+            )
+        }
+    }
+
+    fun canRemindExactly(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
+    internal fun show(context: Context, intent: Intent) {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            nm.createNotificationChannel(
+                NotificationChannel(CHANNEL, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_HIGH),
+            )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val lineId = intent.getStringExtra(EXTRA_LINE_ID).orEmpty()
+        val number = intent.getStringExtra(EXTRA_NUMBER).orEmpty()
+        val open = PendingIntent.getActivity(
+            context,
+            lineId.hashCode(),
+            Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_LINE_ID, lineId)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification_bus)
+            .setContentTitle(context.getString(R.string.reminder_title, number, intent.getStringExtra(EXTRA_TIME).orEmpty()))
+            .setContentText(
+                context.getString(R.string.reminder_text, intent.getIntExtra(EXTRA_BEFORE, 0), intent.getStringExtra(EXTRA_DIRECTION).orEmpty()),
+            )
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        runCatching { NotificationManagerCompat.from(context).notify(intent.hashCode(), notification) }
+    }
+}
+
+class ReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) = Reminders.show(context, intent)
+}

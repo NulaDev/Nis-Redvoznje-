@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "source": "Offline sample, used only when jgpnis.rs can't be reached. Line names and the line 7 weekday times are copied from the original app's screenshots.",
+  "lines": [
+    {
+      "id": "c-1",
+      "number": "1",
+      "name": "NIŠKA BANJA - MINOVO NASELJE",
+      "group": "CITY"
+    },
+    {
+      "id": "c-2",
+      "number": "2",
+      "name": "BUBANJ - DONJA VREŽINA",
+      "group": "CITY"
+    },
+    {
+      "id": "c-3",
+      "number": "3",
+      "name": "BRZI BROD - NAS. R. JOVIĆ",
+      "group": "CITY"
+    },
+    {
+      "id": "c-4",
+      "number": "4",
+      "name": "ČALIJE - BUBANJ",
+      "group": "CITY"
+    },
+    {
+      "id": "c-5",
+      "number": "5",
+      "name": "ŽEL. STANICA - BULEVAR SV. PANTELEJMONA",
+      "group": "CITY"
+    },
+    {
+      "id": "c-6",
+      "number": "6",
+      "name": "ŽEL. STANICA - DUVANIŠTE - DUVANIŠTE",
+      "group": "CITY"
+    },
+    {
+      "id": "c-7",
+      "number": "7",
+      "name": "SARAJEVSKA - KALAČ B.",
+      "directions": [
+        {
+          "label": "A",
+          "name": "SARAJEVSKA - KALAČ B.",
+          "weekday": [
+            "05:40",
+            "06:30",
+            "07:30",
+            "08:30",
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00",
+            "14:15",
+            "15:30",
+            "16:30",
+            "17:30",
+            "18:30",
+            "20:00",
+            "21:10",
+            "22:15"
+          ],
+          "saturday": [],
+          "sunday": [],
+          "stops": [
+            {
+              "name": "Sarajevska - ložionica"
+            }
+          ]
+        }
+      ],
+      "group": "CITY"
+    },
+    {
+      "id": "c-8",
+      "number": "8",
+      "name": "GAB. REKA (PASI POLJANA) - N.GROBLJE",
+      "group": "CITY"
+    },
+    {
+      "id": "c-9",
+      "number": "9",
+      "name": "MOKRANJČEVA - B. BJEGOVIĆ",
+      "group": "CITY"
+    }
+  ]
+}

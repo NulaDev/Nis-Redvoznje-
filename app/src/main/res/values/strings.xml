@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Niš Timetable</string>
+
+    <string name="tab_lines">Lines</string>
+    <string name="tab_favorites">My stops</string>
+    <string name="tab_news">News</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="lines_title">Lines</string>
+    <string name="favorites_title">Favorite stops</string>
+    <string name="search_lines">Search lines or stations</string>
+    <string name="lines_empty">No lines found.</string>
+    <string name="favorites_empty">Nothing here yet. Tap Edit (top right) → Add favorite stop, or long-press a line in Lines to pin it.</string>
+    <string name="refresh">Refresh</string>
+    <string name="back">Back</string>
+    <string name="add_favorite">Pin to top</string>
+    <string name="remove_favorite">Unpin</string>
+
+    <string name="direction_label">Direction %1$s</string>
+    <string name="swap_direction">Switch direction</string>
+    <string name="day_weekday">Weekday</string>
+    <string name="day_saturday">Saturday</string>
+    <string name="day_sunday">Sunday</string>
+    <string name="no_departures">No departures listed for this day.</string>
+    <string name="timetable_unavailable">The timetable for this line isn\'t available right now. Check your connection and pull to refresh.</string>
+    <string name="next_departure">Next departure</string>
+    <string name="in_minutes">in %1$d min</string>
+    <string name="departing_now">departing now</string>
+    <string name="no_more_today">No more departures today</string>
+
+    <string name="interval_title">Arrival interval</string>
+    <string name="interval_minutes">%1$d min</string>
+    <string name="interval_body">Buses come roughly every %1$d minutes around this time. This is an estimate, so actual times may vary because of traffic or delays.</string>
+    <string name="interval_unknown">Not enough departures to estimate an interval.</string>
+
+    <string name="map_and_stops">Map and stops</string>
+    <string name="map">Map</string>
+    <string name="stop_number">Stop %1$d</string>
+    <string name="stops_unavailable">The stop list isn\'t available from the data source.</string>
+    <string name="no_stop_coords">Stop locations aren\'t available from the data source yet.</string>
+    <string name="close">Close</string>
+    <string name="my_location">My location</string>
+
+    <string name="news_title">News</string>
+    <string name="news_empty">No news right now.</string>
+    <string name="open_website">Open on website</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_english">English</string>
+    <string name="lang_serbian">Srpski</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic_color">Dynamic color</string>
+    <string name="dynamic_color_desc">Use colors from your wallpaper</string>
+    <string name="data_source">Data source</string>
+    <string name="data_source_desc">By default the app reads the timetable and news from jgpnis.rs. You can enter a link to your own JSON timetable file instead.</string>
+    <string name="custom_url">Custom JSON link (optional)</string>
+    <string name="save_refresh">Save and refresh</string>
+    <string name="clear_cache">Clear cache</string>
+    <string name="about">About</string>
+    <string name="about_body">Unofficial app. Timetables and news come from jgpnis.rs. City bus routes and stops: City of Niš open data (data.gov.rs, Serbian Open Data License). Map © OpenStreetMap contributors, OpenFreeMap. Always check the official website for changes.</string>
+    <string name="version">Version %1$s</string>
+
+    <string name="origin_cache">Offline: showing saved data.</string>
+    <string name="origin_bundled">Couldn\'t reach jgpnis.rs, so built-in sample data is shown.</string>
+    <string name="error_reason">Reason: %1$s</string>
+
+    <string name="group_all">All</string>
+    <string name="group_city">City</string>
+    <string name="group_suburban">Suburban</string>
+    <string name="group_other">Other</string>
+    <string name="open_timetable_site">Open timetable on jgpnis.rs</string>
+    <string name="save">Save</string>
+
+    <string name="notes_title">Notes</string>
+    <string name="route_loading">Loading the route…</string>
+    <string name="route_not_mapped">This line\'s route isn\'t in OpenStreetMap yet, so only the map is shown.</string>
+    <string name="route_stops">Route and stops from OpenStreetMap · %1$d stops</string>
+    <string name="widget_name">Niš Timetable departures</string>
+    <string name="widget_title">Niš Timetable</string>
+    <string name="widget_description">Next departures of your favorite lines</string>
+    <string name="widget_empty">Long-press a line in the app to pin it, and its next departures show up here.</string>
+    <string name="widget_no_data">Open the app once to load the timetable.</string>
+    <string name="widget_no_more">No more today</string>
+    <string name="pinned_title">Pinned</string>
+    <string name="pin_hint">Tip: long-press a line to pin it to Favorites.</string>
+    <string name="move_to_top">Move to top</string>
+    <string name="widget_order">Widget order</string>
+    <string name="widget_sort_auto">Most used</string>
+    <string name="widget_sort_soonest">Soonest</string>
+    <string name="widget_sort_manual">My order</string>
+    <string name="widget_order_desc">My order is the order you drag pinned lines in the app. Most used learns which lines you open and puts them first. Soonest shows the next bus first.</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="drag_to_reorder">Drag to reorder</string>
+    <string name="pinned_drag_hint">Drag ≡ to reorder. The widget uses the same order.</string>
+    <string name="route_stops_official">Official route and stops (City of Niš open data) · %1$d stops</string>
+    <string name="map_subtitle">Route, stops and your location</string>
+    <string name="walk_loading">Finding the shortest walk…</string>
+    <string name="walk_need_location">Turn on location to see the walking path.</string>
+    <string name="walk_info">%1$d min walk · %2$s</string>
+    <string name="walk_approx">Straight-line estimate (walking route unavailable)</string>
+    <string name="tap_stop_hint">Tap a stop to see the shortest walk to it.</string>
+    <string name="clear">Clear</string>
+    <string name="reminder_channel">Departure reminders</string>
+    <string name="reminder_title">Line %1$s leaves at %2$s</string>
+    <string name="reminder_text">In %1$d min · %2$s</string>
+    <string name="remind_me">Remind me</string>
+    <string name="remind_before">%1$d min before</string>
+    <string name="remind_question">Line %1$s at %2$s</string>
+    <string name="reminder_set">Reminder set for %1$s</string>
+    <string name="reminder_too_late">Too late for this departure</string>
+    <string name="reminder_inexact">Tip: allow \"Alarms &amp; reminders\" for this app so reminders are on time.</string>
+    <string name="notifications_needed">Allow notifications to get reminders</string>
+    <string name="cancel">Cancel</string>
+    <string name="tap_time_hint">Tap a time to set a reminder.</string>
+    <string name="holiday_today">Public holiday today: Sunday timetable.</string>
+    <string name="shortcut_label">Line %1$s</string>
+    <string name="bus_at_stop">≈ Bus here: %1$s</string>
+    <string name="bus_at_stop_none">No more buses at this stop today</string>
+    <string name="next_in">Next in %1$d min</string>
+    <string name="updated_now">Timetable updated just now</string>
+    <string name="updated_minutes">Timetable updated %1$d min ago</string>
+    <string name="updated_hours">Timetable updated %1$d h ago</string>
+    <string name="updated_days">Timetable updated %1$d days ago</string>
+    <string name="place_home">Home</string>
+    <string name="place_work">Work</string>
+    <string name="set_as">Set as %1$s</string>
+    <string name="place_saved">Saved as %1$s</string>
+    <string name="line_color">Badge color</string>
+    <string name="default_color">Default color</string>
+    <string name="live_countdown">Live countdown now</string>
+    <string name="leave_now">Leave now to catch the %1$s</string>
+    <string name="leave_in">Leave in %1$d min to catch the %2$s</string>
+    <string name="lines_here">Also stops here, no timetable: %1$s</string>
+    <string name="nearest_stop">Nearest stop</string>
+    <string name="amoled">Pure black dark mode</string>
+    <string name="amoled_desc">Black backgrounds in dark mode, saves battery on OLED screens</string>
+    <string name="large_text">Bigger text</string>
+    <string name="large_text_desc">Makes all text in the app larger</string>
+    <string name="changes_channel">Timetable changes</string>
+    <string name="changes_title">Timetable changed</string>
+    <string name="changes_text">New times for pinned line(s): %1$s. Open the app to see them.</string>
+    <string name="favorite_stops">Favorite stops</string>
+    <string name="add_favorite_stop">Add to favorite stops</string>
+    <string name="remove_favorite_stop">Remove from favorite stops</string>
+    <string name="live_label">Live</string>
+    <string name="stop_widget_title">My stops</string>
+    <string name="stop_widget_name">Stop arrivals</string>
+    <string name="stop_widget_description">When the next buses reach your favorite stops</string>
+    <string name="stop_widget_empty">Add stops in My stops (tap ✎, then “Add favorite stop”) to see them here.</string>
+    <string name="live_data">Live bus data</string>
+    <string name="live_data_desc">Times are scheduled (≈) from the timetable and the city\'s stop timing. When you get an API key for live bus locations, paste it here. The app has a place ready for it.</string>
+    <string name="live_api_key">Live data API key (optional)</string>
+    <string name="date_format">%2$s %1$d, %3$d</string>
+    <string-array name="months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string name="lines_pin_hint">Long-press to pin · pinned lines show in Favorites</string>
+    <string name="via_stop">via %1$s</string>
+    <string name="next_here">Next here</string>
+    <string name="advanced">Advanced</string>
+    <string name="remind_or">Or remind me once:</string>
+    <string name="edit">Edit</string>
+    <string name="done">Done</string>
+    <string name="add_favorite_stop_title">Add favorite stop</string>
+    <string name="add_stop_hint">Search by stop name or line. Tap a stop to add it, tap again to remove.</string>
+    <string name="search_stops">Search stops</string>
+    <string name="stations_found">Stations · tap for the map, ☆ for favorites</string>
+    <string name="nearby_stops">Nearby stops</string>
+    <string name="nearby_show">Show stops near me</string>
+    <string name="nearby_finding">Finding your location…</string>
+    <string name="nearby_none">No city bus stops within 1 km, or your location isn\'t available.</string>
+    <string name="tab_nearby">Nearby</string>
+    <string name="nearby_explain">Allow location to see the bus stops closest to you and when the next buses come.</string>
+    <string name="toward_stop">toward %1$s</string>
+    <string name="then_at">then %1$s</string>
+    <string name="app_style">App style</string>
+    <string name="style_material">Material You</string>
+    <string name="style_one_ui">Samsung style</string>
+    <string name="style_harmony">Huawei style</string>
+    <string name="style_hyper">Xiaomi style</string>
+    <string name="style_magic">Honor style</string>
+    <string name="style_moto">Motorola style</string>
+    <string name="times_at_stop">≈ At %1$s</string>
+    <string name="times_at_start">From first stop</string>
+    <string name="estimated_arrival_at">Estimated arrival at %1$s</string>
+    <string name="leaves_first_stop_at">Leaves the first stop at %1$s</string>
+    <string name="estimated_times_at">≈ Estimated arrival times at %1$s</string>
+    <string name="to_center">Toward the centre</string>
+    <string name="from_center">Away from the centre</string>
+    <string name="next_stop_is">next: %1$s</string>
+    <string name="more_lines">%1$d more lines</string>
+    <string name="show_less">Show less</string>
+    <string name="walk_arrived">You\'re at the stop</string>
+    <string name="due_now">Now</string>
+    <string name="min_short">%1$d min</string>
+    <string name="times_estimated">Times are estimates from the timetable</string>
+    <string name="mode_school">Winter</string>
+    <string name="mode_break">Summer</string>
+    <string name="mode_auto">Automatic</string>
+    <string name="mode_today_school">Today: winter timetable</string>
+    <string name="mode_today_break">Today: summer timetable</string>
+    <string name="mode_from_city">times from the City of Niš data</string>
+    <string name="weekday_timetable">Weekday timetable</string>
+    <string name="weekday_timetable_desc">Automatic switches between the winter and summer timetable on its own. Today: %1$s.</string>
+    <string name="ok">OK</string>
+    <string name="notice_break_title">Summer timetable soon</string>
+    <string name="notice_break_text">From %1$s the summer timetable applies on weekdays. The app will switch on its own.</string>
+    <string name="notice_school_title">Winter timetable soon</string>
+    <string name="notice_school_text">From %1$s the winter timetable applies on weekdays. The app will switch on its own.</string>
+    <string name="next_change_break">Next change: %1$s — summer timetable</string>
+    <string name="next_change_school">Next change: %1$s — winter timetable</string>
+    <string name="school_breaks">Summer timetable periods</string>
+    <string name="estimated_dates">(estimated)</string>
+    <string name="school_calendar_source">Saturdays, Sundays and public holidays are the same all year.</string>
+    <string name="sources_title">Data sources</string>
+    <string name="src_timetable">Timetables and news</string>
+    <string name="src_timetable_desc">Public Transport Directorate of the City of Niš — jgpnis.rs</string>
+    <string name="src_gtfs">Routes, stops, times between stops, summer timetable, fare zones</string>
+    <string name="src_gtfs_desc">City of Niš open data (GTFS) — data.gov.rs, Open Data License of Serbia</string>
+    <string name="src_school">Summer / winter timetable dates</string>
+    <string name="src_school_desc">Ministry of Education — school calendar</string>
+    <string name="src_holidays">Public holidays</string>
+    <string name="src_holidays_desc">Law on state and other holidays in the Republic of Serbia (Orthodox Easter calculated)</string>
+    <string name="src_map">Map data</string>
+    <string name="src_map_desc">© OpenStreetMap contributors (ODbL)</string>
+    <string name="src_tiles">Map style and tiles</string>
+    <string name="src_tiles_desc">OpenFreeMap, drawn with MapLibre</string>
+    <string name="src_walk">Walking routes</string>
+    <string name="src_walk_desc">FOSSGIS routing server (OSRM, foot profile), OpenStreetMap data</string>
+    <string name="src_suburban">Suburban line routes</string>
+    <string name="src_suburban_desc">OpenStreetMap via the Overpass API</string>
+</resources>

@@ -1,0 +1,117 @@
+package com.nisredvoznje.app
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import android.content.res.Configuration
+import android.content.res.Resources
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nisredvoznje.app.data.Prefs
+import com.nisredvoznje.app.data.ThemeMode
+import com.nisredvoznje.app.ui.MainViewModel
+import com.nisredvoznje.app.ui.NisRedvoznjeApp
+import com.nisredvoznje.app.ui.theme.NisRedvoznjeTheme
+import com.nisredvoznje.app.widget.EXTRA_LINE_ID
+import com.nisredvoznje.app.widget.EXTRA_ROUTE
+import org.maplibre.android.MapLibre
+import com.nisredvoznje.app.reminder.ChangeCheckWorker
+
+// AppCompatActivity is used so the in-app language switch (English / Srpski) works
+// on every Android version via AppCompatDelegate.setApplicationLocales.
+class MainActivity : AppCompatActivity() {
+    /** Line to open when the app is started from the widget. */
+    private val openLineId = mutableStateOf<String?>(null)
+    /** Screen to open when a widget's stop or bus row was tapped. */
+    private val openRoute = mutableStateOf<String?>(null)
+
+    /**
+     * The phone's own dark mode. Read from the system (not the app's configuration, which
+     * AppCompat overrides after "Light"/"Dark" was picked), and updated live when it changes.
+     */
+    private val systemDark = mutableStateOf(false)
+    private fun readSystemDark() =
+        (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        systemDark.value = readSystemDark()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        systemDark.value = readSystemDark() // changed while the app was in the background
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Leaving the app: widgets show the latest times and changes made in the app
+        lifecycleScope.launch {
+            com.nisredvoznje.app.widget.DeparturesWidget.refreshAll(applicationContext)
+            com.nisredvoznje.app.widget.StopArrivalsWidget.refreshAll(applicationContext)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra(EXTRA_LINE_ID)?.let { openLineId.value = it }
+        intent.getStringExtra(EXTRA_ROUTE)?.let { openRoute.value = it }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Follow the phone's light/dark setting by default (or the choice made in Settings),
+        // applied before the window is drawn so there's no white flash in dark mode.
+        Prefs(this).settings.value.themeMode.applyNightMode()
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        MapLibre.getInstance(this) // map engine (OpenFreeMap tiles, no API key)
+        ChangeCheckWorker.schedule(this) // weekly check for timetable changes of pinned lines
+        com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(this) // widgets: next buses every 15 min
+
+        systemDark.value = readSystemDark()
+        if (savedInstanceState == null) {
+            openLineId.value = intent?.getStringExtra(EXTRA_LINE_ID)
+            openRoute.value = intent?.getStringExtra(EXTRA_ROUTE)
+        }
+
+        setContent {
+            val vm: MainViewModel = viewModel()
+            val settings by vm.settings.collectAsStateWithLifecycle()
+            val dark = when (settings.themeMode) {
+                ThemeMode.SYSTEM -> systemDark.value
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            LaunchedEffect(dark) {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+            NisRedvoznjeTheme(
+                darkTheme = dark,
+                dynamicColor = settings.dynamicColor,
+                amoled = settings.amoled,
+                style = settings.style,
+            ) {
+                NisRedvoznjeApp(
+                    vm,
+                    openLineId = openLineId.value,
+                    onLineOpened = { openLineId.value = null },
+                    openRoute = openRoute.value,
+                    onRouteOpened = { openRoute.value = null },
+                )
+            }
+        }
+    }
+}

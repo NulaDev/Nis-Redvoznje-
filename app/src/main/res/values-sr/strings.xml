@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Niš Red vožnje</string>
+
+    <string name="tab_lines">Linije</string>
+    <string name="tab_favorites">Moje stanice</string>
+    <string name="tab_news">Vesti</string>
+    <string name="tab_settings">Podešavanja</string>
+
+    <string name="lines_title">Linije</string>
+    <string name="favorites_title">Omiljene stanice</string>
+    <string name="search_lines">Pretraži linije ili stanice</string>
+    <string name="lines_empty">Nema pronađenih linija.</string>
+    <string name="favorites_empty">Još ništa. Dodirnite Uredi (gore desno) → Dodaj omiljenu stanicu, ili dugo pritisnite liniju u Linijama da je zakačite.</string>
+    <string name="refresh">Osveži</string>
+    <string name="back">Nazad</string>
+    <string name="add_favorite">Zakači na vrh</string>
+    <string name="remove_favorite">Otkači</string>
+
+    <string name="direction_label">Smer %1$s</string>
+    <string name="swap_direction">Promeni smer</string>
+    <string name="day_weekday">Radni dan</string>
+    <string name="day_saturday">Subota</string>
+    <string name="day_sunday">Nedelja</string>
+    <string name="no_departures">Nema polazaka za ovaj dan.</string>
+    <string name="timetable_unavailable">Red vožnje za ovu liniju trenutno nije dostupan. Proverite vezu i povucite nadole da osvežite.</string>
+    <string name="next_departure">Sledeći polazak</string>
+    <string name="in_minutes">za %1$d min</string>
+    <string name="departing_now">polazi sada</string>
+    <string name="no_more_today">Nema više polazaka danas</string>
+
+    <string name="interval_title">Interval dolaska</string>
+    <string name="interval_minutes">%1$d min</string>
+    <string name="interval_body">Autobusi dolaze otprilike svakih %1$d minuta u ovo vreme. Ovo je procena, tako da stvarna vremena mogu varirati zbog saobraćaja ili kašnjenja.</string>
+    <string name="interval_unknown">Nema dovoljno polazaka za procenu intervala.</string>
+
+    <string name="map_and_stops">Mapa i stanice</string>
+    <string name="map">Mapa</string>
+    <string name="stop_number">Stanica %1$d</string>
+    <string name="stops_unavailable">Spisak stanica nije dostupan iz izvora podataka.</string>
+    <string name="no_stop_coords">Lokacije stanica još nisu dostupne iz izvora podataka.</string>
+    <string name="close">Zatvori</string>
+    <string name="my_location">Moja lokacija</string>
+
+    <string name="news_title">Vesti</string>
+    <string name="news_empty">Trenutno nema vesti.</string>
+    <string name="open_website">Otvori na sajtu</string>
+
+    <string name="settings_title">Podešavanja</string>
+    <string name="language">Jezik</string>
+    <string name="lang_system">Sistem</string>
+    <string name="lang_english">English</string>
+    <string name="lang_serbian">Srpski</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Svetla</string>
+    <string name="theme_dark">Tamna</string>
+    <string name="dynamic_color">Dinamičke boje</string>
+    <string name="dynamic_color_desc">Koristi boje sa pozadine telefona</string>
+    <string name="data_source">Izvor podataka</string>
+    <string name="data_source_desc">Podrazumevano aplikacija čita red vožnje i vesti sa jgpnis.rs. Umesto toga možete uneti link do sopstvenog JSON fajla sa redom vožnje.</string>
+    <string name="custom_url">Prilagođeni JSON link (opciono)</string>
+    <string name="save_refresh">Sačuvaj i osveži</string>
+    <string name="clear_cache">Obriši keš</string>
+    <string name="about">O aplikaciji</string>
+    <string name="about_body">Nezvanična aplikacija. Red vožnje i vesti dolaze sa jgpnis.rs. Trase i stanice gradskih linija: otvoreni podaci Grada Niša (data.gov.rs, Srpska licenca za otvorene podatke). Mapa © OpenStreetMap saradnici, OpenFreeMap. Uvek proverite zvanični sajt za izmene.</string>
+    <string name="version">Verzija %1$s</string>
+
+    <string name="origin_cache">Bez interneta: prikazani su sačuvani podaci.</string>
+    <string name="origin_bundled">jgpnis.rs nije dostupan, pa su prikazani ugrađeni primer podaci.</string>
+    <string name="error_reason">Razlog: %1$s</string>
+
+    <string name="group_all">Sve</string>
+    <string name="group_city">Gradske</string>
+    <string name="group_suburban">Prigradske</string>
+    <string name="group_other">Ostale</string>
+    <string name="open_timetable_site">Otvori red vožnje na jgpnis.rs</string>
+    <string name="save">Sačuvaj</string>
+
+    <string name="notes_title">Napomene</string>
+    <string name="route_loading">Učitavanje trase…</string>
+    <string name="route_not_mapped">Trasa ove linije još nije ucrtana u OpenStreetMap, pa je prikazana samo mapa.</string>
+    <string name="route_stops">Trasa i stanice iz OpenStreetMap-a · stanica: %1$d</string>
+    <string name="widget_name">Niš Red vožnje polasci</string>
+    <string name="widget_title">Niš Red vožnje</string>
+    <string name="widget_description">Sledeći polasci omiljenih linija</string>
+    <string name="widget_empty">Dugo pritisnite liniju u aplikaciji da je zakačite, i ovde će se prikazati sledeći polasci.</string>
+    <string name="widget_no_data">Otvorite aplikaciju jednom da se učita red vožnje.</string>
+    <string name="widget_no_more">Nema više danas</string>
+    <string name="pinned_title">Zakačene</string>
+    <string name="pin_hint">Savet: dugo pritisnite liniju da je zakačite u Omiljene.</string>
+    <string name="move_to_top">Pomeri na vrh</string>
+    <string name="widget_order">Redosled u vidžetu</string>
+    <string name="widget_sort_auto">Najčešće</string>
+    <string name="widget_sort_soonest">Najskorije</string>
+    <string name="widget_sort_manual">Moj redosled</string>
+    <string name="widget_order_desc">Moj redosled je redosled kojim prevlačite zakačene linije u aplikaciji. Najčešće uči koje linije otvarate i stavlja ih prve. Najskorije prikazuje prvi sledeći autobus.</string>
+    <string name="move_up">Pomeri gore</string>
+    <string name="move_down">Pomeri dole</string>
+    <string name="drag_to_reorder">Prevucite za promenu redosleda</string>
+    <string name="pinned_drag_hint">Držite ≡ i prevucite da promenite redosled. Vidžet koristi isti redosled.</string>
+    <string name="route_stops_official">Zvanična trasa i stanice (otvoreni podaci Grada Niša) · stanica: %1$d</string>
+    <string name="map_subtitle">Trasa, stanice i vaša lokacija</string>
+    <string name="walk_loading">Tražim najkraći put pešice…</string>
+    <string name="walk_need_location">Uključite lokaciju da vidite put do stanice.</string>
+    <string name="walk_info">%1$d min pešice · %2$s</string>
+    <string name="walk_approx">Procena vazdušnom linijom (pešačka ruta nije dostupna)</string>
+    <string name="tap_stop_hint">Dodirnite stanicu da vidite najkraći put pešice do nje.</string>
+    <string name="clear">Obriši</string>
+    <string name="reminder_channel">Podsetnici za polazak</string>
+    <string name="reminder_title">Linija %1$s polazi u %2$s</string>
+    <string name="reminder_text">Za %1$d min · %2$s</string>
+    <string name="remind_me">Podseti me</string>
+    <string name="remind_before">%1$d min ranije</string>
+    <string name="remind_question">Linija %1$s u %2$s</string>
+    <string name="reminder_set">Podsetnik je podešen za %1$s</string>
+    <string name="reminder_too_late">Prekasno je za ovaj polazak</string>
+    <string name="reminder_inexact">Savet: dozvolite „Alarmi i podsetnici“ za ovu aplikaciju da bi podsetnici stizali na vreme.</string>
+    <string name="notifications_needed">Dozvolite obaveštenja da biste dobijali podsetnike</string>
+    <string name="cancel">Otkaži</string>
+    <string name="tap_time_hint">Dodirnite vreme da podesite podsetnik.</string>
+    <string name="holiday_today">Danas je praznik: nedeljni red vožnje.</string>
+    <string name="shortcut_label">Linija %1$s</string>
+    <string name="bus_at_stop">≈ Autobus ovde: %1$s</string>
+    <string name="bus_at_stop_none">Nema više autobusa na ovoj stanici danas</string>
+    <string name="next_in">Sledeći za %1$d min</string>
+    <string name="updated_now">Red vožnje ažuriran upravo sada</string>
+    <string name="updated_minutes">Red vožnje ažuriran pre %1$d min</string>
+    <string name="updated_hours">Red vožnje ažuriran pre %1$d h</string>
+    <string name="updated_days">Red vožnje ažuriran pre %1$d dana</string>
+    <string name="place_home">Kuća</string>
+    <string name="place_work">Posao</string>
+    <string name="set_as">Postavi kao %1$s</string>
+    <string name="place_saved">Sačuvano kao %1$s</string>
+    <string name="line_color">Boja oznake</string>
+    <string name="default_color">Podrazumevana boja</string>
+    <string name="live_countdown">Odbrojavanje uživo</string>
+    <string name="leave_now">Krenite sada da stignete na %1$s</string>
+    <string name="leave_in">Krenite za %1$d min da stignete na %2$s</string>
+    <string name="lines_here">Staje ovde, bez reda vožnje: %1$s</string>
+    <string name="nearest_stop">Najbliža stanica</string>
+    <string name="amoled">Potpuno crna tamna tema</string>
+    <string name="amoled_desc">Crna pozadina u tamnoj temi, štedi bateriju na OLED ekranima</string>
+    <string name="large_text">Veći tekst</string>
+    <string name="large_text_desc">Povećava sav tekst u aplikaciji</string>
+    <string name="changes_channel">Izmene reda vožnje</string>
+    <string name="changes_title">Red vožnje je izmenjen</string>
+    <string name="changes_text">Nova vremena za zakačene linije: %1$s. Otvorite aplikaciju da ih vidite.</string>
+    <string name="favorite_stops">Omiljene stanice</string>
+    <string name="add_favorite_stop">Dodaj u omiljene stanice</string>
+    <string name="remove_favorite_stop">Ukloni iz omiljenih stanica</string>
+    <string name="live_label">Uživo</string>
+    <string name="stop_widget_title">Moje stanice</string>
+    <string name="stop_widget_name">Dolasci na stanice</string>
+    <string name="stop_widget_description">Kada sledeći autobusi stižu na vaše omiljene stanice</string>
+    <string name="stop_widget_empty">Dodajte stanice u Moje stanice (✎, pa „Dodaj omiljenu stanicu“) da bi se pojavile ovde.</string>
+    <string name="live_data">Podaci uživo</string>
+    <string name="live_data_desc">Vremena su po redu vožnje (≈) i podacima Grada Niša o stanicama. Kada dobijete API ključ za lokacije autobusa uživo, unesite ga ovde. Aplikacija ima spremno mesto za to.</string>
+    <string name="live_api_key">API ključ za podatke uživo (opciono)</string>
+    <string name="date_format">%1$d. %2$s %3$d.</string>
+    <string-array name="months">
+        <item>januar</item>
+        <item>februar</item>
+        <item>mart</item>
+        <item>april</item>
+        <item>maj</item>
+        <item>jun</item>
+        <item>jul</item>
+        <item>avgust</item>
+        <item>septembar</item>
+        <item>oktobar</item>
+        <item>novembar</item>
+        <item>decembar</item>
+    </string-array>
+    <string name="lines_pin_hint">Dugo pritisnite da zakačite · zakačene linije su u Omiljenim</string>
+    <string name="via_stop">preko %1$s</string>
+    <string name="next_here">Sledeći ovde</string>
+    <string name="advanced">Napredno</string>
+    <string name="remind_or">Ili me podseti jednom:</string>
+    <string name="edit">Uredi</string>
+    <string name="done">Gotovo</string>
+    <string name="add_favorite_stop_title">Dodaj omiljenu stanicu</string>
+    <string name="add_stop_hint">Pretražite po imenu stanice ili liniji. Dodirnite stanicu da je dodate, ponovo da je uklonite.</string>
+    <string name="search_stops">Pretraži stanice</string>
+    <string name="stations_found">Stanice · dodirnite za mapu, ☆ za omiljene</string>
+    <string name="nearby_stops">Stanice u blizini</string>
+    <string name="nearby_show">Prikaži stanice u blizini</string>
+    <string name="nearby_finding">Tražim vašu lokaciju…</string>
+    <string name="nearby_none">Nema gradskih stanica u krugu od 1 km, ili lokacija nije dostupna.</string>
+    <string name="tab_nearby">U blizini</string>
+    <string name="nearby_explain">Dozvolite lokaciju da vidite najbliže stanice i kada stižu sledeći autobusi.</string>
+    <string name="toward_stop">smer %1$s</string>
+    <string name="then_at">pa %1$s</string>
+    <string name="app_style">Izgled aplikacije</string>
+    <string name="style_material">Material You</string>
+    <string name="style_one_ui">Samsung stil</string>
+    <string name="style_harmony">Huawei stil</string>
+    <string name="style_hyper">Xiaomi stil</string>
+    <string name="style_magic">Honor stil</string>
+    <string name="style_moto">Motorola stil</string>
+    <string name="times_at_stop">≈ Na stanici %1$s</string>
+    <string name="times_at_start">Sa početne</string>
+    <string name="estimated_arrival_at">Procenjeni dolazak na %1$s</string>
+    <string name="leaves_first_stop_at">Polazi sa početne stanice u %1$s</string>
+    <string name="estimated_times_at">≈ Procenjena vremena dolaska na %1$s</string>
+    <string name="to_center">Ka centru</string>
+    <string name="from_center">Od centra</string>
+    <string name="next_stop_is">sledeća: %1$s</string>
+    <string name="more_lines">Još %1$d linija</string>
+    <string name="show_less">Prikaži manje</string>
+    <string name="walk_arrived">Na stanici ste</string>
+    <string name="due_now">Sada</string>
+    <string name="min_short">%1$d min</string>
+    <string name="times_estimated">Vremena su procena po redu vožnje</string>
+    <string name="mode_school">Zimski</string>
+    <string name="mode_break">Letnji</string>
+    <string name="mode_auto">Automatski</string>
+    <string name="mode_today_school">Danas: zimski red vožnje</string>
+    <string name="mode_today_break">Danas: letnji red vožnje</string>
+    <string name="mode_from_city">vremena iz podataka Grada Niša</string>
+    <string name="weekday_timetable">Red vožnje radnim danom</string>
+    <string name="weekday_timetable_desc">Automatski sam prelazi između zimskog i letnjeg reda vožnje. Danas: %1$s.</string>
+    <string name="ok">U redu</string>
+    <string name="notice_break_title">Uskoro letnji red vožnje</string>
+    <string name="notice_break_text">Od dana %1$s radnim danom važi letnji red vožnje. Aplikacija će sama preći na njega.</string>
+    <string name="notice_school_title">Uskoro zimski red vožnje</string>
+    <string name="notice_school_text">Od dana %1$s radnim danom važi zimski red vožnje. Aplikacija će sama preći na njega.</string>
+    <string name="next_change_break">Sledeća promena: %1$s — letnji red vožnje</string>
+    <string name="next_change_school">Sledeća promena: %1$s — zimski red vožnje</string>
+    <string name="school_breaks">Kada važi letnji red vožnje</string>
+    <string name="estimated_dates">(procena)</string>
+    <string name="school_calendar_source">Subotom, nedeljom i za praznike red vožnje je isti cele godine.</string>
+    <string name="sources_title">Izvori podataka</string>
+    <string name="src_timetable">Red vožnje i vesti</string>
+    <string name="src_timetable_desc">Direkcija za javni prevoz grada Niša — jgpnis.rs</string>
+    <string name="src_gtfs">Trase, stanice, vreme između stanica, letnji red vožnje, zone</string>
+    <string name="src_gtfs_desc">Otvoreni podaci Grada Niša (GTFS) — data.gov.rs, Licenca za otvorene podatke Republike Srbije</string>
+    <string name="src_school">Datumi letnjeg i zimskog reda vožnje</string>
+    <string name="src_school_desc">Ministarstvo prosvete — školski kalendar</string>
+    <string name="src_holidays">Državni praznici</string>
+    <string name="src_holidays_desc">Zakon o državnim i drugim praznicima u Republici Srbiji (Vaskrs se izračunava)</string>
+    <string name="src_map">Podaci mape</string>
+    <string name="src_map_desc">© OpenStreetMap saradnici (ODbL)</string>
+    <string name="src_tiles">Izgled mape</string>
+    <string name="src_tiles_desc">OpenFreeMap, prikaz pomoću MapLibre</string>
+    <string name="src_walk">Pešačke rute</string>
+    <string name="src_walk_desc">FOSSGIS server za rute (OSRM, pešački profil), podaci OpenStreetMap</string>
+    <string name="src_suburban">Trase prigradskih linija</string>
+    <string name="src_suburban_desc">OpenStreetMap preko Overpass API</string>
+</resources>

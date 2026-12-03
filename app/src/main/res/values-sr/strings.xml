@@ -315,4 +315,6 @@
     <string name="look_default">Osnovna</string>
     <string name="look_dynamic">Dinamička</string>
     <string name="from_start">polazi: %1$s</string>
+    <string name="way_to">Ka: %1$s</string>
+    <string name="way_from">Polazi: %1$s</string>
 </resources>

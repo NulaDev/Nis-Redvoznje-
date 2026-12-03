@@ -1124,12 +1124,11 @@ private fun ArrivalRows(
                 customColor = LineColors.of(lineColors[first.lineId]),
             )
             Spacer(Modifier.width(10.dp))
-            Text(
+            com.nisredvoznje.app.ui.BusTowards(
                 first.towards,
                 style = MaterialTheme.typography.bodyLarge,
                 color = textColor,
                 modifier = Modifier.weight(1f),
-                maxLines = 1,
             )
             // One big number ("14 min"), the clock time and the next bus small under it
             Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(end = 4.dp)) {

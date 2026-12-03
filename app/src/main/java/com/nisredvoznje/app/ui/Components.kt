@@ -409,3 +409,19 @@ fun DirChip(letter: String) {
         )
     }
 }
+
+/** Where a bus goes; "from …" (when two buses with the same number end there) small under it, so nothing is cut off. */
+@Composable
+fun BusTowards(text: String, modifier: Modifier = Modifier, style: androidx.compose.ui.text.TextStyle, color: Color = Color.Unspecified) {
+    val mark = com.nisredvoznje.app.data.StopArrivals.FROM_MARK
+    Column(modifier) {
+        Text(text.substringBefore(mark), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (mark in text) Text(
+            text.substringAfter(mark),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (color == Color.Unspecified) MaterialTheme.colorScheme.onSurfaceVariant else color.copy(alpha = 0.7f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}

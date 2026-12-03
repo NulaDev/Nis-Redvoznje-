@@ -205,7 +205,8 @@ fun LineDetailScreen(
             if (atStopHere) {
                 item {
                     // Times at your stop (≈, from the city's data) or the official times at the first station
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         androidx.compose.material3.FilterChip(
                             selected = showAtStop,
                             onClick = { showAtStop = true },

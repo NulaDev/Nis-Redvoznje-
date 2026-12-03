@@ -60,6 +60,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -242,6 +243,9 @@ fun MapScreen(
 
     // Tap a stop → dotted shortest walking path from your location to it.
     var selectedStop by remember { mutableStateOf<Stop?>(null) }
+    // The stop you picked yourself gets the big dot; one the app picked (closest to you) doesn't
+    var pickedStop by remember { mutableStateOf<Stop?>(null) }
+    val dotStop = selectedStop?.takeIf { it == pickedStop }
     // After switching direction, re-select the stop with the same name (other side of the street).
     // After switching direction: jump to the closest stop of the other direction (usually across the street).
     var reselectAt by remember { mutableStateOf<Pair<Double, Double>?>(null) }
@@ -315,6 +319,7 @@ fun MapScreen(
                         val name = runCatching { feature.getStringProperty("name") }.getOrNull().orEmpty()
                         val offset = runCatching { feature.getNumberProperty("offset")?.toInt() }.getOrNull()
                         selectedStop = Stop(name, point.latitude(), point.longitude(), offset)
+                        pickedStop = selectedStop
                         true
                     } else {
                         selectedStop = null // tap on empty map clears the path
@@ -349,6 +354,7 @@ fun MapScreen(
             dLat * dLat + dLon * dLon
         }
         selectedStop = target
+        pickedStop = target // opened from this stop
         map?.easeCamera(
             CameraUpdateFactory.newCameraPosition(
                 CameraPosition.Builder().target(LatLng(focusLat, focusLon)).zoom(16.0).build(),
@@ -400,7 +406,7 @@ fun MapScreen(
         val fit = fresh && route != null && fittedFor != key && reselectAt == null
         if (fresh && route != null) fittedFor = key
         drawRoute(m, s, route, colors, fitCamera = fit)
-        drawWalk(s, live.shown, selectedStop, colors) // keep the path after a light/dark switch
+        drawWalk(s, live.shown, dotStop, colors) // keep the path after a light/dark switch
     }
 
     // A new path was found: frame it (only when it's drawn, i.e. the last 500 m or less)
@@ -429,16 +435,16 @@ fun MapScreen(
     // Draw the path: a new one grows from you to the stop; while you walk only its line is updated
     var revealed by remember { mutableIntStateOf(-1) }
     var drawnFor by remember { mutableStateOf<Any?>(null) }
-    LaunchedEffect(style, live.shown, selectedStop, colors) {
+    LaunchedEffect(style, live.shown, dotStop, colors) {
         val s = style ?: return@LaunchedEffect
         val shown = live.shown
-        val key = selectedStop to colors
+        val key = dotStop to colors
         val src = s.getSourceAs<GeoJsonSource>(SRC_WALK)
         if (shown != null && src != null && live.version == revealed && drawnFor == key) {
             src.setGeoJson(walkLineJson(shown.points))
             return@LaunchedEffect
         }
-        drawWalk(s, shown, selectedStop, colors)
+        drawWalk(s, shown, dotStop, colors)
         drawnFor = key
         if (shown != null && live.version != revealed) {
             revealed = live.version
@@ -491,6 +497,7 @@ fun MapScreen(
         StopSearchPill(vm, Modifier.align(Alignment.TopStart).statusBarsPadding()) { c ->
             // Show this station: its card lists every bus that stops there
             selectedStop = Stop(c.name, c.lat, c.lon, null)
+            pickedStop = selectedStop
             map?.easeCamera(
                 CameraUpdateFactory.newCameraPosition(
                     CameraPosition.Builder().target(LatLng(c.lat, c.lon)).zoom(16.0).build(),
@@ -526,6 +533,7 @@ fun MapScreen(
                             val dLon = (s.lon!! - here.longitude) * cos(Math.toRadians(here.latitude))
                             dLat * dLat + dLon * dLon
                         }
+                        pickedStop = selectedStop
                     }
                 },
                 containerColor = scheme.surfaceContainerHigh,
@@ -565,42 +573,80 @@ fun MapScreen(
                         return StopArrivals.nice(parts.firstOrNull().orEmpty()) to StopArrivals.nice(parts.lastOrNull().orEmpty())
                     }
                     if (line != null && choices.size > 2) {
-                        // More than two: pills you can swipe, with the start where two end at the same place
-                        val pillState = androidx.compose.foundation.lazy.rememberLazyListState()
-                        LaunchedEffect(choiceIndex) { if (choiceIndex >= 0) pillState.animateScrollToItem((choiceIndex - 1).coerceAtLeast(0)) }
-                        androidx.compose.foundation.lazy.LazyRow(state = pillState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(choices.size) { i ->
-                                val c = choices[i]
-                                val on = i == choiceIndex
-                                Surface(
-                                    selected = on,
-                                    onClick = {
-                                        if (!on) {
-                                            reselectAt = myPos ?: selectedStop?.let { st ->
-                                                if (st.lat != null && st.lon != null) st.lat to st.lon else null
-                                            }
-                                            selectedStop = null
-                                            choiceIndex = i
-                                            dirIndex = c.dirIndex
-                                        }
-                                    },
-                                    shape = RoundedCornerShape(30.dp),
-                                    color = if (on) scheme.secondaryContainer else scheme.surfaceContainerLow,
-                                    contentColor = if (on) scheme.onSecondaryContainer else scheme.onSurface,
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outline),
-                                    modifier = Modifier.height(60.dp),
+                        fun pick(i: Int) {
+                            if (i < 0 || i == choiceIndex) return
+                            reselectAt = myPos ?: selectedStop?.let { st ->
+                                if (st.lat != null && st.lon != null) st.lat to st.lon else null
+                            }
+                            selectedStop = null
+                            choiceIndex = i
+                            dirIndex = choices[i].dirIndex
+                        }
+                        // 1) Which way: named by the end all its routes share ("To Bubanj" / "From Bubanj")
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(48.dp)) {
+                            val groups = choices.map { it.dirIndex }.distinct()
+                            groups.forEachIndexed { n, d ->
+                                val mine = choices.filter { it.dirIndex == d }
+                                SegmentedButton(
+                                    selected = d == dirIndex,
+                                    onClick = { if (d != dirIndex) pick(choices.indexOfFirst { it.dirIndex == d }) },
+                                    shape = SegmentedButtonDefaults.itemShape(n, groups.size),
+                                    icon = {},
+                                    modifier = Modifier.fillMaxHeight(),
                                 ) {
-                                    Column(
-                                        Modifier.padding(horizontal = 20.dp).fillMaxHeight(),
-                                        verticalArrangement = Arrangement.Center,
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                    ) {
-                                        Text(c.to, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
-                                        if (c.showFrom) Text(
-                                            stringResource(R.string.from_start, c.from),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            maxLines = 1,
-                                        )
+                                    Text(
+                                        when {
+                                            mine.map { it.to }.distinct().size == 1 -> stringResource(R.string.way_to, mine[0].to)
+                                            mine.map { it.from }.distinct().size == 1 -> stringResource(R.string.way_from, mine[0].from)
+                                            else -> stringResource(R.string.way_to, mine[0].to)
+                                        },
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                        // 2) Which route in that direction: side by side, as wide as the screen (3 in a row)
+                        val mine = choices.indices.filter { choices[it].dirIndex == dirIndex }
+                        if (mine.size > 1) {
+                            val sameEnd = mine.map { choices[it].to }.distinct().size == 1
+                            mine.chunked(3).forEach { row ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    row.forEach { i ->
+                                        val c = choices[i]
+                                        val on = i == choiceIndex
+                                        Surface(
+                                            selected = on,
+                                            onClick = { pick(i) },
+                                            shape = RoundedCornerShape(18.dp),
+                                            color = if (on) scheme.secondaryContainer else scheme.surfaceContainerLow,
+                                            contentColor = if (on) scheme.onSecondaryContainer else scheme.onSurface,
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, if (on) scheme.primary else scheme.outlineVariant),
+                                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                        ) {
+                                            Column(
+                                                Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+                                                verticalArrangement = Arrangement.Center,
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                            ) {
+                                                Text(
+                                                    if (sameEnd) c.from else c.to,
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    fontWeight = FontWeight.Bold,
+                                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                                    maxLines = 2,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                                )
+                                                if (!sameEnd && c.showFrom) Text(
+                                                    stringResource(R.string.from_start, c.from),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                                    maxLines = 2,
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -783,10 +829,9 @@ fun MapScreen(
                                             // "34B" for loop lines, no A/B chip
                                             LineNumberBadge(if (a.badge != a.lineNumber) a.badge else a.lineNumber, height = 28.dp, corner = 9.dp)
                                             Spacer(Modifier.width(8.dp))
-                                            Text(
+                                            com.nisredvoznje.app.ui.BusTowards(
                                                 a.towards,
                                                 style = MaterialTheme.typography.bodyMedium,
-                                                maxLines = 1,
                                                 modifier = Modifier.weight(1f),
                                             )
                                             // Big "min", clock time small
@@ -1733,6 +1778,8 @@ fun MapCredit(modifier: Modifier = Modifier) {
     Text(
         "© OpenStreetMap · OpenFreeMap · MapLibre",
         style = MaterialTheme.typography.labelSmall,
+        fontSize = androidx.compose.ui.unit.TextUnit(9f, androidx.compose.ui.unit.TextUnitType.Sp),
+        maxLines = 1,
         color = scheme.onSurface.copy(alpha = 0.75f),
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))

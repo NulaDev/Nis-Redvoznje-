@@ -71,7 +71,7 @@ class StopArrivalsWidget : GlanceAppWidget() {
             val scheduled = calc.arrivals(stop, lines, now, perDirection = 2)
             val all = LiveBus.arrivalsOrScheduled(context, stop, scheduled)
             // One row per line + direction, like in the app: soonest bus, then the one after it
-            val rows = all.groupBy { it.lineId to it.dirIndex }.values
+            val rows = all.groupBy { it.rowKey }.values
                 .sortedBy { g -> g.minOf { it.minutes } }
                 .take(3)
                 .map { g ->

@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_11_0">
+        <item>Stops show where each bus really ends</item>
+        <item>Line maps have a button for every route, such as 6 to Skopska</item>
+    </string-array>
     <string-array name="changelog_3_10_0">
         <item>All routes of lines 2, 3, 6 and 13, such as line 6 to Skopska</item>
     </string-array>

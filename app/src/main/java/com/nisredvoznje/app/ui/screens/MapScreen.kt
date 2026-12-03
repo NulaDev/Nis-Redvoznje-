@@ -200,7 +200,21 @@ fun MapScreen(
     var lastReady by remember { mutableStateOf(routeReadyNow) }
     if (routeReadyNow != null && routeReadyNow != lastReady) lastReady = routeReadyNow
     val routeReady = routeReadyNow ?: lastReady?.takeIf { it.lineId == lineId }
-    val route = routeReady?.route
+    // One pill per way the line runs (6 to Duvanište, 6 to Skopska, …); the picked one is drawn
+    val choices = remember(line) { line?.let { vm.wayChoices(it) }.orEmpty() }
+    var choiceIndex by rememberSaveable(lineId) { mutableIntStateOf(-1) }
+    LaunchedEffect(choices) {
+        if (choiceIndex >= 0 || choices.isEmpty()) return@LaunchedEffect
+        val mine = choices.indices.filter { choices[it].dirIndex == startDir }
+        // Opened from a stop: a way that goes there
+        choiceIndex = mine.firstOrNull { i ->
+            focusLat != null && focusLon != null && choices[i].way.stops.any {
+                it.lat != null && it.lon != null && com.nisredvoznje.app.data.TripPlanner.metres(it.lat, it.lon, focusLat, focusLon) <= 15.0
+            }
+        } ?: mine.firstOrNull() ?: 0
+    }
+    val choice = choices.getOrNull(choiceIndex)?.takeIf { it.dirIndex == dirIndex }
+    val route = choice?.way ?: routeReady?.route
 
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -328,7 +342,7 @@ fun MapScreen(
         val r = route ?: return@LaunchedEffect
         if (style == null) return@LaunchedEffect
         focusDone = true
-        fittedFor = "$lineId/$dirIndex"
+        fittedFor = "$lineId/$dirIndex/$choiceIndex"
         val target = r.stops.filter { it.lat != null && it.lon != null }.minByOrNull {
             val dLat = it.lat!! - focusLat
             val dLon = (it.lon!! - focusLon) * cos(Math.toRadians(focusLat))
@@ -344,9 +358,9 @@ fun MapScreen(
     }
 
     // Opening the map: select this line's stop closest to you, with the walking path to it
-    LaunchedEffect(routeReadyNow?.route, myPos) {
+    LaunchedEffect(choice, routeReadyNow?.route, myPos) {
         if (autoPicked || focusLat != null || selectedStop != null) return@LaunchedEffect
-        val r = routeReadyNow?.route ?: return@LaunchedEffect
+        val r = choice?.way ?: routeReadyNow?.route ?: return@LaunchedEffect
         val (pLat, pLon) = myPos ?: return@LaunchedEffect
         autoPicked = true
         selectedStop = r.stops.filter { it.lat != null && it.lon != null }.minByOrNull {
@@ -365,7 +379,7 @@ fun MapScreen(
             val dLon = (it.lon!! - lon0) * cos(Math.toRadians(lat0))
             dLat * dLat + dLon * dLon
         } ?: return@LaunchedEffect
-        fittedFor = "$lineId/$dirIndex" // keep the current zoom
+        fittedFor = "$lineId/$dirIndex/$choiceIndex" // keep the current zoom
         skipWalkCamera = true
         selectedStop = nearest
         // Just glide over to the stop across the street, same zoom
@@ -381,8 +395,8 @@ fun MapScreen(
         val s = style ?: return@LaunchedEffect
         val m = map ?: return@LaunchedEffect
         drawZones(s, zonesJson, colors)   // thin dashed fare-zone outlines, under everything else
-        val key = "$lineId/$dirIndex"
-        val fresh = routeReadyNow != null // not the previous direction's route kept on screen
+        val key = "$lineId/$dirIndex/$choiceIndex"
+        val fresh = choice != null || routeReadyNow != null // not the previous direction's route kept on screen
         val fit = fresh && route != null && fittedFor != key && reselectAt == null
         if (fresh && route != null) fittedFor = key
         drawRoute(m, s, route, colors, fitCamera = fit)
@@ -550,7 +564,48 @@ fun MapScreen(
                             .split(Regex("""\s+[-–]\s+""")).map { it.trim() }.filter { it.isNotEmpty() }
                         return StopArrivals.nice(parts.firstOrNull().orEmpty()) to StopArrivals.nice(parts.lastOrNull().orEmpty())
                     }
-                    if (line != null && dirs.size > 1) {
+                    if (line != null && choices.size > 2) {
+                        // More than two: pills you can swipe, with the start where two end at the same place
+                        val pillState = androidx.compose.foundation.lazy.rememberLazyListState()
+                        LaunchedEffect(choiceIndex) { if (choiceIndex >= 0) pillState.animateScrollToItem((choiceIndex - 1).coerceAtLeast(0)) }
+                        androidx.compose.foundation.lazy.LazyRow(state = pillState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(choices.size) { i ->
+                                val c = choices[i]
+                                val on = i == choiceIndex
+                                Surface(
+                                    selected = on,
+                                    onClick = {
+                                        if (!on) {
+                                            reselectAt = myPos ?: selectedStop?.let { st ->
+                                                if (st.lat != null && st.lon != null) st.lat to st.lon else null
+                                            }
+                                            selectedStop = null
+                                            choiceIndex = i
+                                            dirIndex = c.dirIndex
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(30.dp),
+                                    color = if (on) scheme.secondaryContainer else scheme.surfaceContainerLow,
+                                    contentColor = if (on) scheme.onSecondaryContainer else scheme.onSurface,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outline),
+                                    modifier = Modifier.height(60.dp),
+                                ) {
+                                    Column(
+                                        Modifier.padding(horizontal = 20.dp).fillMaxHeight(),
+                                        verticalArrangement = Arrangement.Center,
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        Text(c.to, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+                                        if (c.showFrom) Text(
+                                            stringResource(R.string.from_start, c.from),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else if (line != null && dirs.size > 1) {
                         // Switch direction without leaving the map: each side shows where the bus goes
                         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(60.dp)) {
                             dirs.forEachIndexed { i, _ ->
@@ -566,6 +621,7 @@ fun MapScreen(
                                             }
                                             selectedStop = null
                                             dirIndex = i
+                                            choiceIndex = choices.indexOfFirst { it.dirIndex == i }
                                         }
                                     },
                                     shape = SegmentedButtonDefaults.itemShape(i, dirs.size),
@@ -594,7 +650,7 @@ fun MapScreen(
                         )
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            val (from, to) = ends(dirIndex)
+                            val (from, to) = choice?.let { it.from to it.to } ?: ends(dirIndex)
                             // No "Smer A" — the stations say the direction
                             com.nisredvoznje.app.ui.RouteEnds(from.ifEmpty { line?.name.orEmpty() }, to)
                         }
@@ -619,7 +675,7 @@ fun MapScreen(
                         }
                     }
                     when {
-                        routeReady == null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        routeReady == null && route == null -> Row(verticalAlignment = Alignment.CenterVertically) {
                             LoadingIndicator(Modifier.size(32.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.route_loading), style = MaterialTheme.typography.bodySmall)
@@ -676,10 +732,10 @@ fun MapScreen(
                                 }
                                 // When the next buses of this direction pass this stop (terminus time + offset).
                                 val now by rememberNowMinutes()
-                                val atStop = remember(stop, dir, now) {
+                                val atStop = remember(stop, dir, choice, now) {
                                     if (stop.lat == null || stop.lon == null) null
                                     else vm.scheduledArrivals(FavoriteStop(stop.name, stop.lat, stop.lon), now)
-                                        .filter { it.lineId == lineId && it.dirIndex == dirIndex }.map { it.minutes }
+                                        .filter { it.lineId == lineId && it.dirIndex == dirIndex && (choice == null || it.way == choice.way.from + "|" + choice.way.to) }.map { it.minutes }
                                 }
                                 // (bus times for every line are in "Next here" below)
                                 // "Leave now": walk time + the first bus you can still catch here
@@ -706,7 +762,7 @@ fun MapScreen(
                                 val next = remember(stop, now) {
                                     if (stop.lat != null && stop.lon != null)
                                         vm.scheduledArrivals(FavoriteStop(stop.name, stop.lat, stop.lon), now)
-                                            .distinctBy { it.lineId to it.dirIndex }
+                                            .distinctBy { it.rowKey }
                                     else emptyList()
                                 }
                                 if (next.isNotEmpty()) {

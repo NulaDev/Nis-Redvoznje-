@@ -314,4 +314,5 @@
     <string name="set_search">Pretraži podešavanja</string>
     <string name="look_default">Osnovna</string>
     <string name="look_dynamic">Dinamička</string>
+    <string name="from_start">polazi: %1$s</string>
 </resources>

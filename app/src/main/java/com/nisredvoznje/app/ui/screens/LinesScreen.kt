@@ -158,20 +158,33 @@ fun LinesScreen(
     val updatedAt by vm.linesUpdatedAt.collectAsStateWithLifecycle()
     val now by rememberNowMinutes()
     val ctx = LocalContext.current
+    // Each direction gets its own color, so "Skopska 14 min" and "Žel. Stanica 38 min" don't run together
+    val dirColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+    val sepColor = MaterialTheme.colorScheme.onSurfaceVariant
     /**
      * Next bus for a line. One direction: "Next in 6 min". Two or more: each direction by where it goes,
-     * "Skopska 14 min · Žel. Stanica 38 min", so a soon bus one way doesn't hide the other way.
+     * "Skopska 14 min · Žel. Stanica 38 min", each in its own color.
      */
-    fun countdown(line: BusLine): String? {
+    fun countdown(line: BusLine): androidx.compose.ui.text.AnnotatedString? {
         if (line.directions.isEmpty()) return null
         val waits = line.directions.mapNotNull { d -> d.upcomingAt(0, now, 1).minOrNull()?.let { d to it - now } }
-        if (waits.isEmpty()) return ctx.getString(R.string.no_more_today)
+        if (waits.isEmpty()) return androidx.compose.ui.text.AnnotatedString(ctx.getString(R.string.no_more_today))
         if (line.directions.size == 1) {
             val wait = waits.first().second
-            return if (wait <= 0) ctx.getString(R.string.departing_now) else ctx.getString(R.string.next_in, com.nisredvoznje.app.ui.durationText(ctx, wait))
+            return androidx.compose.ui.text.AnnotatedString(
+                if (wait <= 0) ctx.getString(R.string.departing_now)
+                else ctx.getString(R.string.next_in, com.nisredvoznje.app.ui.durationText(ctx, wait)),
+            )
         }
-        return waits.joinToString(" · ") { (d, wait) ->
-            directionEnd(d.name) + " " + (if (wait <= 0) ctx.getString(R.string.due_now) else com.nisredvoznje.app.ui.durationText(ctx, wait))
+        return androidx.compose.ui.text.buildAnnotatedString {
+            waits.forEachIndexed { i, (d, wait) ->
+                if (i > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = sepColor)) { append("  ·  ") }
+                val c = dirColors[line.directions.indexOf(d) % dirColors.size]
+                withStyle(androidx.compose.ui.text.SpanStyle(color = c)) {
+                    append("● ")
+                    append(directionEnd(d.name) + " " + (if (wait <= 0) ctx.getString(R.string.due_now) else com.nisredvoznje.app.ui.durationText(ctx, wait)))
+                }
+            }
         }
     }
     var menuFor by rememberSaveable { mutableStateOf<String?>(null) }

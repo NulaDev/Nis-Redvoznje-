@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_36_1">
+        <item>[look] The next bus each way has its own color</item>
+    </string-array>
     <string-array name="changelog_3_36_0">
         <item>[look] Lines with two directions show the next bus each way, like Skopska 14 min · Žel. Stanica 38 min</item>
         <item>[look] Pinned lines are only in Lines now, not in My stops; long-press a pinned line for its color and order</item>

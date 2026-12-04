@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_24_0">
+        <item>Screens slide: tabs toward the one you tap, new screens from the right, maps from the bottom</item>
+    </string-array>
     <string-array name="changelog_3_23_0">
         <item>New versions show as a small bar in the app with a small Update button</item>
         <item>Fewer questions from Android when updating</item>

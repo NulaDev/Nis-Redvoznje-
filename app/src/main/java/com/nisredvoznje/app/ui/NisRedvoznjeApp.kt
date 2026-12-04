@@ -193,6 +193,17 @@ fun NisRedvoznjeApp(
             navController = nav,
             startDestination = startRoute,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+            enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) },
+            exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(220)) },
+            // Back gesture: the screen shrinks and fades, showing where you go back to
+            popEnterTransition = {
+                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) +
+                    androidx.compose.animation.scaleIn(initialScale = 0.96f, animationSpec = androidx.compose.animation.core.tween(220))
+            },
+            popExitTransition = {
+                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(220)) +
+                    androidx.compose.animation.scaleOut(targetScale = 0.9f, animationSpec = androidx.compose.animation.core.tween(220))
+            },
         ) {
             composable(Routes.FAVORITES) {
                 LinesScreen(

@@ -3,6 +3,13 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_17_0">
+        <item>Obaveštenje vam javlja kada je nova verzija spremna</item>
+        <item>Podsetnici se otvaraju preko celog ekrana i zatvaraju samo nazad</item>
+        <item>Novi podsetnik odmah nudi sledeći autobus koji stižete</item>
+        <item>Dani staju u jedan red, + je uvek dole</item>
+        <item>Pokret za nazad pokazuje gde se vraćate</item>
+    </string-array>
     <string-array name="changelog_3_16_0">
         <item>Podsetnici: izaberite tačno koji autobus želite da uhvatite</item>
         <item>Autobusi za subotu i nedelju prate vaš izbor za radni dan</item>

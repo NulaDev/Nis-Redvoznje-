@@ -122,7 +122,7 @@ fun LineCard(
     /** Replaces the chevron, e.g. with a drag handle. */
     trailing: (@Composable () -> Unit)? = null,
     /** Small line under the name, e.g. "next in 6 min". */
-    subtitle: String? = null,
+    subtitle: androidx.compose.ui.text.AnnotatedString? = null,
     badgeColor: Color? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }

@@ -281,6 +281,9 @@
     <string name="update_notify_text">Dodirnite da vidite šta je novo i ažurirate.</string>
     <string name="update_done">Ažurirano na %1$s</string>
     <string name="update_done_text">Dodirnite da otvorite aplikaciju.</string>
+    <string name="update_downloading">Preuzimanje… %1$d%%</string>
+    <string name="update_show_notes">Šta je novo ▾</string>
+    <string name="update_hide_notes">Sakrij ▴</string>
     <string name="update_now">Ažuriraj</string>
     <string name="update_later">Kasnije</string>
     <string name="update_allow">Dozvolite ovoj aplikaciji da instalira ažuriranja, pa se vratite i ponovo dodirnite Ažuriraj.</string>

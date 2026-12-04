@@ -76,6 +76,9 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         MapLibre.getInstance(this) // map engine (OpenFreeMap tiles, no API key)
         val app = applicationContext
+        com.nisredvoznje.app.data.CrashLog.install(app)
+        com.nisredvoznje.app.data.AppClock.load(app)
+        com.nisredvoznje.app.data.FakeLocation.load(app)
         kotlin.concurrent.thread { runCatching { com.nisredvoznje.app.reminder.WalkAlerts.scheduleAll(app) } }
         ChangeCheckWorker.scheduleForAlerts(this)
         ChangeCheckWorker.schedule(this) // weekly check for timetable changes of pinned lines

@@ -178,6 +178,7 @@
     <string name="source_default">jgpnis.rs (default)</string>
     <string name="cache_size">%1$s of saved data</string>
     <string name="your_data">Your data</string>
+    <string name="testing">Testing (Master)</string>
     <string name="fix">Fix</string>
     <string name="download">Download</string>
     <string name="delete">Delete</string>

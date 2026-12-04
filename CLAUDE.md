@@ -62,5 +62,8 @@ Glance widgets, MapLibre). Languages: English + Serbian (Latin script). The owne
 ## Code tips
 - Strings live in `values/`, `values-sr/`, `values-b+sr+Latn/strings.xml` — add every new string to all three,
   escape apostrophes (`\'`).
+- "Today" for timetables, holidays and winter/summer: use `AppClock.today()` / `AppClock.now()`, not `LocalDate.now()`
+  (Master can pretend another date). Reminders/alarms keep the real clock. Positions go through `Locator` (Master fake location).
+- Releases: `approve.yml` makes a pre-release public, `undo.yml` takes the public one back (both started from Master).
 - Night buses are stored as "24:15"; use `Direction.upcomingAt()` for next departures (handles midnight and
   the winter/summer mode).

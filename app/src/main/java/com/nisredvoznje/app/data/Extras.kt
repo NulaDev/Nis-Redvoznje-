@@ -38,7 +38,7 @@ fun Direction.upcomingAt(
     offset: Int,
     now: Int,
     count: Int,
-    date: java.time.LocalDate = java.time.LocalDate.now(),
+    date: java.time.LocalDate = com.nisredvoznje.app.data.AppClock.today(),
 ): List<Int> {
     val today = nextAtStop(departures(DayType.today(date), SchoolCalendar.isSchoolFree(date)), offset, now, Int.MAX_VALUE)
     val lastNight = if (now < 5 * 60) {

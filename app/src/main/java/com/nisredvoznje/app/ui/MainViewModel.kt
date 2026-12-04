@@ -261,7 +261,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     ): List<com.nisredvoznje.app.data.Trip> =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             com.nisredvoznje.app.data.TripPlanner.plan(
-                from, to, stopArrivals.tripPatterns(lines, java.time.LocalDate.now()), start,
+                from, to, stopArrivals.tripPatterns(lines, com.nisredvoznje.app.data.AppClock.today()), start,
             )
         }
 

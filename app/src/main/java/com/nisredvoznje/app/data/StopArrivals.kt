@@ -225,7 +225,7 @@ class StopArrivals(private val context: Context) {
             val main = pickRoute(routes, dir, c.dirIndex) ?: return@map null
             TripSpans.upcoming(
                 main, dir, { w -> if (w.from == c.way.from && w.to == c.way.to) 0 else null },
-                now, java.time.LocalDate.now(), known.getOrPut(c.dirIndex) { HashMap() },
+                now, com.nisredvoznje.app.data.AppClock.today(), known.getOrPut(c.dirIndex) { HashMap() },
             ).firstOrNull()?.first
         }
     }
@@ -245,7 +245,7 @@ class StopArrivals(private val context: Context) {
         for (m in matches(stop, lines)) {
             val dir = m.line.directions.getOrNull(m.dirIndex) ?: continue
             // A few of each destination, so a rare one isn't hidden behind the usual one
-            TripSpans.upcoming(m.route, dir, { m.index[it] }, now, java.time.LocalDate.now(), m.run.spans)
+            TripSpans.upcoming(m.route, dir, { m.index[it] }, now, com.nisredvoznje.app.data.AppClock.today(), m.run.spans)
                 .map { (t, span) -> Triple(t, span, text(m, span)) }
                 .filter { (_, span, _) -> !endsHere(m, span) }
                 .groupBy { it.third }.values.flatMap { it.take(perDirection) }

@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_33_0">
+        <item>[master] Master alati za testiranje: informacije, lažni datum, lažna lokacija, slanje loga na GitHub, istorija verzija sa odobri i povuci</item>
+    </string-array>
     <string-array name="changelog_3_32_0">
         <item>[new] Mapa Niša bez interneta: preuzmite je jednom, mape rade i bez interneta</item>
         <item>[new] Štednja podataka: na mobilnom internetu aplikacija koristi sačuvan red vožnje i vesti</item>

@@ -383,6 +383,11 @@ fun SettingsScreen(
                 com.nisredvoznje.app.ui.YourDataTools()
             }
 
+            // Master only: tools for testing
+            if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) SettingsCard(stringResource(R.string.testing)) {
+                com.nisredvoznje.app.ui.MasterTools()
+            }
+
             }
             if (page == "about") {
             // About

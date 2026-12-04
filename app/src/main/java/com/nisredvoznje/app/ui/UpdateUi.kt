@@ -23,19 +23,19 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
- * "Version X is available" as a small bar inside the app (above the bottom tabs), not a big window:
+ * "Version X is available" as a small bar inside the app (at the top of the tab screens), not a big window:
  * a small Update button, × for later, what's new on a tap, and the download progress in the bar.
  */
 @Composable
-fun UpdateBar(modifier: Modifier = Modifier) {
+fun UpdateBar(modifier: Modifier = Modifier, fromTop: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { Updater.checkOnOpen(context) }
     val release = Updater.offer.collectAsStateWithLifecycle().value
     androidx.compose.animation.AnimatedVisibility(
         visible = release != null,
-        enter = androidx.compose.animation.slideInVertically { it } + androidx.compose.animation.fadeIn(),
-        exit = androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut(),
+        enter = androidx.compose.animation.slideInVertically { if (fromTop) -it else it } + androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.slideOutVertically { if (fromTop) -it else it } + androidx.compose.animation.fadeOut(),
         modifier = modifier,
     ) {
         val r = release ?: return@AnimatedVisibility

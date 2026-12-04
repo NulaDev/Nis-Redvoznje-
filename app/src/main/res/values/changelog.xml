@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_34_0">
+        <item>[look] The line number at the top of a timetable is bigger</item>
+        <item>[look] Waits over an hour show hours and minutes, like 2 h 10 min</item>
+        <item>[look] The update bar is at the top of Lines, My stops and Nearby</item>
+    </string-array>
     <string-array name="changelog_3_33_0">
         <item>[master] Master testing tools: debug info, pretend date, fake location, send log to GitHub, release history with approve and undo</item>
     </string-array>

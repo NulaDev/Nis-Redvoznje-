@@ -161,7 +161,7 @@ fun LinesScreen(
         val next = line.directions.flatMap { it.upcomingAt(0, now, 1) }
             .minOrNull() ?: return ctx.getString(R.string.no_more_today)
         val wait = next - now
-        return if (wait <= 0) ctx.getString(R.string.departing_now) else ctx.getString(R.string.next_in, wait)
+        return if (wait <= 0) ctx.getString(R.string.departing_now) else ctx.getString(R.string.next_in, com.nisredvoznje.app.ui.durationText(ctx, wait))
     }
     var menuFor by rememberSaveable { mutableStateOf<String?>(null) }
     // Order while a drag is in progress; saved when the finger lifts.
@@ -1147,7 +1147,7 @@ private fun ArrivalRows(
             Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(end = 4.dp)) {
                 val wait = first.minutes - now
                 Text(
-                    if (wait <= 0) stringResource(R.string.due_now) else stringResource(R.string.min_short, wait),
+                    if (wait <= 0) stringResource(R.string.due_now) else com.nisredvoznje.app.ui.durationText(wait),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
                     color = if (first.live) MaterialTheme.colorScheme.tertiary else textColor,

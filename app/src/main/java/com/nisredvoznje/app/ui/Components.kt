@@ -82,6 +82,7 @@ fun LineNumberBadge(
     suburban: Boolean = false,
     /** Your own color for this line (pinned lines); white text on it. */
     customColor: Color? = null,
+    textStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleLarge,
 ) {
     val container = customColor
         ?: if (suburban) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer
@@ -98,7 +99,7 @@ fun LineNumberBadge(
     ) {
         Text(
             number,
-            style = MaterialTheme.typography.titleLarge,
+            style = textStyle,
             fontWeight = FontWeight.Black,
             color = content,
             maxLines = 1,
@@ -424,4 +425,17 @@ fun BusTowards(text: String, modifier: Modifier = Modifier, style: androidx.comp
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+/** "45 min", "1 h", "2 h 10 min": minutes over an hour are shown as hours and minutes. */
+fun durationText(context: android.content.Context, minutes: Int): String = when {
+    minutes < 60 -> context.getString(com.nisredvoznje.app.R.string.min_short, minutes)
+    minutes % 60 == 0 -> context.getString(com.nisredvoznje.app.R.string.hours_short, minutes / 60)
+    else -> context.getString(com.nisredvoznje.app.R.string.hours_minutes, minutes / 60, minutes % 60)
+}
+
+@Composable
+fun durationText(minutes: Int): String {
+    androidx.compose.ui.platform.LocalConfiguration.current // read again when the language changes
+    return durationText(androidx.compose.ui.platform.LocalContext.current, minutes)
 }

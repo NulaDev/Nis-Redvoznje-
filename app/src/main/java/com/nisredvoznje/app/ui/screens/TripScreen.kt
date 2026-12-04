@@ -274,7 +274,7 @@ private fun TripCard(trip: Trip, onOpenLineAt: (String, Int, String, Int) -> Uni
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    stringResource(R.string.min_short, trip.arrive - trip.leave),
+                    com.nisredvoznje.app.ui.durationText(trip.arrive - trip.leave),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )

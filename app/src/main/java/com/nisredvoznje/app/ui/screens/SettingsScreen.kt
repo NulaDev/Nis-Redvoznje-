@@ -239,15 +239,7 @@ fun SettingsScreen(
             SettingsCard(stringResource(R.string.changelog_title)) {
                 Button(onClick = onOpenGuide, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.guide_open)) }
                 var all by rememberSaveable { mutableStateOf(false) }
-                val shown = if (all) com.nisredvoznje.app.ui.changelog else com.nisredvoznje.app.ui.changelog.take(1)
-                shown.forEach { (name, items) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        androidx.compose.ui.res.stringArrayResource(items).forEach {
-                            Text("• $it", style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
+                com.nisredvoznje.app.ui.ChangelogTimeline(all)
                 TextButton(onClick = { all = !all }) {
                     Icon(if (all) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
                     Spacer(Modifier.width(8.dp))

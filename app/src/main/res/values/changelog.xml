@@ -1,215 +1,223 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Newest first. A new version: add an array here, in the other two languages, and in Changelog.kt -->
+<!-- Newest first. A new version: add an array here, in the other two languages, and in Changelog.kt.
+     Every item starts with a tag: [new], [look], [fix], or [master] (shown only in the Master app). Same tags in all languages. -->
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string name="changelog_tag_new">New</string>
+    <string name="changelog_tag_look">Look</string>
+    <string name="changelog_tag_fix">Fix</string>
+    <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_29_0">
+        <item>[look] What\'s new is a timeline: every change has a tag (New, Look or Fix)</item>
+    </string-array>
     <string-array name="changelog_3_28_1">
-        <item>Master: the Updates page shows the versions in one card, with Approve above Check for updates</item>
+        <item>[master] Master: the Updates page shows the versions in one card, with Approve above Check for updates</item>
     </string-array>
     <string-array name="changelog_3_28_0">
-        <item>The update button is colored: strong when a new version is ready, calm when you have the newest</item>
-        <item>Under it you can see the installed version (and the new one)</item>
+        <item>[look] The update button is colored: strong when a new version is ready, calm when you have the newest</item>
+        <item>[new] Under it you can see the installed version (and the new one)</item>
     </string-array>
     <string-array name="changelog_3_27_1">
-        <item>The Author section is hidden from About for now</item>
+        <item>[look] The Author section is hidden from About for now</item>
     </string-array>
     <string-array name="changelog_3_27_0">
-        <item>The tab pill floats over the screen, lists scroll under it</item>
-        <item>Settings → Updates shows one progress bar, not two</item>
+        <item>[look] The tab pill floats over the screen, lists scroll under it</item>
+        <item>[fix] Settings → Updates shows one progress bar, not two</item>
     </string-array>
     <string-array name="changelog_3_26_2">
-        <item>No more white flash when a map opens</item>
+        <item>[fix] No more white flash when a map opens</item>
     </string-array>
     <string-array name="changelog_3_26_1">
-        <item>Only one APK per release now (the old 32-bit phone version is no longer made)</item>
+        <item>[fix] Only one APK per release now (the old 32-bit phone version is no longer made)</item>
     </string-array>
     <string-array name="changelog_3_26_0">
-        <item>The bottom tabs are a smaller floating pill with round ends</item>
+        <item>[look] The bottom tabs are a smaller floating pill with round ends</item>
     </string-array>
     <string-array name="changelog_3_25_0">
-        <item>Maps open and close smoothly (they fade instead of sliding)</item>
-        <item>Settings → Updates: the button shows download and install progress</item>
+        <item>[look] Maps open and close smoothly (they fade instead of sliding)</item>
+        <item>[new] Settings → Updates: the button shows download and install progress</item>
     </string-array>
     <string-array name="changelog_3_24_0">
-        <item>Screens slide: tabs toward the one you tap, new screens from the right, maps from the bottom</item>
+        <item>[look] Screens slide: tabs toward the one you tap, new screens from the right, maps from the bottom</item>
     </string-array>
     <string-array name="changelog_3_23_0">
-        <item>New versions show as a small bar in the app with a small Update button</item>
-        <item>Fewer questions from Android when updating</item>
+        <item>[new] New versions show as a small bar in the app with a small Update button</item>
+        <item>[fix] Fewer questions from Android when updating</item>
     </string-array>
     <string-array name="changelog_3_22_0">
-        <item>Screens slide in smoothly, menu icons bounce when you tap them</item>
-        <item>New switch in Settings → Appearance to turn animations off</item>
+        <item>[look] Screens slide in smoothly, menu icons bounce when you tap them</item>
+        <item>[new] New switch in Settings → Appearance to turn animations off</item>
     </string-array>
     <string-array name="changelog_3_21_0">
-        <item>Updates install with one tap (Android 12+; the first one may still ask once)</item>
+        <item>[new] Updates install with one tap (Android 12+; the first one may still ask once)</item>
     </string-array>
     <string-array name="changelog_3_20_0">
-        <item>About: who makes the app, GitHub links and a way to report a problem</item>
+        <item>[new] About: who makes the app, GitHub links and a way to report a problem</item>
     </string-array>
     <string-array name="changelog_3_19_1">
-        <item>Bus lines on the map are smooth, with round curves and roundabouts</item>
+        <item>[look] Bus lines on the map are smooth, with round curves and roundabouts</item>
     </string-array>
     <string-array name="changelog_3_19_0">
-        <item>On boulevards, bus lines are drawn on the side of the road the bus really drives</item>
-        <item>On a bus, your dot on the map rides along the line instead of jumping around</item>
+        <item>[new] On boulevards, bus lines are drawn on the side of the road the bus really drives</item>
+        <item>[new] On a bus, your dot on the map rides along the line instead of jumping around</item>
     </string-array>
     <string-array name="changelog_3_18_4">
-        <item>Bus lines on the map no longer have little dead-end pieces</item>
-        <item>Loop lines show 34A or 34B and which way they go round</item>
+        <item>[fix] Bus lines on the map no longer have little dead-end pieces</item>
+        <item>[new] Loop lines show 34A or 34B and which way they go round</item>
     </string-array>
     <string-array name="changelog_3_18_3">
-        <item>Walk alerts keep your picked buses when the timetable is still loading</item>
-        <item>Walk alert editor is smoother when moving the walk slider</item>
-        <item>Taps in the walk alert editor no longer reach the list behind it</item>
+        <item>[fix] Walk alerts keep your picked buses when the timetable is still loading</item>
+        <item>[fix] Walk alert editor is smoother when moving the walk slider</item>
+        <item>[fix] Taps in the walk alert editor no longer reach the list behind it</item>
     </string-array>
     <string-array name="changelog_3_18_2">
-        <item>Fixed bus lines shown twice on the map</item>
+        <item>[fix] Fixed bus lines shown twice on the map</item>
     </string-array>
     <string-array name="changelog_3_18_1">
-        <item>Bus lines follow the road the bus really takes; stop dots sit on that road</item>
+        <item>[new] Bus lines follow the road the bus really takes; stop dots sit on that road</item>
     </string-array>
     <string-array name="changelog_3_18_0">
-        <item>Bus lines on the map follow the real streets, with curves and roundabouts</item>
-        <item>Fixed lines that stopped in the middle of the map</item>
+        <item>[new] Bus lines on the map follow the real streets, with curves and roundabouts</item>
+        <item>[fix] Fixed lines that stopped in the middle of the map</item>
     </string-array>
     <string-array name="changelog_3_17_0">
-        <item>A notification tells you when a new version is ready</item>
-        <item>Walk alerts open full screen and close only with back</item>
-        <item>A new walk alert starts with the next bus you can catch</item>
-        <item>Days fit in one row, + is always at the bottom</item>
-        <item>Back gesture shows where you are going back to</item>
+        <item>[new] A notification tells you when a new version is ready</item>
+        <item>[new] Walk alerts open full screen and close only with back</item>
+        <item>[new] A new walk alert starts with the next bus you can catch</item>
+        <item>[look] Days fit in one row, + is always at the bottom</item>
+        <item>[new] Back gesture shows where you are going back to</item>
     </string-array>
     <string-array name="changelog_3_16_0">
-        <item>Walk alerts: pick the exact bus you want to catch</item>
-        <item>Saturday and Sunday buses follow your weekday choice</item>
+        <item>[new] Walk alerts: pick the exact bus you want to catch</item>
+        <item>[new] Saturday and Sunday buses follow your weekday choice</item>
     </string-array>
     <string-array name="changelog_3_15_0">
-        <item>Trip planner: popular places by the names people use, like Kod konja</item>
-        <item>Bus stops show up only when you type</item>
+        <item>[new] Trip planner: popular places by the names people use, like Kod konja</item>
+        <item>[new] Bus stops show up only when you type</item>
     </string-array>
     <string-array name="changelog_3_14_0">
-        <item>Trip planner finds streets, addresses and places</item>
-        <item>Theme cards are the preview: the big preview is gone</item>
+        <item>[new] Trip planner finds streets, addresses and places</item>
+        <item>[look] Theme cards are the preview: the big preview is gone</item>
     </string-array>
     <string-array name="changelog_3_13_1">
-        <item>Theme preview and cards look like the Lines screen</item>
+        <item>[look] Theme preview and cards look like the Lines screen</item>
     </string-array>
     <string-array name="changelog_3_13_0">
-        <item>Suburban lines: stops, maps, trip planner and walk alerts</item>
+        <item>[new] Suburban lines: stops, maps, trip planner and walk alerts</item>
     </string-array>
     <string-array name="changelog_3_12_1">
-        <item>Home, Work and School can be any spot on the map</item>
+        <item>[new] Home, Work and School can be any spot on the map</item>
     </string-array>
     <string-array name="changelog_3_12_0">
-        <item>Home, Work and School in the trip planner</item>
-        <item>Walk alerts can adapt to where you are</item>
-        <item>Timetables work from the first launch, also without internet</item>
+        <item>[new] Home, Work and School in the trip planner</item>
+        <item>[new] Walk alerts can adapt to where you are</item>
+        <item>[new] Timetables work from the first launch, also without internet</item>
     </string-array>
     <string-array name="changelog_3_11_2">
-        <item>Route buttons adapt to their names and show the next departure</item>
-        <item>Line maps always show the whole route</item>
-        <item>Your location is used on line maps only when you tap its button</item>
-        <item>Smooth changes in the map panel</item>
-        <item>Lines on the same street, such as 2 and 4, are drawn side by side</item>
+        <item>[new] Route buttons adapt to their names and show the next departure</item>
+        <item>[fix] Line maps always show the whole route</item>
+        <item>[new] Your location is used on line maps only when you tap its button</item>
+        <item>[look] Smooth changes in the map panel</item>
+        <item>[look] Lines on the same street, such as 2 and 4, are drawn side by side</item>
     </string-array>
     <string-array name="changelog_3_11_1">
-        <item>The big dot on line maps shows only for a stop you pick</item>
-        <item>Maps and stops are faster</item>
-        <item>Route buttons fit the screen</item>
-        <item>Each route is drawn only to its end</item>
+        <item>[look] The big dot on line maps shows only for a stop you pick</item>
+        <item>[fix] Maps and stops are faster</item>
+        <item>[fix] Route buttons fit the screen</item>
+        <item>[fix] Each route is drawn only to its end</item>
     </string-array>
     <string-array name="changelog_3_11_0">
-        <item>Stops show where each bus really ends</item>
-        <item>Line maps have a button for every route, such as 6 to Skopska</item>
+        <item>[fix] Stops show where each bus really ends</item>
+        <item>[new] Line maps have a button for every route, such as 6 to Skopska</item>
     </string-array>
     <string-array name="changelog_3_10_0">
-        <item>All routes of lines 2, 3, 6 and 13, such as line 6 to Skopska</item>
+        <item>[new] All routes of lines 2, 3, 6 and 13, such as line 6 to Skopska</item>
     </string-array>
     <string-array name="changelog_3_9_2">
-        <item>Lines 8 and 11 use the right route and direction</item>
-        <item>Buses marked * are shown only at stops they really serve</item>
+        <item>[fix] Lines 8 and 11 use the right route and direction</item>
+        <item>[fix] Buses marked * are shown only at stops they really serve</item>
     </string-array>
     <string-array name="changelog_3_9_1">
-        <item>Bigger + button for walk alerts</item>
+        <item>[look] Bigger + button for walk alerts</item>
     </string-array>
     <string-array name="changelog_3_9_0">
-        <item>10 popular color themes, such as Catppuccin, Dracula and Nord</item>
+        <item>[new] 10 popular color themes, such as Catppuccin, Dracula and Nord</item>
     </string-array>
     <string-array name="changelog_3_8_0">
-        <item>New Settings: clear categories and search</item>
-        <item>Themes shown as preview cards</item>
+        <item>[new] New Settings: clear categories and search</item>
+        <item>[look] Themes shown as preview cards</item>
     </string-array>
     <string-array name="changelog_3_7_4">
-        <item>Smaller and faster app</item>
-        <item>Timetable change notices work again</item>
+        <item>[fix] Smaller and faster app</item>
+        <item>[fix] Timetable change notices work again</item>
     </string-array>
     <string-array name="changelog_3_7_3">
-        <item>Walk alerts are not lost when they are late or the phone restarts</item>
-        <item>Walk alerts refresh the timetable every day</item>
-        <item>The My stops title fits on small screens</item>
+        <item>[fix] Walk alerts are not lost when they are late or the phone restarts</item>
+        <item>[new] Walk alerts refresh the timetable every day</item>
+        <item>[fix] The My stops title fits on small screens</item>
     </string-array>
     <string-array name="changelog_3_7_2">
-        <item>Walk alerts are easier to find: at the top of My stops and as a bell on stops</item>
+        <item>[new] Walk alerts are easier to find: at the top of My stops and as a bell on stops</item>
     </string-array>
     <string-array name="changelog_3_7_1">
-        <item>Choose the time by scrolling hours and minutes</item>
+        <item>[new] Choose the time by scrolling hours and minutes</item>
     </string-array>
     <string-array name="changelog_3_7_0">
-        <item>What\'s new window after updates, and a guide to the features</item>
+        <item>[new] What\'s new window after updates, and a guide to the features</item>
     </string-array>
     <string-array name="changelog_3_6_0">
-        <item>Walk alerts: when to start walking to your stop, and when the bus is due</item>
+        <item>[new] Walk alerts: when to start walking to your stop, and when the bus is due</item>
     </string-array>
     <string-array name="changelog_3_5_1">
-        <item>New icon for the Master test app</item>
+        <item>[master] New icon for the Master test app</item>
     </string-array>
     <string-array name="changelog_3_5_0">
-        <item>The app offers updates itself</item>
+        <item>[new] The app offers updates itself</item>
     </string-array>
     <string-array name="changelog_3_4_0">
-        <item>Maps hide the walking path while you are riding</item>
+        <item>[new] Maps hide the walking path while you are riding</item>
     </string-array>
     <string-array name="changelog_3_3_0">
-        <item>Pinned lines are at the top of Lines</item>
-        <item>Preview window before changing the theme or style</item>
+        <item>[new] Pinned lines are at the top of Lines</item>
+        <item>[new] Preview window before changing the theme or style</item>
     </string-array>
     <string-array name="changelog_3_2_0">
-        <item>My location button moved onto the Nearby map</item>
-        <item>Changelog in Settings</item>
+        <item>[look] My location button moved onto the Nearby map</item>
+        <item>[new] Changelog in Settings</item>
     </string-array>
     <string-array name="changelog_3_1_0">
-        <item>Trip planner for city lines, with up to two changes</item>
-        <item>Reminders are set again after the phone restarts</item>
-        <item>Much smaller download: 28 MB instead of 62 MB</item>
+        <item>[new] Trip planner for city lines, with up to two changes</item>
+        <item>[fix] Reminders are set again after the phone restarts</item>
+        <item>[fix] Much smaller download: 28 MB instead of 62 MB</item>
     </string-array>
     <string-array name="changelog_3_0_1">
-        <item>New, private signing key</item>
-        <item>Version 3.0.0 must be uninstalled first</item>
+        <item>[fix] New, private signing key</item>
+        <item>[fix] Version 3.0.0 must be uninstalled first</item>
     </string-array>
     <string-array name="changelog_3_0_0">
-        <item>Winter and summer weekday timetables, switched automatically</item>
-        <item>A notice before the timetable changes</item>
-        <item>The walking path follows you live</item>
-        <item>Bus rows show the minutes in large text</item>
-        <item>News moved to the top bar</item>
-        <item>List of data sources in Settings</item>
+        <item>[new] Winter and summer weekday timetables, switched automatically</item>
+        <item>[new] A notice before the timetable changes</item>
+        <item>[new] The walking path follows you live</item>
+        <item>[look] Bus rows show the minutes in large text</item>
+        <item>[look] News moved to the top bar</item>
+        <item>[new] List of data sources in Settings</item>
     </string-array>
     <string-array name="changelog_2_25_2">
-        <item>Station map with every bus through it</item>
-        <item>Widgets refresh on their own; tap a row to open it</item>
-        <item>Correct night buses just after midnight</item>
-        <item>The line map opens at the stop closest to you</item>
+        <item>[new] Station map with every bus through it</item>
+        <item>[new] Widgets refresh on their own; tap a row to open it</item>
+        <item>[fix] Correct night buses just after midnight</item>
+        <item>[new] The line map opens at the stop closest to you</item>
     </string-array>
     <string-array name="changelog_2_20_0">
-        <item>The Nearby map stays in place while the list scrolls</item>
-        <item>Pick a stop to see its bus routes on the map</item>
-        <item>All city stops shown on the Nearby map</item>
+        <item>[new] The Nearby map stays in place while the list scrolls</item>
+        <item>[new] Pick a stop to see its bus routes on the map</item>
+        <item>[new] All city stops shown on the Nearby map</item>
     </string-array>
     <string-array name="changelog_2_19_1">
-        <item>Estimated times at your stop</item>
-        <item>Stops show whether buses go toward or away from the centre</item>
-        <item>Map of nearby stops with the walking path</item>
-        <item>Favorites renamed to My stops</item>
+        <item>[new] Estimated times at your stop</item>
+        <item>[new] Stops show whether buses go toward or away from the centre</item>
+        <item>[new] Map of nearby stops with the walking path</item>
+        <item>[look] Favorites renamed to My stops</item>
     </string-array>
 </resources>

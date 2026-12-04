@@ -1,215 +1,223 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Newest first. A new version: add an array here, in the other two languages, and in Changelog.kt -->
+<!-- Newest first. A new version: add an array here, in the other two languages, and in Changelog.kt.
+     Every item starts with a tag: [new], [look], [fix], or [master] (shown only in the Master app). Same tags in all languages. -->
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string name="changelog_tag_new">Novo</string>
+    <string name="changelog_tag_look">Izgled</string>
+    <string name="changelog_tag_fix">Popravka</string>
+    <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_29_0">
+        <item>[look] Šta je novo je vremenska linija: svaka izmena ima oznaku (Novo, Izgled ili Popravka)</item>
+    </string-array>
     <string-array name="changelog_3_28_1">
-        <item>Master: stranica Ažuriranja prikazuje verzije u jednoj kartici, Odobri je iznad Proveri ažuriranja</item>
+        <item>[master] Master: stranica Ažuriranja prikazuje verzije u jednoj kartici, Odobri je iznad Proveri ažuriranja</item>
     </string-array>
     <string-array name="changelog_3_28_0">
-        <item>Dugme za ažuriranje menja boju: jaka kad je nova verzija spremna, mirna kad imate najnoviju</item>
-        <item>Ispod njega piše instalirana verzija (i nova, ako postoji)</item>
+        <item>[look] Dugme za ažuriranje menja boju: jaka kad je nova verzija spremna, mirna kad imate najnoviju</item>
+        <item>[new] Ispod njega piše instalirana verzija (i nova, ako postoji)</item>
     </string-array>
     <string-array name="changelog_3_27_1">
-        <item>Odeljak Autor je za sada sklonjen iz O aplikaciji</item>
+        <item>[look] Odeljak Autor je za sada sklonjen iz O aplikaciji</item>
     </string-array>
     <string-array name="changelog_3_27_0">
-        <item>Traka sa tabovima pluta iznad ekrana, spiskovi klize ispod nje</item>
-        <item>Podešavanja → Ažuriranja pokazuju jednu traku napretka, ne dve</item>
+        <item>[look] Traka sa tabovima pluta iznad ekrana, spiskovi klize ispod nje</item>
+        <item>[fix] Podešavanja → Ažuriranja pokazuju jednu traku napretka, ne dve</item>
     </string-array>
     <string-array name="changelog_3_26_2">
-        <item>Mapa više ne trepne belo kad se otvori</item>
+        <item>[fix] Mapa više ne trepne belo kad se otvori</item>
     </string-array>
     <string-array name="changelog_3_26_1">
-        <item>Sada samo jedan APK po verziji (verzija za stare 32-bitne telefone se više ne pravi)</item>
+        <item>[fix] Sada samo jedan APK po verziji (verzija za stare 32-bitne telefone se više ne pravi)</item>
     </string-array>
     <string-array name="changelog_3_26_0">
-        <item>Donji tabovi su manja plutajuća traka sa zaobljenim krajevima</item>
+        <item>[look] Donji tabovi su manja plutajuća traka sa zaobljenim krajevima</item>
     </string-array>
     <string-array name="changelog_3_25_0">
-        <item>Mape se otvaraju i zatvaraju glatko (blede umesto da klize)</item>
-        <item>Podešavanja → Ažuriranja: dugme pokazuje napredak preuzimanja i instalacije</item>
+        <item>[look] Mape se otvaraju i zatvaraju glatko (blede umesto da klize)</item>
+        <item>[new] Podešavanja → Ažuriranja: dugme pokazuje napredak preuzimanja i instalacije</item>
     </string-array>
     <string-array name="changelog_3_24_0">
-        <item>Ekrani klize: tabovi ka onom koji dodirnete, novi ekrani zdesna, mape odozdo</item>
+        <item>[look] Ekrani klize: tabovi ka onom koji dodirnete, novi ekrani zdesna, mape odozdo</item>
     </string-array>
     <string-array name="changelog_3_23_0">
-        <item>Nova verzija se prikazuje kao mala traka u aplikaciji sa malim dugmetom za ažuriranje</item>
-        <item>Manje pitanja od Androida pri ažuriranju</item>
+        <item>[new] Nova verzija se prikazuje kao mala traka u aplikaciji sa malim dugmetom za ažuriranje</item>
+        <item>[fix] Manje pitanja od Androida pri ažuriranju</item>
     </string-array>
     <string-array name="changelog_3_22_0">
-        <item>Ekrani glatko uklizavaju, ikonice menija poskoče kad ih dodirnete</item>
-        <item>Novi prekidač u Podešavanja → Izgled za isključivanje animacija</item>
+        <item>[look] Ekrani glatko uklizavaju, ikonice menija poskoče kad ih dodirnete</item>
+        <item>[new] Novi prekidač u Podešavanja → Izgled za isključivanje animacija</item>
     </string-array>
     <string-array name="changelog_3_21_0">
-        <item>Ažuriranja se instaliraju jednim dodirom (Android 12+; prvo možda još jednom pita)</item>
+        <item>[new] Ažuriranja se instaliraju jednim dodirom (Android 12+; prvo možda još jednom pita)</item>
     </string-array>
     <string-array name="changelog_3_20_0">
-        <item>O aplikaciji: ko je pravi, GitHub linkovi i prijava problema</item>
+        <item>[new] O aplikaciji: ko je pravi, GitHub linkovi i prijava problema</item>
     </string-array>
     <string-array name="changelog_3_19_1">
-        <item>Linije na mapi su glatke, sa zaobljenim krivinama i kružnim tokovima</item>
+        <item>[look] Linije na mapi su glatke, sa zaobljenim krivinama i kružnim tokovima</item>
     </string-array>
     <string-array name="changelog_3_19_0">
-        <item>Na bulevarima su linije nacrtane na strani puta kojom autobus zaista ide</item>
-        <item>U autobusu vaša tačka na mapi ide duž linije umesto da skače</item>
+        <item>[new] Na bulevarima su linije nacrtane na strani puta kojom autobus zaista ide</item>
+        <item>[new] U autobusu vaša tačka na mapi ide duž linije umesto da skače</item>
     </string-array>
     <string-array name="changelog_3_18_4">
-        <item>Linije na mapi više nemaju male krakove koji nikuda ne vode</item>
-        <item>Kružne linije pokazuju 34A ili 34B i u kom smeru idu</item>
+        <item>[fix] Linije na mapi više nemaju male krakove koji nikuda ne vode</item>
+        <item>[new] Kružne linije pokazuju 34A ili 34B i u kom smeru idu</item>
     </string-array>
     <string-array name="changelog_3_18_3">
-        <item>Podsetnici čuvaju izabrane autobuse dok se red vožnje još učitava</item>
-        <item>Podešavanje podsetnika radi glatko dok pomerate vreme hoda</item>
-        <item>Dodiri u podešavanju podsetnika više ne stižu do spiska iza njega</item>
+        <item>[fix] Podsetnici čuvaju izabrane autobuse dok se red vožnje još učitava</item>
+        <item>[fix] Podešavanje podsetnika radi glatko dok pomerate vreme hoda</item>
+        <item>[fix] Dodiri u podešavanju podsetnika više ne stižu do spiska iza njega</item>
     </string-array>
     <string-array name="changelog_3_18_2">
-        <item>Ispravljene linije koje su se na mapi videle dva puta</item>
+        <item>[fix] Ispravljene linije koje su se na mapi videle dva puta</item>
     </string-array>
     <string-array name="changelog_3_18_1">
-        <item>Linije prate put kojim autobus zaista ide; tačke stanica su na tom putu</item>
+        <item>[new] Linije prate put kojim autobus zaista ide; tačke stanica su na tom putu</item>
     </string-array>
     <string-array name="changelog_3_18_0">
-        <item>Linije na mapi prate prave ulice, sa krivinama i kružnim tokovima</item>
-        <item>Ispravljene linije koje su se prekidale na sred mape</item>
+        <item>[new] Linije na mapi prate prave ulice, sa krivinama i kružnim tokovima</item>
+        <item>[fix] Ispravljene linije koje su se prekidale na sred mape</item>
     </string-array>
     <string-array name="changelog_3_17_0">
-        <item>Obaveštenje vam javlja kada je nova verzija spremna</item>
-        <item>Podsetnici se otvaraju preko celog ekrana i zatvaraju samo nazad</item>
-        <item>Novi podsetnik odmah nudi sledeći autobus koji stižete</item>
-        <item>Dani staju u jedan red, + je uvek dole</item>
-        <item>Pokret za nazad pokazuje gde se vraćate</item>
+        <item>[new] Obaveštenje vam javlja kada je nova verzija spremna</item>
+        <item>[new] Podsetnici se otvaraju preko celog ekrana i zatvaraju samo nazad</item>
+        <item>[new] Novi podsetnik odmah nudi sledeći autobus koji stižete</item>
+        <item>[look] Dani staju u jedan red, + je uvek dole</item>
+        <item>[new] Pokret za nazad pokazuje gde se vraćate</item>
     </string-array>
     <string-array name="changelog_3_16_0">
-        <item>Podsetnici: izaberite tačno koji autobus želite da uhvatite</item>
-        <item>Autobusi za subotu i nedelju prate vaš izbor za radni dan</item>
+        <item>[new] Podsetnici: izaberite tačno koji autobus želite da uhvatite</item>
+        <item>[new] Autobusi za subotu i nedelju prate vaš izbor za radni dan</item>
     </string-array>
     <string-array name="changelog_3_15_0">
-        <item>Planer puta: popularna mesta po imenima koja svi koriste, kao Kod konja</item>
-        <item>Stanice se prikazuju tek kad počnete da kucate</item>
+        <item>[new] Planer puta: popularna mesta po imenima koja svi koriste, kao Kod konja</item>
+        <item>[new] Stanice se prikazuju tek kad počnete da kucate</item>
     </string-array>
     <string-array name="changelog_3_14_0">
-        <item>Planer puta nalazi ulice, adrese i mesta</item>
-        <item>Kartice tema su pregled: veliki pregled je uklonjen</item>
+        <item>[new] Planer puta nalazi ulice, adrese i mesta</item>
+        <item>[look] Kartice tema su pregled: veliki pregled je uklonjen</item>
     </string-array>
     <string-array name="changelog_3_13_1">
-        <item>Pregled i kartice tema izgledaju kao ekran Linije</item>
+        <item>[look] Pregled i kartice tema izgledaju kao ekran Linije</item>
     </string-array>
     <string-array name="changelog_3_13_0">
-        <item>Prigradske linije: stanice, mape, planer puta i podsetnici</item>
+        <item>[new] Prigradske linije: stanice, mape, planer puta i podsetnici</item>
     </string-array>
     <string-array name="changelog_3_12_1">
-        <item>Kuća, posao i škola mogu biti bilo koje mesto na mapi</item>
+        <item>[new] Kuća, posao i škola mogu biti bilo koje mesto na mapi</item>
     </string-array>
     <string-array name="changelog_3_12_0">
-        <item>Kuća, posao i škola u planeru puta</item>
-        <item>Podsetnici mogu da se prilagode mestu gde ste</item>
-        <item>Red vožnje radi od prvog pokretanja, i bez interneta</item>
+        <item>[new] Kuća, posao i škola u planeru puta</item>
+        <item>[new] Podsetnici mogu da se prilagode mestu gde ste</item>
+        <item>[new] Red vožnje radi od prvog pokretanja, i bez interneta</item>
     </string-array>
     <string-array name="changelog_3_11_2">
-        <item>Dugmad za trase se prilagođavaju nazivima i prikazuju sledeći polazak</item>
-        <item>Mapa linije uvek prikazuje celu trasu</item>
-        <item>Lokacija se na mapi linije koristi samo kada dodirnete dugme</item>
-        <item>Glatke promene na panelu mape</item>
-        <item>Linije u istoj ulici, na primer 2 i 4, crtaju se jedna pored druge</item>
+        <item>[new] Dugmad za trase se prilagođavaju nazivima i prikazuju sledeći polazak</item>
+        <item>[fix] Mapa linije uvek prikazuje celu trasu</item>
+        <item>[new] Lokacija se na mapi linije koristi samo kada dodirnete dugme</item>
+        <item>[look] Glatke promene na panelu mape</item>
+        <item>[look] Linije u istoj ulici, na primer 2 i 4, crtaju se jedna pored druge</item>
     </string-array>
     <string-array name="changelog_3_11_1">
-        <item>Velika tačka na mapi linije je samo za stanicu koju izaberete</item>
-        <item>Mape i stanice su brže</item>
-        <item>Dugmad za trase staju na ekran</item>
-        <item>Svaka trasa je nacrtana samo do svog kraja</item>
+        <item>[look] Velika tačka na mapi linije je samo za stanicu koju izaberete</item>
+        <item>[fix] Mape i stanice su brže</item>
+        <item>[fix] Dugmad za trase staju na ekran</item>
+        <item>[fix] Svaka trasa je nacrtana samo do svog kraja</item>
     </string-array>
     <string-array name="changelog_3_11_0">
-        <item>Stanice prikazuju gde autobus zaista završava</item>
-        <item>Mape linija imaju dugme za svaku trasu, na primer 6 do Skopske</item>
+        <item>[fix] Stanice prikazuju gde autobus zaista završava</item>
+        <item>[new] Mape linija imaju dugme za svaku trasu, na primer 6 do Skopske</item>
     </string-array>
     <string-array name="changelog_3_10_0">
-        <item>Sve trase linija 2, 3, 6 i 13, na primer linija 6 do Skopske</item>
+        <item>[new] Sve trase linija 2, 3, 6 i 13, na primer linija 6 do Skopske</item>
     </string-array>
     <string-array name="changelog_3_9_2">
-        <item>Linije 8 i 11 koriste ispravnu trasu i smer</item>
-        <item>Polasci sa * prikazani su samo na stanicama gde zaista staju</item>
+        <item>[fix] Linije 8 i 11 koriste ispravnu trasu i smer</item>
+        <item>[fix] Polasci sa * prikazani su samo na stanicama gde zaista staju</item>
     </string-array>
     <string-array name="changelog_3_9_1">
-        <item>Veće dugme + za podsetnike</item>
+        <item>[look] Veće dugme + za podsetnike</item>
     </string-array>
     <string-array name="changelog_3_9_0">
-        <item>10 popularnih tema boja, kao što su Catppuccin, Dracula i Nord</item>
+        <item>[new] 10 popularnih tema boja, kao što su Catppuccin, Dracula i Nord</item>
     </string-array>
     <string-array name="changelog_3_8_0">
-        <item>Nova podešavanja: pregledne kategorije i pretraga</item>
-        <item>Teme prikazane kao kartice sa pregledom</item>
+        <item>[new] Nova podešavanja: pregledne kategorije i pretraga</item>
+        <item>[look] Teme prikazane kao kartice sa pregledom</item>
     </string-array>
     <string-array name="changelog_3_7_4">
-        <item>Manja i brža aplikacija</item>
-        <item>Obaveštenja o promeni reda vožnje ponovo rade</item>
+        <item>[fix] Manja i brža aplikacija</item>
+        <item>[fix] Obaveštenja o promeni reda vožnje ponovo rade</item>
     </string-array>
     <string-array name="changelog_3_7_3">
-        <item>Podsetnici se ne gube kada kasne ili kada se telefon ponovo pokrene</item>
-        <item>Podsetnici svakog dana osvežavaju red vožnje</item>
-        <item>Naslov Moje stanice staje na male ekrane</item>
+        <item>[fix] Podsetnici se ne gube kada kasne ili kada se telefon ponovo pokrene</item>
+        <item>[new] Podsetnici svakog dana osvežavaju red vožnje</item>
+        <item>[fix] Naslov Moje stanice staje na male ekrane</item>
     </string-array>
     <string-array name="changelog_3_7_2">
-        <item>Podsetnike je lakše pronaći: na vrhu Mojih stanica i kao zvono na stanicama</item>
+        <item>[new] Podsetnike je lakše pronaći: na vrhu Mojih stanica i kao zvono na stanicama</item>
     </string-array>
     <string-array name="changelog_3_7_1">
-        <item>Vreme se bira listanjem sati i minuta</item>
+        <item>[new] Vreme se bira listanjem sati i minuta</item>
     </string-array>
     <string-array name="changelog_3_7_0">
-        <item>Prozor Šta je novo posle ažuriranja i uputstvo za funkcije</item>
+        <item>[new] Prozor Šta je novo posle ažuriranja i uputstvo za funkcije</item>
     </string-array>
     <string-array name="changelog_3_6_0">
-        <item>Podsetnici: kada da krenete na stanicu i kada stiže autobus</item>
+        <item>[new] Podsetnici: kada da krenete na stanicu i kada stiže autobus</item>
     </string-array>
     <string-array name="changelog_3_5_1">
-        <item>Nova ikonica za probnu aplikaciju Master</item>
+        <item>[master] Nova ikonica za probnu aplikaciju Master</item>
     </string-array>
     <string-array name="changelog_3_5_0">
-        <item>Aplikacija sama nudi ažuriranja</item>
+        <item>[new] Aplikacija sama nudi ažuriranja</item>
     </string-array>
     <string-array name="changelog_3_4_0">
-        <item>Mape ne prikazuju put pešice dok ste u vožnji</item>
+        <item>[new] Mape ne prikazuju put pešice dok ste u vožnji</item>
     </string-array>
     <string-array name="changelog_3_3_0">
-        <item>Zakačene linije su na vrhu spiska linija</item>
-        <item>Prozor za pregled pre promene teme ili stila</item>
+        <item>[new] Zakačene linije su na vrhu spiska linija</item>
+        <item>[new] Prozor za pregled pre promene teme ili stila</item>
     </string-array>
     <string-array name="changelog_3_2_0">
-        <item>Dugme Moja lokacija premešteno na mapu u blizini</item>
-        <item>Lista izmena u podešavanjima</item>
+        <item>[look] Dugme Moja lokacija premešteno na mapu u blizini</item>
+        <item>[new] Lista izmena u podešavanjima</item>
     </string-array>
     <string-array name="changelog_3_1_0">
-        <item>Planer puta za gradske linije, sa najviše dva presedanja</item>
-        <item>Podsetnici se ponovo podešavaju kada se telefon ponovo pokrene</item>
-        <item>Mnogo manje preuzimanje: 28 MB umesto 62 MB</item>
+        <item>[new] Planer puta za gradske linije, sa najviše dva presedanja</item>
+        <item>[fix] Podsetnici se ponovo podešavaju kada se telefon ponovo pokrene</item>
+        <item>[fix] Mnogo manje preuzimanje: 28 MB umesto 62 MB</item>
     </string-array>
     <string-array name="changelog_3_0_1">
-        <item>Novi, privatni ključ za potpisivanje</item>
-        <item>Verzija 3.0.0 prvo mora da se deinstalira</item>
+        <item>[fix] Novi, privatni ključ za potpisivanje</item>
+        <item>[fix] Verzija 3.0.0 prvo mora da se deinstalira</item>
     </string-array>
     <string-array name="changelog_3_0_0">
-        <item>Zimski i letnji red vožnje radnim danima, sa automatskom promenom</item>
-        <item>Obaveštenje pre promene reda vožnje</item>
-        <item>Put pešice vas prati uživo</item>
-        <item>Minuti do autobusa prikazani su krupno</item>
-        <item>Vesti su premeštene u gornju traku</item>
-        <item>Spisak izvora podataka u podešavanjima</item>
+        <item>[new] Zimski i letnji red vožnje radnim danima, sa automatskom promenom</item>
+        <item>[new] Obaveštenje pre promene reda vožnje</item>
+        <item>[new] Put pešice vas prati uživo</item>
+        <item>[look] Minuti do autobusa prikazani su krupno</item>
+        <item>[look] Vesti su premeštene u gornju traku</item>
+        <item>[new] Spisak izvora podataka u podešavanjima</item>
     </string-array>
     <string-array name="changelog_2_25_2">
-        <item>Mapa stanice sa svim autobusima koji tu staju</item>
-        <item>Vidžeti se sami osvežavaju; dodirnite red da ga otvorite</item>
-        <item>Ispravni noćni polasci odmah posle ponoći</item>
-        <item>Mapa linije se otvara na vama najbližoj stanici</item>
+        <item>[new] Mapa stanice sa svim autobusima koji tu staju</item>
+        <item>[new] Vidžeti se sami osvežavaju; dodirnite red da ga otvorite</item>
+        <item>[fix] Ispravni noćni polasci odmah posle ponoći</item>
+        <item>[new] Mapa linije se otvara na vama najbližoj stanici</item>
     </string-array>
     <string-array name="changelog_2_20_0">
-        <item>Mapa u blizini ostaje na mestu dok se lista pomera</item>
-        <item>Izaberite stanicu da vidite trase autobusa na mapi</item>
-        <item>Sve gradske stanice na mapi u blizini</item>
+        <item>[new] Mapa u blizini ostaje na mestu dok se lista pomera</item>
+        <item>[new] Izaberite stanicu da vidite trase autobusa na mapi</item>
+        <item>[new] Sve gradske stanice na mapi u blizini</item>
     </string-array>
     <string-array name="changelog_2_19_1">
-        <item>Procenjena vremena na vašoj stanici</item>
-        <item>Stanice pokazuju da li autobusi idu ka centru ili od centra</item>
-        <item>Mapa stanica u blizini sa putem pešice</item>
-        <item>Omiljeno je preimenovano u Moje stanice</item>
+        <item>[new] Procenjena vremena na vašoj stanici</item>
+        <item>[new] Stanice pokazuju da li autobusi idu ka centru ili od centra</item>
+        <item>[new] Mapa stanica u blizini sa putem pešice</item>
+        <item>[look] Omiljeno je preimenovano u Moje stanice</item>
     </string-array>
 </resources>

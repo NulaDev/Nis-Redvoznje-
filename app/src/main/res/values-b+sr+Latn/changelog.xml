@@ -3,6 +3,11 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_18_3">
+        <item>Podsetnici čuvaju izabrane autobuse dok se red vožnje još učitava</item>
+        <item>Podešavanje podsetnika radi glatko dok pomerate vreme hoda</item>
+        <item>Dodiri u podešavanju podsetnika više ne stižu do spiska iza njega</item>
+    </string-array>
     <string-array name="changelog_3_18_2">
         <item>Ispravljene linije koje su se na mapi videle dva puta</item>
     </string-array>

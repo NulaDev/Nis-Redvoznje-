@@ -1,6 +1,10 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -37,7 +41,7 @@ private suspend fun startApproval(token: String, tag: String): Int = withContext
 
 /** Master: approve the version you're running, so the public app offers it to everyone. */
 @Composable
-fun ChannelPanel() {
+fun ChannelPanel(checkButton: @Composable () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var hasToken by remember { mutableStateOf(ApprovalKey.read(context) != null) }
@@ -61,9 +65,17 @@ fun ChannelPanel() {
     }
     LaunchedEffect(Unit) { reload() }
 
-    Text(stringResource(R.string.approve_public, public?.version ?: "…"))
-    Text(stringResource(R.string.approve_mine, mine))
-    Text(stringResource(R.string.approve_newest, newest?.version ?: "…"))
+    // One card with all three versions
+    val waiting = newest?.let { n -> n.prerelease && n.version != public?.version } == true
+    Column(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        VersionRow(stringResource(R.string.approve_row_mine), mine)
+        VersionRow(stringResource(R.string.approve_row_public), public?.version ?: "…")
+        VersionRow(stringResource(R.string.approve_row_newest), newest?.version ?: "…", waiting)
+    }
 
     if (!hasToken) {
         Text(stringResource(R.string.approve_token_help), style = MaterialTheme.typography.bodySmall)
@@ -98,10 +110,14 @@ fun ChannelPanel() {
             stringResource(if (p.version == mine) R.string.approve_done_already else R.string.approve_not_now),
             style = MaterialTheme.typography.bodySmall,
         )
-        TextButton(onClick = { ApprovalKey.clear(context); hasToken = false }) { Text(stringResource(R.string.approve_remove_token)) }
     }
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
     message?.let { Text(it) }
+    checkButton()
+    if (hasToken) TextButton(
+        onClick = { ApprovalKey.clear(context); hasToken = false },
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(stringResource(R.string.approve_remove_token), color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
@@ -138,4 +154,20 @@ fun ChannelPanel() {
         },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** "Label ........ 3.28.0", with a small "waiting" tag when that version still needs approval. */
+@Composable
+private fun VersionRow(label: String, value: String, waiting: Boolean = false) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (waiting) Text(
+            stringResource(R.string.approve_waiting),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            modifier = Modifier.padding(end = 8.dp).clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.tertiaryContainer).padding(horizontal = 8.dp, vertical = 2.dp),
+        )
+        Text(value, style = MaterialTheme.typography.titleSmall)
+    }
 }

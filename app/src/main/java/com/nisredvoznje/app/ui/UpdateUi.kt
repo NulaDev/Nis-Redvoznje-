@@ -100,11 +100,15 @@ fun UpdateBar(modifier: Modifier = Modifier) {
 /** Settings: automatic check on/off and "Check for updates". */
 @Composable
 fun UpdateSettings() {
+    UpdateAutoSwitch()
+    UpdateCheckPill()
+}
+
+/** "Check automatically" on/off. */
+@Composable
+fun UpdateAutoSwitch() {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var auto by remember { mutableStateOf(Updater.autoCheck(context)) }
-    var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<Int?>(null) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.update_auto), style = MaterialTheme.typography.titleSmall)
@@ -116,6 +120,15 @@ fun UpdateSettings() {
         }
         Switch(checked = auto, onCheckedChange = { auto = it; Updater.setAutoCheck(context, it) })
     }
+}
+
+/** The "Check for updates" pill; [showInstalled] adds the version line under it (Master shows versions elsewhere). */
+@Composable
+fun UpdateCheckPill(showInstalled: Boolean = true) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<Int?>(null) }
     // One pill: "Check for updates" → "Update to X" → it fills up while downloading, then "Installing…"
     val offer by Updater.offer.collectAsStateWithLifecycle()
     val progress by Updater.progress.collectAsStateWithLifecycle()
@@ -191,7 +204,7 @@ fun UpdateSettings() {
     }
     // Under the pill: which version is installed, and the new one if there is one
     val installed = com.nisredvoznje.app.BuildConfig.VERSION_NAME
-    Text(
+    if (showInstalled) Text(
         when {
             offer != null -> stringResource(R.string.update_installed_new, installed, offer!!.version)
             newest -> stringResource(R.string.update_installed_latest, installed)

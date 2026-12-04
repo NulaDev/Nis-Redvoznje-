@@ -2,9 +2,10 @@
 <resources>
     <string name="app_name">Niš Timetable Master</string>
     <color name="ic_launcher_background">#8B1E3F</color>
-    <string name="approve_public">Public version: %1$s</string>
-    <string name="approve_mine">Installed here: %1$s</string>
-    <string name="approve_newest">Newest on GitHub: %1$s</string>
+    <string name="approve_row_mine">On this phone</string>
+    <string name="approve_row_public">Public (everyone)</string>
+    <string name="approve_row_newest">Newest on GitHub</string>
+    <string name="approve_waiting">waiting</string>
     <string name="approve_token">GitHub token</string>
     <string name="approve_token_help">Fine-grained token for this repository only, with the single permission Actions: Read and write. It is stored encrypted on this phone.</string>
     <string name="approve_remove_token">Remove token</string>

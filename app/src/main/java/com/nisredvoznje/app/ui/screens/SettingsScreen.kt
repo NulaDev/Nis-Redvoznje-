@@ -226,8 +226,11 @@ fun SettingsScreen(
             }
             if (page == "updates") {
             SettingsCard(stringResource(R.string.update_settings)) {
-                com.nisredvoznje.app.ui.UpdateSettings()
-                if (com.nisredvoznje.app.ui.HAS_CHANNEL_PANEL) com.nisredvoznje.app.ui.ChannelPanel()
+                if (com.nisredvoznje.app.ui.HAS_CHANNEL_PANEL) {
+                    // Master: switch, version card, Approve, then the check pill, token link last
+                    com.nisredvoznje.app.ui.UpdateAutoSwitch()
+                    com.nisredvoznje.app.ui.ChannelPanel { com.nisredvoznje.app.ui.UpdateCheckPill(showInstalled = false) }
+                } else com.nisredvoznje.app.ui.UpdateSettings()
             }
 
             }

@@ -88,6 +88,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nisredvoznje.app.R
+import com.nisredvoznje.app.data.searchKey
 import com.nisredvoznje.app.data.BusLine
 import com.nisredvoznje.app.data.DayType
 import com.nisredvoznje.app.ui.routeEnds
@@ -195,6 +196,7 @@ fun LineDetailScreen(
                 DirectionHeader(
                     line = line,
                     dir = dir,
+                    info = remember(line, safeIndex) { vm.describeDirection(line, safeIndex) },
                     canSwap = directions.size > 1,
                     swapCount = dirIndex,
                     onSwap = { dirIndex = (dirIndex + 1) % directions.size.coerceAtLeast(1) },
@@ -348,6 +350,7 @@ fun LineDetailScreen(
 private fun DirectionHeader(
     line: BusLine,
     dir: Direction?,
+    info: com.nisredvoznje.app.data.DirectionInfo?,
     canSwap: Boolean,
     swapCount: Int,
     onSwap: () -> Unit,
@@ -362,7 +365,15 @@ private fun DirectionHeader(
                 // No "Smer A" heading — first and last station say the direction
                 // First station big (green dot), last station under it (red dot)
                 val (from, to) = routeEnds(dir?.name?.ifBlank { null } ?: line.name)
-                com.nisredvoznje.app.ui.RouteEnds(from, to)
+                if (info != null && from.isNotBlank() && from.searchKey() == to.searchKey()) {
+                    // Loop (34A / 34B: Aerodrom → Aerodrom both ways): say which loop and which way round
+                    Text(info.badge, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "$from · ${info.text}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else com.nisredvoznje.app.ui.RouteEnds(from, to)
             }
             if (canSwap) {
                 FilledTonalIconButton(

@@ -34,7 +34,7 @@ import kotlin.math.sqrt
 object RouteSnapper {
     private const val MATCH = "https://routing.openstreetmap.de/routed-car/match/v1/driving"
     private const val ROUTE = "https://routing.openstreetmap.de/routed-car/route/v1/driving"
-    private const val VERSION = "v3"
+    private const val VERSION = "v4"
     /** How far (m) a stop may be from the road the bus drives on. */
     private const val RADIUS = 50
     private val json = Json { ignoreUnknownKeys = true }
@@ -151,14 +151,44 @@ object RouteSnapper {
             for (k in i + 1 until j) nearestOn(path.first, shown[k])?.let { (q, d) -> if (d <= 80) shown[k] = q }
         }
         add(shown.subList(anchors.last(), shown.size))
-        if (line.size < 2) throw IOException("Empty route")
+        val clean = despike(line)
+        if (clean.size < 2) throw IOException("Empty route")
+        // Stop dots onto the cleaned line (a dot at the tip of a cut spur moves to the road)
+        for (k in shown.indices) nearestOn(clean, shown[k])?.let { (q, dd) -> if (dd <= 60) shown[k] = q }
         // Back to every stop of the route (also the ones asked once, and stops without a place)
         val byStop = points.mapIndexed { i, p -> p.first to shown[i] }.toMap().toMutableMap()
         all.forEach { p ->
             if (p.first !in byStop) byStop[p.first] = points.indexOfLast { it.second == p.second && it.third == p.third }
                 .takeIf { it >= 0 }?.let { shown[it] } ?: listOf(p.third, p.second)
         }
-        return Shape(listOf(line), route.stops.indices.map { byStop[it] })
+        return Shape(listOf(clean), route.stops.indices.map { byStop[it] })
+    }
+
+    /**
+     * Cuts out-and-back spurs and little loops (where a stop sits on a side street or the other
+     * carriageway): the line comes back within 12 m of a point it passed less than 500 m before.
+     */
+    private fun despike(pts: List<List<Double>>): List<List<Double>> {
+        fun d(a: List<Double>, b: List<Double>) = metres(a[1], a[0], b[1], b[0])
+        val out = mutableListOf<List<Double>>()
+        val walked = mutableListOf<Double>() // length of the line up to each point of [out]
+        for (p in pts) {
+            val here = (walked.lastOrNull() ?: 0.0) + (out.lastOrNull()?.let { d(it, p) } ?: 0.0)
+            var back = -1
+            for (k in out.indices.reversed()) {
+                val away = here - walked[k]
+                if (away > 500) break
+                // Far along the line but close in a straight line: it went somewhere and came back
+                if (away > 40 && d(out[k], p) < 12) { back = k; break }
+            }
+            if (back >= 0) {
+                while (out.size > back + 1) { out.removeAt(out.lastIndex); walked.removeAt(walked.lastIndex) }
+                continue
+            }
+            out.add(p)
+            walked.add(here)
+        }
+        return out
     }
 
     /** The closest point to [p] on the line [pts] ([lon, lat]), and how far it is (m). */

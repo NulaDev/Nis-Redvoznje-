@@ -134,7 +134,7 @@ private const val FILTER_ALL = "ALL"
  * Two tabs share this screen:
  *  - Favorites (favoritesOnly = true): favorite stops and Home/Work (drag to reorder)
  *  - Lines: every line, filtered by City (default) / Suburban / All; long-press pins, and on a pinned line
- *    opens color / move up / move down / unpin
+ *    opens color / unpin; ✎ → drag pinned lines into order
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -237,8 +237,13 @@ fun LinesScreen(
                 title = stringResource(if (favoritesOnly) R.string.tab_favorites else R.string.lines_title),
                 onOpenSettings = onOpenSettings,
                 actions = {
-                    if (favoritesOnly) {
-                        // Edit ↔ Done
+                    if (!favoritesOnly && !editMode) {
+                        IconButton(onClick = { vm.refreshLines(force = true) }) {
+                            Icon(Icons.Rounded.Refresh, stringResource(R.string.refresh))
+                        }
+                    }
+                    run {
+                        // Edit ↔ Done (My stops: stops; Lines: drag pinned lines into order)
                         if (editMode) {
                             FilledTonalButton(onClick = { editMode = false }, modifier = Modifier.padding(end = 8.dp)) {
                                 Icon(Icons.Rounded.Check, null, modifier = Modifier.size(18.dp))
@@ -249,10 +254,6 @@ fun LinesScreen(
                             IconButton(onClick = { editMode = true }) {
                                 Icon(Icons.Rounded.Edit, stringResource(R.string.edit))
                             }
-                        }
-                    } else {
-                        IconButton(onClick = { vm.refreshLines(force = true) }) {
-                            Icon(Icons.Rounded.Refresh, stringResource(R.string.refresh))
                         }
                     }
                 },
@@ -278,8 +279,8 @@ fun LinesScreen(
                 val others = if (favoritesOnly) emptyList() else s.data
                     .filter { activeGroup == null || it.group == activeGroup }
                     .filter(::matches)
-                    // Pinned lines on top, in the order set in My stops (the sort keeps the rest as it is)
-                    .sortedBy { line -> pinOrder.indexOf(line.id).let { if (it < 0) Int.MAX_VALUE else it } }
+                    // Pinned lines on top, in your order (✎ → drag); the sort keeps the rest as it is
+                    .sortedBy { line -> (dragOrder ?: pinOrder).indexOf(line.id).let { if (it < 0) Int.MAX_VALUE else it } }
                 val togglePin: (String) -> Unit = { id ->
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     vm.toggleFavorite(id)
@@ -367,12 +368,10 @@ fun LinesScreen(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Box(Modifier.weight(1f)) { SectionHeader(stringResource(R.string.favorite_stops), pin = false) }
                                         // Quick add: search all stations and star them
-                                        if (!editMode) IconButton(onClick = { showPicker = true }) {
-                                            Icon(
-                                                Icons.Rounded.AddLocationAlt,
-                                                stringResource(R.string.add_favorite_stop_title),
-                                                tint = MaterialTheme.colorScheme.primary,
-                                            )
+                                        if (!editMode) FilledTonalButton(onClick = { showPicker = true }) {
+                                            Icon(Icons.Rounded.AddLocationAlt, null, Modifier.size(18.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(stringResource(R.string.add_stop_short))
                                         }
                                     }
                                     // Said once here instead of "≈" on every row
@@ -452,7 +451,13 @@ fun LinesScreen(
                         if (!favoritesOnly) {
                             item(key = "pin-hint") {
                                 Text(
-                                    stringResource(if (pinned.isEmpty()) R.string.pin_hint else R.string.lines_pin_hint),
+                                    stringResource(
+                                        when {
+                                            pinned.isEmpty() -> R.string.pin_hint
+                                            editMode -> R.string.pinned_drag_hint
+                                            else -> R.string.lines_pin_hint
+                                        },
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 8.dp),
@@ -464,21 +469,42 @@ fun LinesScreen(
                                 EmptyState(Icons.Rounded.DirectionsBus, stringResource(R.string.lines_empty))
                             }
                         }
-                        items(others, key = { it.id }) { line ->
-                            Box(Modifier.animateItem()) {
+                        items(others, key = { if (it.id in pinned) "pin-" + it.id else it.id }) { line ->
+                            val isPinned = line.id in pinned
+                            ReorderableItem(reorderState, key = if (isPinned) "pin-" + line.id else line.id, enabled = editMode && isPinned) { isDragging ->
+                            val lift by animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "lineLift")
+                            Box(Modifier.shadow(lift, RoundedCornerShape(24.dp))) {
                             LineCard(
                                 line = line,
-                                isFavorite = line.id in pinned,
+                                isFavorite = isPinned,
                                 badgeColor = LineColors.of(lineColors[line.id]),
                                 subtitle = countdown(line),
                                 onClick = { onOpenLine(line.id) },
-                                // Not pinned: pin it. Pinned: color, order, unpin
+                                // Not pinned: pin it. Pinned: color, unpin (the same as it was in My stops)
                                 onLongClick = {
-                                    if (line.id in pinned) {
+                                    if (isPinned) {
                                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                         menuFor = line.id
                                     } else togglePin(line.id)
                                 },
+                                trailing = if (!(editMode && isPinned)) null else ({
+                                    IconButton(
+                                        onClick = {},
+                                        modifier = Modifier.draggableHandle(
+                                            onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
+                                            onDragStopped = {
+                                                dragOrder?.let { vm.setPinOrder(it) }
+                                                dragOrder = null
+                                            },
+                                        ),
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.DragHandle,
+                                            contentDescription = stringResource(R.string.drag_to_reorder),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }),
                             )
                             DropdownMenu(
                                 expanded = menuFor == line.id,
@@ -495,28 +521,12 @@ fun LinesScreen(
                                     onPick = { vm.setLineColor(line.id, it); menuFor = null },
                                 )
                                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                                val at = pinOrder.indexOf(line.id)
-                                fun move(by: Int) {
-                                    val list = pinOrder.toMutableList()
-                                    val to = (at + by).coerceIn(0, list.lastIndex)
-                                    if (at >= 0 && to != at) { list.add(to, list.removeAt(at)); vm.setPinOrder(list) }
-                                    menuFor = null
-                                }
-                                if (at > 0) DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.move_up)) },
-                                    leadingIcon = { Icon(Icons.Rounded.KeyboardArrowUp, null) },
-                                    onClick = { move(-1) },
-                                )
-                                if (at in 0 until pinOrder.lastIndex) DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.move_down)) },
-                                    leadingIcon = { Icon(Icons.Rounded.KeyboardArrowDown, null) },
-                                    onClick = { move(1) },
-                                )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.remove_favorite)) },
                                     leadingIcon = { Icon(Icons.Rounded.PushPin, null) },
                                     onClick = { vm.toggleFavorite(line.id); menuFor = null },
                                 )
+                            }
                             }
                             }
                         }

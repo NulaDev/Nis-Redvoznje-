@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_37_0">
+        <item>[look] My stops: Add stop is a real button</item>
+        <item>[look] Lines has the ✎ edit button: drag pinned lines into order, like in My stops</item>
+    </string-array>
     <string-array name="changelog_3_36_2">
         <item>[fix] Lines: each direction on its own row, named by where the bus starts (it was the other end)</item>
     </string-array>

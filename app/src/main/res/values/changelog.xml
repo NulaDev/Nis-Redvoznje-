@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_26_2">
+        <item>No more white flash when a map opens</item>
+    </string-array>
     <string-array name="changelog_3_26_1">
         <item>Only one APK per release now (the old 32-bit phone version is no longer made)</item>
     </string-array>

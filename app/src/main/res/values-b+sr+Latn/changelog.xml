@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_26_2">
+        <item>Mapa više ne trepne belo kad se otvori</item>
+    </string-array>
     <string-array name="changelog_3_26_1">
         <item>Sada samo jedan APK po verziji (verzija za stare 32-bitne telefone se više ne pravi)</item>
     </string-array>

@@ -11,5 +11,11 @@ for folder, title in (("values", "What's new"), ("values-sr", "Šta je novo")):
     for arr in ET.parse(res / folder / "changelog.xml").getroot().iter("string-array"):
         if arr.get("name") == "changelog_" + version.replace(".", "_"):
             for item in arr:
-                print("- " + (item.text or "").replace("\\'", "'"))
+                text = (item.text or "").replace("\\'", "'")
+                tag, _, rest = text.partition("] ")
+                if text.startswith("[") and rest:
+                    if tag == "[master":
+                        continue  # Master-only changes stay out of the public release text
+                    text = rest
+                print("- " + text)
     print()

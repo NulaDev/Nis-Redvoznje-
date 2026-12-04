@@ -1,5 +1,19 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.nisredvoznje.app.R
 
 /**
@@ -7,6 +21,7 @@ import com.nisredvoznje.app.R
  * Older entries cover several versions: they come from comparing the saved copies of the code.
  */
 val changelog: List<Pair<String, Int>> = listOf(
+    "3.29.0" to R.array.changelog_3_29_0,
     "3.28.1" to R.array.changelog_3_28_1,
     "3.28.0" to R.array.changelog_3_28_0,
     "3.27.1" to R.array.changelog_3_27_1,
@@ -61,3 +76,60 @@ val changelog: List<Pair<String, Int>> = listOf(
     "2.19.2 – 2.20.0" to R.array.changelog_2_20_0,
     "2.15.2 – 2.19.1" to R.array.changelog_2_19_1,
 )
+
+/** One change: its kind (from the "[new] " etc. tag at the start of the text) and the text. */
+private enum class ChangeKind(val label: Int) { NEW(R.string.changelog_tag_new), LOOK(R.string.changelog_tag_look), FIX(R.string.changelog_tag_fix), MASTER(R.string.changelog_tag_master) }
+
+private fun parseChange(raw: String): Pair<ChangeKind, String> {
+    val m = Regex("""^\[(\w+)]\s*""").find(raw) ?: return ChangeKind.NEW to raw
+    val kind = when (m.groupValues[1]) { "look" -> ChangeKind.LOOK; "fix" -> ChangeKind.FIX; "master" -> ChangeKind.MASTER; else -> ChangeKind.NEW }
+    return kind to raw.substring(m.range.last + 1)
+}
+
+/** What's new as a timeline: a line down the left, each version, each change with a small colored tag. */
+@Composable
+fun ChangelogTimeline(all: Boolean) {
+    // The public app has no Master, so its notes are left out there; a version left empty is skipped
+    val versions = changelog.map { (name, res) ->
+        name to stringArrayResource(res).map(::parseChange).filter { HAS_CHANNEL_PANEL || it.first != ChangeKind.MASTER }
+    }.filter { it.second.isNotEmpty() }.let { if (all) it else it.take(1) }
+    val line = MaterialTheme.colorScheme.outlineVariant
+    Column(
+        Modifier.fillMaxWidth().drawBehind {
+            drawLine(line, Offset(1.dp.toPx(), 0f), Offset(1.dp.toPx(), size.height), strokeWidth = 2.dp.toPx())
+        }.padding(start = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        versions.forEach { (name, changes) ->
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                changes.forEach { (kind, text) ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        ChangeTag(kind)
+                        Spacer(Modifier.width(8.dp))
+                        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChangeTag(kind: ChangeKind) {
+    val cs = MaterialTheme.colorScheme
+    val (bg, fg) = when (kind) {
+        ChangeKind.NEW -> cs.primaryContainer to cs.onPrimaryContainer
+        ChangeKind.LOOK -> cs.secondaryContainer to cs.onSecondaryContainer
+        ChangeKind.FIX -> cs.tertiaryContainer to cs.onTertiaryContainer
+        ChangeKind.MASTER -> cs.surfaceContainerHighest to cs.onSurfaceVariant
+    }
+    Text(
+        stringResource(kind.label),
+        style = MaterialTheme.typography.labelSmall,
+        color = fg,
+        modifier = Modifier.padding(top = 2.dp).widthIn(min = 64.dp).clip(MaterialTheme.shapes.small)
+            .background(bg).padding(horizontal = 8.dp, vertical = 2.dp),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
+}

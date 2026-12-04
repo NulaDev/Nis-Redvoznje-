@@ -3,6 +3,9 @@ package com.nisredvoznje.app.ui
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
@@ -162,53 +165,16 @@ fun NisRedvoznjeApp(
     val openAlert: (Double, Double) -> Unit = { la, lo -> nav.navigate("alerts?lat=$la&lon=$lo") }
     val openPlanner: () -> Unit = { nav.navigate(Routes.TRIP) { launchSingleTop = true } }
     androidx.compose.runtime.CompositionLocalProvider(LocalOpenNews provides openNews, LocalOpenPlanner provides openPlanner, LocalOpenAlert provides openAlert) {
+    val showTabs = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS && route != Routes.SETTINGS_PAGE &&
+        route != Routes.NEWS && route != Routes.TRIP && route != Routes.GUIDE && route != Routes.ALERTS && route != Routes.NEWS_ITEM
+    // Room the tab pill takes at the bottom, so lists can scroll their last row above it
+    val bottomSpace = androidx.compose.foundation.layout.WindowInsets.navigationBars
+        .asPaddingValues().calculateBottomPadding() + PILL_HEIGHT + 16.dp
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        // A new version: a small bar above the bottom tabs
-        snackbarHost = { UpdateBar() },
-        bottomBar = {
-            AnimatedVisibility(
-                visible = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS && route != Routes.SETTINGS_PAGE &&
-                    route != Routes.NEWS && route != Routes.TRIP && route != Routes.GUIDE && route != Routes.ALERTS && route != Routes.NEWS_ITEM,
-                enter = slideInVertically { it },
-                exit = slideOutVertically { it },
-            ) {
-                // A floating pill instead of a full-width bar
-                PillBar {
-                    tabs.forEach { tab ->
-                        val selected = when (tab.route) {
-                            Routes.FAVORITES, Routes.LINES, Routes.NEARBY ->
-                                route == tab.route || ((route == Routes.LINE || route == Routes.MAP || route == Routes.STATION) && lastTab == tab.route)
-                            Routes.NEWS -> route == Routes.NEWS || route == Routes.NEWS_ITEM
-                            else -> route == tab.route
-                        }
-                        PillTab(
-                            selected = selected,
-                            onClick = {
-                                // Tapping a tab always shows that tab's main list.
-                                val tabRoutes = tabs.map { it.route }
-                                // 1) Leave any timetable / map / news post (same as pressing back).
-                                while (nav.currentDestination?.route !in tabRoutes) {
-                                    if (!nav.popBackStack()) break
-                                }
-                                // 2) Then switch to the tapped tab if it isn't the one showing.
-                                if (nav.currentDestination?.route != tab.route &&
-                                    !nav.popBackStack(tab.route, inclusive = false)
-                                ) {
-                                    nav.navigate(tab.route) {
-                                        popUpTo(nav.graph.findStartDestination().id)
-                                        launchSingleTop = true
-                                    }
-                                }
-                            },
-                            icon = if (selected) tab.selectedIcon else tab.icon,
-                            label = stringResource(tab.label),
-                        )
-                    }
-                }
-            }
-        },
     ) { padding ->
+        Box(Modifier.fillMaxSize()) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalBottomBarSpace provides if (showTabs) bottomSpace else 0.dp) {
         NavHost(
             navController = nav,
             startDestination = startRoute,
@@ -388,6 +354,53 @@ fun NisRedvoznjeApp(
                 )
             }
         }
+        }
+        // On top of the screens: the update bar (not on Settings, which shows its own progress) and the tab pill
+        androidx.compose.foundation.layout.Column(
+            Modifier.align(androidx.compose.ui.Alignment.BottomCenter).then(if (showTabs) Modifier else Modifier.navigationBarsPadding()),
+        ) {
+            if (route != Routes.SETTINGS && route != Routes.SETTINGS_PAGE) UpdateBar()
+                AnimatedVisibility(
+                    visible = showTabs,
+                    enter = slideInVertically { it },
+                    exit = slideOutVertically { it },
+                ) {
+                    // A floating pill instead of a full-width bar
+                    PillBar {
+                        tabs.forEach { tab ->
+                            val selected = when (tab.route) {
+                                Routes.FAVORITES, Routes.LINES, Routes.NEARBY ->
+                                    route == tab.route || ((route == Routes.LINE || route == Routes.MAP || route == Routes.STATION) && lastTab == tab.route)
+                                Routes.NEWS -> route == Routes.NEWS || route == Routes.NEWS_ITEM
+                                else -> route == tab.route
+                            }
+                            PillTab(
+                                selected = selected,
+                                onClick = {
+                                    // Tapping a tab always shows that tab's main list.
+                                    val tabRoutes = tabs.map { it.route }
+                                    // 1) Leave any timetable / map / news post (same as pressing back).
+                                    while (nav.currentDestination?.route !in tabRoutes) {
+                                        if (!nav.popBackStack()) break
+                                    }
+                                    // 2) Then switch to the tapped tab if it isn't the one showing.
+                                    if (nav.currentDestination?.route != tab.route &&
+                                        !nav.popBackStack(tab.route, inclusive = false)
+                                    ) {
+                                        nav.navigate(tab.route) {
+                                            popUpTo(nav.graph.findStartDestination().id)
+                                            launchSingleTop = true
+                                        }
+                                    }
+                                },
+                                icon = if (selected) tab.selectedIcon else tab.icon,
+                                label = stringResource(tab.label),
+                            )
+                        }
+                    }
+                }
+        }
+        }
     }
     }
     }
@@ -415,7 +428,7 @@ private val fade = androidx.compose.animation.core.tween<Float>(220)
 @Composable
 private fun PillBar(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     androidx.compose.foundation.layout.Box(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         androidx.compose.material3.Surface(
@@ -423,7 +436,7 @@ private fun PillBar(content: @Composable androidx.compose.foundation.layout.RowS
             color = MaterialTheme.colorScheme.surfaceContainer,
             tonalElevation = 3.dp,
             shadowElevation = 6.dp,
-            modifier = Modifier.fillMaxWidth().height(64.dp),
+            modifier = Modifier.fillMaxWidth().height(PILL_HEIGHT),
         ) {
             androidx.compose.foundation.layout.Row(
                 Modifier.fillMaxSize().padding(horizontal = 6.dp),
@@ -465,3 +478,5 @@ private fun androidx.compose.foundation.layout.RowScope.PillTab(
         )
     }
 }
+
+private val PILL_HEIGHT = 64.dp

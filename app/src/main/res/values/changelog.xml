@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_27_0">
+        <item>The tab pill floats over the screen, lists scroll under it</item>
+        <item>Settings → Updates shows one progress bar, not two</item>
+    </string-array>
     <string-array name="changelog_3_26_2">
         <item>No more white flash when a map opens</item>
     </string-array>

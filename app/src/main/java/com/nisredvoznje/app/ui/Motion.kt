@@ -16,6 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+
+/** Height the floating tab pill covers at the bottom of tab screens (0 on screens without it). */
+val LocalBottomBarSpace = androidx.compose.runtime.compositionLocalOf { 0.dp }
 
 /** Animations on (Settings → Appearance). Off: screens and buttons change without moving. */
 val LocalAnimations = staticCompositionLocalOf { true }

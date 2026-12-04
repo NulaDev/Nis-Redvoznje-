@@ -78,6 +78,8 @@ import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.DirectionsBus
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.DropdownMenu
@@ -129,8 +131,9 @@ private const val FILTER_ALL = "ALL"
 
 /**
  * Two tabs share this screen:
- *  - Favorites (favoritesOnly = true): favorite stops, Home/Work, pinned lines (drag to reorder)
- *  - Lines: every line, filtered by City (default) / Suburban / All; long-press pins/unpins
+ *  - Favorites (favoritesOnly = true): favorite stops and Home/Work (drag to reorder)
+ *  - Lines: every line, filtered by City (default) / Suburban / All; long-press pins, and on a pinned line
+ *    opens color / move up / move down / unpin
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -155,13 +158,21 @@ fun LinesScreen(
     val updatedAt by vm.linesUpdatedAt.collectAsStateWithLifecycle()
     val now by rememberNowMinutes()
     val ctx = LocalContext.current
-    /** "next in 6 min" for a line (soonest departure in any direction today). */
+    /**
+     * Next bus for a line. One direction: "Next in 6 min". Two or more: each direction by where it goes,
+     * "Skopska 14 min · Žel. Stanica 38 min", so a soon bus one way doesn't hide the other way.
+     */
     fun countdown(line: BusLine): String? {
         if (line.directions.isEmpty()) return null
-        val next = line.directions.flatMap { it.upcomingAt(0, now, 1) }
-            .minOrNull() ?: return ctx.getString(R.string.no_more_today)
-        val wait = next - now
-        return if (wait <= 0) ctx.getString(R.string.departing_now) else ctx.getString(R.string.next_in, com.nisredvoznje.app.ui.durationText(ctx, wait))
+        val waits = line.directions.mapNotNull { d -> d.upcomingAt(0, now, 1).minOrNull()?.let { d to it - now } }
+        if (waits.isEmpty()) return ctx.getString(R.string.no_more_today)
+        if (line.directions.size == 1) {
+            val wait = waits.first().second
+            return if (wait <= 0) ctx.getString(R.string.departing_now) else ctx.getString(R.string.next_in, com.nisredvoznje.app.ui.durationText(ctx, wait))
+        }
+        return waits.joinToString(" · ") { (d, wait) ->
+            directionEnd(d.name) + " " + (if (wait <= 0) ctx.getString(R.string.due_now) else com.nisredvoznje.app.ui.durationText(ctx, wait))
+        }
     }
     var menuFor by rememberSaveable { mutableStateOf<String?>(null) }
     // Order while a drag is in progress; saved when the finger lifts.
@@ -245,7 +256,6 @@ fun LinesScreen(
                 val groups = s.data.map { it.group }.distinct().sortedBy { it.ordinal }
                 val activeGroup = LineGroup.entries.firstOrNull { it.name == groupFilter }?.takeIf { it in groups }
                 val byId = s.data.associateBy { it.id }
-                val pinnedLines = (dragOrder ?: pinOrder).mapNotNull { byId[it] }.filter { matches(it) }
                 val others = if (favoritesOnly) emptyList() else s.data
                     .filter { activeGroup == null || it.group == activeGroup }
                     .filter(::matches)
@@ -407,83 +417,8 @@ fun LinesScreen(
                             }
                         }
 
-                        if (favoritesOnly && pinnedLines.isNotEmpty()) {
-                            item(key = "pinned-header") { SectionHeader(stringResource(R.string.pinned_title), pin = true) }
-                            if (editMode && pinnedLines.size > 1) {
-                                item(key = "pinned-drag-hint") {
-                                    Text(
-                                        stringResource(R.string.pinned_drag_hint),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 8.dp),
-                                    )
-                                }
-                            }
-                            items(pinnedLines, key = { "pin-" + it.id }) { line ->
-                                // Drag ≡ to reorder; long-press to unpin
-                                ReorderableItem(reorderState, key = "pin-" + line.id, enabled = editMode) { isDragging ->
-                                val lift by animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "dragLift")
-                                Box(Modifier.shadow(lift, RoundedCornerShape(24.dp))) {
-                                    LineCard(
-                                        line = line,
-                                        isFavorite = true,
-                                        subtitle = countdown(line),
-                                        badgeColor = LineColors.of(lineColors[line.id]),
-                                        onClick = { onOpenLine(line.id) },
-                                        onLongClick = {
-                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            menuFor = line.id
-                                        },
-                                        trailing = if (!editMode) null else ({
-                                            IconButton(
-                                                onClick = {},
-                                                modifier = Modifier.draggableHandle(
-                                                    onDragStarted = {
-                                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                    },
-                                                    onDragStopped = {
-                                                        dragOrder?.let { vm.setPinOrder(it) }
-                                                        dragOrder = null
-                                                    },
-                                                ),
-                                            ) {
-                                                Icon(
-                                                    Icons.Rounded.DragHandle,
-                                                    contentDescription = stringResource(R.string.drag_to_reorder),
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                            }
-                                        }),
-                                    )
-                                    DropdownMenu(
-                                        expanded = menuFor == line.id,
-                                        onDismissRequest = { menuFor = null },
-                                        shape = RoundedCornerShape(20.dp),
-                                    ) {
-                                        // Badge color for this line
-                                        Text(
-                                            stringResource(R.string.line_color),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                                        )
-                                        ColorSwatches(
-                                            selected = lineColors[line.id],
-                                            onPick = { vm.setLineColor(line.id, it); menuFor = null },
-                                        )
-                                        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.remove_favorite)) },
-                                            leadingIcon = { Icon(Icons.Rounded.PushPin, null) },
-                                            onClick = { vm.toggleFavorite(line.id); menuFor = null },
-                                        )
-                                    }
-                                }
-                                }
-                            }
-                        }
-
                         if (favoritesOnly) {
-                            val nothing = favoriteStops.isEmpty() && pinned.isEmpty()
+                            val nothing = favoriteStops.isEmpty()
                             if (nothing) {
                                 item(key = "fav-empty") {
                                     EmptyState(Icons.Rounded.Star, stringResource(R.string.favorites_empty))
@@ -511,15 +446,60 @@ fun LinesScreen(
                             }
                         }
                         items(others, key = { it.id }) { line ->
+                            Box(Modifier.animateItem()) {
                             LineCard(
                                 line = line,
                                 isFavorite = line.id in pinned,
                                 badgeColor = LineColors.of(lineColors[line.id]),
                                 subtitle = countdown(line),
                                 onClick = { onOpenLine(line.id) },
-                                onLongClick = { togglePin(line.id) },
-                                modifier = Modifier.animateItem(),
+                                // Not pinned: pin it. Pinned: color, order, unpin
+                                onLongClick = {
+                                    if (line.id in pinned) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        menuFor = line.id
+                                    } else togglePin(line.id)
+                                },
                             )
+                            DropdownMenu(
+                                expanded = menuFor == line.id,
+                                onDismissRequest = { menuFor = null },
+                                shape = RoundedCornerShape(20.dp),
+                            ) {
+                                Text(
+                                    stringResource(R.string.line_color),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                )
+                                ColorSwatches(
+                                    selected = lineColors[line.id],
+                                    onPick = { vm.setLineColor(line.id, it); menuFor = null },
+                                )
+                                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                                val at = pinOrder.indexOf(line.id)
+                                fun move(by: Int) {
+                                    val list = pinOrder.toMutableList()
+                                    val to = (at + by).coerceIn(0, list.lastIndex)
+                                    if (at >= 0 && to != at) { list.add(to, list.removeAt(at)); vm.setPinOrder(list) }
+                                    menuFor = null
+                                }
+                                if (at > 0) DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.move_up)) },
+                                    leadingIcon = { Icon(Icons.Rounded.KeyboardArrowUp, null) },
+                                    onClick = { move(-1) },
+                                )
+                                if (at in 0 until pinOrder.lastIndex) DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.move_down)) },
+                                    leadingIcon = { Icon(Icons.Rounded.KeyboardArrowDown, null) },
+                                    onClick = { move(1) },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.remove_favorite)) },
+                                    leadingIcon = { Icon(Icons.Rounded.PushPin, null) },
+                                    onClick = { vm.toggleFavorite(line.id); menuFor = null },
+                                )
+                            }
+                            }
                         }
                     }
                 }
@@ -1435,4 +1415,11 @@ fun StationMapScreen(
         }
         }
     }
+}
+
+/** Where a direction goes: the last part of "ŽEL. STANICA - DUVANIŠTE - SKOPSKA" → "Skopska". */
+private fun directionEnd(name: String): String {
+    val end = name.split(" - ", " – ").last().trim()
+    if (end != end.uppercase()) return end
+    return end.lowercase().split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.titlecase() } }
 }

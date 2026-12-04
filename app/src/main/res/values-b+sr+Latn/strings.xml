@@ -11,7 +11,7 @@
     <string name="favorites_title">Omiljene stanice</string>
     <string name="search_lines">Pretraži linije ili stanice</string>
     <string name="lines_empty">Nema pronađenih linija.</string>
-    <string name="favorites_empty">Još ništa. Dodirnite Uredi (gore desno) → Dodaj omiljenu stanicu, ili dugo pritisnite liniju u Linijama da je zakačite.</string>
+    <string name="favorites_empty">Još ništa. Dodirnite Uredi (gore desno) → Dodaj omiljenu stanicu.</string>
     <string name="refresh">Osveži</string>
     <string name="back">Nazad</string>
     <string name="add_favorite">Zakači na vrh</string>
@@ -100,7 +100,7 @@
     <string name="widget_sort_auto">Najčešće</string>
     <string name="widget_sort_soonest">Najskorije</string>
     <string name="widget_sort_manual">Moj redosled</string>
-    <string name="widget_order_desc">Moj redosled je redosled kojim prevlačite zakačene linije u aplikaciji. Najčešće uči koje linije otvarate i stavlja ih prve. Najskorije prikazuje prvi sledeći autobus.</string>
+    <string name="widget_order_desc">Moj redosled je redosled zakačenih linija (dugo pritisnite zakačenu liniju u Linijama → Pomeri gore / Pomeri dole). Najčešće uči koje linije otvarate i stavlja ih prve. Najskorije prikazuje prvi sledeći autobus.</string>
     <string name="move_up">Pomeri gore</string>
     <string name="move_down">Pomeri dole</string>
     <string name="drag_to_reorder">Prevucite za promenu redosleda</string>
@@ -219,7 +219,7 @@
         <item>novembar</item>
         <item>decembar</item>
     </string-array>
-    <string name="lines_pin_hint">Dugo pritisnite da zakačite · zakačene linije su i u Mojim stanicama</string>
+    <string name="lines_pin_hint">Dugo pritisnite da zakačite · dugo pritisnite zakačenu liniju za boju i redosled</string>
     <string name="via_stop">preko %1$s</string>
     <string name="next_here">Sledeći ovde</string>
     <string name="advanced">Napredno</string>

@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_36_0">
+        <item>[look] Linije sa dva smera prikazuju sledeći autobus u oba smera, npr. Skopska 14 min · Žel. Stanica 38 min</item>
+        <item>[look] Zakačene linije su sada samo u Linijama, ne u Mojim stanicama; dugo pritisnite zakačenu liniju za boju i redosled</item>
+    </string-array>
     <string-array name="changelog_3_35_0">
         <item>[look] Planer putovanja: Odakle i Kuda u jednoj kartici, Kuća/Posao/Škola kao mala dugmad</item>
         <item>[new] Planer pamti poslednjih 5 putovanja: jednim dodirom ih ponovo planira</item>

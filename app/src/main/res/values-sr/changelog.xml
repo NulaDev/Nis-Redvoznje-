@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_37_0">
+        <item>[look] Moje stanice: Dodaj stanicu je pravo dugme</item>
+        <item>[look] Linije imaju dugme ✎: prevucite zakačene linije u redosled, kao u Mojim stanicama</item>
+    </string-array>
     <string-array name="changelog_3_36_2">
         <item>[fix] Linije: svaki smer u svom redu, po mestu odakle autobus kreće (bilo je obrnuto)</item>
     </string-array>

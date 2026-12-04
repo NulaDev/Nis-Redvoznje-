@@ -32,7 +32,7 @@ jobs:
             echo "::error::$TAG is not waiting for approval"; exit 1
           fi
           NAMES=$(gh release view "$TAG" --json assets --jq '.assets[].name')
-          for f in "NisRedvoznje-$V.apk" "NisRedvoznje-$V-old-phones-armv7.apk"; do
+          for f in "NisRedvoznje-$V.apk"; do
             grep -qxF "$f" <<< "$NAMES" || { echo "::error::$f is missing"; exit 1; }
           done
           # Never go back to an older version

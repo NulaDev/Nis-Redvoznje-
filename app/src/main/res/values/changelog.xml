@@ -3,6 +3,12 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_17_0">
+        <item>Walk alerts open full screen and close only with back</item>
+        <item>A new walk alert starts with the next bus you can catch</item>
+        <item>Days fit in one row, + is always at the bottom</item>
+        <item>Back gesture shows where you are going back to</item>
+    </string-array>
     <string-array name="changelog_3_16_0">
         <item>Walk alerts: pick the exact bus you want to catch</item>
         <item>Saturday and Sunday buses follow your weekday choice</item>

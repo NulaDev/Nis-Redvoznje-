@@ -25,6 +25,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -72,7 +74,8 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
     fun new(c: StopChoice) {
         editing = WalkAlert(
             WalkAlerts.newId(ctx), c.name, c.lat, c.lon, setOf(1, 2, 3, 4, 5),
-            arriveBy = 13 * 60 + 15, walkMinutes = 15,
+            // The first bus you can still catch: at the stop after a 15 min walk from now
+            arriveBy = java.time.LocalTime.now().let { it.hour * 60 + it.minute } + 15, walkMinutes = 15,
         )
     }
     LaunchedEffect(Unit) {
@@ -88,13 +91,13 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
         topBar = {
             AppTopBar(title = stringResource(R.string.alerts_title), onBack = onBack)
         },
-        // Big + at the bottom center; with no alerts yet it's in the middle, under the text
-        floatingActionButton = { if (alerts.isNotEmpty()) AddButton { picking = true } },
+        // Big + always at the bottom center
+        floatingActionButton = { AddButton { picking = true } },
         floatingActionButtonPosition = FabPosition.Center,
     ) { inner ->
         LazyColumn(
             Modifier.fillMaxSize().padding(inner),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (alerts.isEmpty()) 24.dp else 136.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 136.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (alerts.any { it.on } && !WalkAlerts.mayNotify(ctx)) item {
@@ -116,7 +119,6 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
             if (alerts.isEmpty()) item {
                 Column(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     EmptyState(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.alerts_empty))
-                    AddButton { picking = true }
                 }
             }
             items(alerts, key = { it.id }) { a ->
@@ -155,6 +157,8 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                     stringResource(R.string.alerts_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -247,9 +251,31 @@ private fun AlertEditor(
     }
     LaunchedEffect(a.days, a.lastDay, a.lines, linesState) { a = filled(a) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    // Full screen; only back closes it. The back gesture shrinks it to show the list behind.
+    var backProgress by remember { mutableFloatStateOf(0f) }
+    androidx.activity.compose.PredictiveBackHandler { events ->
+        try {
+            events.collect { backProgress = it.progress }
+            onDismiss()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            backProgress = 0f
+            throw e
+        }
+    }
+    Scaffold(
+        topBar = {
+            AppTopBar(title = stringResource(if (exists) R.string.alert_edit else R.string.alert_add), onBack = onDismiss)
+        },
+        modifier = Modifier.fillMaxSize().graphicsLayer {
+            val scale = 1f - 0.1f * backProgress
+            scaleX = scale
+            scaleY = scale
+            shape = RoundedCornerShape((32 * backProgress).dp)
+            clip = backProgress > 0f
+        },
+    ) { inner ->
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
+            Modifier.padding(inner).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(a.stop, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -269,13 +295,22 @@ private fun AlertEditor(
             )
 
             Text(stringResource(R.string.alert_days), style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // All seven days in one row
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
                 (1..7).forEach { d ->
-                    FilterChip(
-                        selected = d in a.days,
-                        onClick = { a = a.copy(days = if (d in a.days) a.days - d else a.days + d) },
-                        label = { Text(dayName(d)) },
-                    )
+                    val on = d in a.days
+                    Surface(
+                        onClick = { a = a.copy(days = if (on) a.days - d else a.days + d) },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                        contentColor = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        border = if (on) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        modifier = Modifier.weight(1f).height(44.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(dayName(d), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
+                    }
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -191,31 +191,9 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                // Next switch and the coming school breaks (from the school calendar)
-                val cal = com.nisredvoznje.app.data.SchoolCalendar
-                val change = remember { cal.nextChange() }
-                if (change != null) {
-                    Text(
-                        stringResource(
-                            if (change.second) R.string.next_change_break else R.string.next_change_school,
-                            com.nisredvoznje.app.ui.longDate(change.first),
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                // Winter and summer periods as a timeline, the one in force today first
                 Text(stringResource(R.string.school_breaks), style = MaterialTheme.typography.titleSmall)
-                val fmt = com.nisredvoznje.app.ui.rememberDateFormat("d. MMM yyyy.")
-                val short = com.nisredvoznje.app.ui.rememberDateFormat("d. MMM")
-                remember { cal.upcomingBreaks() }.forEach { b ->
-                    val same = b.start == b.endInclusive
-                    Text(
-                        "• " + (if (same) fmt.format(b.start) else short.format(b.start) + " – " + fmt.format(b.endInclusive)) +
-                            if (cal.isEstimated(b.start)) " " + stringResource(R.string.estimated_dates) else "",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                com.nisredvoznje.app.ui.PeriodTimeline()
                 Text(
                     stringResource(R.string.school_calendar_source),
                     style = MaterialTheme.typography.bodySmall,

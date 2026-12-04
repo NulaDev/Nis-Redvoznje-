@@ -95,6 +95,25 @@ object SchoolCalendar {
         return (known + later).sortedBy { it.start }.take(count)
     }
 
+    /** One stretch of the weekday timetable: winter (school) or summer (break), first and last day. */
+    data class Period(val start: LocalDate, val end: LocalDate, val summer: Boolean)
+
+    /**
+     * The winter and summer periods from [from] on, the one in force today first (it starts at [from]),
+     * for the timeline in Settings. By the calendar only (ignores the Settings choice).
+     */
+    fun periods(from: LocalDate = LocalDate.now(), count: Int = 10): List<Period> {
+        val out = mutableListOf<Period>()
+        var cursor = from
+        for (b in upcomingBreaks(from, count)) {
+            val start = maxOf(b.start, from)
+            if (start > cursor) out += Period(cursor, start.minusDays(1), summer = false)
+            out += Period(start, b.endInclusive, summer = true)
+            cursor = b.endInclusive.plusDays(1)
+        }
+        return out.take(count)
+    }
+
     /** Dates for later years are a guess (the ministry publishes each school year's calendar in summer). */
     fun isEstimated(date: LocalDate) = date > knownUntil
 

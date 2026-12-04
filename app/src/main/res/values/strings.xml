@@ -221,6 +221,7 @@
     </string-array>
     <string name="lines_pin_hint">Long-press to pin · ✎ to drag pinned lines into order</string>
     <string name="add_stop_short">Add stop</string>
+    <string name="your_next_bus">Your next bus</string>
     <string name="via_stop">via %1$s</string>
     <string name="next_here">Next here</string>
     <string name="advanced">Advanced</string>

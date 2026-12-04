@@ -81,3 +81,26 @@ fun AlertsCard(onOpen: () -> Unit) {
         }
     }
 }
+
+/** Layout C: walk alerts as a small chip ("Sat 13:11", or "Walk alerts" when none is set). */
+@Composable
+fun AlertsChip(onOpen: () -> Unit) {
+    val ctx = LocalContext.current
+    val version by WalkAlerts.version.collectAsStateWithLifecycle()
+    val now by rememberNowMinutes()
+    val next = remember(version, now) {
+        WalkAlerts.all(ctx).mapNotNull { a -> a.next(LocalDateTime.now())?.let { a to it.first } }.minByOrNull { it.second }
+    }
+    androidx.compose.material3.AssistChip(
+        onClick = onOpen,
+        label = {
+            Text(
+                if (next == null) stringResource(R.string.alerts_title)
+                else dayName(next.second.dayOfWeek.value) + " " +
+                    com.nisredvoznje.app.data.TimeUtils.format(next.second.hour * 60 + next.second.minute),
+            )
+        },
+        leadingIcon = { Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, Modifier.size(18.dp)) },
+        shape = RoundedCornerShape(50),
+    )
+}

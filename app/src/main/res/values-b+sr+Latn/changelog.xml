@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_38_0">
+        <item>[look] Moje stanice: vaš sledeći autobus na vrhu, Kuća/Posao/upozorenja kao dugmići, svaka stanica kratak red (dodirnite za sve autobuse)</item>
+        <item>[look] Autobusi kroz više od sat vremena prikazuju tačno vreme</item>
+    </string-array>
     <string-array name="changelog_3_37_1">
         <item>[fix] Zvonce na omiljenoj stanici: povratak iz upozorenja vraća u Moje stanice</item>
     </string-array>

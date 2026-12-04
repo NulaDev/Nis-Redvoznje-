@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_38_0">
+        <item>[look] My stops: your next bus on top, Home/Work/walk alerts as chips, each stop a short row (tap to see all its buses)</item>
+        <item>[look] Buses more than an hour away show the clock time</item>
+    </string-array>
     <string-array name="changelog_3_37_1">
         <item>[fix] The bell on a favorite stop: going back from its walk alert returns to My stops</item>
     </string-array>

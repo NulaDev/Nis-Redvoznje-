@@ -114,6 +114,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nisredvoznje.app.R
@@ -345,21 +346,32 @@ fun LinesScreen(
                                 )
                             }
                         }
-                        // First thing on My stops
+                        // First thing on My stops: your next bus, then Home / Work / walk alerts as chips
                         if (favoritesOnly && !editMode && key.isBlank()) {
-                            item(key = "walk-alerts") { com.nisredvoznje.app.ui.AlertsCard(onOpenAlerts) }
-                            // Saved places: one tap to plan the trip from here
-                            item(key = "saved-places") {
+                            val soonest = favoriteStops.mapNotNull { st ->
+                                vm.scheduledArrivals(st, now).filter { it.minutes >= now }.minByOrNull { it.minutes }?.let { st to it }
+                            }.minByOrNull { it.second.minutes }
+                            if (soonest != null) item(key = "next-bus") {
+                                NextBusHero(soonest.first, soonest.second, now, lineColors) {
+                                    onOpenLineAt(soonest.second.lineId, soonest.second.dirIndex, soonest.first.name, soonest.second.offset)
+                                }
+                            }
+                            item(key = "chips") {
                                 val openTrip = com.nisredvoznje.app.ui.LocalOpenPlanner.current
-                                com.nisredvoznje.app.ui.SavedPlacesRow(
-                                    onGo = { p ->
-                                        vm.tripTo.value = com.nisredvoznje.app.data.TripPlace(p.name, p.lat, p.lon)
-                                        vm.tripFromHere.value = true
-                                        openTrip?.invoke()
-                                    },
-                                    onSet = { openTrip?.invoke() },
-                                    onlySaved = true,
-                                )
+                                androidx.compose.foundation.layout.FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    com.nisredvoznje.app.ui.SavedPlacesChips(
+                                        onGo = { p ->
+                                            vm.tripTo.value = com.nisredvoznje.app.data.TripPlace(p.name, p.lat, p.lon)
+                                            vm.tripFromHere.value = true
+                                            openTrip?.invoke()
+                                        },
+                                        onSet = { openTrip?.invoke() },
+                                    )
+                                    com.nisredvoznje.app.ui.AlertsChip(onOpenAlerts)
+                                }
                             }
                         }
                         if (favoritesOnly && (favoriteStops.isNotEmpty() || editMode)) {
@@ -398,11 +410,15 @@ fun LinesScreen(
                             items(shown, key = { "fav-" + it.key }) { stop ->
                                 ReorderableItem(reorderState, key = "fav-" + stop.key, enabled = editMode) { isDragging ->
                                     val lift by animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "stopLift")
-                                    Box(Modifier.shadow(lift, RoundedCornerShape(24.dp))) {
+                                    val arrivals = remember(stop, now, s.data) { vm.scheduledArrivals(stop, now) }
+                                    var open by rememberSaveable(stop.key) { mutableStateOf(false) }
+                                    if (!editMode && !open) StopRow(stop, arrivals, now, lineColors) { open = true }
+                                    else Box(Modifier.shadow(lift, RoundedCornerShape(24.dp))) {
                                         FavoriteStopCard(
                                             stop = stop,
                                             towards = sideSubtitle(remember(stop.key) { vm.choiceOf(stop) }),
-                                            arrivals = remember(stop, now, s.data) { vm.scheduledArrivals(stop, now) },
+                                            arrivals = arrivals,
+                                            onCollapse = if (editMode) null else ({ open = false }),
                                             now = now,
                                             lineColors = lineColors,
                                             onOpenArrival = { a -> onOpenLineAt(a.lineId, a.dirIndex, stop.name, a.offset) },
@@ -667,6 +683,8 @@ private fun FavoriteStopCard(
     dragHandle: @Composable () -> Unit = {},
     onOpenMap: () -> Unit = {},
     towards: String? = null,
+    /** Layout C: closes the card back to its short row. */
+    onCollapse: (() -> Unit)? = null,
 ) {
     Card(
         shape = RoundedCornerShape(24.dp),
@@ -714,6 +732,9 @@ private fun FavoriteStopCard(
                     }
                 }
                 if (!editMode) com.nisredvoznje.app.ui.AlertBell(stop.lat, stop.lon, onPill)
+                if (onCollapse != null) IconButton(onClick = onCollapse) {
+                    Icon(Icons.Rounded.ExpandLess, stringResource(R.string.close), tint = onPill)
+                }
                 if (editMode) {
                     IconButton(onClick = onRemove) {
                         Icon(Icons.Rounded.Delete, stringResource(R.string.remove_favorite_stop), tint = MaterialTheme.colorScheme.error)
@@ -724,6 +745,88 @@ private fun FavoriteStopCard(
             Column(Modifier.padding(end = 12.dp)) {
                 ArrivalRows(arrivals, now, lineColors, onOpenArrival, MaterialTheme.colorScheme.onSecondaryContainer, maxRows = 4)
             }
+        }
+    }
+}
+
+/** "8 min" when soon, the clock time ("06:10") when the bus is more than an hour away. */
+@Composable
+private fun shortWait(minutes: Int, now: Int): String {
+    val wait = minutes - now
+    return when {
+        wait <= 0 -> stringResource(R.string.due_now)
+        wait < 60 -> stringResource(R.string.min_short, wait)
+        else -> TimeUtils.format(minutes)
+    }
+}
+
+/** Layout C: the soonest bus from all your favorite stops, big, at the top. */
+@Composable
+private fun NextBusHero(stop: FavoriteStop, a: Arrival, now: Int, lineColors: Map<String, Int>, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+            Text(stringResource(R.string.your_next_bus), style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LineNumberBadge(a.badge, suburban = a.suburban, customColor = LineColors.of(lineColors[a.lineId]))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stop.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
+                    Text(a.towards, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Spacer(Modifier.width(8.dp))
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        shortWait(a.minutes, now),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                    Text(TimeUtils.format(a.minutes), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+}
+
+/** Layout C: a favorite stop as one short row: name and its soonest bus. Tap: the full card with all buses. */
+@Composable
+private fun StopRow(stop: FavoriteStop, arrivals: List<Arrival>, now: Int, lineColors: Map<String, Int>, onClick: () -> Unit) {
+    val first = arrivals.filter { it.minutes >= now }.minByOrNull { it.minutes }
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Star, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                stop.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (first != null) {
+                LineNumberBadge(
+                    first.badge, suburban = first.suburban, customColor = LineColors.of(lineColors[first.lineId]),
+                    height = 28.dp, corner = 10.dp, textStyle = MaterialTheme.typography.titleSmall,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(shortWait(first.minutes, now), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+            }
+            Icon(Icons.Rounded.ExpandMore, null, Modifier.padding(start = 4.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
         }
     }
 }

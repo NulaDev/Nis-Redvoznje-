@@ -221,6 +221,7 @@
     </string-array>
     <string name="lines_pin_hint">Dugo pritisnite da zakačite · ✎ da prevučete zakačene linije u redosled</string>
     <string name="add_stop_short">Dodaj stanicu</string>
+    <string name="your_next_bus">Vaš sledeći autobus</string>
     <string name="via_stop">preko %1$s</string>
     <string name="next_here">Sledeći ovde</string>
     <string name="advanced">Napredno</string>

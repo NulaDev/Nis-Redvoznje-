@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Master Preview: its own name, so it isn't mixed up with Master on the home screen -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:label="Master Preview"
+        tools:replace="android:label" />
+</manifest>

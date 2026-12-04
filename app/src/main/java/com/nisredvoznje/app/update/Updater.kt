@@ -75,6 +75,7 @@ object Updater {
 
     /** The newer version for this app, or null when up to date. Throws when GitHub can't be reached. */
     suspend fun check(): Release? {
+        if (BuildConfig.FLAVOR == "preview") return null // a preview is replaced by building the branch again
         val r = if (isMaster) newest() else latestPublic()
         return r?.takeIf { compare(it.version, BuildConfig.VERSION_NAME) > 0 && assetFor(it) != null }
     }

@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_26_0">
+        <item>The bottom tabs are a smaller floating pill with round ends</item>
+    </string-array>
     <string-array name="changelog_3_25_0">
         <item>Maps open and close smoothly (they fade instead of sliding)</item>
         <item>Settings → Updates: the button shows download and install progress</item>

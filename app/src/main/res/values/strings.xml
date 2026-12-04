@@ -296,6 +296,9 @@
     <string name="update_check">Check for updates</string>
     <string name="update_none">You have the newest version</string>
     <string name="update_check_failed">Couldn\'t reach GitHub. Try again later.</string>
+    <string name="update_installed">Installed: %1$s</string>
+    <string name="update_installed_latest">Installed: %1$s · the newest version</string>
+    <string name="update_installed_new">Installed: %1$s · New: %2$s</string>
     <string name="alerts_title">Walk alerts</string>
     <string name="alert_add">Add walk alert</string>
     <string name="alerts_empty">Get a notification when it\'s time to walk to your stop. Tap + to add one.</string>

@@ -119,14 +119,45 @@ fun UpdateSettings() {
     // One pill: "Check for updates" → "Update to X" → it fills up while downloading, then "Installing…"
     val offer by Updater.offer.collectAsStateWithLifecycle()
     val progress by Updater.progress.collectAsStateWithLifecycle()
+    // null = not checked yet, true = this is the newest version, false = a new version is offered
+    var upToDate by remember { mutableStateOf<Boolean?>(null) }
+    suspend fun runCheck(quiet: Boolean) {
+        busy = true
+        try {
+            val found = Updater.check()
+            if (found != null) Updater.offer.value = found
+            upToDate = found == null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!quiet) message = R.string.update_check_failed
+        }
+        busy = false
+    }
+    // Check once when the page opens, so the pill's color tells right away
+    LaunchedEffect(Unit) { if (Updater.offer.value == null && Updater.progress.value == null) runCheck(quiet = true) }
     val shown by androidx.compose.animation.core.animateFloatAsState(
         (progress ?: 0f).coerceAtMost(1f), label = "updateFill",
+    )
+    val cs = MaterialTheme.colorScheme
+    val hasUpdate = offer != null && progress == null
+    val newest = offer == null && upToDate == true && progress == null && !busy
+    // Update ready: strong primary color. Newest version: calm tertiary color. Otherwise: plain.
+    val bg by androidx.compose.animation.animateColorAsState(
+        when { hasUpdate -> cs.primary; newest -> cs.tertiaryContainer; else -> cs.surfaceContainerHigh }, label = "updateBg",
+    )
+    val fg by androidx.compose.animation.animateColorAsState(
+        when { progress != null -> cs.onPrimaryContainer; hasUpdate -> cs.onPrimary; newest -> cs.onTertiaryContainer; else -> cs.primary },
+        label = "updateFg",
+    )
+    val edge by androidx.compose.animation.animateColorAsState(
+        when { hasUpdate -> cs.primary; newest -> cs.tertiary; else -> cs.outline }, label = "updateEdge",
     )
     val shape = androidx.compose.foundation.shape.CircleShape
     Box(
         Modifier.fillMaxWidth().height(48.dp).clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+            .background(bg)
+            .border(1.dp, edge, shape)
             .clickable(enabled = !busy && progress == null) {
                 scope.launch {
                     message = null
@@ -135,16 +166,7 @@ fun UpdateSettings() {
                         message = Updater.update(context, r)
                         return@launch
                     }
-                    busy = true
-                    try {
-                        val found = Updater.check()
-                        if (found != null) Updater.offer.value = found else message = R.string.update_none
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        message = R.string.update_check_failed
-                    }
-                    busy = false
+                    runCheck(quiet = false)
                 }
             },
         contentAlignment = Alignment.Center,
@@ -153,7 +175,7 @@ fun UpdateSettings() {
         if (progress != null) Box(
             Modifier.align(Alignment.CenterStart).fillMaxHeight()
                 .fillMaxWidth(if (progress == Updater.INSTALLING) 1f else shown)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(cs.primaryContainer),
         )
         Text(
             when {
@@ -164,8 +186,21 @@ fun UpdateSettings() {
                 else -> stringResource(R.string.update_check)
             },
             style = MaterialTheme.typography.labelLarge,
-            color = if (progress != null) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+            color = fg,
         )
     }
+    // Under the pill: which version is installed, and the new one if there is one
+    val installed = com.nisredvoznje.app.BuildConfig.VERSION_NAME
+    Text(
+        when {
+            offer != null -> stringResource(R.string.update_installed_new, installed, offer!!.version)
+            newest -> stringResource(R.string.update_installed_latest, installed)
+            else -> stringResource(R.string.update_installed, installed)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = cs.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
     message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
 }

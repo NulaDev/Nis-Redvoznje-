@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_28_0">
+        <item>Dugme za ažuriranje menja boju: jaka kad je nova verzija spremna, mirna kad imate najnoviju</item>
+        <item>Ispod njega piše instalirana verzija (i nova, ako postoji)</item>
+    </string-array>
     <string-array name="changelog_3_27_1">
         <item>Odeljak Autor je za sada sklonjen iz O aplikaciji</item>
     </string-array>

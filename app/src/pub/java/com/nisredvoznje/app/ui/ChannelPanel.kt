@@ -6,4 +6,4 @@ import androidx.compose.runtime.Composable
 const val HAS_CHANNEL_PANEL = false
 
 @Composable
-fun ChannelPanel() = Unit
+fun ChannelPanel(checkButton: @Composable () -> Unit) = Unit

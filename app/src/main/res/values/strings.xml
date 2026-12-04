@@ -297,6 +297,9 @@
     <string name="trip_now">Leave now</string>
     <string name="trip_leave_at">Leave at %1$s</string>
     <string name="trip_pick">Pick a place</string>
+    <string name="trip_from_hint">Where from?</string>
+    <string name="trip_to_hint">Where to?</string>
+    <string name="trip_recent">Recent trips</string>
     <string name="trip_locating">Finding your location…</string>
     <string name="trip_no_location">Your location isn\'t available.</string>
     <string name="trip_none">No bus connection found in the next 24 hours.</string>

@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_36_2">
+        <item>[fix] Lines: each direction on its own row, named by where the bus starts (it was the other end)</item>
+    </string-array>
     <string-array name="changelog_3_36_1">
         <item>[look] Loop lines show 34A and 34B instead of the same end stop twice</item>
         <item>[look] The next bus each way has its own color</item>

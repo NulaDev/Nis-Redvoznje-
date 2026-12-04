@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_36_2">
+        <item>[fix] Linije: svaki smer u svom redu, po mestu odakle autobus kreće (bilo je obrnuto)</item>
+    </string-array>
     <string-array name="changelog_3_36_1">
         <item>[look] Kružne linije prikazuju 34A i 34B umesto iste krajnje stanice dva puta</item>
         <item>[look] Sledeći autobus u svakom smeru ima svoju boju</item>

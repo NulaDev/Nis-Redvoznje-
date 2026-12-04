@@ -360,8 +360,8 @@ fun SettingsScreen(
                     Text("jgpnis.rs")
                 }
             }
-            // Who makes the app, and where to send ideas and problems
-            SettingsCard(stringResource(R.string.about_developer)) {
+            // Who makes the app, and where to send ideas and problems (hidden for now: SHOW_AUTHOR)
+            if (SHOW_AUTHOR) SettingsCard(stringResource(R.string.about_developer)) {
                 Text(stringResource(R.string.about_made_by), style = MaterialTheme.typography.bodyMedium)
                 val report = remember(version) {
                     android.net.Uri.parse("$GITHUB_REPO/issues/new").buildUpon()
@@ -388,6 +388,9 @@ fun SettingsScreen(
         }
     }
 }
+
+/** The "Autor" section in About is hidden for now; set to true to bring it back. */
+private const val SHOW_AUTHOR = false
 
 private const val GITHUB_PROFILE = "https://github.com/acicstefan-svg"
 private const val GITHUB_REPO = "https://github.com/acicstefan-svg/Nis-Redvoznje-"

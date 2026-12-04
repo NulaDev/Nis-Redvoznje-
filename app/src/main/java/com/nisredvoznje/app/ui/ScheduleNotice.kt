@@ -67,7 +67,7 @@ fun ScheduleChangeNotice() {
     val change = remember { SchoolCalendar.nextChange() }
     val (date, toBreak) = change ?: return
     if (SchoolCalendar.mode != SchoolCalendar.Mode.AUTO) return
-    val days = ChronoUnit.DAYS.between(LocalDate.now(), date)
+    val days = ChronoUnit.DAYS.between(com.nisredvoznje.app.data.AppClock.today(), date)
     if (days !in 1..7) return
     val key = "notice_seen"
     var show by remember { mutableStateOf(sp.getString(key, null) != date.toString()) }

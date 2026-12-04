@@ -88,6 +88,16 @@ object Updater {
         ?.filter { !it.draft && VERSION.matches(it.version) }
         ?.maxWithOrNull { a, b -> compare(a.version, b.version) }
 
+    /** Recent releases, newest version first (Master's release history). */
+    suspend fun releases(): List<Release> = get("$REPO_API/releases?per_page=15")
+        ?.let { json.decodeFromString(ListSerializer(Release.serializer()), it) }
+        ?.filter { !it.draft && VERSION.matches(it.version) }
+        ?.sortedWith { a, b -> compare(b.version, a.version) }
+        .orEmpty()
+
+    /** When the app last asked GitHub for a new version (0 = never). */
+    fun lastCheck(context: Context): Long = prefs(context).getLong(KEY_LAST, 0)
+
     private suspend fun get(url: String): String? = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(url).header("Accept", "application/vnd.github+json").build()
         Http.client.newCall(request).execute().use { r ->

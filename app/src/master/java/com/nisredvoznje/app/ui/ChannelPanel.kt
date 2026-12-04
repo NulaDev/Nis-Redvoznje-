@@ -27,11 +27,11 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 const val HAS_CHANNEL_PANEL = true
 
-/** Starts the "approve" job on GitHub; the job itself makes the release public. Returns the HTTP code. */
-private suspend fun startApproval(token: String, tag: String): Int = withContext(Dispatchers.IO) {
+/** Starts a release job on GitHub (approve.yml or undo.yml); the job does the work. Returns the HTTP code. */
+internal suspend fun startApproval(token: String, tag: String, workflow: String = "approve.yml"): Int = withContext(Dispatchers.IO) {
     val body = """{"ref":"main","inputs":{"tag":"$tag"}}""".toRequestBody("application/json".toMediaType())
     val request = Request.Builder()
-        .url(Updater.REPO_API + "/actions/workflows/approve.yml/dispatches")
+        .url(Updater.REPO_API + "/actions/workflows/$workflow/dispatches")
         .header("Accept", "application/vnd.github+json")
         .header("Authorization", "Bearer $token")
         .post(body)

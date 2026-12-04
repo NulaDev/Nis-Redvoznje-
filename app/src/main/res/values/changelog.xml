@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_33_0">
+        <item>[master] Master testing tools: debug info, pretend date, fake location, send log to GitHub, release history with approve and undo</item>
+    </string-array>
     <string-array name="changelog_3_32_0">
         <item>[new] Offline map of Niš: download it once, maps work without internet</item>
         <item>[new] Data saver: on mobile data the app uses saved timetables and news</item>

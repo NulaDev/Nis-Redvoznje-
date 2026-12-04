@@ -55,7 +55,7 @@ object SchoolCalendar {
     private val knownUntil = d(2027, 8, 31)
 
     /** Is this a day without school (reduced weekday timetable)? Weekends don't matter here. */
-    fun isSchoolFree(date: LocalDate = LocalDate.now()): Boolean = when (mode) {
+    fun isSchoolFree(date: LocalDate = com.nisredvoznje.app.data.AppClock.today()): Boolean = when (mode) {
         Mode.SCHOOL -> false
         Mode.BREAK -> true
         Mode.AUTO -> calendarSchoolFree(date)
@@ -73,7 +73,7 @@ object SchoolCalendar {
      * The next weekday when the weekday timetable switches (school → holiday or back), by the calendar.
      * Returns that date and whether it switches TO the holiday timetable.
      */
-    fun nextChange(from: LocalDate = LocalDate.now()): Pair<LocalDate, Boolean>? {
+    fun nextChange(from: LocalDate = com.nisredvoznje.app.data.AppClock.today()): Pair<LocalDate, Boolean>? {
         // Mode in force now = the mode of the last bus weekday up to today
         var d = from
         repeat(10) { if (!busWeekday(d)) d = d.minusDays(1) }
@@ -87,7 +87,7 @@ object SchoolCalendar {
     }
 
     /** School breaks from [from] on (ongoing first), for the list in Settings. */
-    fun upcomingBreaks(from: LocalDate = LocalDate.now(), count: Int = 5): List<ClosedRange<LocalDate>> {
+    fun upcomingBreaks(from: LocalDate = com.nisredvoznje.app.data.AppClock.today(), count: Int = 5): List<ClosedRange<LocalDate>> {
         val known = breaks.filter { it.endInclusive >= from }
         val later = (knownUntil.year..knownUntil.year + 2).flatMap { y ->
             listOf(d(y, 6, 15)..d(y, 8, 31), d(y, 12, 31)..d(y + 1, 1, 16))
@@ -102,7 +102,7 @@ object SchoolCalendar {
      * The winter and summer periods from [from] on, the one in force today first (it starts at [from]),
      * for the timeline in Settings. By the calendar only (ignores the Settings choice).
      */
-    fun periods(from: LocalDate = LocalDate.now(), count: Int = 10): List<Period> {
+    fun periods(from: LocalDate = com.nisredvoznje.app.data.AppClock.today(), count: Int = 10): List<Period> {
         val out = mutableListOf<Period>()
         var cursor = from
         for (b in upcomingBreaks(from, count)) {

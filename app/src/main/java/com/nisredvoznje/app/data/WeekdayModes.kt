@@ -57,7 +57,7 @@ object WeekdayModes {
         }
         // No comparison possible: assume what the calendar says for the current season
         if (school == 0.0 && holiday == 0.0) {
-            val today = LocalDate.now()
+            val today = com.nisredvoznje.app.data.AppClock.today()
             return today.monthValue in 7..8
         }
         return holiday > school

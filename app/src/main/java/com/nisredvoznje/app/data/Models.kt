@@ -88,14 +88,14 @@ enum class DayType {
 
     companion object {
         /** Timetable type for a date; public holidays use the Sunday timetable. */
-        fun today(date: LocalDate = LocalDate.now()): DayType = when {
+        fun today(date: LocalDate = com.nisredvoznje.app.data.AppClock.today()): DayType = when {
             Holidays.isHoliday(date) -> SUNDAY
             date.dayOfWeek == DayOfWeek.SATURDAY -> SATURDAY
             date.dayOfWeek == DayOfWeek.SUNDAY -> SUNDAY
             else -> WEEKDAY
         }
 
-        fun isHolidayToday(): Boolean = Holidays.isHoliday(LocalDate.now())
+        fun isHolidayToday(): Boolean = Holidays.isHoliday(com.nisredvoznje.app.data.AppClock.today())
     }
 }
 

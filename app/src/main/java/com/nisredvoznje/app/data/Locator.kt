@@ -26,6 +26,7 @@ object Locator {
     @SuppressLint("MissingPermission")
     /** [fresh] = true asks the phone for a new position (the ⌖ button) instead of a recent one. */
     suspend fun current(context: Context, fresh: Boolean = false): Location? {
+        FakeLocation.location()?.let { return it } // Master testing
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
         val providers = lm.getProviders(true)
         val last = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
@@ -55,6 +56,15 @@ object Locator {
      */
     @SuppressLint("MissingPermission")
     fun updates(context: Context, intervalMs: Long = 2_000, precise: Boolean = true): Flow<Location> = callbackFlow {
+        // Master testing: the chosen spot, now and then, instead of the real position
+        if (FakeLocation.point != null) {
+            while (true) {
+                FakeLocation.location()?.let { trySend(it) } ?: break
+                kotlinx.coroutines.delay(intervalMs)
+            }
+            close()
+            return@callbackFlow
+        }
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
         if (lm == null) {
             close()

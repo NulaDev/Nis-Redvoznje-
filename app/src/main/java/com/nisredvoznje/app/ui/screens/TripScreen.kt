@@ -81,6 +81,7 @@ fun TripScreen(
         }
     }
     val recentVersion by RecentTrips.version.collectAsStateWithLifecycle()
+    val recent = remember(recentVersion) { RecentTrips.all(ctx) }
 
     val locatingText = stringResource(R.string.my_location)
     var locateFor by rememberSaveable { mutableStateOf(true) }
@@ -180,7 +181,6 @@ fun TripScreen(
                 locating -> item { Text(stringResource(R.string.trip_locating), Modifier.padding(8.dp)) }
                 a == null || b == null -> {
                     // Recent trips fill the empty space: one tap plans it again
-                    val recent = remember(recentVersion) { RecentTrips.all(ctx) }
                     if (recent.isEmpty()) item { EmptyState(Icons.Rounded.Route, stringResource(R.string.trip_start)) }
                     else {
                         item {

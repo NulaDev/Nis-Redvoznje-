@@ -836,7 +836,7 @@ fun MapScreen(
                                             Column(horizontalAlignment = Alignment.End) {
                                                 val wait = a.minutes - now
                                                 Text(
-                                                    if (wait <= 0) stringResource(R.string.due_now) else stringResource(R.string.min_short, wait),
+                                                    if (wait <= 0) stringResource(R.string.due_now) else com.nisredvoznje.app.ui.durationText(wait),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.ExtraBold,
                                                 )

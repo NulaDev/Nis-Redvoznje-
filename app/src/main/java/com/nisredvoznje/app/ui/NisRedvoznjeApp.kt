@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -355,11 +356,15 @@ fun NisRedvoznjeApp(
             }
         }
         }
-        // On top of the screens: the update bar (not on Settings, which shows its own progress) and the tab pill
+        // The update bar: at the top of the tab screens (Lines, My stops, Nearby), under their title bar
+        if (showTabs) UpdateBar(
+            Modifier.align(androidx.compose.ui.Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp),
+            fromTop = true,
+        )
+        // On top of the screens: the tab pill
         androidx.compose.foundation.layout.Column(
             Modifier.align(androidx.compose.ui.Alignment.BottomCenter).then(if (showTabs) Modifier else Modifier.navigationBarsPadding()),
         ) {
-            if (route != Routes.SETTINGS && route != Routes.SETTINGS_PAGE) UpdateBar()
                 AnimatedVisibility(
                     visible = showTabs,
                     enter = slideInVertically { it },

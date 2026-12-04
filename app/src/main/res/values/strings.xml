@@ -25,7 +25,7 @@
     <string name="no_departures">No departures listed for this day.</string>
     <string name="timetable_unavailable">The timetable for this line isn\'t available right now. Check your connection and pull to refresh.</string>
     <string name="next_departure">Next departure</string>
-    <string name="in_minutes">in %1$d min</string>
+    <string name="in_time">in %1$s</string>
     <string name="departing_now">departing now</string>
     <string name="no_more_today">No more departures today</string>
 
@@ -129,7 +129,7 @@
     <string name="shortcut_label">Line %1$s</string>
     <string name="bus_at_stop">≈ Bus here: %1$s</string>
     <string name="bus_at_stop_none">No more buses at this stop today</string>
-    <string name="next_in">Next in %1$d min</string>
+    <string name="next_in">Next in %1$s</string>
     <string name="updated_now">Timetable updated just now</string>
     <string name="updated_minutes">Timetable updated %1$d min ago</string>
     <string name="updated_hours">Timetable updated %1$d h ago</string>
@@ -250,6 +250,8 @@
     <string name="show_less">Show less</string>
     <string name="walk_arrived">You\'re at the stop</string>
     <string name="due_now">Now</string>
+    <string name="hours_short">%1$d h</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
     <string name="min_short">%1$d min</string>
     <string name="times_estimated">Times are estimates from the timetable</string>
     <string name="mode_school">Winter</string>

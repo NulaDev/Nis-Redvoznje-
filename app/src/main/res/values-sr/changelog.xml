@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_34_0">
+        <item>[look] Broj linije na vrhu reda vožnje je veći</item>
+        <item>[look] Čekanje duže od sat vremena piše se u satima i minutima, npr. 2 h 10 min</item>
+        <item>[look] Traka za ažuriranje je na vrhu ekrana Linije, Moje stanice i U blizini</item>
+    </string-array>
     <string-array name="changelog_3_33_0">
         <item>[master] Master alati za testiranje: informacije, lažni datum, lažna lokacija, slanje loga na GitHub, istorija verzija sa odobri i povuci</item>
     </string-array>

@@ -148,8 +148,9 @@ fun LineDetailScreen(
                 title = {
                     LineNumberBadge(
                         line?.number ?: lineId,
-                        height = 40.dp,
-                        corner = 14.dp,
+                        height = 56.dp,
+                        corner = 18.dp,
+                        textStyle = MaterialTheme.typography.headlineMedium,
                         suburban = line?.group == LineGroup.SUBURBAN,
                     )
                 },
@@ -449,7 +450,7 @@ private fun NextDepartureCard(deps: List<String>, now: Int, atStop: String? = nu
                 val wait = TimeUtils.waitMinutes(next, now)
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
                     Text(
-                        if (wait <= 0) stringResource(R.string.departing_now) else stringResource(R.string.in_minutes, wait),
+                        if (wait <= 0) stringResource(R.string.departing_now) else stringResource(R.string.in_time, com.nisredvoznje.app.ui.durationText(wait)),
                         color = MaterialTheme.colorScheme.onPrimary,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,

@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_18_0">
+        <item>Bus lines on the map follow the real streets, with curves and roundabouts</item>
+        <item>Fixed lines that stopped in the middle of the map</item>
+    </string-array>
     <string-array name="changelog_3_17_0">
         <item>A notification tells you when a new version is ready</item>
         <item>Walk alerts open full screen and close only with back</item>

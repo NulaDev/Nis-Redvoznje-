@@ -92,6 +92,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -228,9 +229,15 @@ fun MapScreen(
         } ?: 0
     }
     val choice = choices.getOrNull(choiceIndex)?.takeIf { it.dirIndex == dirIndex }
-    val route = choice?.way ?: routeReady?.route
+    val rawRoute = choice?.way ?: routeReady?.route
 
     val context = LocalContext.current
+    // The same route along the real streets (curves, roundabouts) once it's ready; straight lines until then
+    val streetRoute by produceState<OsmRoute?>(null, rawRoute) {
+        value = null
+        value = rawRoute?.let { com.nisredvoznje.app.data.RouteSnapper.snap(context, it) }
+    }
+    val route = streetRoute ?: rawRoute
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f

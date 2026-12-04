@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_27_1">
+        <item>Odeljak Autor je za sada sklonjen iz O aplikaciji</item>
+    </string-array>
     <string-array name="changelog_3_27_0">
         <item>Traka sa tabovima pluta iznad ekrana, spiskovi klize ispod nje</item>
         <item>Podešavanja → Ažuriranja pokazuju jednu traku napretka, ne dve</item>

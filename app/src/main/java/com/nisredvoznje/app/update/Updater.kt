@@ -177,7 +177,17 @@ object Updater {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
 
-    fun install(context: Context, apk: File) {
+    /** The one-tap install failed (shown in the update window). */
+    val installFailed = MutableStateFlow(false)
+
+    /** One tap: Android's PackageInstaller (no extra question once this app installed itself); else the old way. */
+    fun install(context: Context, apk: File, version: String) {
+        installFailed.value = false
+        if (runCatching { SelfInstaller.install(context, apk, version) }.isSuccess) return
+        installWithQuestion(context, apk)
+    }
+
+    private fun installWithQuestion(context: Context, apk: File) {
         val uri = FileProvider.getUriForFile(context, context.packageName + ".updates", apk)
         context.startActivity(
             Intent(Intent.ACTION_VIEW)

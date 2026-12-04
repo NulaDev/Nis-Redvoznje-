@@ -26,6 +26,9 @@ fun UpdateOffer() {
     val release = Updater.offer.collectAsStateWithLifecycle().value ?: return
     var progress by remember(release) { mutableStateOf<Float?>(null) }
     var message by remember(release) { mutableStateOf<Int?>(null) }
+    // The installer said no (after the download): show it here
+    val failed by Updater.installFailed.collectAsState()
+    LaunchedEffect(failed) { if (failed) message = R.string.update_failed }
     val notes = Updater.notes(release, LocalConfiguration.current.locales[0].language == "sr")
     AlertDialog(
         onDismissRequest = { if (progress == null) Updater.offer.value = null },
@@ -48,7 +51,7 @@ fun UpdateOffer() {
                         message = null
                         progress = 0f
                         try {
-                            Updater.install(context, Updater.download(context, release) { progress = it })
+                            Updater.install(context, Updater.download(context, release) { progress = it }, release.version)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {

@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_21_0">
+        <item>Updates install with one tap (Android 12+; the first one may still ask once)</item>
+    </string-array>
     <string-array name="changelog_3_20_0">
         <item>About: who makes the app, GitHub links and a way to report a problem</item>
     </string-array>

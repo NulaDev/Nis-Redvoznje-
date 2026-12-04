@@ -47,7 +47,7 @@ object Updater {
     val isMaster: Boolean get() = BuildConfig.FLAVOR == "master"
 
     private const val KEY_AUTO = "auto"
-    private const val KEY_LAST = "last_check"
+    internal const val KEY_LAST = "last_check"
     private const val DAY_MS = 24L * 60 * 60 * 1000
     private const val HOUR_MS = 60L * 60 * 1000
 

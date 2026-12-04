@@ -79,6 +79,7 @@ class MainActivity : AppCompatActivity() {
         kotlin.concurrent.thread { runCatching { com.nisredvoznje.app.reminder.WalkAlerts.scheduleAll(app) } }
         ChangeCheckWorker.scheduleForAlerts(this)
         ChangeCheckWorker.schedule(this) // weekly check for timetable changes of pinned lines
+        com.nisredvoznje.app.update.UpdateCheckWorker.schedule(this) // notification when a new version is out
         com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(this) // widgets: next buses every 15 min
 
         systemDark.value = readSystemDark()

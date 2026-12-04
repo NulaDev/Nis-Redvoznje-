@@ -30,4 +30,24 @@ object Translit {
         }
         return sb.toString()
     }
+
+    private val toCyr = map.entries.associate { (c, l) -> l to c }
+
+    /** Serbian Latin → Cyrillic (Kalča → Калча), so typed Latin finds OpenStreetMap names, which are in Cyrillic. */
+    fun toCyrillic(text: String): String {
+        val sb = StringBuilder(text.length)
+        var i = 0
+        while (i < text.length) {
+            val two = if (i + 1 < text.length) text.substring(i, i + 2) else null
+            val hit = two?.let { toCyr[it.lowercase()] }?.let { it to 2 }
+                ?: toCyr[text[i].lowercase()]?.let { it to 1 }
+            if (hit == null) {
+                sb.append(text[i]); i++
+            } else {
+                sb.append(if (text[i].isUpperCase()) hit.first.uppercaseChar() else hit.first)
+                i += hit.second
+            }
+        }
+        return sb.toString()
+    }
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DirectionsBus
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Route
@@ -326,6 +327,17 @@ private fun PlacePicker(
     var q by rememberSaveable { mutableStateOf("") }
     val key = q.searchKey()
     val shown = remember(key, places) { places.filter { key in it.name.searchKey() } }
+    // Streets, addresses and places, looked up online a moment after you stop typing
+    var found by remember { mutableStateOf<List<FoundPlace>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+    LaunchedEffect(q) {
+        found = emptyList()
+        if (q.trim().length < 3) { searching = false; return@LaunchedEffect }
+        searching = true
+        kotlinx.coroutines.delay(400)
+        found = PlaceSearch.find(q)
+        searching = false
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Text(
             title,
@@ -336,7 +348,7 @@ private fun PlacePicker(
         SearchBarField(
             query = q,
             onQueryChange = { q = it },
-            placeholder = stringResource(R.string.search_stops),
+            placeholder = stringResource(R.string.trip_search),
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
         LazyColumn(
@@ -363,13 +375,48 @@ private fun PlacePicker(
                     Text(stringResource(R.string.spot_on_map), fontWeight = FontWeight.Bold)
                 }
             }
+            if (q.isNotBlank() && (found.isNotEmpty() || searching)) {
+                item { PickerHeader(stringResource(R.string.trip_places)) }
+                if (searching) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(12.dp)) }
+                items(found) { f ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .clickable { onPick(TripPlace(f.name, f.lat, f.lon)) }.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.Place, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(f.name, style = MaterialTheme.typography.titleMedium)
+                            if (f.detail.isNotEmpty()) Text(
+                                f.detail,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                if (shown.isNotEmpty()) item { PickerHeader(stringResource(R.string.trip_stations)) }
+            }
             items(shown) { p ->
-                Text(
-                    p.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onPick(p) }.padding(12.dp),
-                )
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onPick(p) }.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.DirectionsBus, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(12.dp))
+                    Text(p.name, style = MaterialTheme.typography.titleMedium)
+                }
             }
         }
     }
 }
+
+@Composable
+private fun PickerHeader(text: String) = Text(
+    text,
+    style = MaterialTheme.typography.labelLarge,
+    fontWeight = FontWeight.Bold,
+    color = MaterialTheme.colorScheme.primary,
+    modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp),
+)

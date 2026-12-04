@@ -33,13 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Route
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Newspaper
-import androidx.compose.material.icons.rounded.ChevronRight
 import com.nisredvoznje.app.BuildConfig
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.AppSettings
@@ -128,9 +121,6 @@ fun ThemeCards(vm: MainViewModel, settings: AppSettings) {
     }
     fun chosen(l: Look) = l.style == settings.style &&
         (l.style != AppStyle.MATERIAL || l.dynamic == (settings.dynamicColor && Build.VERSION.SDK_INT >= 31))
-    // The Lines screen in the chosen look, then the looks to choose from
-    val current = looks.firstOrNull(::chosen) ?: looks[0]
-    LinesPreview(remember(current, dark, settings.amoled) { appColorScheme(context, dark, current.dynamic, settings.amoled, current.style) })
     LazyRow(
         state = rememberLazyListState(initialFirstVisibleItemIndex = (looks.indexOfFirst(::chosen) - 1).coerceAtLeast(0)),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -218,97 +208,3 @@ private fun ThemeCard(label: String, c: ColorScheme, selected: Boolean, onClick:
 
 @Composable
 private fun Bar(color: Color, modifier: Modifier) = Box(modifier.clip(RoundedCornerShape(8.dp)).background(color))
-
-/** The Lines screen in small, in the colors of a look (nothing to tap; times are made up). */
-@Composable
-private fun LinesPreview(c: ColorScheme) {
-    val shape = RoundedCornerShape(28.dp)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .border(1.dp, c.outlineVariant, shape)
-            .clip(shape)
-            .background(c.background)
-            // Only a picture: screen readers skip it
-            .clearAndSetSemantics { }
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.lines_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = c.onBackground,
-                modifier = Modifier.weight(1f),
-            )
-            listOf(Icons.Rounded.Refresh, Icons.Rounded.Route, Icons.Rounded.Newspaper, Icons.Rounded.Settings).forEach {
-                Spacer(Modifier.width(14.dp))
-                Icon(it, null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth().border(1.dp, c.outline, CircleShape).clip(CircleShape).background(c.surfaceContainerHigh)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Rounded.Search, null, tint = c.primary, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(
-                stringResource(R.string.search_lines),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = c.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).border(1.dp, c.outline, CircleShape).clip(CircleShape)) {
-            listOf(R.string.group_city, R.string.group_suburban, R.string.group_all).forEachIndexed { i, label ->
-                if (i > 0) Box(Modifier.width(1.dp).fillMaxHeight().background(c.outline))
-                Box(
-                    Modifier.weight(1f).background(if (i == 0) c.secondaryContainer else c.background).padding(vertical = 7.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        stringResource(label),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = if (i == 0) c.onSecondaryContainer else c.onSurface,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-        listOf(Triple("1", "NIŠKA BANJA - MINOVO NASELJE", 5), Triple("2", "BUBANJ - DONJA VREŽINA", 9)).forEach { (n, name, min) ->
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surfaceContainerLow).padding(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(c.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(n, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = c.onPrimaryContainer)
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = c.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        stringResource(R.string.next_in, min),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = c.primary,
-                    )
-                }
-                Icon(Icons.Rounded.ChevronRight, null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
-            }
-        }
-    }
-}

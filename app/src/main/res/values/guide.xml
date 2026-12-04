@@ -97,4 +97,12 @@
         <item>Tap Allow location all the time and choose it in the phone settings.</item>
         <item>Tap Save.</item>
     </string-array>
+    <string name="guide_search_title">Search streets and places</string>
+    <string name="guide_search_what">In the trip planner you can find streets, addresses and places, not only stops.</string>
+    <string-array name="guide_search_steps">
+        <item>Open Plan a trip.</item>
+        <item>Tap From or To.</item>
+        <item>Type a stop, street or place, like a shop or school.</item>
+        <item>Tap a result.</item>
+    </string-array>
 </resources>

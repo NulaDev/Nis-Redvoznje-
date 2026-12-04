@@ -262,9 +262,11 @@ fun MapScreen(
         halo = scheme.surface.toArgb(),
     )
 
+    // Same color as the screen until the map has drawn (no white flash when it opens)
+    val mapLoadColor = MaterialTheme.colorScheme.surface.toArgb()
     val mapView = remember {
         MapLibre.getInstance(context)
-        MapView(context).apply { onCreate(null) }
+        newMapView(context, mapLoadColor)
     }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
@@ -1320,9 +1322,11 @@ fun NearbyMap(
     val startColor = if (dark) 0xFF7BD88F.toInt() else 0xFF1E8E4E.toInt()
     val endColor = if (dark) 0xFFFF8A80.toInt() else 0xFFD32F2F.toInt()
 
+    // Same color as the screen until the map has drawn (no white flash when it opens)
+    val mapLoadColor = MaterialTheme.colorScheme.surface.toArgb()
     val mapView = remember {
         MapLibre.getInstance(context)
-        MapView(context).apply { onCreate(null) }
+        newMapView(context, mapLoadColor)
     }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
@@ -1940,9 +1944,11 @@ fun SpotPicker(title: String, start: Pair<Double, Double>?, onPick: (Double, Dou
         val dark = scheme.surface.luminance() < 0.5f
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         val lifecycle = LocalLifecycleOwner.current.lifecycle
+        // Same color as the screen until the map has drawn (no white flash when it opens)
+        val mapLoadColor = MaterialTheme.colorScheme.surface.toArgb()
         val mapView = remember {
             MapLibre.getInstance(context)
-            MapView(context).apply { onCreate(null) }
+            newMapView(context, mapLoadColor)
         }
         var map by remember { mutableStateOf<MapLibreMap?>(null) }
         DisposableEffect(lifecycle) {
@@ -2028,5 +2034,15 @@ fun SpotPicker(title: String, start: Pair<Double, Double>?, onPick: (Double, Dou
                 }
             }
         }
+    }
+}
+
+/** A map that shows [loadColor] (the screen's color) instead of white until its first picture is drawn. */
+private fun newMapView(context: Context, loadColor: Int): MapView {
+    val options = org.maplibre.android.maps.MapLibreMapOptions.createFromAttributes(context)
+        .foregroundLoadColor(loadColor)
+    return MapView(context, options).apply {
+        setBackgroundColor(loadColor)
+        onCreate(null)
     }
 }

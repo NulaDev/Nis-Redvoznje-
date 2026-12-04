@@ -69,8 +69,16 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
     var editing by remember { mutableStateOf<WalkAlert?>(null) }
     var picking by remember { mutableStateOf(false) }
     var startedNew by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // Opened from a stop's bell (straight into the editor): closing it goes back there, not to this list
+    val direct = newAt != null
+    var backAfterAsk by remember { mutableStateOf(false) }
     val notif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (!ok) Toast.makeText(ctx, R.string.alert_need_notifications, Toast.LENGTH_LONG).show()
+        if (backAfterAsk) { backAfterAsk = false; onBack() }
+    }
+    fun closeEditor() {
+        editing = null
+        if (direct) onBack()
     }
     fun new(c: StopChoice) {
         editing = WalkAlert(
@@ -171,11 +179,14 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
             exists = alerts.any { it.id == start.id },
             onSave = {
                 WalkAlerts.save(ctx, it)
-                editing = null
-                if (Build.VERSION.SDK_INT >= 33 && !WalkAlerts.mayNotify(ctx)) notif.launch(Manifest.permission.POST_NOTIFICATIONS)
+                if (Build.VERSION.SDK_INT >= 33 && !WalkAlerts.mayNotify(ctx)) {
+                    editing = null
+                    backAfterAsk = direct // go back once Android's question is answered
+                    notif.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else closeEditor()
             },
-            onDelete = { WalkAlerts.delete(ctx, start.id); editing = null },
-            onDismiss = { editing = null },
+            onDelete = { WalkAlerts.delete(ctx, start.id); closeEditor() },
+            onDismiss = { closeEditor() },
         )
     }
 }

@@ -169,7 +169,6 @@
     <string name="widget_refresh">Osvežavanje vidžeta</string>
     <string name="widget_refresh_desc">Svakih %1$d min · noću pauza (2:00–4:30)</string>
     <string name="widget_refresh_none">Nema vidžeta na početnom ekranu, pa ništa ne radi u pozadini</string>
-    <string name="min_short">%1$d min</string>
     <string name="precise_location">Precizna lokacija na mapama</string>
     <string name="precise_location_on">GPS, na svake 2 sekunde</string>
     <string name="precise_location_off">Wi-Fi i mreža, na svake 4 sekunde: štedi bateriju</string>

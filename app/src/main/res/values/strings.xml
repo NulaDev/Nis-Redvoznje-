@@ -285,6 +285,8 @@
     <string name="alert_summary">Start walking %1$s · at the stop %2$s</string>
     <string name="alert_expired">finished</string>
     <string name="alert_arrive">Be at the stop at %1$s</string>
+    <string name="alert_pick_bus">Your bus</string>
+    <string name="alert_no_buses_day">No buses at this stop on that day.</string>
     <string name="alert_days">Days</string>
     <string name="alert_every_week">Every week</string>
     <string name="alert_this_week">Next 7 days only</string>

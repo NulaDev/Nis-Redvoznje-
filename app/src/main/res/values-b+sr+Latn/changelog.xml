@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_16_0">
+        <item>Podsetnici: izaberite tačno koji autobus želite da uhvatite</item>
+        <item>Autobusi za subotu i nedelju prate vaš izbor za radni dan</item>
+    </string-array>
     <string-array name="changelog_3_15_0">
         <item>Planer puta: popularna mesta po imenima koja svi koriste, kao Kod konja</item>
         <item>Stanice se prikazuju tek kad počnete da kucate</item>

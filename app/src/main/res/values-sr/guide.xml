@@ -22,8 +22,8 @@
     <string-array name="guide_alerts_steps">
         <item>Dodirnite zvono na stanici ili Podsetnici za polazak na stanicu na vrhu Mojih stanica.</item>
         <item>Ako ste otvorili spisak podsetnika, dodirnite + i izaberite stanicu.</item>
-        <item>Podesite kada želite da budete tamo, dane i vreme hoda.</item>
-        <item>Izaberite autobuse i dodirnite dugme za čuvanje.</item>
+        <item>Dodirnite autobus koji želite da uhvatite. Autobusi za subotu i nedelju se biraju sami, a možete ih promeniti.</item>
+        <item>Podesite dane i vreme hoda, pa dodirnite dugme za čuvanje.</item>
     </string-array>
     <string name="guide_updates_title">Ažuriranja</string>
     <string name="guide_updates_what">Aplikacija vam javlja da postoji nova verzija i instalira je.</string>

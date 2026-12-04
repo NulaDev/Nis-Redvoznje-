@@ -224,8 +224,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun alertBus(alert: com.nisredvoznje.app.reminder.WalkAlert, day: java.time.LocalDate): com.nisredvoznje.app.data.StopBus? {
         val lines = (_lines.value as? UiState.Ready)?.data ?: return null
-        return stopArrivals.busesOn(FavoriteStop(alert.stop, alert.lat, alert.lon), day, alert.arriveBy, lines)
-            .firstOrNull { alert.lines.isEmpty() || "${it.lineId}|${it.dirIndex}" in alert.lines }
+        return alert.pickFrom(stopArrivals.busesOn(FavoriteStop(alert.stop, alert.lat, alert.lon), day, alert.arriveOn(day), lines), day)
+    }
+
+    /** Every bus at the alert's stop on [day] (one whole day), for picking which one to catch. */
+    fun alertDayBuses(alert: com.nisredvoznje.app.reminder.WalkAlert, day: java.time.LocalDate): List<com.nisredvoznje.app.data.StopBus> {
+        val lines = (_lines.value as? UiState.Ready)?.data ?: return emptyList()
+        val stop = FavoriteStop(alert.stop, alert.lat, alert.lon)
+        return (0..1440 step 180).flatMap { stopArrivals.busesOn(stop, day, it, lines) }
+            .filter { it.minutes in 0 until 1440 + 120 }
+            .distinctBy { Triple(it.lineId, it.dirIndex, it.minutes) }
+            .sortedBy { it.minutes }
     }
 
     fun nextOf(line: BusLine, choices: List<com.nisredvoznje.app.data.WayChoice>, now: Int) = stopArrivals.nextOf(line, choices, now)

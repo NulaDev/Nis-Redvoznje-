@@ -285,6 +285,8 @@
     <string name="alert_summary">Krenite u %1$s · na stanici u %2$s</string>
     <string name="alert_expired">završeno</string>
     <string name="alert_arrive">Na stanici u %1$s</string>
+    <string name="alert_pick_bus">Vaš autobus</string>
+    <string name="alert_no_buses_day">Tog dana nema autobusa na ovoj stanici.</string>
     <string name="alert_days">Dani</string>
     <string name="alert_every_week">Svake nedelje</string>
     <string name="alert_this_week">Samo narednih 7 dana</string>

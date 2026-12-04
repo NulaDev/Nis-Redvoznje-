@@ -55,4 +55,15 @@ class WalkAlertTest {
     @Test fun closeToTimeWakesExactly() = assertEquals(thu.atTime(13, 10), smart.lookAgain(thu, thu.atTime(13, 0), 5))
     @Test fun closerRingsLater() = assertNull(smart.lookAgain(thu, thu.atTime(13, 10), 5))
     @Test fun smartIsDueFromFirstLook() = assertEquals(WalkAlert.Due.NOW, smart.due(thu, thu.atTime(12, 0)))
+
+    // A picked bus per timetable: weekday 13:24, Saturday 14:10, Sunday none (falls back to arriveBy)
+    private val picked = alert((1..7).toSet()).copy(
+        buses = mapOf(
+            com.nisredvoznje.app.data.DayType.WEEKDAY to PickedBus(13 * 60 + 24, "34|1"),
+            com.nisredvoznje.app.data.DayType.SATURDAY to PickedBus(14 * 60 + 10, "34|1"),
+        ),
+    )
+    @Test fun weekdayBus() = assertEquals(thu.atTime(13, 7), picked.leaveOn(thu))
+    @Test fun saturdayBus() = assertEquals(thu.plusDays(2).atTime(13, 53), picked.leaveOn(thu.plusDays(2)))
+    @Test fun sundayFallsBack() = assertEquals(thu.plusDays(3).atTime(13, 0), picked.leaveOn(thu.plusDays(3)))
 }

@@ -232,12 +232,19 @@ fun MapScreen(
     val rawRoute = choice?.way ?: routeReady?.route
 
     val context = LocalContext.current
-    // The same route along the real streets (curves, roundabouts) once it's ready; straight lines until then
+    // What is drawn: the route along the real streets, with stop dots on the road (straight lines until ready).
+    // Everything else (favorites, times, walking) keeps the stops' real places from [route].
     val streetRoute by produceState<OsmRoute?>(null, rawRoute) {
         value = null
         value = rawRoute?.let { com.nisredvoznje.app.data.RouteSnapper.snap(context, it) }
     }
-    val route = streetRoute ?: rawRoute
+    val route = rawRoute
+    val drawn = streetRoute?.takeIf { it.stops.size == rawRoute?.stops?.size } ?: rawRoute
+    /** Where [stop] of the route is drawn. */
+    fun shownAt(stop: Stop?): Stop? {
+        val i = route?.stops?.indexOfFirst { it.lat == stop?.lat && it.lon == stop?.lon && it.name == stop?.name } ?: -1
+        return if (i >= 0) drawn?.stops?.getOrNull(i) ?: stop else stop
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f
@@ -333,7 +340,10 @@ fun MapScreen(
                     if (feature != null && point != null) {
                         val name = runCatching { feature.getStringProperty("name") }.getOrNull().orEmpty()
                         val offset = runCatching { feature.getNumberProperty("offset")?.toInt() }.getOrNull()
-                        selectedStop = Stop(name, point.latitude(), point.longitude(), offset)
+                        // The stop's real place (the dot may be moved onto the road)
+                        val lat = runCatching { feature.getNumberProperty("rlat")?.toDouble() }.getOrNull() ?: point.latitude()
+                        val lon = runCatching { feature.getNumberProperty("rlon")?.toDouble() }.getOrNull() ?: point.longitude()
+                        selectedStop = Stop(name, lat, lon, offset)
                         pickedStop = selectedStop
                         true
                     } else {
@@ -390,12 +400,12 @@ fun MapScreen(
         runCatching { context.assets.open("zones.geojson").bufferedReader().use { it.readText() } }.getOrNull()
     }
 
-    LaunchedEffect(style, route, colors) {
+    LaunchedEffect(style, drawn, colors) {
         val s = style ?: return@LaunchedEffect
         val m = map ?: return@LaunchedEffect
         drawZones(s, zonesJson, colors)   // thin dashed fare-zone outlines, under everything else
-        drawRoute(m, s, route, colors)
-        drawWalk(s, live.shown, dotStop, colors) // keep the path after a light/dark switch
+        drawRoute(m, s, drawn, route, colors)
+        drawWalk(s, live.shown, shownAt(dotStop), colors) // keep the path after a light/dark switch
     }
 
     // Each route is shown whole, in the middle of the free part of the map (below the buttons, above the panel)
@@ -460,7 +470,7 @@ fun MapScreen(
             src.setGeoJson(walkLineJson(shown.points))
             return@LaunchedEffect
         }
-        drawWalk(s, shown, dotStop, colors)
+        drawWalk(s, shown, shownAt(dotStop), colors)
         drawnFor = key
         if (shown != null && live.version != revealed) {
             revealed = live.version
@@ -1003,7 +1013,8 @@ private fun drawZones(style: Style, json: String?, c: RouteColors) {
     )
 }
 
-private fun drawRoute(map: MapLibreMap, style: Style, route: OsmRoute?, c: RouteColors) {
+/** [real] = the same route with the stops' real places, kept on each dot for when it's tapped. */
+private fun drawRoute(map: MapLibreMap, style: Style, route: OsmRoute?, real: OsmRoute?, c: RouteColors) {
     listOf(LAYER_LABELS, LAYER_LAST_RING, LAYER_FIRST_RING, LAYER_FIRST_GLOW, LAYER_STOPS, LAYER_ROUTE, LAYER_CASING).forEach { id ->
         style.getLayer(id)?.let { style.removeLayer(it) }
     }
@@ -1013,7 +1024,7 @@ private fun drawRoute(map: MapLibreMap, style: Style, route: OsmRoute?, c: Route
     if (route == null) return
 
     style.addSource(GeoJsonSource(SRC_ROUTE, routeGeoJson(route)))
-    style.addSource(GeoJsonSource(SRC_STOPS, stopsGeoJson(route)))
+    style.addSource(GeoJsonSource(SRC_STOPS, stopsGeoJson(route, real)))
 
     style.addLayer(
         LineLayer(LAYER_CASING, SRC_ROUTE).withProperties(
@@ -1105,11 +1116,12 @@ private fun routeGeoJson(route: OsmRoute): String {
     return """{"type":"Feature","properties":{},"geometry":{"type":"MultiLineString","coordinates":[$lines]}}"""
 }
 
-private fun stopsGeoJson(route: OsmRoute): String {
-    val features = route.stops.filter { it.lat != null && it.lon != null }.joinToString(",") { s ->
+private fun stopsGeoJson(route: OsmRoute, real: OsmRoute?): String {
+    val features = route.stops.withIndex().filter { it.value.lat != null && it.value.lon != null }.joinToString(",") { (i, s) ->
         val name = JsonPrimitive(s.name).toString()
         val offset = s.offset?.toString() ?: "null"
-        """{"type":"Feature","properties":{"name":$name,"offset":$offset},"geometry":{"type":"Point","coordinates":[${s.lon},${s.lat}]}}"""
+        val r = real?.stops?.getOrNull(i)?.takeIf { real.stops.size == route.stops.size } ?: s
+        """{"type":"Feature","properties":{"name":$name,"offset":$offset,"rlat":${r.lat},"rlon":${r.lon}},"geometry":{"type":"Point","coordinates":[${s.lon},${s.lat}]}}"""
     }
     return """{"type":"FeatureCollection","features":[$features]}"""
 }

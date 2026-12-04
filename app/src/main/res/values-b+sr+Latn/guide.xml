@@ -102,7 +102,7 @@
     <string-array name="guide_search_steps">
         <item>Otvorite Planer puta.</item>
         <item>Dodirnite Polazak ili Odredište.</item>
-        <item>Upišite stanicu, ulicu ili mesto, npr. prodavnicu ili školu.</item>
+        <item>Izaberite popularno mesto, kao Kod konja, ili upišite stanicu, ulicu ili mesto.</item>
         <item>Dodirnite rezultat.</item>
     </string-array>
 </resources>

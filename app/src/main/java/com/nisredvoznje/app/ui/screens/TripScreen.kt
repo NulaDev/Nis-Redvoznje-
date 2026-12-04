@@ -12,6 +12,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DirectionsBus
+import androidx.compose.material.icons.rounded.LocalHospital
+import androidx.compose.material.icons.rounded.LocationCity
+import androidx.compose.material.icons.rounded.Museum
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.Train
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Route
@@ -326,7 +334,10 @@ private fun PlacePicker(
 ) {
     var q by rememberSaveable { mutableStateOf("") }
     val key = q.searchKey()
-    val shown = remember(key, places) { places.filter { key in it.name.searchKey() } }
+    // Stops only when you type: empty search shows popular places by the names people use
+    val shown = remember(key, places) { if (key.isBlank()) emptyList() else places.filter { key in it.name.searchKey() } }
+    val popular = remember(key) { PopularPlaces.find(key) }
+    val serbian = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "sr"
     // Streets, addresses and places, looked up online a moment after you stop typing
     var found by remember { mutableStateOf<List<FoundPlace>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
@@ -375,39 +386,21 @@ private fun PlacePicker(
                     Text(stringResource(R.string.spot_on_map), fontWeight = FontWeight.Bold)
                 }
             }
+            if (popular.isNotEmpty()) {
+                item { PickerHeader(stringResource(R.string.trip_popular)) }
+                items(popular) { p ->
+                    PickRow(p.kind.icon(), p.name(serbian), p.detail) {
+                        onPick(TripPlace(p.name(serbian), p.lat, p.lon))
+                    }
+                }
+            }
             if (q.isNotBlank() && (found.isNotEmpty() || searching)) {
                 item { PickerHeader(stringResource(R.string.trip_places)) }
                 if (searching) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(12.dp)) }
-                items(found) { f ->
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                            .clickable { onPick(TripPlace(f.name, f.lat, f.lon)) }.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Rounded.Place, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(f.name, style = MaterialTheme.typography.titleMedium)
-                            if (f.detail.isNotEmpty()) Text(
-                                f.detail,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-                if (shown.isNotEmpty()) item { PickerHeader(stringResource(R.string.trip_stations)) }
+                items(found) { f -> PickRow(Icons.Rounded.Place, f.name, f.detail) { onPick(TripPlace(f.name, f.lat, f.lon)) } }
             }
-            items(shown) { p ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onPick(p) }.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Rounded.DirectionsBus, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(12.dp))
-                    Text(p.name, style = MaterialTheme.typography.titleMedium)
-                }
-            }
+            if (shown.isNotEmpty()) item { PickerHeader(stringResource(R.string.trip_stations)) }
+            items(shown) { p -> PickRow(Icons.Rounded.DirectionsBus, p.name, "") { onPick(p) } }
         }
     }
 }
@@ -420,3 +413,33 @@ private fun PickerHeader(text: String) = Text(
     color = MaterialTheme.colorScheme.primary,
     modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp),
 )
+
+@Composable
+private fun PickRow(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, detail: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(name, style = MaterialTheme.typography.titleMedium)
+            if (detail.isNotEmpty()) Text(
+                detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+private fun PlaceKind.icon() = when (this) {
+    PlaceKind.CENTER -> Icons.Rounded.LocationCity
+    PlaceKind.TRANSPORT -> Icons.Rounded.Train
+    PlaceKind.HEALTH -> Icons.Rounded.LocalHospital
+    PlaceKind.SHOPPING -> Icons.Rounded.ShoppingBag
+    PlaceKind.STUDY -> Icons.Rounded.School
+    PlaceKind.SIGHT -> Icons.Rounded.Museum
+    PlaceKind.SPORT -> Icons.Rounded.SportsSoccer
+    PlaceKind.MARKET -> Icons.Rounded.Storefront
+}

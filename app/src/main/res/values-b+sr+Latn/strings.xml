@@ -246,7 +246,7 @@
     <string name="trip_swap">Zameni</string>
     <string name="trip_now">Odmah</string>
     <string name="trip_leave_at">Kreni u %1$s</string>
-    <string name="trip_pick">Izaberite stanicu ili mesto</string>
+    <string name="trip_pick">Izaberite mesto</string>
     <string name="trip_locating">Tražim vašu lokaciju…</string>
     <string name="trip_no_location">Lokacija nije dostupna.</string>
     <string name="trip_none">Nema veze autobusom u naredna 24 sata.</string>
@@ -263,6 +263,7 @@
     <string name="trip_ok">U redu</string>
     <string name="trip_cancel">Otkaži</string>
     <string name="trip_search">Pretraži stanice, ulice, mesta</string>
+    <string name="trip_popular">Popularna mesta</string>
     <string name="trip_places">Ulice i mesta</string>
     <string name="trip_stations">Stanice</string>
     <string name="riding">U vožnji</string>

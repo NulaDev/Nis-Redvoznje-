@@ -11,7 +11,7 @@
     <string name="favorites_title">Favorite stops</string>
     <string name="search_lines">Search lines or stations</string>
     <string name="lines_empty">No lines found.</string>
-    <string name="favorites_empty">Nothing here yet. Tap Edit (top right) → Add favorite stop, or long-press a line in Lines to pin it.</string>
+    <string name="favorites_empty">Nothing here yet. Tap Edit (top right) → Add favorite stop.</string>
     <string name="refresh">Refresh</string>
     <string name="back">Back</string>
     <string name="add_favorite">Pin to top</string>
@@ -100,7 +100,7 @@
     <string name="widget_sort_auto">Most used</string>
     <string name="widget_sort_soonest">Soonest</string>
     <string name="widget_sort_manual">My order</string>
-    <string name="widget_order_desc">My order is the order you drag pinned lines in the app. Most used learns which lines you open and puts them first. Soonest shows the next bus first.</string>
+    <string name="widget_order_desc">My order is the order of pinned lines (long-press a pinned line in Lines → Move up / Move down). Most used learns which lines you open and puts them first. Soonest shows the next bus first.</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="drag_to_reorder">Drag to reorder</string>
@@ -219,7 +219,7 @@
         <item>November</item>
         <item>December</item>
     </string-array>
-    <string name="lines_pin_hint">Long-press to pin · pinned lines also show in My stops</string>
+    <string name="lines_pin_hint">Long-press to pin · long-press a pinned line for its color and order</string>
     <string name="via_stop">via %1$s</string>
     <string name="next_here">Next here</string>
     <string name="advanced">Advanced</string>

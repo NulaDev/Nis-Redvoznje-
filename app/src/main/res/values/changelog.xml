@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_28_0">
+        <item>The update button is colored: strong when a new version is ready, calm when you have the newest</item>
+        <item>Under it you can see the installed version (and the new one)</item>
+    </string-array>
     <string-array name="changelog_3_27_1">
         <item>The Author section is hidden from About for now</item>
     </string-array>

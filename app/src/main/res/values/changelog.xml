@@ -8,6 +8,13 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_31_0">
+        <item>[look] Settings → Advanced: Battery and Data sections, fields open when you tap a row</item>
+        <item>[fix] Maps stop using GPS when you leave the app</item>
+        <item>[fix] Widgets refresh only while one is on the home screen, and not at night</item>
+        <item>[new] Battery choices: widget refresh every 15, 30 or 60 min, and precise or battery-saving location on maps</item>
+        <item>[fix] The app checks for updates once a day instead of every 6 hours</item>
+    </string-array>
     <string-array name="changelog_3_30_0">
         <item>[look] The timetable page shows winter and summer periods as a timeline, with years on every date</item>
     </string-array>

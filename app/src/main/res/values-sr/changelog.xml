@@ -8,6 +8,13 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_31_0">
+        <item>[look] Podešavanja → Napredno: odeljci Baterija i Podaci, polja se otvaraju dodirom na red</item>
+        <item>[fix] Mape više ne koriste GPS kad izađete iz aplikacije</item>
+        <item>[fix] Vidžeti se osvežavaju samo dok je neki na početnom ekranu, i ne noću</item>
+        <item>[new] Izbori za bateriju: osvežavanje vidžeta na 15, 30 ili 60 min, i precizna ili štedljiva lokacija na mapama</item>
+        <item>[fix] Aplikacija proverava ažuriranja jednom dnevno umesto na 6 sati</item>
+    </string-array>
     <string-array name="changelog_3_30_0">
         <item>[look] Stranica Red vožnje prikazuje zimske i letnje periode kao vremensku liniju, sa godinom na svakom datumu</item>
     </string-array>

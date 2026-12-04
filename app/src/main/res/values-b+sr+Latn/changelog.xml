@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_37_1">
+        <item>[fix] Zvonce na omiljenoj stanici: povratak iz upozorenja vraća u Moje stanice</item>
+    </string-array>
     <string-array name="changelog_3_37_0">
         <item>[look] Moje stanice: Dodaj stanicu je pravo dugme</item>
         <item>[look] Linije imaju dugme ✎: prevucite zakačene linije u redosled, kao u Mojim stanicama</item>

@@ -145,6 +145,8 @@
     <string name="leave_in">Krenite za %1$d min da stignete na %2$s</string>
     <string name="lines_here">Staje ovde, bez reda vožnje: %1$s</string>
     <string name="nearest_stop">Najbliža stanica</string>
+    <string name="animations">Animacije</string>
+    <string name="animations_desc">Ekrani klize i blede, dugmad poskakuju</string>
     <string name="amoled">Potpuno crna tamna tema</string>
     <string name="amoled_desc">Crna pozadina u tamnoj temi, štedi bateriju na OLED ekranima</string>
     <string name="large_text">Veći tekst</string>

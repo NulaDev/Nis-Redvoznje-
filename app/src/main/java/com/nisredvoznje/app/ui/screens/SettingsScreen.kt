@@ -127,6 +127,12 @@ fun SettingsScreen(
                     checked = settings.amoled,
                     onChange = vm::setAmoled,
                 )
+                SwitchRow(
+                    title = stringResource(R.string.animations),
+                    subtitle = stringResource(R.string.animations_desc),
+                    checked = settings.animations,
+                    onChange = vm::setAnimations,
+                )
             }
 
             // Language

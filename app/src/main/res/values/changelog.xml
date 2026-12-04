@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_22_0">
+        <item>Screens slide in smoothly, menu icons bounce when you tap them</item>
+        <item>New switch in Settings → Appearance to turn animations off</item>
+    </string-array>
     <string-array name="changelog_3_21_0">
         <item>Updates install with one tap (Android 12+; the first one may still ask once)</item>
     </string-array>

@@ -48,6 +48,8 @@ data class AppSettings(
     /** Pure black dark mode (OLED screens). */
     val amoled: Boolean = false,
     val style: AppStyle = AppStyle.MATERIAL,
+    /** Moving screens and buttons; off = everything changes at once. */
+    val animations: Boolean = true,
 )
 
 class Prefs(context: Context) {
@@ -93,7 +95,13 @@ class Prefs(context: Context) {
         customDataUrl = sp.getString(KEY_URL, "").orEmpty(),
         amoled = sp.getBoolean(KEY_AMOLED, false),
         style = AppStyle.read(sp),
+        animations = sp.getBoolean(KEY_ANIMATIONS, true),
     )
+
+    fun setAnimations(enabled: Boolean) {
+        sp.edit { putBoolean(KEY_ANIMATIONS, enabled) }
+        _settings.value = _settings.value.copy(animations = enabled)
+    }
 
     fun setAmoled(enabled: Boolean) {
         sp.edit { putBoolean(KEY_AMOLED, enabled) }
@@ -141,6 +149,7 @@ class Prefs(context: Context) {
         const val KEY_DYNAMIC = "dynamic_color"
         const val KEY_URL = "custom_data_url"
         const val KEY_AMOLED = "amoled"
+        const val KEY_ANIMATIONS = "animations"
         const val KEY_LINE_COLOR = "line_color_"
     }
 }

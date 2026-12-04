@@ -274,6 +274,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshWidget() // widgets show the line's color too
     }
     fun setAmoled(enabled: Boolean) = prefs.setAmoled(enabled)
+    fun setAnimations(enabled: Boolean) = prefs.setAnimations(enabled)
     fun linesAtStop(lat: Double, lon: Double): List<String> = repo.linesAtStop(lat, lon)
 
     fun toggleFavorite(id: String) {

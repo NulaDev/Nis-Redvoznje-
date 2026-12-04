@@ -307,7 +307,7 @@ fun AppTopBar(
         },
         navigationIcon = {
             if (onBack != null) {
-                androidx.compose.material3.IconButton(onClick = onBack) {
+                BouncyIconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
                 }
             }
@@ -316,19 +316,19 @@ fun AppTopBar(
             actions()
             val openPlanner = LocalOpenPlanner.current
             if (onOpenSettings != null && openPlanner != null) {
-                androidx.compose.material3.IconButton(onClick = openPlanner) {
+                BouncyIconButton(onClick = openPlanner) {
                     Icon(Icons.Rounded.Route, stringResource(R.string.trip_title))
                 }
             }
             // Main screens: news next to settings (News is no longer a bottom tab)
             val openNews = LocalOpenNews.current
             if (onOpenSettings != null && openNews != null) {
-                androidx.compose.material3.IconButton(onClick = openNews) {
+                BouncyIconButton(onClick = openNews) {
                     Icon(Icons.Rounded.Newspaper, stringResource(R.string.tab_news))
                 }
             }
             if (onOpenSettings != null) {
-                androidx.compose.material3.IconButton(onClick = onOpenSettings) {
+                BouncyIconButton(onClick = onOpenSettings) {
                     Icon(Icons.Rounded.Settings, stringResource(R.string.tab_settings))
                 }
             }

@@ -3,6 +3,13 @@ package com.nisredvoznje.app.ui
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.WindowInsets
@@ -80,6 +87,8 @@ fun NisRedvoznjeApp(
     onRouteOpened: () -> Unit = {},
 ) {
     val nav = rememberNavController()
+    val animate = vm.settings.collectAsStateWithLifecycle().value.animations
+    androidx.compose.runtime.CompositionLocalProvider(LocalAnimations provides animate) {
     // A week before school holidays start / end: small pop-up about the weekday timetable change
     ScheduleChangeNotice()
     UpdateOffer()
@@ -181,7 +190,7 @@ fun NisRedvoznjeApp(
                                     }
                                 }
                             },
-                            icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
+                            icon = { PopIcon(selected) { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) } },
                             label = { Text(stringResource(tab.label)) },
                         )
                     }
@@ -193,16 +202,29 @@ fun NisRedvoznjeApp(
             navController = nav,
             startDestination = startRoute,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-            enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) },
-            exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(220)) },
-            // Back gesture: the screen shrinks and fades, showing where you go back to
+            // Screens slide in a little and fade; tabs only fade. Off in Settings: no movement.
+            enterTransition = {
+                when {
+                    !animate -> androidx.compose.animation.EnterTransition.None
+                    tabSwitch(initialState.destination.route, targetState.destination.route) -> fadeIn(tween(200))
+                    else -> fadeIn(tween(250)) + slideInHorizontally(tween(300)) { it / 8 }
+                }
+            },
+            exitTransition = {
+                when {
+                    !animate -> androidx.compose.animation.ExitTransition.None
+                    tabSwitch(initialState.destination.route, targetState.destination.route) -> fadeOut(tween(200))
+                    else -> fadeOut(tween(200)) + slideOutHorizontally(tween(300)) { -it / 8 }
+                }
+            },
+            // Back (also the back gesture): the screen shrinks and fades, showing where you go back to
             popEnterTransition = {
-                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) +
-                    androidx.compose.animation.scaleIn(initialScale = 0.96f, animationSpec = androidx.compose.animation.core.tween(220))
+                if (!animate) androidx.compose.animation.EnterTransition.None
+                else fadeIn(tween(250)) + slideInHorizontally(tween(300)) { -it / 8 }
             },
             popExitTransition = {
-                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(220)) +
-                    androidx.compose.animation.scaleOut(targetScale = 0.9f, animationSpec = androidx.compose.animation.core.tween(220))
+                if (!animate) androidx.compose.animation.ExitTransition.None
+                else fadeOut(tween(220)) + scaleOut(targetScale = 0.9f, animationSpec = tween(220))
             },
         ) {
             composable(Routes.FAVORITES) {
@@ -337,4 +359,11 @@ fun NisRedvoznjeApp(
         }
     }
     }
+    }
+}
+
+/** Going between two bottom tabs (they only fade, they don't slide). */
+private fun tabSwitch(from: String?, to: String?): Boolean {
+    val tabs = setOf(Routes.FAVORITES, Routes.LINES, Routes.NEARBY)
+    return from in tabs && to in tabs
 }

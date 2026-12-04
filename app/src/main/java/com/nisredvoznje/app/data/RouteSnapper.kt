@@ -34,7 +34,7 @@ import kotlin.math.sqrt
 object RouteSnapper {
     private const val MATCH = "https://routing.openstreetmap.de/routed-car/match/v1/driving"
     private const val ROUTE = "https://routing.openstreetmap.de/routed-car/route/v1/driving"
-    private const val VERSION = "v5"
+    private const val VERSION = "v6"
     /** How far (degrees) the road at a stop may turn from the way between the stops around it. */
     private const val BEARING_RANGE = 70
     /** How far (m) a stop may be from the road the bus drives on. */
@@ -164,7 +164,7 @@ object RouteSnapper {
             for (k in i + 1 until j) nearestOn(path.first, shown[k])?.let { (q, d) -> if (d <= 80) shown[k] = q }
         }
         add(shown.subList(anchors.last(), shown.size))
-        val clean = despike(line)
+        val clean = smooth(despike(line))
         if (clean.size < 2) throw IOException("Empty route")
         // Stop dots onto the cleaned line (a dot at the tip of a cut spur moves to the road)
         for (k in shown.indices) nearestOn(clean, shown[k])?.let { (q, dd) -> if (dd <= 60) shown[k] = q }
@@ -202,6 +202,35 @@ object RouteSnapper {
             walked.add(here)
         }
         return out
+    }
+
+    /**
+     * Smooth line: drops points closer than 3 m (tiny zig-zags where street pieces join), then rounds every
+     * corner twice (cut at a quarter of each side, at most 6 m from the corner), so curves and roundabouts
+     * look round and street corners stay where they are.
+     */
+    private fun smooth(pts: List<List<Double>>): List<List<Double>> {
+        fun d(a: List<Double>, b: List<Double>) = metres(a[1], a[0], b[1], b[0])
+        var line = pts.fold(mutableListOf<List<Double>>()) { acc, p ->
+            if (acc.isEmpty() || d(acc.last(), p) >= 3) acc.add(p); acc
+        }.also { if (it.last() != pts.last()) it.add(pts.last()) }.toList()
+        fun towards(a: List<Double>, b: List<Double>, metresFromA: Double): List<Double> {
+            val len = d(a, b)
+            val t = if (len == 0.0) 0.0 else (metresFromA / len).coerceIn(0.0, 0.5)
+            return listOf(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        }
+        repeat(2) {
+            if (line.size < 3) return line
+            val out = mutableListOf(line.first())
+            for (i in 1 until line.size - 1) {
+                val prev = line[i - 1]; val c = line[i]; val next = line[i + 1]
+                out.add(towards(c, prev, minOf(d(c, prev) * 0.25, 6.0)))
+                out.add(towards(c, next, minOf(d(c, next) * 0.25, 6.0)))
+            }
+            out.add(line.last())
+            line = out
+        }
+        return line
     }
 
     /** The closest point to [p] on the line [pts] ([lon, lat]), and how far it is (m). */

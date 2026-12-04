@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_19_1">
+        <item>Bus lines on the map are smooth, with round curves and roundabouts</item>
+    </string-array>
     <string-array name="changelog_3_19_0">
         <item>On boulevards, bus lines are drawn on the side of the road the bus really drives</item>
         <item>On a bus, your dot on the map rides along the line instead of jumping around</item>

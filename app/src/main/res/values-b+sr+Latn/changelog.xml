@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_19_1">
+        <item>Linije na mapi su glatke, sa zaobljenim krivinama i kružnim tokovima</item>
+    </string-array>
     <string-array name="changelog_3_19_0">
         <item>Na bulevarima su linije nacrtane na strani puta kojom autobus zaista ide</item>
         <item>U autobusu vaša tačka na mapi ide duž linije umesto da skače</item>

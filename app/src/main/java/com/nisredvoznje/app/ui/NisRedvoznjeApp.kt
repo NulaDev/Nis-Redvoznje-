@@ -3,6 +3,7 @@ package com.nisredvoznje.app.ui
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.scaleIn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleOut
@@ -203,29 +204,49 @@ fun NisRedvoznjeApp(
             navController = nav,
             startDestination = startRoute,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-            // Screens slide in a little and fade; tabs only fade. Off in Settings: no movement.
+            // Sliding with a sense of place (off in Settings → no movement):
+            // tabs slide toward the tab you tapped, deeper screens come in from the right and go back to the
+            // right (also following the back gesture), maps rise from the bottom and drop back down.
             enterTransition = {
+                val from = initialState.destination.route
+                val to = targetState.destination.route
                 when {
                     !animate -> androidx.compose.animation.EnterTransition.None
-                    tabSwitch(initialState.destination.route, targetState.destination.route) -> fadeIn(tween(200))
-                    else -> fadeIn(tween(250)) + slideInHorizontally(tween(300)) { it / 8 }
+                    tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
+                    isSheet(to) -> slideInVertically(slide) { it } + fadeIn(fade)
+                    else -> slideInHorizontally(slide) { it } + fadeIn(fade)
                 }
             },
             exitTransition = {
+                val from = initialState.destination.route
+                val to = targetState.destination.route
                 when {
                     !animate -> androidx.compose.animation.ExitTransition.None
-                    tabSwitch(initialState.destination.route, targetState.destination.route) -> fadeOut(tween(200))
-                    else -> fadeOut(tween(200)) + slideOutHorizontally(tween(300)) { -it / 8 }
+                    tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
+                    // The screen under a map stays, just steps back a little
+                    isSheet(to) -> scaleOut(slideF, targetScale = 0.94f) + fadeOut(slideF, targetAlpha = 0.6f)
+                    else -> slideOutHorizontally(slide) { -it / 4 } + fadeOut(slideF, targetAlpha = 0.4f)
                 }
             },
-            // Back (also the back gesture): the screen shrinks and fades, showing where you go back to
             popEnterTransition = {
-                if (!animate) androidx.compose.animation.EnterTransition.None
-                else fadeIn(tween(250)) + slideInHorizontally(tween(300)) { -it / 8 }
+                val from = initialState.destination.route
+                val to = targetState.destination.route
+                when {
+                    !animate -> androidx.compose.animation.EnterTransition.None
+                    tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
+                    isSheet(from) -> scaleIn(slideF, initialScale = 0.94f) + fadeIn(slideF, initialAlpha = 0.6f)
+                    else -> slideInHorizontally(slide) { -it / 4 } + fadeIn(slideF, initialAlpha = 0.4f)
+                }
             },
             popExitTransition = {
-                if (!animate) androidx.compose.animation.ExitTransition.None
-                else fadeOut(tween(220)) + scaleOut(targetScale = 0.9f, animationSpec = tween(220))
+                val from = initialState.destination.route
+                val to = targetState.destination.route
+                when {
+                    !animate -> androidx.compose.animation.ExitTransition.None
+                    tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
+                    isSheet(from) -> slideOutVertically(slide) { it } + fadeOut(fade)
+                    else -> slideOutHorizontally(slide) { it } + fadeOut(fade)
+                }
             },
         ) {
             composable(Routes.FAVORITES) {
@@ -363,8 +384,20 @@ fun NisRedvoznjeApp(
     }
 }
 
-/** Going between two bottom tabs (they only fade, they don't slide). */
-private fun tabSwitch(from: String?, to: String?): Boolean {
-    val tabs = setOf(Routes.FAVORITES, Routes.LINES, Routes.NEARBY)
-    return from in tabs && to in tabs
+/** Going between two bottom tabs. */
+private fun tabSwitch(from: String?, to: String?): Boolean = tabIndex(from) >= 0 && tabIndex(to) >= 0
+
+/** Place of a bottom tab from left to right (-1 = not a tab), so tabs slide the way you moved. */
+private fun tabIndex(route: String?): Int = when (route) {
+    Routes.LINES -> 0
+    Routes.FAVORITES -> 1
+    Routes.NEARBY -> 2
+    else -> -1
 }
+
+/** Maps open like a sheet from the bottom. */
+private fun isSheet(route: String?): Boolean = route == Routes.MAP || route == Routes.STATION
+
+private val slide = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+private val slideF = androidx.compose.animation.core.tween<Float>(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+private val fade = androidx.compose.animation.core.tween<Float>(220)

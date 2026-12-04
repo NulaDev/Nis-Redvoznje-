@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_24_0">
+        <item>Ekrani klize: tabovi ka onom koji dodirnete, novi ekrani zdesna, mape odozdo</item>
+    </string-array>
     <string-array name="changelog_3_23_0">
         <item>Nova verzija se prikazuje kao mala traka u aplikaciji sa malim dugmetom za ažuriranje</item>
         <item>Manje pitanja od Androida pri ažuriranju</item>

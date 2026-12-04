@@ -145,6 +145,8 @@
     <string name="leave_in">Leave in %1$d min to catch the %2$s</string>
     <string name="lines_here">Also stops here, no timetable: %1$s</string>
     <string name="nearest_stop">Nearest stop</string>
+    <string name="animations">Animations</string>
+    <string name="animations_desc">Screens slide and fade, buttons bounce</string>
     <string name="amoled">Pure black dark mode</string>
     <string name="amoled_desc">Black backgrounds in dark mode, saves battery on OLED screens</string>
     <string name="large_text">Bigger text</string>

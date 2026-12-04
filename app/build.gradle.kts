@@ -22,8 +22,8 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 136
-        versionName = "3.26.0"
+        versionCode = 137
+        versionName = "3.26.1"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -59,12 +59,12 @@ android {
     }
 
     // Smaller downloads: one APK per processor type instead of one with the map engine four times.
-    // arm64-v8a = almost every phone; armeabi-v7a = old 32-bit phones.
+    // arm64-v8a = every phone the app supports (old 32-bit phones are no longer built).
     splits {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a")
+            include("arm64-v8a")
             isUniversalApk = false
         }
     }

@@ -110,8 +110,9 @@ object Updater {
     }
 
     private fun assetFor(r: Release): ReleaseAsset? {
-        val arm64 = "arm64-v8a" in Build.SUPPORTED_ABIS
-        val name = "NisRedvoznje-" + (if (isMaster) "Master-" else "") + r.version + (if (arm64) "" else "-old-phones-armv7") + ".apk"
+        // Only 64-bit phones get APKs now: an old 32-bit phone isn't offered an update it can't install
+        if ("arm64-v8a" !in Build.SUPPORTED_ABIS) return null
+        val name = "NisRedvoznje-" + (if (isMaster) "Master-" else "") + r.version + ".apk"
         return r.assets.firstOrNull { it.name == name }
     }
 

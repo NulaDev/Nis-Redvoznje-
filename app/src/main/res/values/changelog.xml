@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_26_1">
+        <item>Only one APK per release now (the old 32-bit phone version is no longer made)</item>
+    </string-array>
     <string-array name="changelog_3_26_0">
         <item>The bottom tabs are a smaller floating pill with round ends</item>
     </string-array>

@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_21_0">
+        <item>Ažuriranja se instaliraju jednim dodirom (Android 12+; prvo možda još jednom pita)</item>
+    </string-array>
     <string-array name="changelog_3_20_0">
         <item>O aplikaciji: ko je pravi, GitHub linkovi i prijava problema</item>
     </string-array>

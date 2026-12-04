@@ -63,6 +63,12 @@
     <string name="save_refresh">Sačuvaj i osveži</string>
     <string name="clear_cache">Obriši keš</string>
     <string name="about">O aplikaciji</string>
+    <string name="about_developer">Autor</string>
+    <string name="about_made_by">Napravio Stefan. Ideje i prijave grešaka su dobrodošle.</string>
+    <string name="about_report">Prijavite problem ili predložite ideju</string>
+    <string name="about_report_note">Na GitHubu, potreban je besplatan nalog</string>
+    <string name="about_github">GitHub profil</string>
+    <string name="about_source">Izvorni kod</string>
     <string name="about_body">Nezvanična aplikacija. Red vožnje i vesti dolaze sa jgpnis.rs. Trase i stanice gradskih linija: otvoreni podaci Grada Niša (data.gov.rs, Srpska licenca za otvorene podatke). Mapa © OpenStreetMap saradnici, OpenFreeMap. Uvek proverite zvanični sajt za izmene.</string>
     <string name="version">Verzija %1$s</string>
 
@@ -318,7 +324,7 @@
     <string name="set_news_desc">Izmene i kako se koristi aplikacija</string>
     <string name="set_sources_desc">Odakle su redovi vožnje i mape</string>
     <string name="set_advanced_desc">Podaci uživo, sopstveni izvor, brisanje keša</string>
-    <string name="set_about_desc">Verzija, sajt</string>
+    <string name="set_about_desc">Verzija, autor, prijava problema</string>
     <string name="set_search">Pretraži podešavanja</string>
     <string name="look_default">Osnovna</string>
     <string name="look_dynamic">Dinamička</string>

@@ -91,7 +91,6 @@ fun NisRedvoznjeApp(
     androidx.compose.runtime.CompositionLocalProvider(LocalAnimations provides animate) {
     // A week before school holidays start / end: small pop-up about the weekday timetable change
     ScheduleChangeNotice()
-    UpdateOffer()
     val openFeature: (String) -> Unit = { r ->
         if (r == Routes.LINES || r == Routes.FAVORITES || r == Routes.NEARBY) {
             // A bottom tab: same as tapping it
@@ -156,6 +155,8 @@ fun NisRedvoznjeApp(
     androidx.compose.runtime.CompositionLocalProvider(LocalOpenNews provides openNews, LocalOpenPlanner provides openPlanner, LocalOpenAlert provides openAlert) {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        // A new version: a small bar above the bottom tabs
+        snackbarHost = { UpdateBar() },
         bottomBar = {
             AnimatedVisibility(
                 visible = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS && route != Routes.SETTINGS_PAGE &&

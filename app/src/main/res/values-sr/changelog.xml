@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_18_4">
+        <item>Linije na mapi više nemaju male krakove koji nikuda ne vode</item>
+        <item>Kružne linije pokazuju 34A ili 34B i u kom smeru idu</item>
+    </string-array>
     <string-array name="changelog_3_18_3">
         <item>Podsetnici čuvaju izabrane autobuse dok se red vožnje još učitava</item>
         <item>Podešavanje podsetnika radi glatko dok pomerate vreme hoda</item>

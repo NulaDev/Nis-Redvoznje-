@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_18_4">
+        <item>Bus lines on the map no longer have little dead-end pieces</item>
+        <item>Loop lines show 34A or 34B and which way they go round</item>
+    </string-array>
     <string-array name="changelog_3_18_3">
         <item>Walk alerts keep your picked buses when the timetable is still loading</item>
         <item>Walk alert editor is smoother when moving the walk slider</item>

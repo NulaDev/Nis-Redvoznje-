@@ -94,6 +94,7 @@ object SelfInstaller {
             else -> {
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { remove(KEY_INSTALLING) }
                 Updater.installFailed.value = true
+                Updater.progress.value = null
             }
         }
     }

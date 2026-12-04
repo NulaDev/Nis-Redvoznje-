@@ -284,6 +284,9 @@
     <string name="update_downloading">Preuzimanje… %1$d%%</string>
     <string name="update_show_notes">Šta je novo ▾</string>
     <string name="update_hide_notes">Sakrij ▴</string>
+    <string name="update_installing">Instaliranje…</string>
+    <string name="update_checking">Proveravam…</string>
+    <string name="update_to">Ažuriraj na %1$s</string>
     <string name="update_now">Ažuriraj</string>
     <string name="update_later">Kasnije</string>
     <string name="update_allow">Dozvolite ovoj aplikaciji da instalira ažuriranja, pa se vratite i ponovo dodirnite Ažuriraj.</string>

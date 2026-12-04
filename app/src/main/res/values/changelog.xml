@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_16_0">
+        <item>Walk alerts: pick the exact bus you want to catch</item>
+        <item>Saturday and Sunday buses follow your weekday choice</item>
+    </string-array>
     <string-array name="changelog_3_15_0">
         <item>Trip planner: popular places by the names people use, like Kod konja</item>
         <item>Bus stops show up only when you type</item>

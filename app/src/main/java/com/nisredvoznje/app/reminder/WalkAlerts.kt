@@ -170,10 +170,9 @@ object WalkAlerts {
 
     private val looking = java.util.Collections.synchronizedSet(HashSet<Int>())
 
-    /** The first watched bus at the stop when you get there, or later. */
-    fun busFor(arrivals: StopArrivals, alert: WalkAlert, day: LocalDate, from: Int = alert.arriveBy): StopBus? =
-        arrivals.busesOn(FavoriteStop(alert.stop, alert.lat, alert.lon), day, from)
-            .firstOrNull { alert.lines.isEmpty() || "${it.lineId}|${it.dirIndex}" in alert.lines }
+    /** The picked bus (or the first watched one) at the stop when you get there, or later. */
+    fun busFor(arrivals: StopArrivals, alert: WalkAlert, day: LocalDate, from: Int = alert.arriveOn(day)): StopBus? =
+        alert.pickFrom(arrivals.busesOn(FavoriteStop(alert.stop, alert.lat, alert.lon), day, from), day)
 
     internal fun onAlarm(context: Context, i: Intent) {
         val id = i.getIntExtra(EXTRA_ID, -1)
@@ -220,7 +219,7 @@ object WalkAlerts {
         }
         // The first bus you can still catch
         val nowMin = java.time.Duration.between(day.atStartOfDay(), LocalDateTime.now()).toMinutes().toInt()
-        val there = maxOf(alert.arriveBy, nowMin + walkMin)
+        val there = maxOf(alert.arriveOn(day), nowMin + walkMin)
         val bus = runCatching { busFor(StopArrivals(context), alert, day, there) }.getOrNull()
         val walk = context.getString(
             if (measured != null) R.string.alert_walk_here else R.string.alert_walk_text, walkMin, TimeUtils.format(there),

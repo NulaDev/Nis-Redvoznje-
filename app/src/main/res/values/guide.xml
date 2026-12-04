@@ -22,8 +22,8 @@
     <string-array name="guide_alerts_steps">
         <item>Tap the bell on a stop, or Walk alerts at the top of My stops.</item>
         <item>If you opened Walk alerts, tap + and choose a stop.</item>
-        <item>Set when you want to be there, the days and the walking time.</item>
-        <item>Choose your buses and tap Save.</item>
+        <item>Tap the bus you want to catch. Saturday and Sunday buses are picked for you, and you can change them.</item>
+        <item>Set the days and the walking time, then tap Save.</item>
     </string-array>
     <string name="guide_updates_title">Updates</string>
     <string name="guide_updates_what">The app can tell you about new versions and install them.</string>

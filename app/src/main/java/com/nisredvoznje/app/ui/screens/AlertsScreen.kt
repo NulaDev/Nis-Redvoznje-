@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.*
 import com.nisredvoznje.app.reminder.Reminders
+import com.nisredvoznje.app.reminder.PickedBus
 import com.nisredvoznje.app.reminder.WalkAlert
 import com.nisredvoznje.app.reminder.WalkAlerts
 import com.nisredvoznje.app.ui.*
@@ -120,6 +121,7 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
             }
             items(alerts, key = { it.id }) { a ->
                 val expired = a.lastDay != null && a.next(LocalDateTime.now()) == null && a.on
+                val nextDay = a.copy(on = true).next(LocalDateTime.now())?.second ?: LocalDate.now()
                 Card(
                     onClick = { editing = a },
                     shape = RoundedCornerShape(24.dp),
@@ -131,8 +133,8 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                             Text(
                                 stringResource(
                                     R.string.alert_summary,
-                                    TimeUtils.format((a.arriveBy - a.walkMinutes + 1440) % 1440),
-                                    TimeUtils.format(a.arriveBy),
+                                    TimeUtils.format((a.arriveOn(nextDay) - a.walkMinutes + 1440) % 1440),
+                                    TimeUtils.format((a.arriveOn(nextDay) + 1440) % 1440),
                                 ),
                             )
                             Text(
@@ -196,7 +198,8 @@ private fun AlertEditor(
     val scope = rememberCoroutineScope()
     val linesState by vm.lines.collectAsStateWithLifecycle()
     var a by remember(start.id) { mutableStateOf(start) }
-    var pickTime by remember { mutableStateOf(false) }
+    // Buses you tapped yourself while editing; the other day types follow your choice
+    var touched by remember(start.id) { mutableStateOf(emptySet<DayType>()) }
     var measuring by remember { mutableStateOf(false) }
     val stop = FavoriteStop(a.stop, a.lat, a.lon)
     val lines = remember(stop.key, linesState) { vm.alertLines(stop) }
@@ -217,6 +220,33 @@ private fun AlertEditor(
         if (r.values.any { it }) measure()
     }
 
+    val types = remember(a.days, a.lastDay) { dayTypesOf(a) }
+    fun lineKey(b: StopBus) = "${b.lineId}|${b.dirIndex}"
+    fun busesFor(x: WalkAlert, date: LocalDate) =
+        vm.alertDayBuses(x, date).filter { x.lines.isEmpty() || lineKey(it) in x.lines }
+
+    /** A bus for every day type in the alert: keeps good picks, else the same line nearest to [like]. */
+    fun filled(x: WalkAlert, like: PickedBus? = null, keep: Set<DayType> = emptySet()): WalkAlert {
+        val out = mutableMapOf<DayType, PickedBus>()
+        dayTypesOf(x).forEach { (t, date) ->
+            val list = busesFor(x, date)
+            val cur = x.buses[t]
+            if (cur != null && (t in keep || like == null) && list.any { lineKey(it) == cur.line && it.minutes == cur.minutes }) {
+                out[t] = cur; return@forEach
+            }
+            val target = like ?: cur
+            val best = if (target != null) {
+                list.filter { lineKey(it) == target.line }.ifEmpty { list }.minByOrNull { kotlin.math.abs(it.minutes - target.minutes) }
+            } else {
+                // First time: the first bus once you're at the stop
+                list.firstOrNull { it.minutes >= x.arriveBy } ?: list.lastOrNull()
+            }
+            if (best != null) out[t] = PickedBus(best.minutes, lineKey(best))
+        }
+        return x.copy(buses = out)
+    }
+    LaunchedEffect(a.days, a.lastDay, a.lines, linesState) { a = filled(a) }
+
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
@@ -225,9 +255,18 @@ private fun AlertEditor(
             Text(a.stop, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             sideSubtitle(remember(stop.key) { vm.choiceOf(stop) })?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
 
-            FilledTonalButton(onClick = { pickTime = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.alert_arrive, TimeUtils.format(a.arriveBy)))
-            }
+            BusPicker(
+                types = types,
+                buses = { busesFor(a, it) },
+                picked = a.buses,
+                loading = linesState !is UiState.Ready,
+                onPick = { t, b ->
+                    val p = PickedBus(b.minutes, lineKey(b))
+                    val keep = touched + t
+                    touched = keep
+                    a = filled(a.copy(buses = a.buses + (t to p)), like = p, keep = keep)
+                },
+            )
 
             Text(stringResource(R.string.alert_days), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -347,7 +386,11 @@ private fun AlertEditor(
             }
             Button(
                 enabled = a.days.isNotEmpty() && next != null,
-                onClick = { onSave(a.copy(on = true)) },
+                onClick = {
+                    // Kept for days with no bus picked (a public holiday on a weekday)
+                    val main = a.buses[DayType.WEEKDAY] ?: a.buses.values.firstOrNull()
+                    onSave(a.copy(on = true, arriveBy = main?.let { it.minutes - WalkAlert.EARLY } ?: a.arriveBy))
+                },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.save)) }
             if (exists) TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
@@ -357,15 +400,103 @@ private fun AlertEditor(
             }
         }
     }
-    if (pickTime) {
-        TimeWheelDialog(
-            initial = a.arriveBy,
-            onPick = {
-                a = a.copy(arriveBy = it)
-                pickTime = false
-            },
-            onDismiss = { pickTime = false },
+}
+
+/** The timetables an alert's days use, with the next such day (not a holiday) to read buses from. */
+private fun dayTypesOf(a: WalkAlert): List<Pair<DayType, LocalDate>> {
+    val today = LocalDate.now()
+    return listOf(DayType.WEEKDAY, DayType.SATURDAY, DayType.SUNDAY).mapNotNull { t ->
+        val dows = when (t) {
+            DayType.WEEKDAY -> (1..5).toSet()
+            DayType.SATURDAY -> setOf(6)
+            DayType.SUNDAY -> setOf(7)
+        } intersect a.days
+        if (dows.isEmpty()) return@mapNotNull null
+        val day = (0..21L).map { today.plusDays(it) }
+            .firstOrNull { it.dayOfWeek.value in dows && !Holidays.isHoliday(it) } ?: return@mapNotNull null
+        t to day
+    }
+}
+
+/** "Pick your bus": weekday / Saturday / Sunday, then the day's buses as chips to scroll through. */
+@Composable
+private fun BusPicker(
+    types: List<Pair<DayType, LocalDate>>,
+    buses: (LocalDate) -> List<StopBus>,
+    picked: Map<DayType, PickedBus>,
+    loading: Boolean,
+    onPick: (DayType, StopBus) -> Unit,
+) {
+    var shown by remember { mutableStateOf<DayType?>(null) }
+    val type = types.firstOrNull { it.first == shown } ?: types.firstOrNull() ?: return
+    val list = remember(type, buses) { buses(type.second) }
+    val mine = picked[type.first]
+    fun isMine(b: StopBus) = mine != null && b.minutes == mine.minutes && "${b.lineId}|${b.dirIndex}" == mine.line
+
+    Text(stringResource(R.string.alert_pick_bus), style = MaterialTheme.typography.titleSmall)
+    if (types.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        types.forEach { (t, _) ->
+            FilterChip(
+                selected = t == type.first,
+                onClick = { shown = t },
+                label = {
+                    Text(stringResource(when (t) {
+                        DayType.WEEKDAY -> R.string.day_weekday
+                        DayType.SATURDAY -> R.string.day_saturday
+                        DayType.SUNDAY -> R.string.day_sunday
+                    }))
+                },
+            )
+        }
+    }
+    when {
+        list.isEmpty() && loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+        list.isEmpty() -> Text(
+            stringResource(R.string.alert_no_buses_day),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        else -> {
+            val state = androidx.compose.foundation.lazy.rememberLazyListState()
+            // Start with your bus in view
+            LaunchedEffect(type.first, list.size) {
+                val i = list.indexOfFirst { isMine(it) }
+                if (i >= 0) state.scrollToItem(maxOf(0, i - 1))
+            }
+            androidx.compose.foundation.lazy.LazyRow(
+                state = state,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                items(list, key = { "${it.lineId}|${it.dirIndex}|${it.minutes}" }) { b ->
+                    val on = isMine(b)
+                    Surface(
+                        onClick = { onPick(type.first, b) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Column(
+                            Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                TimeUtils.format(b.minutes % 1440),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(b.badge, style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            }
+            list.firstOrNull { isMine(it) }?.let { b ->
+                Text(
+                    "${b.badge} ${b.towards}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

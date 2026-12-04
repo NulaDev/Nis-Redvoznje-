@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_30_0">
+        <item>[look] The timetable page shows winter and summer periods as a timeline, with years on every date</item>
+    </string-array>
     <string-array name="changelog_3_29_0">
         <item>[look] What\'s new is a timeline: every change has a tag (New, Look or Fix)</item>
     </string-array>

@@ -228,7 +228,8 @@
     <string name="notice_school_text">Od dana %1$s radnim danom važi zimski red vožnje. Aplikacija će sama preći na njega.</string>
     <string name="next_change_break">Sledeća promena: %1$s — letnji red vožnje</string>
     <string name="next_change_school">Sledeća promena: %1$s — zimski red vožnje</string>
-    <string name="school_breaks">Kada važi letnji red vožnje</string>
+    <string name="school_breaks">Zimski i letnji periodi</string>
+    <string name="period_now">sada · do %1$s</string>
     <string name="estimated_dates">(procena)</string>
     <string name="school_calendar_source">Subotom, nedeljom i za praznike red vožnje je isti cele godine.</string>
     <string name="sources_title">Izvori podataka</string>

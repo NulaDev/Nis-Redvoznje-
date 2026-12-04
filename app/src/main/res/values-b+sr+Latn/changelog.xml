@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_30_0">
+        <item>[look] Stranica Red vožnje prikazuje zimske i letnje periode kao vremensku liniju, sa godinom na svakom datumu</item>
+    </string-array>
     <string-array name="changelog_3_29_0">
         <item>[look] Šta je novo je vremenska linija: svaka izmena ima oznaku (Novo, Izgled ili Popravka)</item>
     </string-array>

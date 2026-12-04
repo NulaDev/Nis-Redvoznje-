@@ -228,7 +228,8 @@
     <string name="notice_school_text">From %1$s the winter timetable applies on weekdays. The app will switch on its own.</string>
     <string name="next_change_break">Next change: %1$s — summer timetable</string>
     <string name="next_change_school">Next change: %1$s — winter timetable</string>
-    <string name="school_breaks">Summer timetable periods</string>
+    <string name="school_breaks">Winter and summer periods</string>
+    <string name="period_now">now · until %1$s</string>
     <string name="estimated_dates">(estimated)</string>
     <string name="school_calendar_source">Saturdays, Sundays and public holidays are the same all year.</string>
     <string name="sources_title">Data sources</string>

@@ -234,12 +234,12 @@ fun MapScreen(
     val context = LocalContext.current
     // What is drawn: the route along the real streets, with stop dots on the road (straight lines until ready).
     // Everything else (favorites, times, walking) keeps the stops' real places from [route].
-    val streetRoute by produceState<OsmRoute?>(null, rawRoute) {
-        value = null
-        value = rawRoute?.let { com.nisredvoznje.app.data.RouteSnapper.snap(context, it) }
+    // Keyed on the stops: the route object is rebuilt often, the street line stays
+    val streetRoute by produceState<OsmRoute?>(null, rawRoute?.stops) {
+        rawRoute?.let { r -> com.nisredvoznje.app.data.RouteSnapper.snap(context, r)?.let { value = it } }
     }
     val route = rawRoute
-    val drawn = streetRoute?.takeIf { it.stops.size == rawRoute?.stops?.size } ?: rawRoute
+    val drawn = streetRoute?.takeIf { s -> s.stops.map { it.name } == rawRoute?.stops?.map { it.name } } ?: rawRoute
     /** Where [stop] of the route is drawn. */
     fun shownAt(stop: Stop?): Stop? {
         val i = route?.stops?.indexOfFirst { it.lat == stop?.lat && it.lon == stop?.lon && it.name == stop?.name } ?: -1

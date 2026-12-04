@@ -32,8 +32,9 @@ import kotlin.math.sqrt
  * Any part that still makes a strange detour keeps the straight line; offline, the route stays as it was.
  */
 object RouteSnapper {
-    private const val BASE = "https://routing.openstreetmap.de/routed-car/match/v1/driving"
-    private const val VERSION = "v2"
+    private const val MATCH = "https://routing.openstreetmap.de/routed-car/match/v1/driving"
+    private const val ROUTE = "https://routing.openstreetmap.de/routed-car/route/v1/driving"
+    private const val VERSION = "v3"
     /** How far (m) a stop may be from the road the bus drives on. */
     private const val RADIUS = 50
     private val json = Json { ignoreUnknownKeys = true }
@@ -72,23 +73,37 @@ object RouteSnapper {
 
     private class Trace(val matching: Int, val waypoint: Int, val lon: Double, val lat: Double)
 
+    private fun get(url: String): String {
+        val request = Request.Builder().url(url)
+            .header("User-Agent", "NisRedvoznje (Android; unofficial timetable app)").build()
+        return Http.client.newCall(request).execute().use { r ->
+            if (!r.isSuccessful) throw IOException("Routing HTTP ${r.code}")
+            r.body?.string() ?: throw IOException("Empty routing response")
+        }
+    }
+
+    /** Street path between two points ([lon, lat]) and its length, or null. */
+    private fun between(a: List<Double>, b: List<Double>): Pair<List<List<Double>>, Double>? = runCatching {
+        val body = get("$ROUTE/${a[0]},${a[1]};${b[0]},${b[1]}?overview=full&geometries=geojson&alternatives=false")
+        val r = json.parseToJsonElement(body).jsonObject["routes"]?.jsonArray?.firstOrNull()?.jsonObject ?: return null
+        val pts = coordsOf(r["geometry"]?.jsonObject?.get("coordinates") as? JsonArray)
+        val d = r["distance"]?.jsonPrimitive?.doubleOrNull ?: return null
+        if (pts.size >= 2) pts to d else null
+    }.getOrNull()
+
     private fun ask(route: OsmRoute, all: List<Triple<Int, Double, Double>>): Shape {
         // The same spot twice in a row (a terminus) is asked once
         val points = all.fold(mutableListOf<Triple<Int, Double, Double>>()) { acc, p ->
             if (acc.lastOrNull()?.let { it.second == p.second && it.third == p.third } != true) acc.add(p); acc
         }
         val coords = points.joinToString(";") { "${it.third},${it.second}" }
-        val url = "$BASE/$coords?overview=false&steps=true&geometries=geojson&gaps=ignore&tidy=false" +
-            "&radiuses=" + points.joinToString(";") { RADIUS.toString() }
-        val request = Request.Builder().url(url)
-            .header("User-Agent", "NisRedvoznje (Android; unofficial timetable app)").build()
-        val body = Http.client.newCall(request).execute().use { r ->
-            if (!r.isSuccessful) throw IOException("Matching HTTP ${r.code}")
-            r.body?.string() ?: throw IOException("Empty matching response")
-        }
+        val base = "$MATCH/$coords?overview=false&steps=true&geometries=geojson&gaps=ignore&tidy=false"
+        // Some servers refuse a search radius: then ask without it (stops far from a road are found below)
+        val body = runCatching { get(base + "&radiuses=" + points.joinToString(";") { RADIUS.toString() }) }
+            .getOrElse { get(base) }
         val root = json.parseToJsonElement(body).jsonObject
-        val matchings = root["matchings"]?.jsonArray ?: throw IOException("No matching")
-        val traces = root["tracepoints"]?.jsonArray?.map { t ->
+        val matchings = root["matchings"]?.jsonArray ?: JsonArray(emptyList())
+        val traces = (root["tracepoints"] as? JsonArray)?.map { t ->
             if (t is JsonNull) null else t.jsonObject.let { o ->
                 val loc = o["location"]?.jsonArray
                 val m = o["matchings_index"]?.jsonPrimitive?.intOrNull
@@ -97,29 +112,45 @@ object RouteSnapper {
                 val lat = loc?.getOrNull(1)?.jsonPrimitive?.doubleOrNull
                 if (m != null && w != null && lon != null && lat != null) Trace(m, w, lon, lat) else null
             }
-        } ?: throw IOException("No tracepoints")
-        if (traces.size != points.size || traces.count { it != null } < 2) throw IOException("Too few stops matched")
+        }?.takeIf { it.size == points.size } ?: List(points.size) { null }
 
         // Where each stop sits: on the road when the server found it close enough
         val shown = points.mapIndexed { i, p ->
             val t = traces[i]
             if (t != null && metres(p.second, p.third, t.lat, t.lon) <= RADIUS + 10) listOf(t.lon, t.lat) else listOf(p.third, p.second)
-        }
+        }.toMutableList()
+        val matched = BooleanArray(points.size) { traces[it] != null }
+        // With no stop found on a road, the first and last are the anchors
+        if (matched.none { it }) { matched[0] = true; matched[points.size - 1] = true }
+
         val line = mutableListOf<List<Double>>()
         fun add(pts: List<List<Double>>) = pts.forEach { p -> if (line.lastOrNull() != p) line.add(p) }
-        for (i in 0 until points.size - 1) {
+        fun dist(a: List<Double>, b: List<Double>) = metres(a[1], a[0], b[1], b[0])
+        fun along(i: Int, j: Int) = (i until j).sumOf { dist(shown[it], shown[it + 1]) }
+
+        val anchors = points.indices.filter { matched[it] }
+        // Before the first stop found on a road / after the last one: straight
+        add(shown.subList(0, anchors.first() + 1))
+        for ((i, j) in anchors.zipWithNext()) {
             val a = traces[i]
-            val b = traces[i + 1]
-            val straight = listOf(shown[i], shown[i + 1])
-            val leg = if (a != null && b != null && a.matching == b.matching && b.waypoint == a.waypoint + 1) {
+            val b = traces[j]
+            val leg = if (j == i + 1 && a != null && b != null && a.matching == b.matching && b.waypoint == a.waypoint + 1) {
                 matchings.getOrNull(a.matching)?.jsonObject?.get("legs")?.jsonArray?.getOrNull(a.waypoint)?.jsonObject
             } else null
-            val pts = leg?.let { stepsOf(it) }.orEmpty()
-            val distance = leg?.get("distance")?.jsonPrimitive?.doubleOrNull ?: Double.MAX_VALUE
-            val direct = metres(shown[i][1], shown[i][0], shown[i + 1][1], shown[i + 1][0])
-            // A loop around the block or a long detour: the street data got it wrong, keep it straight
-            add(if (pts.size >= 2 && distance <= direct * 2 + 200) pts else straight)
+            val fromLeg = leg?.let { stepsOf(it) to (it["distance"]?.jsonPrimitive?.doubleOrNull ?: Double.MAX_VALUE) }
+            fun ok(p: Pair<List<List<Double>>, Double>?) = p != null && p.first.size >= 2 && p.second <= along(i, j) * 2 + 200
+            // Stops the matching skipped (too far from a road): a street path between the stops around them
+            val path = fromLeg?.takeIf { ok(it) } ?: between(shown[i], shown[j])?.takeIf { ok(it) }
+            if (path == null) {
+                // A loop around the block or a long detour: the street data got it wrong, keep it straight
+                add(shown.subList(i, j + 1))
+                continue
+            }
+            add(path.first)
+            // The skipped stops go onto the street path when they are close to it
+            for (k in i + 1 until j) nearestOn(path.first, shown[k])?.let { (q, d) -> if (d <= 80) shown[k] = q }
         }
+        add(shown.subList(anchors.last(), shown.size))
         if (line.size < 2) throw IOException("Empty route")
         // Back to every stop of the route (also the ones asked once, and stops without a place)
         val byStop = points.mapIndexed { i, p -> p.first to shown[i] }.toMap().toMutableMap()
@@ -130,14 +161,34 @@ object RouteSnapper {
         return Shape(listOf(line), route.stops.indices.map { byStop[it] })
     }
 
+    /** The closest point to [p] on the line [pts] ([lon, lat]), and how far it is (m). */
+    private fun nearestOn(pts: List<List<Double>>, p: List<Double>): Pair<List<Double>, Double>? {
+        var best: Pair<List<Double>, Double>? = null
+        val k = cos(Math.toRadians(p[1]))
+        for ((a, b) in pts.zipWithNext()) {
+            // Flat projection: fine over a few hundred metres
+            val ax = (a[0] - p[0]) * k; val ay = a[1] - p[1]
+            val bx = (b[0] - p[0]) * k; val by = b[1] - p[1]
+            val dx = bx - ax; val dy = by - ay
+            val len = dx * dx + dy * dy
+            val t = if (len == 0.0) 0.0 else (-(ax * dx + ay * dy) / len).coerceIn(0.0, 1.0)
+            val q = listOf(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            val d = metres(p[1], p[0], q[1], q[0])
+            if (best == null || d < best.second) best = q to d
+        }
+        return best
+    }
+
+    private fun coordsOf(arr: JsonArray?): List<List<Double>> = arr.orEmpty().mapNotNull { p ->
+        val c = p.jsonArray
+        val lon = c.getOrNull(0)?.jsonPrimitive?.doubleOrNull
+        val lat = c.getOrNull(1)?.jsonPrimitive?.doubleOrNull
+        if (lon != null && lat != null) listOf(lon, lat) else null
+    }
+
     private fun stepsOf(leg: JsonObject): List<List<Double>> =
         (leg["steps"] as? JsonArray).orEmpty().flatMap { st ->
-            st.jsonObject["geometry"]?.jsonObject?.get("coordinates")?.jsonArray.orEmpty().mapNotNull { p ->
-                val c = p.jsonArray
-                val lon = c.getOrNull(0)?.jsonPrimitive?.doubleOrNull
-                val lat = c.getOrNull(1)?.jsonPrimitive?.doubleOrNull
-                if (lon != null && lat != null) listOf(lon, lat) else null
-            }
+            coordsOf(st.jsonObject["geometry"]?.jsonObject?.get("coordinates") as? JsonArray)
         }
 
     private fun metres(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {

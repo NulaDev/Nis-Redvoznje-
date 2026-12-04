@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_18_2">
+        <item>Ispravljene linije koje su se na mapi videle dva puta</item>
+    </string-array>
     <string-array name="changelog_3_18_1">
         <item>Linije prate put kojim autobus zaista ide; tačke stanica su na tom putu</item>
     </string-array>

@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_35_0">
+        <item>[look] Trip planner: From and To in one card, Home/Work/School as small chips</item>
+        <item>[new] Trip planner remembers your last 5 trips: one tap plans them again</item>
+        <item>[new] Trip planner starts from your location</item>
+    </string-array>
     <string-array name="changelog_3_34_0">
         <item>[look] The line number at the top of a timetable is bigger</item>
         <item>[look] Waits over an hour show hours and minutes, like 2 h 10 min</item>

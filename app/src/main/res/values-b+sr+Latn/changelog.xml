@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_35_0">
+        <item>[look] Planer putovanja: Odakle i Kuda u jednoj kartici, Kuća/Posao/Škola kao mala dugmad</item>
+        <item>[new] Planer pamti poslednjih 5 putovanja: jednim dodirom ih ponovo planira</item>
+        <item>[new] Planer počinje od vaše lokacije</item>
+    </string-array>
     <string-array name="changelog_3_34_0">
         <item>[look] Broj linije na vrhu reda vožnje je veći</item>
         <item>[look] Čekanje duže od sat vremena piše se u satima i minutima, npr. 2 h 10 min</item>

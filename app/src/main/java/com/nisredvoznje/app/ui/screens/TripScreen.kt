@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.rounded.Train
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.*
@@ -73,8 +75,12 @@ fun TripScreen(
         val a = from
         val b = to
         if (a == null || b == null || lines == null) trips = null
-        else trips = vm.planTrip(a, b, start, lines)
+        else {
+            trips = vm.planTrip(a, b, start, lines)
+            RecentTrips.add(ctx, a, b)
+        }
     }
+    val recentVersion by RecentTrips.version.collectAsStateWithLifecycle()
 
     val locatingText = stringResource(R.string.my_location)
     var locateFor by rememberSaveable { mutableStateOf(true) }
@@ -110,6 +116,12 @@ fun TripScreen(
         vm.tripTo.value = TripPlace(p.name, p.lat, p.lon)
         useLocation(true)
     }
+    // From starts at your location when the app already may use it (no question on opening)
+    LaunchedEffect(Unit) {
+        val allowed = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
+        if (vm.tripFrom.value == null && allowed) locate(true)
+    }
     val fromHere by vm.tripFromHere.collectAsStateWithLifecycle()
     LaunchedEffect(fromHere) {
         if (fromHere) {
@@ -124,20 +136,28 @@ fun TripScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            // From and To in one card, joined by a dotted line; swap on the right
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PlaceField(stringResource(R.string.trip_from), from?.name) { picking = true }
-                        PlaceField(stringResource(R.string.trip_to), to?.name) { picking = false }
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            PlaceLine(MaterialTheme.colorScheme.tertiary, from?.name, stringResource(R.string.trip_from_hint)) { picking = true }
+                            DottedJoin()
+                            PlaceLine(MaterialTheme.colorScheme.error, to?.name, stringResource(R.string.trip_to_hint)) { picking = false }
+                        }
+                        IconButton(onClick = {
+                            val a = vm.tripFrom.value
+                            vm.tripFrom.value = vm.tripTo.value
+                            vm.tripTo.value = a
+                        }) { Icon(Icons.Rounded.SwapVert, stringResource(R.string.trip_swap)) }
                     }
-                    IconButton(onClick = {
-                        val a = vm.tripFrom.value
-                        vm.tripFrom.value = vm.tripTo.value
-                        vm.tripTo.value = a
-                    }) { Icon(Icons.Rounded.SwapVert, stringResource(R.string.trip_swap)) }
                 }
             }
-            item { SavedPlacesRow(onGo = ::goTo, onSet = { setting = it }) }
+            item { com.nisredvoznje.app.ui.SavedPlacesChips(onGo = ::goTo, onSet = { setting = it }) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
@@ -158,7 +178,37 @@ fun TripScreen(
             val list = trips
             when {
                 locating -> item { Text(stringResource(R.string.trip_locating), Modifier.padding(8.dp)) }
-                a == null || b == null -> item { EmptyState(Icons.Rounded.Route, stringResource(R.string.trip_start)) }
+                a == null || b == null -> {
+                    // Recent trips fill the empty space: one tap plans it again
+                    val recent = remember(recentVersion) { RecentTrips.all(ctx) }
+                    if (recent.isEmpty()) item { EmptyState(Icons.Rounded.Route, stringResource(R.string.trip_start)) }
+                    else {
+                        item {
+                            Text(
+                                stringResource(R.string.trip_recent),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 8.dp, start = 4.dp),
+                            )
+                        }
+                        items(recent) { r ->
+                            val fromName = if (r.from.isMe) stringResource(R.string.my_location) else r.from.name
+                            val toName = if (r.to.isMe) stringResource(R.string.my_location) else r.to.name
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable {
+                                    if (r.to.isMe) useLocation(false) else vm.tripTo.value = TripPlace(r.to.name, r.to.lat, r.to.lon)
+                                    if (r.from.isMe) useLocation(true) else vm.tripFrom.value = TripPlace(r.from.name, r.from.lat, r.from.lon)
+                                }.padding(horizontal = 8.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(Icons.Rounded.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.width(12.dp))
+                                Text("$fromName → $toName", style = MaterialTheme.typography.bodyLarge, maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
                 lines == null || list == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp)) }
                 else -> {
                     val metres = TripPlanner.metres(a.lat, a.lon, b.lat, b.lon)
@@ -235,6 +285,38 @@ fun TripScreen(
                 pickTime = false
             },
             onDismiss = { pickTime = false },
+        )
+    }
+}
+
+/** One line of the From/To card: a colored dot and the place (or a grey hint). */
+@Composable
+private fun PlaceLine(dot: androidx.compose.ui.graphics.Color, name: String?, hint: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(12.dp).clip(androidx.compose.foundation.shape.CircleShape).background(dot))
+        Spacer(Modifier.width(14.dp))
+        Text(
+            name ?: hint,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = if (name != null) FontWeight.Bold else null,
+            color = if (name != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** The dotted line between From and To. */
+@Composable
+private fun DottedJoin() {
+    val c = MaterialTheme.colorScheme.outline
+    androidx.compose.foundation.Canvas(Modifier.padding(start = 9.5.dp).size(width = 2.dp, height = 10.dp)) {
+        drawLine(
+            c, androidx.compose.ui.geometry.Offset(size.width / 2, 0f), androidx.compose.ui.geometry.Offset(size.width / 2, size.height),
+            strokeWidth = size.width, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3f, 4f)),
         )
     }
 }

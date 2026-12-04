@@ -297,6 +297,9 @@
     <string name="trip_now">Odmah</string>
     <string name="trip_leave_at">Kreni u %1$s</string>
     <string name="trip_pick">Izaberite mesto</string>
+    <string name="trip_from_hint">Odakle?</string>
+    <string name="trip_to_hint">Kuda idete?</string>
+    <string name="trip_recent">Skorašnja putovanja</string>
     <string name="trip_locating">Tražim vašu lokaciju…</string>
     <string name="trip_no_location">Lokacija nije dostupna.</string>
     <string name="trip_none">Nema veze autobusom u naredna 24 sata.</string>

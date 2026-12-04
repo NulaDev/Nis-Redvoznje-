@@ -2,6 +2,8 @@ package com.nisredvoznje.app.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.rounded.Close
@@ -37,12 +39,12 @@ fun UpdateBar(modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         val r = release ?: return@AnimatedVisibility
-        var progress by remember(r) { mutableStateOf<Float?>(null) }
+        val progress by Updater.progress.collectAsStateWithLifecycle()
         var message by remember(r) { mutableStateOf<Int?>(null) }
         var showNotes by remember(r) { mutableStateOf(false) }
         // The installer said no (after the download): show it here
         val failed by Updater.installFailed.collectAsState()
-        LaunchedEffect(failed) { if (failed) { message = R.string.update_failed; progress = null } }
+        LaunchedEffect(failed) { if (failed) message = R.string.update_failed }
         val notes = Updater.notes(r, LocalConfiguration.current.locales[0].language == "sr")
         Card(
             shape = MaterialTheme.shapes.extraLarge,
@@ -61,6 +63,7 @@ fun UpdateBar(modifier: Modifier = Modifier) {
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         )
                         val sub = when {
+                            progress == Updater.INSTALLING -> stringResource(R.string.update_installing)
                             progress != null -> stringResource(R.string.update_downloading, ((progress ?: 0f) * 100).toInt())
                             message != null -> stringResource(message!!)
                             notes.isNotEmpty() -> stringResource(if (showNotes) R.string.update_hide_notes else R.string.update_show_notes)
@@ -72,30 +75,15 @@ fun UpdateBar(modifier: Modifier = Modifier) {
                         enabled = progress == null,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                         modifier = Modifier.height(34.dp),
-                        onClick = {
-                            if (!Updater.mayInstall(context)) {
-                                message = R.string.update_allow
-                                Updater.askPermission(context)
-                            } else scope.launch {
-                                message = null
-                                progress = 0f
-                                try {
-                                    Updater.install(context, Updater.download(context, r) { progress = it }, r.version)
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (e: Exception) {
-                                    message = R.string.update_failed
-                                    progress = null
-                                }
-                            }
-                        },
+                        onClick = { scope.launch { message = Updater.update(context, r) } },
                     ) { Text(stringResource(R.string.update_now), style = MaterialTheme.typography.labelLarge) }
                     IconButton(enabled = progress == null, onClick = { Updater.offer.value = null }) {
                         Icon(androidx.compose.material.icons.Icons.Rounded.Close, stringResource(R.string.update_later))
                     }
                 }
                 progress?.let { p ->
-                    LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 6.dp))
+                    if (p == Updater.INSTALLING) LinearProgressIndicator(Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 6.dp))
+                    else LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 6.dp))
                 }
                 androidx.compose.animation.AnimatedVisibility(showNotes && notes.isNotEmpty()) {
                     Text(
@@ -128,24 +116,56 @@ fun UpdateSettings() {
         }
         Switch(checked = auto, onCheckedChange = { auto = it; Updater.setAutoCheck(context, it) })
     }
-    OutlinedButton(
-        enabled = !busy,
-        modifier = Modifier.fillMaxWidth(),
-        onClick = {
-            scope.launch {
-                busy = true
-                message = null
-                try {
-                    val r = Updater.check()
-                    if (r != null) Updater.offer.value = r else message = R.string.update_none
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    message = R.string.update_check_failed
+    // One pill: "Check for updates" → "Update to X" → it fills up while downloading, then "Installing…"
+    val offer by Updater.offer.collectAsStateWithLifecycle()
+    val progress by Updater.progress.collectAsStateWithLifecycle()
+    val shown by androidx.compose.animation.core.animateFloatAsState(
+        (progress ?: 0f).coerceAtMost(1f), label = "updateFill",
+    )
+    val shape = androidx.compose.foundation.shape.CircleShape
+    Box(
+        Modifier.fillMaxWidth().height(48.dp).clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+            .clickable(enabled = !busy && progress == null) {
+                scope.launch {
+                    message = null
+                    val r = offer
+                    if (r != null) {
+                        message = Updater.update(context, r)
+                        return@launch
+                    }
+                    busy = true
+                    try {
+                        val found = Updater.check()
+                        if (found != null) Updater.offer.value = found else message = R.string.update_none
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        message = R.string.update_check_failed
+                    }
+                    busy = false
                 }
-                busy = false
-            }
-        },
-    ) { Text(stringResource(R.string.update_check)) }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        // The filled part: how much is downloaded (all of it while installing)
+        if (progress != null) Box(
+            Modifier.align(Alignment.CenterStart).fillMaxHeight()
+                .fillMaxWidth(if (progress == Updater.INSTALLING) 1f else shown)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+        )
+        Text(
+            when {
+                progress == Updater.INSTALLING -> stringResource(R.string.update_installing)
+                progress != null -> stringResource(R.string.update_downloading, ((progress ?: 0f) * 100).toInt())
+                busy -> stringResource(R.string.update_checking)
+                offer != null -> stringResource(R.string.update_to, offer!!.version)
+                else -> stringResource(R.string.update_check)
+            },
+            style = MaterialTheme.typography.labelLarge,
+            color = if (progress != null) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+        )
+    }
     message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
 }

@@ -3,7 +3,6 @@ package com.nisredvoznje.app.ui
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.scaleIn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleOut
@@ -206,14 +205,15 @@ fun NisRedvoznjeApp(
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             // Sliding with a sense of place (off in Settings → no movement):
             // tabs slide toward the tab you tapped, deeper screens come in from the right and go back to the
-            // right (also following the back gesture), maps rise from the bottom and drop back down.
+            // right (also following the back gesture), screens with a map just fade (smooth).
             enterTransition = {
                 val from = initialState.destination.route
                 val to = targetState.destination.route
                 when {
                     !animate -> androidx.compose.animation.EnterTransition.None
+                    // A live map can't move smoothly with the screen: it only fades
+                    hasMap(from) || hasMap(to) -> fadeIn(fade)
                     tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
-                    isSheet(to) -> slideInVertically(slide) { it } + fadeIn(fade)
                     else -> slideInHorizontally(slide) { it } + fadeIn(fade)
                 }
             },
@@ -222,9 +222,8 @@ fun NisRedvoznjeApp(
                 val to = targetState.destination.route
                 when {
                     !animate -> androidx.compose.animation.ExitTransition.None
+                    hasMap(from) || hasMap(to) -> fadeOut(fade)
                     tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
-                    // The screen under a map stays, just steps back a little
-                    isSheet(to) -> scaleOut(slideF, targetScale = 0.94f) + fadeOut(slideF, targetAlpha = 0.6f)
                     else -> slideOutHorizontally(slide) { -it / 4 } + fadeOut(slideF, targetAlpha = 0.4f)
                 }
             },
@@ -233,8 +232,8 @@ fun NisRedvoznjeApp(
                 val to = targetState.destination.route
                 when {
                     !animate -> androidx.compose.animation.EnterTransition.None
+                    hasMap(from) || hasMap(to) -> fadeIn(fade)
                     tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
-                    isSheet(from) -> scaleIn(slideF, initialScale = 0.94f) + fadeIn(slideF, initialAlpha = 0.6f)
                     else -> slideInHorizontally(slide) { -it / 4 } + fadeIn(slideF, initialAlpha = 0.4f)
                 }
             },
@@ -243,8 +242,8 @@ fun NisRedvoznjeApp(
                 val to = targetState.destination.route
                 when {
                     !animate -> androidx.compose.animation.ExitTransition.None
+                    hasMap(from) || hasMap(to) -> fadeOut(fade)
                     tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
-                    isSheet(from) -> slideOutVertically(slide) { it } + fadeOut(fade)
                     else -> slideOutHorizontally(slide) { it } + fadeOut(fade)
                 }
             },
@@ -395,8 +394,8 @@ private fun tabIndex(route: String?): Int = when (route) {
     else -> -1
 }
 
-/** Maps open like a sheet from the bottom. */
-private fun isSheet(route: String?): Boolean = route == Routes.MAP || route == Routes.STATION
+/** Screens with a live map (it draws on its own surface, which lags when the screen slides or shrinks). */
+private fun hasMap(route: String?): Boolean = route == Routes.MAP || route == Routes.STATION || route == Routes.NEARBY
 
 private val slide = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)
 private val slideF = androidx.compose.animation.core.tween<Float>(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)

@@ -180,11 +180,42 @@ object Updater {
     /** The one-tap install failed (shown in the update window). */
     val installFailed = MutableStateFlow(false)
 
+    /** While updating: 0..1 = downloading, [INSTALLING] = handed to Android. Null = not updating. */
+    val progress = MutableStateFlow<Float?>(null)
+    const val INSTALLING = 2f
+
+    /**
+     * Downloads and installs [r], keeping [progress] up to date for the update bar and Settings.
+     * Returns a message to show, or null when it went to Android's installer.
+     */
+    suspend fun update(context: Context, r: Release): Int? {
+        if (progress.value != null) return null // already going
+        if (!mayInstall(context)) {
+            askPermission(context)
+            return com.nisredvoznje.app.R.string.update_allow
+        }
+        progress.value = 0f
+        return try {
+            val apk = download(context, r) { progress.value = it }
+            progress.value = INSTALLING
+            install(context, apk, r.version)
+            null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            progress.value = null
+            throw e
+        } catch (e: Exception) {
+            progress.value = null
+            com.nisredvoznje.app.R.string.update_failed
+        }
+    }
+
     /** One tap: Android's PackageInstaller (no extra question once this app installed itself); else the old way. */
     fun install(context: Context, apk: File, version: String) {
         installFailed.value = false
         if (runCatching { SelfInstaller.install(context, apk, version) }.isSuccess) return
         installWithQuestion(context, apk)
+        // The old way: Android's own screen takes over from here
+        progress.value = null
     }
 
     private fun installWithQuestion(context: Context, apk: File) {

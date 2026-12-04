@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -235,6 +236,8 @@ private fun AlertEditor(
         dayTypesOf(x).forEach { (t, date) ->
             val list = busesFor(x, date)
             val cur = x.buses[t]
+            // No timetable for that day (yet): keep what was picked
+            if (list.isEmpty()) { cur?.let { out[t] = it }; return@forEach }
             if (cur != null && (t in keep || like == null) && list.any { lineKey(it) == cur.line && it.minutes == cur.minutes }) {
                 out[t] = cur; return@forEach
             }
@@ -249,7 +252,10 @@ private fun AlertEditor(
         }
         return x.copy(buses = out)
     }
-    LaunchedEffect(a.days, a.lastDay, a.lines, linesState) { a = filled(a) }
+    // Only with the timetable loaded: before that every day looks empty
+    LaunchedEffect(a.days, a.lastDay, a.lines, linesState) { if (linesState is UiState.Ready) a = filled(a) }
+    // The day's buses, worked out again only when something they depend on changes (not on every slider move)
+    val dayBuses = remember(types, a.lines, linesState, a.stop) { types.associate { (t, d) -> t to busesFor(a, d) } }
 
     // Full screen; only back closes it. The back gesture shrinks it to show the list behind.
     var backProgress by remember { mutableFloatStateOf(0f) }
@@ -266,7 +272,10 @@ private fun AlertEditor(
         topBar = {
             AppTopBar(title = stringResource(if (exists) R.string.alert_edit else R.string.alert_add), onBack = onDismiss)
         },
-        modifier = Modifier.fillMaxSize().graphicsLayer {
+        // Taps on empty parts must not reach the list and its + button underneath
+        modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitPointerEventScope { while (true) awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final).changes.forEach { it.consume() } }
+        }.graphicsLayer {
             val scale = 1f - 0.1f * backProgress
             scaleX = scale
             scaleY = scale
@@ -283,7 +292,7 @@ private fun AlertEditor(
 
             BusPicker(
                 types = types,
-                buses = { busesFor(a, it) },
+                buses = dayBuses,
                 picked = a.buses,
                 loading = linesState !is UiState.Ready,
                 onPick = { t, b ->
@@ -457,14 +466,14 @@ private fun dayTypesOf(a: WalkAlert): List<Pair<DayType, LocalDate>> {
 @Composable
 private fun BusPicker(
     types: List<Pair<DayType, LocalDate>>,
-    buses: (LocalDate) -> List<StopBus>,
+    buses: Map<DayType, List<StopBus>>,
     picked: Map<DayType, PickedBus>,
     loading: Boolean,
     onPick: (DayType, StopBus) -> Unit,
 ) {
     var shown by remember { mutableStateOf<DayType?>(null) }
     val type = types.firstOrNull { it.first == shown } ?: types.firstOrNull() ?: return
-    val list = remember(type, buses) { buses(type.second) }
+    val list = buses[type.first].orEmpty()
     val mine = picked[type.first]
     fun isMine(b: StopBus) = mine != null && b.minutes == mine.minutes && "${b.lineId}|${b.dirIndex}" == mine.line
 

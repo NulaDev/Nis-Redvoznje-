@@ -22,8 +22,8 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 125
-        versionName = "3.18.2"
+        versionCode = 126
+        versionName = "3.18.3"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),

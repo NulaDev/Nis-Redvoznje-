@@ -161,10 +161,9 @@ fun LinesScreen(
     val ctx = LocalContext.current
     // Each direction gets its own color, so "Skopska 14 min" and "Žel. Stanica 38 min" don't run together
     val dirColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
-    val sepColor = MaterialTheme.colorScheme.onSurfaceVariant
     /**
-     * Next bus for a line. One direction: "Next in 6 min". Two or more: each direction by where it goes,
-     * "Skopska 14 min · Žel. Stanica 38 min", each in its own color.
+     * Next bus for a line. One direction: "Next in 6 min". Two or more: one row per direction, named by where
+     * the bus starts ("Brzi Brod · 15 min" over "Nas. R. Jović · 19 min"), each in its own color.
      */
     fun countdown(line: BusLine): androidx.compose.ui.text.AnnotatedString? {
         if (line.directions.isEmpty()) return null
@@ -177,18 +176,19 @@ fun LinesScreen(
                 else ctx.getString(R.string.next_in, com.nisredvoznje.app.ui.durationText(ctx, wait)),
             )
         }
-        // Loop lines like 34 go round and end where they start ("Aerodrom" both ways): name them 34A / 34B instead
-        val ends = line.directions.map { directionEnd(it.name) }
-        val byLetter = ends.distinct().size < ends.size || line.directions.any { isLoop(it.name) }
+        // Each row by where the bus starts (the same as the big green dot on the line's page).
+        // Loop lines like 34 start and end at the same place ("Aerodrom" both ways): name them 34A / 34B instead
+        val starts = line.directions.map { directionStart(it.name) }
+        val byLetter = starts.distinct().size < starts.size || line.directions.any { isLoop(it.name) }
         fun label(d: com.nisredvoznje.app.data.Direction) =
-            if (byLetter && d.label.isNotBlank()) line.number + d.label else directionEnd(d.name)
+            if (byLetter && d.label.isNotBlank()) line.number + d.label else directionStart(d.name)
         return androidx.compose.ui.text.buildAnnotatedString {
             waits.forEachIndexed { i, (d, wait) ->
-                if (i > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = sepColor)) { append("  ·  ") }
+                if (i > 0) append("\n") // one direction under the other
                 val c = dirColors[line.directions.indexOf(d) % dirColors.size]
                 withStyle(androidx.compose.ui.text.SpanStyle(color = c)) {
                     append("● ")
-                    append(label(d) + " " + (if (wait <= 0) ctx.getString(R.string.due_now) else com.nisredvoznje.app.ui.durationText(ctx, wait)))
+                    append(label(d) + " · " + (if (wait <= 0) ctx.getString(R.string.due_now) else com.nisredvoznje.app.ui.durationText(ctx, wait)))
                 }
             }
         }
@@ -1441,6 +1441,13 @@ private fun isLoop(name: String): Boolean {
     val parts = name.split(" - ", " – ").map { it.trim().lowercase() }
     return parts.size > 2 && parts.first() == parts.last()
 }
+
+/** Where a direction starts: the first part of "ŽEL. STANICA - DUVANIŠTE - SKOPSKA" → "Žel. Stanica". */
+private fun directionStart(name: String): String = niceCase(name.split(" - ", " – ").first().trim())
+
+private fun niceCase(part: String): String =
+    if (part != part.uppercase()) part
+    else part.lowercase().split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.titlecase() } }
 
 /** Where a direction goes: the last part of "ŽEL. STANICA - DUVANIŠTE - SKOPSKA" → "Skopska". */
 private fun directionEnd(name: String): String {

@@ -1,5 +1,6 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -500,11 +501,15 @@ fun MapScreen(
 
     // Your dot's positions: one steady source, and on a bus it rides along the line instead of jumping around
     val lineNow by rememberUpdatedState(drawn)
+    val mapLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(locationOn, map, style) {
         val m = map ?: return@LaunchedEffect
         if (style == null || !locationOn || !hasLocationPermission()) return@LaunchedEffect
         var last: android.location.Location? = null
-        com.nisredvoznje.app.data.Locator.updates(context, 1_000).collect { loc ->
+        val precise = com.nisredvoznje.app.data.BatteryPrefs.preciseLocation(context)
+        // Only while the app is on screen: leaving the app stops GPS (it used to keep running)
+        mapLifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+        com.nisredvoznje.app.data.Locator.updates(context, if (precise) 2_000 else 4_000, precise).collect { loc ->
             val prev = last
             // GPS and Wi-Fi both report: skip a much rougher fix that comes right after a good one
             if (prev != null && loc.time - prev.time < 10_000 && loc.hasAccuracy() && prev.hasAccuracy() &&
@@ -513,6 +518,7 @@ fun MapScreen(
             last = loc
             val shown = steadyOnLine(loc, prev, lineNow)
             runCatching { if (m.locationComponent.isLocationComponentActivated) m.locationComponent.forceLocationUpdate(shown) }
+        }
         }
     }
 

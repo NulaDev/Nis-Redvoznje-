@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.Button
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,6 +51,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -267,54 +269,112 @@ fun SettingsScreen(
 
             }
             if (page == "advanced") {
-            // Advanced: live data key + custom data source (most people never need these)
-            run {
-                // Live bus data (space for a future API key)
-                SettingsCard(stringResource(R.string.live_data)) {
-                    var liveKey by rememberSaveable { mutableStateOf(vm.liveApiKey()) }
+            // Advanced: battery choices first, then data (live key, data source, cache)
+            val ctx = LocalContext.current
+            SettingsCard(stringResource(R.string.battery)) {
+                // Widget refresh: how often, and only while a widget is placed
+                var minutes by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.widgetMinutes(ctx)) }
+                val hasWidgets = remember { com.nisredvoznje.app.widget.WidgetRefreshWorker.hasWidgets(ctx) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.widget_refresh), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        stringResource(R.string.live_data_desc),
-                        style = MaterialTheme.typography.bodyMedium,
+                        if (hasWidgets) stringResource(R.string.widget_refresh_desc, minutes) else stringResource(R.string.widget_refresh_none),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedTextField(
-                        value = liveKey,
-                        onValueChange = { liveKey = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        shape = RoundedCornerShape(20.dp),
-                        label = { Text(stringResource(R.string.live_api_key)) },
-                    )
-                    Button(onClick = { vm.setLiveApiKey(liveKey) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.save))
+                    val choices = com.nisredvoznje.app.data.BatteryPrefs.widgetChoices
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        choices.forEachIndexed { i, m ->
+                            SegmentedButton(
+                                selected = minutes == m,
+                                onClick = {
+                                    minutes = m
+                                    com.nisredvoznje.app.data.BatteryPrefs.setWidgetMinutes(ctx, m)
+                                    com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(ctx, changed = true)
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(i, choices.size),
+                            ) { Text(stringResource(R.string.min_short, m), maxLines = 1) }
+                        }
                     }
                 }
+                // Precise location on maps
+                var precise by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.preciseLocation(ctx)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.precise_location), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            stringResource(if (precise) R.string.precise_location_on else R.string.precise_location_off),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = precise, onCheckedChange = {
+                        precise = it
+                        com.nisredvoznje.app.data.BatteryPrefs.setPreciseLocation(ctx, it)
+                    })
+                }
+            }
 
-                // Data source
-                SettingsCard(stringResource(R.string.data_source)) {
-                    Text(
-                        stringResource(R.string.data_source_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedTextField(
-                        value = url,
-                        onValueChange = { url = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        shape = RoundedCornerShape(20.dp),
-                        label = { Text(stringResource(R.string.custom_url)) },
-                        placeholder = { Text("https://…/timetable.json") },
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(onClick = { vm.setCustomUrl(url) }, modifier = Modifier.weight(1f)) {
+            SettingsCard(stringResource(R.string.data_section)) {
+                // Live bus data: a row that opens the key field
+                var liveOpen by rememberSaveable { mutableStateOf(false) }
+                var liveKey by rememberSaveable { mutableStateOf(vm.liveApiKey()) }
+                var savedKey by remember { mutableStateOf(vm.liveApiKey()) }
+                AdvancedRow(
+                    stringResource(R.string.live_data),
+                    stringResource(if (savedKey.isBlank()) R.string.live_key_none else R.string.live_key_set),
+                    open = liveOpen,
+                ) { liveOpen = !liveOpen }
+                androidx.compose.animation.AnimatedVisibility(liveOpen) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(stringResource(R.string.live_data_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedTextField(
+                            value = liveKey,
+                            onValueChange = { liveKey = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(20.dp),
+                            label = { Text(stringResource(R.string.live_api_key)) },
+                        )
+                        Button(onClick = { vm.setLiveApiKey(liveKey); savedKey = liveKey; liveOpen = false }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.save))
+                        }
+                    }
+                }
+                // Timetable source: a row that opens the link field
+                var sourceOpen by rememberSaveable { mutableStateOf(false) }
+                AdvancedRow(
+                    stringResource(R.string.data_source),
+                    settings.customDataUrl.ifBlank { stringResource(R.string.source_default) },
+                    open = sourceOpen,
+                ) { sourceOpen = !sourceOpen }
+                androidx.compose.animation.AnimatedVisibility(sourceOpen) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(stringResource(R.string.data_source_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedTextField(
+                            value = url,
+                            onValueChange = { url = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(20.dp),
+                            label = { Text(stringResource(R.string.custom_url)) },
+                            placeholder = { Text("https://…/timetable.json") },
+                        )
+                        Button(onClick = { vm.setCustomUrl(url); sourceOpen = false }, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.save_refresh))
                         }
-                        OutlinedButton(onClick = { vm.clearCacheAndRefresh() }, modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.clear_cache))
-                        }
                     }
                 }
+                // Clear cache, with how much is saved
+                var cleared by remember { mutableIntStateOf(0) }
+                val cacheBytes = remember(cleared) {
+                    ctx.filesDir.listFiles { f -> f.name.endsWith(".json") }?.sumOf { it.length() } ?: 0L
+                }
+                AdvancedRow(
+                    stringResource(R.string.clear_cache),
+                    stringResource(R.string.cache_size, android.text.format.Formatter.formatShortFileSize(ctx, cacheBytes)),
+                    open = null,
+                ) { vm.clearCacheAndRefresh(); cleared++ }
             }
 
             }
@@ -367,6 +427,25 @@ private const val SHOW_AUTHOR = false
 
 private const val GITHUB_PROFILE = "https://github.com/acicstefan-svg"
 private const val GITHUB_REPO = "https://github.com/acicstefan-svg/Nis-Redvoznje-"
+
+/** A settings row: title, its current value under it, and an arrow that turns when it is open ([open] null = no arrow). */
+@Composable
+private fun AdvancedRow(title: String, value: String, open: Boolean?, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        if (open != null) {
+            val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 180f else 0f, label = "rowArrow")
+            Icon(Icons.Rounded.ExpandMore, null, Modifier.graphicsLayer { rotationZ = turn }, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
 
 /** A row that opens a web page: icon, title, small text under it. */
 @Composable

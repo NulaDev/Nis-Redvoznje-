@@ -99,6 +99,17 @@ class DeparturesWidget : GlanceAppWidget() {
 
 class DeparturesWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = DeparturesWidget()
+
+    // First widget placed: start the refresh. Last one removed: stop it (saves battery).
+    override fun onEnabled(context: android.content.Context) {
+        super.onEnabled(context)
+        WidgetRefreshWorker.schedule(context)
+    }
+
+    override fun onDisabled(context: android.content.Context) {
+        super.onDisabled(context)
+        WidgetRefreshWorker.schedule(context)
+    }
 }
 
 class RefreshWidgetAction : ActionCallback {

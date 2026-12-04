@@ -76,7 +76,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
         private const val NOTIFICATION_ID = 7101
 
         fun schedule(context: Context) {
-            val hours = if (Updater.isMaster) 1L else 6L
+            val hours = if (Updater.isMaster) 1L else 24L // public app: once a day is plenty
             val request = PeriodicWorkRequestBuilder<UpdateCheckWorker>(hours, TimeUnit.HOURS)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build()

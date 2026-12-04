@@ -165,6 +165,18 @@
     <string name="live_data">Live bus data</string>
     <string name="live_data_desc">Times are scheduled (≈) from the timetable and the city\'s stop timing. When you get an API key for live bus locations, paste it here. The app has a place ready for it.</string>
     <string name="live_api_key">Live data API key (optional)</string>
+    <string name="battery">Battery</string>
+    <string name="widget_refresh">Widget refresh</string>
+    <string name="widget_refresh_desc">Every %1$d min · paused at night (2:00–4:30)</string>
+    <string name="widget_refresh_none">No widget on the home screen, so nothing runs in the background</string>
+    <string name="precise_location">Precise location on maps</string>
+    <string name="precise_location_on">GPS, every 2 seconds</string>
+    <string name="precise_location_off">Wi-Fi and network, every 4 seconds: saves battery</string>
+    <string name="data_section">Data</string>
+    <string name="live_key_none">No API key yet</string>
+    <string name="live_key_set">Key saved</string>
+    <string name="source_default">jgpnis.rs (default)</string>
+    <string name="cache_size">%1$s of saved data</string>
     <string name="date_format">%2$s %1$d, %3$d</string>
     <string-array name="months">
         <item>January</item>

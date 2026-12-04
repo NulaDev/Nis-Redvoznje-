@@ -54,7 +54,7 @@ object Locator {
      * (or when you move a few metres). Stops when collection stops (leaving the map / the app).
      */
     @SuppressLint("MissingPermission")
-    fun updates(context: Context, intervalMs: Long = 2_000): Flow<Location> = callbackFlow {
+    fun updates(context: Context, intervalMs: Long = 2_000, precise: Boolean = true): Flow<Location> = callbackFlow {
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
         if (lm == null) {
             close()
@@ -68,10 +68,11 @@ object Locator {
         val listener = LocationListenerCompat { trySend(it) }
         val request = LocationRequestCompat.Builder(intervalMs)
             .setMinUpdateDistanceMeters(3f)
-            .setQuality(LocationRequestCompat.QUALITY_HIGH_ACCURACY)
+            .setQuality(if (precise) LocationRequestCompat.QUALITY_HIGH_ACCURACY else LocationRequestCompat.QUALITY_BALANCED_POWER_ACCURACY)
             .build()
         // "fused" (Android 12+) combines GPS + Wi-Fi; otherwise GPS for accuracy and network for a quick start
         val use = if ("fused" in providers) listOf("fused")
+            else if (!precise && LocationManager.NETWORK_PROVIDER in providers) listOf(LocationManager.NETWORK_PROVIDER)
             else listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).filter { it in providers }
         use.forEach { p ->
             runCatching {

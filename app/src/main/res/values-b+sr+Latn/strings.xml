@@ -165,6 +165,18 @@
     <string name="live_data">Podaci uživo</string>
     <string name="live_data_desc">Vremena su po redu vožnje (≈) i podacima Grada Niša o stanicama. Kada dobijete API ključ za lokacije autobusa uživo, unesite ga ovde. Aplikacija ima spremno mesto za to.</string>
     <string name="live_api_key">API ključ za podatke uživo (opciono)</string>
+    <string name="battery">Baterija</string>
+    <string name="widget_refresh">Osvežavanje vidžeta</string>
+    <string name="widget_refresh_desc">Svakih %1$d min · noću pauza (2:00–4:30)</string>
+    <string name="widget_refresh_none">Nema vidžeta na početnom ekranu, pa ništa ne radi u pozadini</string>
+    <string name="precise_location">Precizna lokacija na mapama</string>
+    <string name="precise_location_on">GPS, na svake 2 sekunde</string>
+    <string name="precise_location_off">Wi-Fi i mreža, na svake 4 sekunde: štedi bateriju</string>
+    <string name="data_section">Podaci</string>
+    <string name="live_key_none">API ključ nije unet</string>
+    <string name="live_key_set">Ključ je sačuvan</string>
+    <string name="source_default">jgpnis.rs (podrazumevano)</string>
+    <string name="cache_size">%1$s sačuvanih podataka</string>
     <string name="date_format">%1$d. %2$s %3$d.</string>
     <string-array name="months">
         <item>januar</item>

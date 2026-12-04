@@ -80,7 +80,7 @@ class MainActivity : AppCompatActivity() {
         ChangeCheckWorker.scheduleForAlerts(this)
         ChangeCheckWorker.schedule(this) // weekly check for timetable changes of pinned lines
         com.nisredvoznje.app.update.UpdateCheckWorker.schedule(this) // notification when a new version is out
-        com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(this) // widgets: next buses every 15 min
+        com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(this) // widgets: next buses (only while a widget is placed)
 
         systemDark.value = readSystemDark()
         if (savedInstanceState == null) {

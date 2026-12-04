@@ -34,7 +34,9 @@ import kotlin.math.sqrt
 object RouteSnapper {
     private const val MATCH = "https://routing.openstreetmap.de/routed-car/match/v1/driving"
     private const val ROUTE = "https://routing.openstreetmap.de/routed-car/route/v1/driving"
-    private const val VERSION = "v4"
+    private const val VERSION = "v5"
+    /** How far (degrees) the road at a stop may turn from the way between the stops around it. */
+    private const val BEARING_RANGE = 70
     /** How far (m) a stop may be from the road the bus drives on. */
     private const val RADIUS = 50
     private val json = Json { ignoreUnknownKeys = true }
@@ -84,7 +86,9 @@ object RouteSnapper {
 
     /** Street path between two points ([lon, lat]) and its length, or null. */
     private fun between(a: List<Double>, b: List<Double>): Pair<List<List<Double>>, Double>? = runCatching {
-        val body = get("$ROUTE/${a[0]},${a[1]};${b[0]},${b[1]}?overview=full&geometries=geojson&alternatives=false")
+        val url = "$ROUTE/${a[0]},${a[1]};${b[0]},${b[1]}?overview=full&geometries=geojson&alternatives=false"
+        val h = bearing(a[1], a[0], b[1], b[0])
+        val body = runCatching { get("$url&bearings=$h,90;$h,90") }.getOrElse { get(url) }
         val r = json.parseToJsonElement(body).jsonObject["routes"]?.jsonArray?.firstOrNull()?.jsonObject ?: return null
         val pts = coordsOf(r["geometry"]?.jsonObject?.get("coordinates") as? JsonArray)
         val d = r["distance"]?.jsonPrimitive?.doubleOrNull ?: return null
@@ -98,8 +102,17 @@ object RouteSnapper {
         }
         val coords = points.joinToString(";") { "${it.third},${it.second}" }
         val base = "$MATCH/$coords?overview=false&steps=true&geometries=geojson&gaps=ignore&tidy=false"
-        // Some servers refuse a search radius: then ask without it (stops far from a road are found below)
-        val body = runCatching { get(base + "&radiuses=" + points.joinToString(";") { RADIUS.toString() }) }
+        // The way the bus is heading at each stop (from the stop before to the one after): on a boulevard with
+        // two carriageways this keeps every stop on the side going that way, as the one-way arrows show
+        val bearings = "&bearings=" + points.indices.joinToString(";") { i ->
+            val a = points[maxOf(0, i - 1)]
+            val b = points[minOf(points.lastIndex, i + 1)]
+            "${bearing(a.second, a.third, b.second, b.third)},$BEARING_RANGE"
+        }
+        val radiuses = "&radiuses=" + points.joinToString(";") { RADIUS.toString() }
+        // Some servers refuse one of these: then ask with less (stops far from a road are found below)
+        val body = runCatching { get(base + bearings + radiuses) }
+            .recoverCatching { get(base + bearings) }
             .getOrElse { get(base) }
         val root = json.parseToJsonElement(body).jsonObject
         val matchings = root["matchings"]?.jsonArray ?: JsonArray(emptyList())
@@ -220,6 +233,16 @@ object RouteSnapper {
         (leg["steps"] as? JsonArray).orEmpty().flatMap { st ->
             coordsOf(st.jsonObject["geometry"]?.jsonObject?.get("coordinates") as? JsonArray)
         }
+
+    /** Compass direction (0–359°) from one point to another. */
+    private fun bearing(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Int {
+        val p1 = Math.toRadians(lat1)
+        val p2 = Math.toRadians(lat2)
+        val dl = Math.toRadians(lon2 - lon1)
+        val y = sin(dl) * cos(p2)
+        val x = cos(p1) * sin(p2) - sin(p1) * cos(p2) * cos(dl)
+        return ((Math.toDegrees(kotlin.math.atan2(y, x)) + 360) % 360).toInt()
+    }
 
     private fun metres(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
         val r = 6_371_000.0

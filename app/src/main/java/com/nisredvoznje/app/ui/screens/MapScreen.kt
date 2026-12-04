@@ -93,6 +93,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -491,13 +492,31 @@ fun MapScreen(
     ) { result ->
         if (result.values.any { it }) {
             locationOn = true
-            showMyLocation(context, map, style, locationColors, follow = true)
+            showMyLocation(context, map, style, locationColors, follow = true, ownUpdates = true)
+        }
+    }
+
+    // Your dot's positions: one steady source, and on a bus it rides along the line instead of jumping around
+    val lineNow by rememberUpdatedState(drawn)
+    LaunchedEffect(locationOn, map, style) {
+        val m = map ?: return@LaunchedEffect
+        if (style == null || !locationOn || !hasLocationPermission()) return@LaunchedEffect
+        var last: android.location.Location? = null
+        com.nisredvoznje.app.data.Locator.updates(context, 1_000).collect { loc ->
+            val prev = last
+            // GPS and Wi-Fi both report: skip a much rougher fix that comes right after a good one
+            if (prev != null && loc.time - prev.time < 10_000 && loc.hasAccuracy() && prev.hasAccuracy() &&
+                loc.accuracy > maxOf(30f, prev.accuracy * 2)
+            ) return@collect
+            last = loc
+            val shown = steadyOnLine(loc, prev, lineNow)
+            runCatching { if (m.locationComponent.isLocationComponentActivated) m.locationComponent.forceLocationUpdate(shown) }
         }
     }
 
     // Your position (pulsing dot), also again after a light / dark switch
     LaunchedEffect(style, locationOn) {
-        if (style != null && locationOn && hasLocationPermission()) showMyLocation(context, map, style, locationColors, follow = false)
+        if (style != null && locationOn && hasLocationPermission()) showMyLocation(context, map, style, locationColors, follow = false, ownUpdates = true)
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -572,7 +591,7 @@ fun MapScreen(
                 onClick = {
                     if (hasLocationPermission()) {
                         locationOn = true
-                        showMyLocation(context, map, style, locationColors, follow = true)
+                        showMyLocation(context, map, style, locationColors, follow = true, ownUpdates = true)
                     } else permissionLauncher.launch(
                         arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
                     )
@@ -1129,11 +1148,51 @@ private fun stopsGeoJson(route: OsmRoute, real: OsmRoute?): String {
 private data class LocationColors(val dot: Int, val ring: Int, val pulse: Int)
 
 /**
+ * On a bus (vehicle speed) and close to the drawn line: [loc] moved onto the line, so the dot rides along the
+ * road instead of jumping around. Walking or far from the line: [loc] as it is.
+ */
+private fun steadyOnLine(loc: android.location.Location, prev: android.location.Location?, route: OsmRoute?): android.location.Location {
+    val speed = when {
+        loc.hasSpeed() -> loc.speed.toDouble()
+        prev != null && loc.time > prev.time -> loc.distanceTo(prev) / ((loc.time - prev.time) / 1000.0)
+        else -> 0.0
+    }
+    val line = route?.segments?.filter { it.size >= 2 }.orEmpty()
+    if (speed < 4.0 || line.isEmpty()) return loc // under ~15 km/h: walking
+    val k = kotlin.math.cos(Math.toRadians(loc.latitude))
+    var best: Pair<Double, Double>? = null
+    var bestD = Double.MAX_VALUE
+    for (seg in line) for (i in 0 until seg.size - 1) {
+        val a = seg[i]; val b = seg[i + 1]
+        // Flat projection in metres around you: fine over a few hundred metres
+        val ax = (a[0] - loc.longitude) * k * 111_320; val ay = (a[1] - loc.latitude) * 110_540
+        val bx = (b[0] - loc.longitude) * k * 111_320; val by = (b[1] - loc.latitude) * 110_540
+        val dx = bx - ax; val dy = by - ay
+        val len = dx * dx + dy * dy
+        val t = if (len == 0.0) 0.0 else (-(ax * dx + ay * dy) / len).coerceIn(0.0, 1.0)
+        val d = kotlin.math.hypot(ax + dx * t, ay + dy * t)
+        if (d < bestD) { bestD = d; best = (a[1] + (b[1] - a[1]) * t) to (a[0] + (b[0] - a[0]) * t) }
+    }
+    val p = best ?: return loc
+    // Farther than this you're not on this bus's road
+    if (bestD > maxOf(35.0, if (loc.hasAccuracy()) loc.accuracy.toDouble() else 0.0).coerceAtMost(60.0)) return loc
+    return android.location.Location(loc).apply { latitude = p.first; longitude = p.second }
+}
+
+/**
  * Your position: a dot with a soft pulsing ring and a compass arrow.
  * [follow] = true flies the map to you (location button); false only shows the dot.
  */
 @SuppressLint("MissingPermission")
-private fun showMyLocation(context: Context, map: MapLibreMap?, style: Style?, c: LocationColors, follow: Boolean) {
+private fun showMyLocation(
+    context: Context,
+    map: MapLibreMap?,
+    style: Style?,
+    c: LocationColors,
+    follow: Boolean,
+    /** The screen gives the dot its positions itself (see [steadyOnLine]); else MapLibre asks Android. */
+    ownUpdates: Boolean = false,
+) {
     val m = map ?: return
     val s = style ?: return
     if (!s.isFullyLoaded) return
@@ -1158,7 +1217,7 @@ private fun showMyLocation(context: Context, map: MapLibreMap?, style: Style?, c
         lc.activateLocationComponent(
             LocationComponentActivationOptions.builder(context, s)
                 .locationComponentOptions(options)
-                .useDefaultLocationEngine(true)
+                .useDefaultLocationEngine(!ownUpdates)
                 .build(),
         )
         lc.isLocationComponentEnabled = true

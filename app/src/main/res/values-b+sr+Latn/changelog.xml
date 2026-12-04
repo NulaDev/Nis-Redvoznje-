@@ -3,6 +3,10 @@
 <resources>
     <string name="changelog_title">Šta je novo</string>
     <string name="changelog_all">Prikaži sve verzije</string>
+    <string-array name="changelog_3_19_0">
+        <item>Na bulevarima su linije nacrtane na strani puta kojom autobus zaista ide</item>
+        <item>U autobusu vaša tačka na mapi ide duž linije umesto da skače</item>
+    </string-array>
     <string-array name="changelog_3_18_4">
         <item>Linije na mapi više nemaju male krakove koji nikuda ne vode</item>
         <item>Kružne linije pokazuju 34A ili 34B i u kom smeru idu</item>

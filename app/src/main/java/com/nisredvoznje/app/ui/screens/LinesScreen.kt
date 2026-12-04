@@ -176,13 +176,18 @@ fun LinesScreen(
                 else ctx.getString(R.string.next_in, com.nisredvoznje.app.ui.durationText(ctx, wait)),
             )
         }
+        // Loop lines like 34 go round and end where they start ("Aerodrom" both ways): name them 34A / 34B instead
+        val ends = line.directions.map { directionEnd(it.name) }
+        val byLetter = ends.distinct().size < ends.size || line.directions.any { isLoop(it.name) }
+        fun label(d: com.nisredvoznje.app.data.Direction) =
+            if (byLetter && d.label.isNotBlank()) line.number + d.label else directionEnd(d.name)
         return androidx.compose.ui.text.buildAnnotatedString {
             waits.forEachIndexed { i, (d, wait) ->
                 if (i > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = sepColor)) { append("  ·  ") }
                 val c = dirColors[line.directions.indexOf(d) % dirColors.size]
                 withStyle(androidx.compose.ui.text.SpanStyle(color = c)) {
                     append("● ")
-                    append(directionEnd(d.name) + " " + (if (wait <= 0) ctx.getString(R.string.due_now) else com.nisredvoznje.app.ui.durationText(ctx, wait)))
+                    append(label(d) + " " + (if (wait <= 0) ctx.getString(R.string.due_now) else com.nisredvoznje.app.ui.durationText(ctx, wait)))
                 }
             }
         }
@@ -1428,6 +1433,12 @@ fun StationMapScreen(
         }
         }
     }
+}
+
+/** A loop: starts and ends at the same place ("AERODROM - … - AERODROM"). */
+private fun isLoop(name: String): Boolean {
+    val parts = name.split(" - ", " – ").map { it.trim().lowercase() }
+    return parts.size > 2 && parts.first() == parts.last()
 }
 
 /** Where a direction goes: the last part of "ŽEL. STANICA - DUVANIŠTE - SKOPSKA" → "Skopska". */

@@ -9,6 +9,7 @@
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
     <string-array name="changelog_3_36_1">
+        <item>[look] Loop lines show 34A and 34B instead of the same end stop twice</item>
         <item>[look] The next bus each way has its own color</item>
     </string-array>
     <string-array name="changelog_3_36_0">

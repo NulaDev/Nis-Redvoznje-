@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_18_2">
+        <item>Fixed bus lines shown twice on the map</item>
+    </string-array>
     <string-array name="changelog_3_18_1">
         <item>Bus lines follow the road the bus really takes; stop dots sit on that road</item>
     </string-array>

@@ -23,6 +23,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -351,8 +354,52 @@ fun SettingsScreen(
                     Text("jgpnis.rs")
                 }
             }
+            // Who makes the app, and where to send ideas and problems
+            SettingsCard(stringResource(R.string.about_developer)) {
+                Text(stringResource(R.string.about_made_by), style = MaterialTheme.typography.bodyMedium)
+                val report = remember(version) {
+                    android.net.Uri.parse("$GITHUB_REPO/issues/new").buildUpon()
+                        .appendQueryParameter(
+                            "body",
+                            "${context.getString(R.string.version, version)} · Android ${android.os.Build.VERSION.RELEASE} · " +
+                                "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n\n",
+                        )
+                        .build().toString()
+                }
+                Column {
+                    AboutLink(Icons.Rounded.BugReport, stringResource(R.string.about_report), stringResource(R.string.about_report_note)) {
+                        uriHandler.openUri(report)
+                    }
+                    AboutLink(Icons.Rounded.Person, stringResource(R.string.about_github), GITHUB_PROFILE.removePrefix("https://")) {
+                        uriHandler.openUri(GITHUB_PROFILE)
+                    }
+                    AboutLink(Icons.Rounded.Code, stringResource(R.string.about_source), GITHUB_REPO.removePrefix("https://")) {
+                        uriHandler.openUri(GITHUB_REPO)
+                    }
+                }
+            }
             }
         }
+    }
+}
+
+private const val GITHUB_PROFILE = "https://github.com/acicstefan-svg"
+private const val GITHUB_REPO = "https://github.com/acicstefan-svg/Nis-Redvoznje-"
+
+/** A row that opens a web page: icon, title, small text under it. */
+@Composable
+private fun AboutLink(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable(onClick = onClick).padding(vertical = 12.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

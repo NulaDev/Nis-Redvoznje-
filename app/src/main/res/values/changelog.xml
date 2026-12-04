@@ -3,6 +3,9 @@
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
+    <string-array name="changelog_3_20_0">
+        <item>About: who makes the app, GitHub links and a way to report a problem</item>
+    </string-array>
     <string-array name="changelog_3_19_1">
         <item>Bus lines on the map are smooth, with round curves and roundabouts</item>
     </string-array>

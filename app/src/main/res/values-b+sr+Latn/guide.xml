@@ -97,4 +97,12 @@
         <item>Dodirnite Dozvolite lokaciju sve vreme i izaberite to u podešavanjima telefona.</item>
         <item>Sačuvajte podsetnik.</item>
     </string-array>
+    <string name="guide_search_title">Pretraga ulica i mesta</string>
+    <string name="guide_search_what">U planeru puta možete da nađete ulice, adrese i mesta, ne samo stanice.</string>
+    <string-array name="guide_search_steps">
+        <item>Otvorite Planer puta.</item>
+        <item>Dodirnite Polazak ili Odredište.</item>
+        <item>Upišite stanicu, ulicu ili mesto, npr. prodavnicu ili školu.</item>
+        <item>Dodirnite rezultat.</item>
+    </string-array>
 </resources>

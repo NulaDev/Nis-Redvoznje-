@@ -31,6 +31,7 @@ class GuideItem(val id: String, val version: String, val route: String, val titl
 
 /** Newest first. Texts are in res/values…/guide.xml. */
 val guide: List<GuideItem> = listOf(
+    GuideItem("search", "3.14.0", "trip", R.string.guide_search_title, R.string.guide_search_what, R.array.guide_search_steps),
     GuideItem("places", "3.12.0", "trip", R.string.guide_places_title, R.string.guide_places_what, R.array.guide_places_steps),
     GuideItem("adapt", "3.12.0", "alerts", R.string.guide_adapt_title, R.string.guide_adapt_what, R.array.guide_adapt_steps),
     GuideItem("settings", "3.8.0", "settings", R.string.guide_settings_title, R.string.guide_settings_what, R.array.guide_settings_steps),

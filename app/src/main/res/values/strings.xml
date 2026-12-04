@@ -246,7 +246,7 @@
     <string name="trip_swap">Swap</string>
     <string name="trip_now">Leave now</string>
     <string name="trip_leave_at">Leave at %1$s</string>
-    <string name="trip_pick">Pick a station</string>
+    <string name="trip_pick">Pick a stop or place</string>
     <string name="trip_locating">Finding your location…</string>
     <string name="trip_no_location">Your location isn\'t available.</string>
     <string name="trip_none">No bus connection found in the next 24 hours.</string>
@@ -262,6 +262,9 @@
     <string name="trip_note">Times are estimates. Departures marked * are left out when it isn\'t clear which part they run.</string>
     <string name="trip_ok">OK</string>
     <string name="trip_cancel">Cancel</string>
+    <string name="trip_search">Search stops, streets, places</string>
+    <string name="trip_places">Streets and places</string>
+    <string name="trip_stations">Stops</string>
     <string name="riding">Riding</string>
     <string name="update_settings">Updates</string>
     <string name="update_title">Version %1$s is available</string>

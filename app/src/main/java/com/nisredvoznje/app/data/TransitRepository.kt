@@ -68,7 +68,8 @@ class TransitRepository(
         val cached = runCatching { json.decodeFromString(linesSerializer, linesFile.readText()) }.getOrNull()
         // Saved by an older version: footnotes are incomplete, so download again once
         val notesRead = File(context.filesDir, "footnotes_v2")
-        if (!force && cached != null && notesRead.exists() && linesFile.isFresh(LINES_MAX_AGE)) {
+        // Data saver on mobile data: keep the saved timetable, even if old
+        if (!force && cached != null && notesRead.exists() && (linesFile.isFresh(LINES_MAX_AGE) || DataSaver.holdDownloads(context))) {
             return@withContext LoadResult(cached, DataOrigin.CACHE)
         }
         val customUrl = prefs.settings.value.customDataUrl
@@ -100,7 +101,7 @@ class TransitRepository(
 
             val file = lineFile(line.id)
             val cached = runCatching { json.decodeFromString(BusLine.serializer(), file.readText()) }.getOrNull()
-            if (!force && cached != null && file.isFresh(DETAIL_MAX_AGE)) {
+            if (!force && cached != null && (file.isFresh(DETAIL_MAX_AGE) || DataSaver.holdDownloads(context))) {
                 return@withContext LoadResult(cached, DataOrigin.CACHE)
             }
             val fallback = bundled.firstOrNull { it.number.equals(line.number, ignoreCase = true) && it.group == line.group }
@@ -211,7 +212,7 @@ class TransitRepository(
 
     suspend fun loadNews(force: Boolean): LoadResult<List<NewsItem>> = withContext(Dispatchers.IO) {
         val cached = runCatching { json.decodeFromString(newsSerializer, newsFile.readText()) }.getOrNull()
-        if (!force && cached != null && newsFile.isFresh(NEWS_MAX_AGE)) {
+        if (!force && cached != null && (newsFile.isFresh(NEWS_MAX_AGE) || DataSaver.holdDownloads(context))) {
             return@withContext LoadResult(cached, DataOrigin.CACHE)
         }
         try {

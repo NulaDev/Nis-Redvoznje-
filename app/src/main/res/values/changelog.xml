@@ -8,6 +8,13 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_32_0">
+        <item>[new] Offline map of Niš: download it once, maps work without internet</item>
+        <item>[new] Data saver: on mobile data the app uses saved timetables and news</item>
+        <item>[new] Backup and restore of your stops, lines, walk alerts and settings</item>
+        <item>[new] Battery optimization check with a button to fix late alerts</item>
+        <item>[new] Reset app without uninstalling</item>
+    </string-array>
     <string-array name="changelog_3_31_0">
         <item>[look] Settings → Advanced: Battery and Data sections, fields open when you tap a row</item>
         <item>[fix] Maps stop using GPS when you leave the app</item>

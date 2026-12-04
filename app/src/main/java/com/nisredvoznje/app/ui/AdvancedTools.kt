@@ -1,0 +1,152 @@
+package com.nisredvoznje.app.ui
+
+import android.app.ActivityManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nisredvoznje.app.R
+import com.nisredvoznje.app.data.Backup
+import com.nisredvoznje.app.data.DataSaver
+import com.nisredvoznje.app.data.OfflineMap
+import com.nisredvoznje.app.reminder.Reminders
+
+/** Title + small text on the left, something (a switch, a button) on the right. */
+@Composable
+private fun ToolRow(title: String, sub: String, end: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        end()
+    }
+}
+
+/** Battery: is Android allowed to delay the app (late walk alerts)? Button to fix it. */
+@Composable
+fun BatteryCheckRow() {
+    val context = LocalContext.current
+    var free by remember { mutableStateOf(isUnrestricted(context)) }
+    var exact by remember { mutableStateOf(Reminders.canRemindExactly(context)) }
+    // Coming back from Android's settings: read again
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        free = isUnrestricted(context)
+        exact = Reminders.canRemindExactly(context)
+    }
+    val ok = free && exact
+    ToolRow(
+        stringResource(R.string.battery_check),
+        stringResource(if (ok) R.string.battery_check_ok else R.string.battery_check_limited),
+    ) {
+        if (!ok) FilledTonalButton(onClick = {
+            val intent = if (!free) Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName))
+            else Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
+            runCatching { context.startActivity(intent) }
+                .onFailure { runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } }
+        }) { Text(stringResource(R.string.fix)) }
+        else Text("✓", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+private fun isUnrestricted(context: Context): Boolean {
+    val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return true
+    return pm.isIgnoringBatteryOptimizations(context.packageName)
+}
+
+/** Data: data saver switch and the offline map. */
+@Composable
+fun DataSaverAndOfflineMap() {
+    val context = LocalContext.current
+    var saver by remember { mutableStateOf(DataSaver.enabled(context)) }
+    ToolRow(stringResource(R.string.data_saver), stringResource(R.string.data_saver_desc)) {
+        Switch(checked = saver, onCheckedChange = { saver = it; DataSaver.setEnabled(context, it) })
+    }
+
+    LaunchedEffect(Unit) { OfflineMap.refresh(context) }
+    val progress by OfflineMap.progress.collectAsStateWithLifecycle()
+    val bytes by OfflineMap.bytes.collectAsStateWithLifecycle()
+    val failed by OfflineMap.failed.collectAsStateWithLifecycle()
+    val size = android.text.format.Formatter.formatShortFileSize(context, bytes)
+    val p = progress
+    ToolRow(
+        stringResource(R.string.offline_map),
+        when {
+            failed -> stringResource(R.string.offline_map_failed)
+            p == null -> stringResource(R.string.offline_map_desc)
+            p >= 1f -> stringResource(R.string.offline_map_ready, size)
+            else -> stringResource(R.string.offline_map_downloading, (p * 100).toInt())
+        },
+    ) {
+        when {
+            p == null || failed -> FilledTonalButton(onClick = { OfflineMap.download(context) }) { Text(stringResource(R.string.download)) }
+            p >= 1f -> TextButton(onClick = { OfflineMap.delete(context) }) { Text(stringResource(R.string.delete)) }
+            else -> CircularProgressIndicator(progress = { p }, modifier = Modifier.size(28.dp))
+        }
+    }
+}
+
+/** Your data: backup to a file, restore from one, and start over. */
+@Composable
+fun YourDataTools() {
+    val context = LocalContext.current
+    var message by remember { mutableStateOf<Int?>(null) }
+    var confirmReset by remember { mutableStateOf(false) }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) message = if (runCatching { Backup.write(context, uri) }.isSuccess) R.string.backup_saved else R.string.backup_failed
+    }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        if (runCatching { Backup.restore(context, uri) }.getOrDefault(false)) restartApp(context)
+        else message = R.string.backup_not_valid
+    }
+    ToolRow(stringResource(R.string.backup), stringResource(R.string.backup_desc)) {
+        FilledTonalButton(onClick = { save.launch("NisRedvoznje-backup-${java.time.LocalDate.now()}.json") }) { Text(stringResource(R.string.save)) }
+    }
+    ToolRow(stringResource(R.string.restore), stringResource(R.string.restore_desc)) {
+        OutlinedButton(onClick = { open.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }) {
+            Text(stringResource(R.string.restore_open))
+        }
+    }
+    message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
+    ToolRow(stringResource(R.string.reset_app), stringResource(R.string.reset_app_desc)) {
+        OutlinedButton(
+            onClick = { confirmReset = true },
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        ) { Text(stringResource(R.string.reset)) }
+    }
+    if (confirmReset) AlertDialog(
+        onDismissRequest = { confirmReset = false },
+        title = { Text(stringResource(R.string.reset_app)) },
+        text = { Text(stringResource(R.string.reset_confirm)) },
+        confirmButton = {
+            Button(
+                onClick = { (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).clearApplicationUserData() },
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            ) { Text(stringResource(R.string.reset)) }
+        },
+        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Opens the app again from the start, so restored settings are read fresh. */
+fun restartApp(context: Context) {
+    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    context.startActivity(intent)
+    Runtime.getRuntime().exit(0)
+}

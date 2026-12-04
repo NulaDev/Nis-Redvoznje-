@@ -313,6 +313,7 @@ fun SettingsScreen(
                         com.nisredvoznje.app.data.BatteryPrefs.setPreciseLocation(ctx, it)
                     })
                 }
+                com.nisredvoznje.app.ui.BatteryCheckRow()
             }
 
             SettingsCard(stringResource(R.string.data_section)) {
@@ -375,6 +376,11 @@ fun SettingsScreen(
                     stringResource(R.string.cache_size, android.text.format.Formatter.formatShortFileSize(ctx, cacheBytes)),
                     open = null,
                 ) { vm.clearCacheAndRefresh(); cleared++ }
+                com.nisredvoznje.app.ui.DataSaverAndOfflineMap()
+            }
+
+            SettingsCard(stringResource(R.string.your_data)) {
+                com.nisredvoznje.app.ui.YourDataTools()
             }
 
             }

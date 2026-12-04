@@ -105,4 +105,12 @@
         <item>Pick a popular place, like Kod konja, or type a stop, street or place.</item>
         <item>Tap a result.</item>
     </string-array>
+    <string name="guide_offline_title">Offline map and backup</string>
+    <string name="guide_offline_what">Download the Niš map to use maps without internet, and keep a backup of your stops and settings.</string>
+    <string-array name="guide_offline_steps">
+        <item>Open Settings → Advanced</item>
+        <item>Offline map: tap Download (best on Wi-Fi)</item>
+        <item>Your data: Save makes a backup file</item>
+        <item>Restore brings it back on a new phone</item>
+    </string-array>
 </resources>

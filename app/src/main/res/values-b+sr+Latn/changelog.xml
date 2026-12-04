@@ -8,6 +8,13 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_32_0">
+        <item>[new] Mapa Niša bez interneta: preuzmite je jednom, mape rade i bez interneta</item>
+        <item>[new] Štednja podataka: na mobilnom internetu aplikacija koristi sačuvan red vožnje i vesti</item>
+        <item>[new] Rezervna kopija i vraćanje stanica, linija, upozorenja i podešavanja</item>
+        <item>[new] Provera optimizacije baterije sa dugmetom da upozorenja ne kasne</item>
+        <item>[new] Resetovanje aplikacije bez deinstaliranja</item>
+    </string-array>
     <string-array name="changelog_3_31_0">
         <item>[look] Podešavanja → Napredno: odeljci Baterija i Podaci, polja se otvaraju dodirom na red</item>
         <item>[fix] Mape više ne koriste GPS kad izađete iz aplikacije</item>

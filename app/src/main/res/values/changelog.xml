@@ -9,7 +9,7 @@
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
     <string-array name="changelog_3_42_2">
-        <item>[fix] Walk alerts: no crash when going back from one stop's alerts</item>
+        <item>[fix] Walk alerts: no crash when going back from one stop\'s alerts</item>
     </string-array>
     <string-array name="changelog_3_42_1">
         <item>[fix] Offline map: downloading again carries on instead of saving a second copy</item>

@@ -3,6 +3,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application
-        android:label="Master Preview"
+        android:label="Beta Preview"
         tools:replace="android:label" />
 </manifest>

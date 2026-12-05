@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Niš Timetable Master</string>
+    <string name="app_name">Niš Timetable Beta</string>
     <color name="ic_launcher_background">#8B1E3F</color>
     <string name="approve_row_mine">On this phone</string>
     <string name="approve_row_public">Public (everyone)</string>
@@ -48,7 +48,7 @@
     <string name="mt_older">older</string>
     <string name="mt_undo">Undo</string>
     <string name="mt_undo_title">Take back %1$s?</string>
-    <string name="mt_undo_confirm">It goes back to waiting (Master only) and the version before it becomes public again. Phones that already have it keep it.</string>
+    <string name="mt_undo_confirm">It goes back to waiting (Beta only) and the version before it becomes public again. Phones that already have it keep it.</string>
     <string name="mt_needs_token">Add the GitHub token above to approve or undo.</string>
     <string name="share_link_copy">Copy public link</string>
     <string name="share_link_share">Share</string>

@@ -7,9 +7,12 @@
     <string name="changelog_tag_new">Novo</string>
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
-    <string name="changelog_tag_master">Master</string>
+    <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_51_0">
+        <item>[master] Test aplikacija se sada zove Beta: novo ime i B na ikonici. Vaši podaci i ažuriranja ostaju isti</item>
+    </string-array>
     <string-array name="changelog_3_50_1">
-        <item>[master] Master: Ažuriranja pokazuju put GitHub → ovaj telefon → svi; korak koji čeka na vas je ljubičast, sa jednim dugmetom Objavi svima. Deljenje je premešteno u O aplikaciji</item>
+        <item>[master] Beta: Ažuriranja pokazuju put GitHub → ovaj telefon → svi; korak koji čeka na vas je ljubičast, sa jednim dugmetom Objavi svima. Deljenje je premešteno u O aplikaciji</item>
     </string-array>
     <string-array name="changelog_3_50_0">
         <item>[new] O aplikaciji: podelite aplikaciju linkom ili QR kodom (okrugle tačke u zaobljenom obliku, u bojama vaše teme) koji prijatelj skenira</item>
@@ -21,14 +24,14 @@
         <item>[fix] Moje stanice: autobusi koji su već otišli više ne bljesnu kao „Sada“ kad se vratite u aplikaciju posle nekog vremena</item>
         <item>[fix] Jaka vibracija podsetnika se više ne pušta dvaput istovremeno</item>
         <item>[fix] Moje stanice: nema praznog razmaka na vrhu kada ste na internetu</item>
-        <item>[master] Master: provera jgpnis.rs upozorava i kada njihove stranice nedostaju ili daju grešku servera</item>
+        <item>[master] Beta: provera jgpnis.rs upozorava i kada njihove stranice nedostaju ili daju grešku servera</item>
     </string-array>
     <string-array name="changelog_3_49_0">
         <item>[new] Podešavanja → O aplikaciji: šta aplikacija može, i dugme da je podelite</item>
         <item>[fix] Brže pokretanje: ugrađene trase se čitaju u pozadini, a otvaranje linije više ne čeka na glavnoj niti</item>
         <item>[look] Bez interneta: napomena kaže koliko su stari sačuvani podaci („Podaci od: 5. dec“), na Linijama i u Mojim stanicama</item>
         <item>[new] Ako se aplikacija zatvorila zbog greške, nudi da pošalje kratak izveštaj (samo ako dodirnete)</item>
-        <item>[master] Master: provera jgpnis.rs na 6 sati sa obaveštenjem ako sajt ne može da se pročita; broj preuzimanja javne aplikacije</item>
+        <item>[master] Beta: provera jgpnis.rs na 6 sati sa obaveštenjem ako sajt ne može da se pročita; broj preuzimanja javne aplikacije</item>
     </string-array>
     <string-array name="changelog_3_48_4">
         <item>[look] Ažuriranja: glatka talasasta traka napretka sa procentom, preuzetim MB i koliko je još ostalo; veličina ažuriranja se vidi pre preuzimanja</item>
@@ -60,7 +63,7 @@
     <string-array name="changelog_3_46_0">
         <item>[fix] Glatkije Moje stanice i U blizini: vremena autobusa se osvežavaju u pozadini svakog minuta, bez zastoja dok skrolujete</item>
         <item>[fix] Glatkije prevlačenje linija i stanica pri promeni redosleda</item>
-        <item>[master] Master: Podešavanja → Napredno → Testiranje → Glatkoća pokazuje koliko svaki ekran secka</item>
+        <item>[master] Beta: Podešavanja → Napredno → Testiranje → Glatkoća pokazuje koliko svaki ekran secka</item>
     </string-array>
     <string-array name="changelog_3_45_2">
         <item>[fix] Glatkije: aplikacija se priprema za vaš telefon pri instalaciji, pa prvo pokretanje i skrolovanje posle ažuriranja ne seckaju</item>
@@ -80,7 +83,7 @@
         <item>[look] Podešavanja → Napredno su preglednija: Baterija i lokacija, Bez interneta i mobilni podaci, Vaši podaci, pa Veze za napredne</item>
         <item>[look] Napredno: problem sa optimizacijom baterije se vidi na vrhu, sa dugmetom Popravi; izbor osvežavanja vidžeta se vidi samo kad je vidžet postavljen</item>
         <item>[new] Izvor podataka: dugme za povratak na jgpnis.rs</item>
-        <item>[master] Master: alati za testiranje su skupljeni u kratke redove sa stanjem, a kartica na vrhu podseća dok je uključen lažni datum ili lažna lokacija</item>
+        <item>[master] Beta: alati za testiranje su skupljeni u kratke redove sa stanjem, a kartica na vrhu podseća dok je uključen lažni datum ili lažna lokacija</item>
     </string-array>
     <string-array name="changelog_3_42_2">
         <item>[fix] Podsetnici: aplikacija se više ne ruši pri povratku sa podsetnika jedne stanice</item>
@@ -93,7 +96,7 @@
     </string-array>
     <string-array name="changelog_3_42_0">
         <item>[look] Mapa: boje linija su jedan uredan red koji se pomera, sortiran, svaka linija jednom; dodirnite jednu da se prikaže sama, Sve za povratak</item>
-        <item>[master] Master: kopirajte ili podelite link za preuzimanje javne aplikacije prijateljima</item>
+        <item>[master] Beta: kopirajte ili podelite link za preuzimanje javne aplikacije prijateljima</item>
     </string-array>
     <string-array name="changelog_3_41_0">
         <item>[look] Podsetnici: kartica kaže koliko ih imate i koji je sledeći; spisak je po stanicama, dodirnite stanicu da vidite samo njene podsetnike i dodate novi</item>
@@ -160,7 +163,7 @@
         <item>[look] Traka za ažuriranje je na vrhu ekrana Linije, Moje stanice i U blizini</item>
     </string-array>
     <string-array name="changelog_3_33_0">
-        <item>[master] Master alati za testiranje: informacije, lažni datum, lažna lokacija, slanje loga na GitHub, istorija verzija sa odobri i povuci</item>
+        <item>[master] Beta alati za testiranje: informacije, lažni datum, lažna lokacija, slanje loga na GitHub, istorija verzija sa odobri i povuci</item>
     </string-array>
     <string-array name="changelog_3_32_0">
         <item>[new] Mapa Niša bez interneta: preuzmite je jednom, mape rade i bez interneta</item>
@@ -183,7 +186,7 @@
         <item>[look] Šta je novo je vremenska linija: svaka izmena ima oznaku (Novo, Izgled ili Popravka)</item>
     </string-array>
     <string-array name="changelog_3_28_1">
-        <item>[master] Master: stranica Ažuriranja prikazuje verzije u jednoj kartici, Odobri je iznad Proveri ažuriranja</item>
+        <item>[master] Beta: stranica Ažuriranja prikazuje verzije u jednoj kartici, Odobri je iznad Proveri ažuriranja</item>
     </string-array>
     <string-array name="changelog_3_28_0">
         <item>[look] Dugme za ažuriranje menja boju: jaka kad je nova verzija spremna, mirna kad imate najnoviju</item>
@@ -341,7 +344,7 @@
         <item>[new] Podsetnici: kada da krenete na stanicu i kada stiže autobus</item>
     </string-array>
     <string-array name="changelog_3_5_1">
-        <item>[master] Nova ikonica za probnu aplikaciju Master</item>
+        <item>[master] Nova ikonica za probnu aplikaciju Beta</item>
     </string-array>
     <string-array name="changelog_3_5_0">
         <item>[new] Aplikacija sama nudi ažuriranja</item>

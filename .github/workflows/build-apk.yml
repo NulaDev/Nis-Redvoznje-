@@ -127,7 +127,7 @@ jobs:
           TAG="preview-${GITHUB_REF_NAME#preview/}"
           git tag -f "$TAG"
           git push -f origin "refs/tags/$TAG"
-          NOTES="Master Preview from branch $GITHUB_REF_NAME ($(git rev-parse --short HEAD)). Installs next to Master; never offered as an update."
+          NOTES="Beta Preview from branch $GITHUB_REF_NAME ($(git rev-parse --short HEAD)). Installs next to Beta; never offered as an update."
           if gh release view "$TAG" > /dev/null 2>&1; then
             for a in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do gh release delete-asset "$TAG" "$a" -y; done
             gh release upload "$TAG" out/*.apk

@@ -178,7 +178,7 @@
     <string name="source_default">jgpnis.rs (podrazumevano)</string>
     <string name="cache_size">%1$s sačuvanih podataka</string>
     <string name="your_data">Vaši podaci</string>
-    <string name="testing">Testiranje (Master)</string>
+    <string name="testing">Testiranje (Beta)</string>
     <string name="fix">Popravi</string>
     <string name="download">Preuzmi</string>
     <string name="delete">Obriši</string>

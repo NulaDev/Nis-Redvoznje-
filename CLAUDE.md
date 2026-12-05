@@ -21,7 +21,9 @@ Glance widgets, MapLibre). Languages: English + Serbian (Latin script). The owne
   (patch for fixes, minor for features). APK/zip copies kept on the PC are named `NisRedvoznje-<version>.apk`.
 - GitHub Actions (`.github/workflows/build-apk.yml`) builds every push; a push to `main` publishes
   pre-release `v<versionName>` with the APKs of both flavors: `pub` (everyone) and `master` (owner's test app,
-  `.master` id). In-app updates (`update/Updater.kt`): Master sees pre-releases, the public app only the "latest"
+  `.master` id). Users see the master flavor as **"Beta"** (app name, icon "B", labels); inside the code, the flavor,
+  app id `.master` and the APK names `NisRedvoznje-Master-<v>.apk` stay as they are (renaming them would make Beta a new app
+  or break its updates). In-app updates (`update/Updater.kt`): Master sees pre-releases, the public app only the "latest"
   release. The owner approves in Master (starts `approve.yml`). **Never approve or un-prerelease a release yourself
   unless Stefan asks.** An already released version is never rebuilt: raise the version, and add it to
   `changelog.xml` (3 languages) + `Changelog.kt` (the release text comes from there).

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Niš Red vožnje Master</string>
+    <string name="app_name">Niš Red vožnje Beta</string>
     <string name="approve_row_mine">Na ovom telefonu</string>
     <string name="approve_row_public">Javna (za sve)</string>
     <string name="approve_row_newest">Najnovija na GitHubu</string>
@@ -47,7 +47,7 @@
     <string name="mt_older">starija</string>
     <string name="mt_undo">Povuci</string>
     <string name="mt_undo_title">Povući %1$s?</string>
-    <string name="mt_undo_confirm">Vraća se na čekanje (samo Master), a verzija pre nje ponovo postaje javna. Telefoni koji je već imaju zadržavaju je.</string>
+    <string name="mt_undo_confirm">Vraća se na čekanje (samo Beta), a verzija pre nje ponovo postaje javna. Telefoni koji je već imaju zadržavaju je.</string>
     <string name="mt_needs_token">Dodajte GitHub token iznad da biste odobrili ili povukli.</string>
     <string name="share_link_copy">Kopiraj javni link</string>
     <string name="share_link_share">Podeli</string>

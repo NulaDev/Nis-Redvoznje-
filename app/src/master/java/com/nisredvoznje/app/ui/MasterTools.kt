@@ -365,7 +365,7 @@ private fun SendLog() {
             scope.launch {
                 val log = withContext(Dispatchers.IO) { CrashLog.recentLog() }
                 val body = buildString {
-                    append("Version ${BuildConfig.VERSION_NAME} (Master) · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n")
+                    append("Version ${BuildConfig.VERSION_NAME} (Beta) · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n")
                     if (AppClock.offsetDays != 0L) append("Pretend date: ${AppClock.today()}\n")
                     FakeLocation.point?.let { append("Fake location: ${it.first}, ${it.second}\n") }
                     append("\n**What happened?**\n\n\n")
@@ -373,7 +373,7 @@ private fun SendLog() {
                     if (log.isNotBlank()) append("**Recent warnings**\n```\n${log.takeLast(2500)}\n```\n")
                 }
                 val url = Uri.parse("https://github.com/NulaDev/Nis-Redvoznje-/issues/new").buildUpon()
-                    .appendQueryParameter("title", "Master ${BuildConfig.VERSION_NAME}: ")
+                    .appendQueryParameter("title", "Beta ${BuildConfig.VERSION_NAME}: ")
                     .appendQueryParameter("body", body)
                     .build()
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

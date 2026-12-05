@@ -1,5 +1,16 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.EditLocationAlt
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -55,53 +66,49 @@ private fun InfoRow(label: String, value: String) {
 private fun ago(millis: Long): String =
     if (millis <= 0) "—" else DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
 
+/** One tool on the Beta tools tab: its tile (icon, name, state) and what opens when you tap it. */
+private class BetaTool(
+    val id: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val title: Int,
+    val status: String,
+    /** Purple: this one wants your attention (a problem, or a test setting still on). */
+    val warn: Boolean,
+    val content: @Composable ColumnScope.() -> Unit,
+)
+
 /**
- * Master: tools for testing the app, in Settings → Advanced.
- * Each tool is a folded row with its status; one opens at a time, so the page stays short.
+ * Beta: the testing tools as a grid of tiles (Settings → Advanced → Beta tools).
+ * Each tile shows its state; tap one and it opens in a sheet from the bottom.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MasterTools() {
     val context = LocalContext.current
     var opened by rememberSaveable { mutableStateOf("") }
-    // Status lines are read again whenever a tool closes (the opened tool shows its own live status)
+    // States are read again whenever a sheet closes (the open sheet shows its own live state)
     val fmt = rememberDateFormat("EEE, d. MMM")
+    val pretending = remember(opened) { AppClock.offsetDays != 0L }
     val dateStatus = remember(opened) {
         if (AppClock.offsetDays == 0L) context.getString(R.string.mt_real_date)
         else context.getString(R.string.mt_pretending_short, fmt.format(AppClock.today()))
     }
-    val placeStatus = remember(opened) {
-        FakeLocation.point?.let { context.getString(R.string.mt_fake_on, "%.5f, %.5f".format(it.first, it.second)) }
-            ?: context.getString(R.string.mt_fake_off)
-    }
+    val fake = remember(opened) { FakeLocation.point }
+    val placeStatus = fake?.let { context.getString(R.string.mt_fake_on, "%.4f, %.4f".format(it.first, it.second)) }
+        ?: context.getString(R.string.mt_fake_off)
     val debugStatus = remember(opened) {
         context.getString(R.string.mt_debug_summary, ago(File(context.filesDir, LINES_CACHE_FILE).lastModified()))
     }
-    val logStatus = remember(opened) {
-        context.getString(if (CrashLog.read(context) != null) R.string.mt_crash_found else R.string.mt_send_log_desc)
-    }
-
-    @Composable
-    fun Tool(id: String, title: Int, status: String, content: @Composable ColumnScope.() -> Unit) {
-        FoldRow(stringResource(title), status, open = opened == id, hideValueWhenOpen = true) {
-            opened = if (opened == id) "" else id
-        }
-        androidx.compose.animation.AnimatedVisibility(opened == id) {
-            Column(
-                Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                content = content,
-            )
-        }
-    }
+    val crashed = remember(opened) { CrashLog.read(context) != null }
+    val logStatus = context.getString(if (crashed) R.string.mt_crash_found else R.string.mt_send_log_desc)
 
     // Is jgpnis.rs still readable? (also checked every 6 hours in the background)
     var site by remember { mutableStateOf(com.nisredvoznje.app.data.SourceHealth.last(context)) }
     val siteStatus = site?.let { s ->
         if (s.ok) stringResource(R.string.mt_site_ok, s.lines, ago(s.at)) else stringResource(R.string.mt_site_problem, s.problem ?: "?", ago(s.at))
     } ?: stringResource(R.string.mt_site_never)
-    Tool("site", R.string.mt_site, siteStatus) { SiteCheck(onDone = { site = it }) }
 
-    // Public app downloads, asked from GitHub once when Advanced opens
+    // Public app downloads, asked from GitHub once when the tab opens
     var downloads by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
     var downloadsFailed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -120,14 +127,73 @@ fun MasterTools() {
             stringResource(R.string.mt_downloads_summary, d.sumOf { it.second }, d.firstOrNull()?.first ?: "—", d.firstOrNull()?.second ?: 0)
         }
     }
-    Tool("downloads", R.string.mt_downloads, downloadsStatus) { Downloads(downloads.orEmpty()) }
     val smoothStatus = remember(opened) { smoothSummary(context) }
-    Tool("smooth", R.string.mt_smooth, smoothStatus) { Smoothness() }
-    Tool("date", R.string.mt_pretend_date, dateStatus) { PretendDate() }
-    Tool("place", R.string.mt_fake_location, placeStatus) { FakePosition() }
-    Tool("log", R.string.mt_send_log, logStatus) { SendLog() }
-    Tool("releases", R.string.mt_history, stringResource(R.string.mt_history_summary)) { ReleaseHistory() }
-    Tool("debug", R.string.mt_debug, debugStatus) { DebugInfo() }
+    val stuttering = remember(opened) {
+        val all = FrameMeter.byScreen.values
+        val frames = all.sumOf { it.frames.get() }
+        frames >= 60 && all.sumOf { it.janky.get() } * 100f / frames > 5f
+    }
+
+    val tools = listOf(
+        BetaTool("smooth", Icons.Rounded.Speed, R.string.mt_smooth, smoothStatus, stuttering) { Smoothness() },
+        BetaTool("site", Icons.Rounded.Public, R.string.mt_site, siteStatus, site?.ok == false) { SiteCheck(onDone = { site = it }) },
+        BetaTool("date", Icons.Rounded.Event, R.string.mt_pretend_date, dateStatus, pretending) { PretendDate() },
+        BetaTool("place", Icons.Rounded.EditLocationAlt, R.string.mt_fake_location, placeStatus, fake != null) { FakePosition() },
+        BetaTool("downloads", Icons.Rounded.Download, R.string.mt_downloads, downloadsStatus, false) { Downloads(downloads.orEmpty()) },
+        BetaTool("log", Icons.Rounded.BugReport, R.string.mt_send_log, logStatus, crashed) { SendLog() },
+        BetaTool("releases", Icons.Rounded.NewReleases, R.string.mt_history, stringResource(R.string.mt_history_summary), false) { ReleaseHistory() },
+        BetaTool("debug", Icons.Rounded.Storage, R.string.mt_debug, debugStatus, false) { DebugInfo() },
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        tools.chunked(2).forEach { pair ->
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEach { t -> ToolTile(t, Modifier.weight(1f).fillMaxHeight()) { opened = t.id } }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+
+    tools.firstOrNull { it.id == opened }?.let { t ->
+        ModalBottomSheet(onDismissRequest = { opened = "" }) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(t.icon, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Text(stringResource(t.title), style = MaterialTheme.typography.titleLarge)
+                }
+                t.content(this)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToolTile(t: BetaTool, modifier: Modifier, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = if (t.warn) cs.tertiaryContainer else cs.surfaceContainerHigh,
+        contentColor = if (t.warn) cs.onTertiaryContainer else cs.onSurface,
+        modifier = modifier,
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(t.icon, null, tint = if (t.warn) cs.onTertiaryContainer else cs.primary, modifier = Modifier.size(24.dp))
+            Text(stringResource(t.title), style = MaterialTheme.typography.titleSmall, maxLines = 2)
+            Text(
+                t.status,
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalContentColor.current.copy(alpha = 0.8f),
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 /** Top of Advanced (Master): a reminder card while a pretend date or a fake location is on, with one button to stop both. */

@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_52_0">
+        <item>[master] Beta: Napredno ima dve kartice, Podešavanja (isto kao javna aplikacija) i Beta alati, prikazane kao pločice sa stanjem; ljubičaste traže vašu pažnju</item>
+    </string-array>
     <string-array name="changelog_3_51_0">
         <item>[master] Test aplikacija se sada zove Beta: novo ime i B na ikonici. Vaši podaci i ažuriranja ostaju isti</item>
     </string-array>

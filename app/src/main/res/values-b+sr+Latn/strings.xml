@@ -489,4 +489,6 @@
     <string name="pitch_qr">QR kod</string>
     <string name="pitch_qr_title">Skenirajte da preuzmete Nis Redvoznje</string>
     <string name="pitch_qr_hint">Usmerite kameru telefona na kod da otvorite stranicu za preuzimanje.</string>
+    <string name="adv_tab_settings">Podešavanja</string>
+    <string name="adv_tab_beta">Beta alati</string>
 </resources>

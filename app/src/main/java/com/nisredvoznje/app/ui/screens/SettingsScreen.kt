@@ -319,7 +319,19 @@ fun SettingsScreen(
             if (page == "advanced") {
             // Advanced: problems first (only when there are any), then everyday choices, then expert things.
             val ctx = LocalContext.current
-            com.nisredvoznje.app.ui.TestModeBanner() // Master: pretend date / fake location still on
+            com.nisredvoznje.app.ui.TestModeBanner() // Beta: pretend date / fake location still on
+            // Beta: two tabs, so the everyday settings look exactly like the public app's and the tools stay apart
+            var betaTab by rememberSaveable { mutableIntStateOf(0) }
+            if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) com.nisredvoznje.app.ui.PillToggle(
+                options = listOf(stringResource(R.string.adv_tab_settings), stringResource(R.string.adv_tab_beta)),
+                selected = betaTab,
+                onSelect = { betaTab = it },
+                pill = if (betaTab == 1) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
+                onPill = if (betaTab == 1) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSecondary,
+            )
+            if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS && betaTab == 1) {
+                com.nisredvoznje.app.ui.MasterTools()
+            } else {
             com.nisredvoznje.app.ui.BatteryAlertCard() // Android may delay walk alerts
 
             SettingsCard(stringResource(R.string.adv_battery_location)) {
@@ -438,10 +450,7 @@ fun SettingsScreen(
                 }
             }
 
-            // Master only: tools for testing
-            if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) SettingsCard(stringResource(R.string.testing)) {
-                com.nisredvoznje.app.ui.MasterTools()
-            }
+            } // end of the Settings tab
 
             }
             if (page == "about") {

@@ -487,4 +487,6 @@
     <string name="pitch_qr">QR code</string>
     <string name="pitch_qr_title">Scan to download Nis Redvoznje</string>
     <string name="pitch_qr_hint">Point a phone camera at the code to open the download page.</string>
+    <string name="adv_tab_settings">Settings</string>
+    <string name="adv_tab_beta">Beta tools</string>
 </resources>

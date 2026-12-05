@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_52_0">
+        <item>[master] Beta: Advanced has two tabs, Settings (the same as the public app) and Beta tools, shown as tiles with their state; purple tiles need you</item>
+    </string-array>
     <string-array name="changelog_3_51_0">
         <item>[master] The test app is now called Beta: new name and a B on the icon. Your data and updates stay as they are</item>
     </string-array>

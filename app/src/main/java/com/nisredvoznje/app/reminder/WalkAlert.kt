@@ -32,6 +32,8 @@ data class WalkAlert(
     val adaptive: Boolean = false,
     /** The bus to catch on weekdays, Saturdays and Sundays (holidays = Sunday): timetables differ. */
     val buses: Map<DayType, PickedBus> = emptyMap(),
+    /** A heads-up this many minutes before it's time to start walking; 0 = none. */
+    val heads: Int = 0,
 ) {
     /** The bus picked for [day]'s timetable. */
     fun busOn(day: LocalDate): PickedBus? = buses[DayType.today(day)]

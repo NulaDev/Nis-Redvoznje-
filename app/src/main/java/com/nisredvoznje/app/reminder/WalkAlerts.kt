@@ -43,6 +43,7 @@ object WalkAlerts {
     private const val NONE = Long.MIN_VALUE
     private const val KIND_WALK = "walk"
     private const val KIND_BUS = "bus"
+    private const val KIND_HEADS = "heads"
     /** Bus notification this many minutes before it's due. */
     const val BUS_BEFORE = 3
 
@@ -122,7 +123,7 @@ object WalkAlerts {
 
     private fun cancel(context: Context, id: Int) {
         val am = context.getSystemService(AlarmManager::class.java)
-        listOf(KIND_WALK, KIND_BUS).forEach { am.cancel(pending(context, intent(context, id, it))) }
+        listOf(KIND_WALK, KIND_BUS, KIND_HEADS).forEach { am.cancel(pending(context, intent(context, id, it))) }
     }
 
     private fun setAlarm(context: Context, at: Long, i: Intent) {
@@ -140,6 +141,28 @@ object WalkAlerts {
         val (at, day) = next
         waiting(context).edit(commit = true) { putLong(walkKey(alert.id), day.toEpochDay()) }
         setAlarm(context, millis(at), walkIntent(context, alert.id, day))
+        // The heads-up: some minutes before the planned time to start walking
+        if (alert.heads > 0) {
+            val leave = day.atStartOfDay().plusMinutes((alert.arriveOn(day) - alert.walkMinutes).toLong())
+            val early = millis(leave.minusMinutes(alert.heads.toLong()))
+            if (early > System.currentTimeMillis()) {
+                setAlarm(context, early, intent(context, alert.id, KIND_HEADS).putExtra(EXTRA_DAY, day.toEpochDay()))
+            }
+        }
+    }
+
+    /** "Get ready: leave in 10 min" (the heads-up before the walk alert). */
+    private fun ringHeads(context: Context, id: Int, day: LocalDate) {
+        val a = all(context).firstOrNull { it.id == id && it.on && it.heads > 0 } ?: return
+        if (waiting(context).getLong(walkKey(id), NONE) != day.toEpochDay()) return // not this day's any more
+        val leave = a.arriveOn(day) - a.walkMinutes
+        val bus = a.busOn(day)
+        notify(
+            context, a, KIND_HEADS,
+            context.getString(R.string.alert_heads_title, a.stop),
+            context.getString(R.string.alert_heads_text, a.heads, TimeUtils.format(leave)) +
+                (bus?.let { "\n" + context.getString(R.string.alert_heads_bus, TimeUtils.format(it.minutes)) } ?: ""),
+        )
     }
 
     private fun walkIntent(context: Context, id: Int, day: LocalDate) =
@@ -176,8 +199,11 @@ object WalkAlerts {
 
     internal fun onAlarm(context: Context, i: Intent) {
         val id = i.getIntExtra(EXTRA_ID, -1)
-        if (i.getStringExtra(EXTRA_KIND) == KIND_BUS) ringBus(context, id)
-        else ringWalk(context, id, LocalDate.ofEpochDay(i.getLongExtra(EXTRA_DAY, 0)))
+        when (i.getStringExtra(EXTRA_KIND)) {
+            KIND_BUS -> ringBus(context, id)
+            KIND_HEADS -> ringHeads(context, id, LocalDate.ofEpochDay(i.getLongExtra(EXTRA_DAY, 0)))
+            else -> ringWalk(context, id, LocalDate.ofEpochDay(i.getLongExtra(EXTRA_DAY, 0)))
+        }
     }
 
     /** "Start walking" for [day], if that's what is being waited for and it's time; each one rings once. */

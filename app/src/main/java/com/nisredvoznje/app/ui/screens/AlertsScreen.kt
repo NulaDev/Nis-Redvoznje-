@@ -1,5 +1,11 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.foundation.background
+import kotlin.math.roundToInt
+import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.DirectionsBus
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -279,9 +285,51 @@ private fun AlertEditor(
             throw e
         }
     }
+    // What will happen next time (bottom bar)
+    val next = remember(a) { a.copy(on = true).next(LocalDateTime.now()) }
     Scaffold(
         topBar = {
-            AppTopBar(title = stringResource(if (exists) R.string.alert_edit else R.string.alert_add), onBack = onDismiss)
+            AppTopBar(
+                title = stringResource(if (exists) R.string.alert_edit else R.string.alert_add),
+                onBack = onDismiss,
+                actions = {
+                    if (exists) IconButton(onClick = onDelete) {
+                        Icon(Icons.Rounded.Delete, stringResource(R.string.alert_delete), tint = MaterialTheme.colorScheme.error)
+                    }
+                },
+            )
+        },
+        // Next time + Save, always at the bottom
+        bottomBar = {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
+                Row(
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.alert_next_label), style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            if (next == null) "—" else stringResource(
+                                R.string.alert_next_short,
+                                dayName(next.first.dayOfWeek.value),
+                                TimeUtils.format(next.first.hour * 60 + next.first.minute),
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Button(
+                        enabled = a.days.isNotEmpty() && next != null,
+                        onClick = {
+                            // Kept for days with no bus picked (a public holiday on a weekday)
+                            val main = a.buses[DayType.WEEKDAY] ?: a.buses.values.firstOrNull()
+                            onSave(a.copy(on = true, arriveBy = main?.let { it.minutes - WalkAlert.EARLY } ?: a.arriveBy))
+                        },
+                        contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
+                    ) { Text(stringResource(R.string.save), style = MaterialTheme.typography.titleMedium) }
+                }
+            }
         },
         // Taps on empty parts must not reach the list and its + button underneath
         modifier = Modifier.fillMaxSize().pointerInput(Unit) {
@@ -295,163 +343,301 @@ private fun AlertEditor(
         },
     ) { inner ->
         Column(
-            Modifier.padding(inner).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
+            Modifier.padding(inner).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(a.stop, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            sideSubtitle(remember(stop.key) { vm.choiceOf(stop) })?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-
-            BusPicker(
-                types = types,
-                buses = dayBuses,
-                picked = a.buses,
-                loading = linesState !is UiState.Ready,
-                onPick = { t, b ->
-                    val p = PickedBus(b.minutes, lineKey(b))
-                    val keep = touched + t
-                    touched = keep
-                    a = filled(a.copy(buses = a.buses + (t to p)), like = p, keep = keep)
-                },
-            )
-
-            Text(stringResource(R.string.alert_days), style = MaterialTheme.typography.titleSmall)
-            // All seven days in one row
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
-                (1..7).forEach { d ->
-                    val on = d in a.days
-                    Surface(
-                        onClick = { a = a.copy(days = if (on) a.days - d else a.days + d) },
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                        contentColor = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        border = if (on) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                        modifier = Modifier.weight(1f).height(44.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(dayName(d), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+            // The stop, big, in a colored card
+            Surface(shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(52.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Rounded.DirectionsBus, null, Modifier.size(28.dp)) }
+                    Spacer(Modifier.width(16.dp))
+                    Column {
+                        Text(a.stop, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2)
+                        sideSubtitle(remember(stop.key) { vm.choiceOf(stop) })?.let {
+                            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
                         }
                     }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(
-                    selected = a.lastDay == null,
-                    onClick = { a = a.copy(lastDay = null) },
-                    label = { Text(stringResource(R.string.alert_every_week)) },
+
+            // 1 · Your bus
+            Section {
+                val shownType = remember { mutableStateOf<DayType?>(null) }
+                val type = types.firstOrNull { it.first == shownType.value } ?: types.firstOrNull()
+                val mine = type?.let { a.buses[it.first] }
+                val mineBus = type?.let { t -> dayBuses[t.first].orEmpty().firstOrNull { mine != null && it.minutes == mine.minutes && lineKey(it) == mine.line } }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SectionTitle("1 · " + stringResource(R.string.alert_pick_bus), Modifier.weight(1f))
+                    mineBus?.let {
+                        Text("${it.badge} ${it.towards}", style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(start = 8.dp).weight(1f, fill = false))
+                    }
+                }
+                if (types.size > 1) PillToggle(
+                    options = types.map { (t, _) ->
+                        stringResource(when (t) {
+                            DayType.WEEKDAY -> R.string.day_weekday
+                            DayType.SATURDAY -> R.string.day_saturday
+                            DayType.SUNDAY -> R.string.day_sunday
+                        })
+                    },
+                    selected = types.indexOfFirst { it.first == type?.first }.coerceAtLeast(0),
+                    onSelect = { shownType.value = types[it].first },
                 )
-                FilterChip(
-                    selected = a.lastDay != null,
-                    onClick = { a = a.copy(lastDay = LocalDate.now().plusDays(6).toEpochDay()) },
-                    label = { Text(stringResource(R.string.alert_this_week)) },
+                if (type != null) BusGrid(
+                    list = dayBuses[type.first].orEmpty(),
+                    mine = mine,
+                    loading = linesState !is UiState.Ready,
+                    onPick = { b ->
+                        val p = PickedBus(b.minutes, lineKey(b))
+                        val keep = touched + type.first
+                        touched = keep
+                        a = filled(a.copy(buses = a.buses + (type.first to p)), like = p, keep = keep)
+                    },
+                )
+                if (lines.size > 1) {
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    // None picked = any bus at the stop
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.alert_only_lines), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 10.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            lines.forEach { l ->
+                                val key = "${l.lineId}|${l.dirIndex}"
+                                FilterChip(
+                                    selected = key in a.lines,
+                                    onClick = { a = a.copy(lines = if (key in a.lines) a.lines - key else a.lines + key) },
+                                    label = { Text("${l.badge} ${l.towards}", maxLines = 1) },
+                                    shape = RoundedCornerShape(14.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2 · Which days
+            Section {
+                SectionTitle("2 · " + stringResource(R.string.alert_which_days))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    (1..7).forEach { d ->
+                        val on = d in a.days
+                        Surface(
+                            onClick = { a = a.copy(days = if (on) a.days - d else a.days + d) },
+                            shape = androidx.compose.foundation.shape.CircleShape,
+                            color = if (on) MaterialTheme.colorScheme.primary else Color.Transparent,
+                            contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                            border = if (on) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.weight(1f).aspectRatio(1f),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(dayName(d).take(1), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+                PillToggle(
+                    options = listOf(stringResource(R.string.alert_every_week), stringResource(R.string.alert_this_week)),
+                    selected = if (a.lastDay == null) 0 else 1,
+                    onSelect = { a = a.copy(lastDay = if (it == 0) null else LocalDate.now().plusDays(6).toEpochDay()) },
                 )
             }
 
-            Text(stringResource(R.string.alert_walk, a.walkMinutes), style = MaterialTheme.typography.titleSmall)
-            Slider(
-                value = a.walkMinutes.toFloat(),
-                onValueChange = { a = a.copy(walkMinutes = it.toInt().coerceIn(1, 90)) },
-                valueRange = 1f..90f,
-            )
-            OutlinedButton(
-                enabled = !measuring,
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {
+            // 3 · The walk to the stop
+            Section {
+                SectionTitle("3 · " + stringResource(R.string.alert_way_title))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, Modifier.size(28.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.alert_on_foot), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.alert_walk_sub, a.walkMinutes), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    // − 6 min +
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { a = a.copy(walkMinutes = (a.walkMinutes - 1).coerceAtLeast(1)) }) {
+                                Icon(Icons.Rounded.Remove, stringResource(R.string.less))
+                            }
+                            Text(stringResource(R.string.min_short, a.walkMinutes), style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 56.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            IconButton(onClick = { a = a.copy(walkMinutes = (a.walkMinutes + 1).coerceAtMost(90)) }) {
+                                Icon(Icons.Rounded.Add, stringResource(R.string.more))
+                            }
+                        }
+                    }
+                }
+                OutlinedButton(
+                    enabled = !measuring,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    onClick = {
+                        val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                        if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) measure()
+                        else askLocation.launch(p)
+                    },
+                ) {
+                    Icon(Icons.Rounded.MyLocation, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(if (measuring) R.string.trip_locating else R.string.alert_measure_short))
+                }
+                // Adapts to where you are: needs location "all the time", asked step by step
+                var allowed by remember { mutableStateOf(WalkAlerts.mayLocate(ctx)) }
+                androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                    allowed = WalkAlerts.mayLocate(ctx)
+                    onPauseOrDispose { }
+                }
+                val askAlways = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = WalkAlerts.mayLocate(ctx) }
+                fun always() {
+                    if (Build.VERSION.SDK_INT >= 29 && !WalkAlerts.mayLocate(ctx)) askAlways.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                    else allowed = WalkAlerts.mayLocate(ctx)
+                }
+                val askFirst = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+                    if (r.values.any { it }) always()
+                }
+                fun allow() {
                     val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-                    if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) measure()
-                    else askLocation.launch(p)
-                },
-            ) { Text(stringResource(if (measuring) R.string.trip_locating else R.string.alert_measure)) }
-
-            // Adapts to where you are: needs location "all the time", asked step by step
-            var allowed by remember { mutableStateOf(WalkAlerts.mayLocate(ctx)) }
-            androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-                allowed = WalkAlerts.mayLocate(ctx)
-                onPauseOrDispose { }
-            }
-            val askAlways = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = WalkAlerts.mayLocate(ctx) }
-            fun always() {
-                if (Build.VERSION.SDK_INT >= 29 && !WalkAlerts.mayLocate(ctx)) askAlways.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                else allowed = WalkAlerts.mayLocate(ctx)
-            }
-            val askFirst = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-                if (r.values.any { it }) always()
-            }
-            fun allow() {
-                val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-                if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) always() else askFirst.launch(p)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.alert_adapt), style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        stringResource(R.string.alert_adapt_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) always() else askFirst.launch(p)
                 }
-                Switch(checked = a.adaptive, onCheckedChange = { a = a.copy(adaptive = it) })
-            }
-            if (a.adaptive && !allowed) OutlinedButton(onClick = ::allow, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.alert_adapt_allow))
-            }
-
-            if (lines.isNotEmpty()) {
-                Text(stringResource(R.string.alert_lines), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = a.lines.isEmpty(),
-                        onClick = { a = a.copy(lines = emptySet()) },
-                        label = { Text(stringResource(R.string.alert_any_line)) },
-                    )
-                    lines.forEach { l ->
-                        val key = "${l.lineId}|${l.dirIndex}"
-                        FilterChip(
-                            selected = key in a.lines,
-                            onClick = { a = a.copy(lines = if (key in a.lines) a.lines - key else a.lines + key) },
-                            label = { Text("${l.badge} ${l.towards}") },
-                        )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.alert_adapt), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.alert_adapt_desc), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    Switch(checked = a.adaptive, onCheckedChange = { a = a.copy(adaptive = it) })
+                }
+                if (a.adaptive && !allowed) OutlinedButton(onClick = ::allow, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.alert_adapt_allow))
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.alert_bus_switch, WalkAlerts.BUS_BEFORE), Modifier.weight(1f))
-                Switch(checked = a.busAlert, onCheckedChange = { a = a.copy(busAlert = it) })
-            }
 
-            // What will happen next time
-            val next = remember(a) { a.copy(on = true).next(LocalDateTime.now()) }
-            if (next != null) {
-                val bus = remember(a, linesState) { vm.alertBus(a, next.second) }
-                Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            // 4 · Remind me before it's time to go
+            Section {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.NotificationsNone, null, Modifier.size(26.dp))
+                    Spacer(Modifier.width(10.dp))
+                    SectionTitle("4 · " + stringResource(R.string.alert_heads_section), Modifier.weight(1f))
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                         Text(
-                            stringResource(
-                                R.string.alert_next,
-                                dayName(next.first.dayOfWeek.value),
-                                TimeUtils.format(next.first.hour * 60 + next.first.minute),
-                            ),
+                            if (a.heads == 0) stringResource(R.string.off) else stringResource(R.string.min_short, a.heads),
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                         )
+                    }
+                }
+                Text(
+                    if (a.heads == 0) stringResource(R.string.alert_heads_off) else stringResource(R.string.alert_heads_desc, a.heads),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Slider(
+                    value = a.heads.toFloat(),
+                    onValueChange = { a = a.copy(heads = (it / 5f).roundToInt() * 5) },
+                    valueRange = 0f..15f,
+                    steps = 2,
+                )
+                Row(Modifier.fillMaxWidth()) {
+                    listOf(stringResource(R.string.off), "5 min", "10 min", "15 min").forEachIndexed { i, t ->
+                        Text(t, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f),
+                            textAlign = when (i) { 0 -> androidx.compose.ui.text.style.TextAlign.Start; 3 -> androidx.compose.ui.text.style.TextAlign.End
+                                else -> androidx.compose.ui.text.style.TextAlign.Center })
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.alert_bus_switch, WalkAlerts.BUS_BEFORE), Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium)
+                    Switch(checked = a.busAlert, onCheckedChange = { a = a.copy(busAlert = it) })
+                }
+            }
+        }
+    }
+}
+
+/** A white rounded card for one numbered step of the editor. */
+@Composable
+private fun Section(content: @Composable ColumnScope.() -> Unit) {
+    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String, modifier: Modifier = Modifier) =
+    Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = modifier)
+
+/** Two or three choices in a grey track; the chosen one is a white pill. */
+@Composable
+private fun PillToggle(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(5.dp)) {
+            options.forEachIndexed { i, label ->
+                val on = i == selected
+                Surface(
+                    onClick = { onSelect(i) },
+                    shape = RoundedCornerShape(50),
+                    color = if (on) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
+                    shadowElevation = if (on) 2.dp else 0.dp,
+                    modifier = Modifier.weight(1f).height(44.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
                         Text(
-                            if (bus != null) stringResource(R.string.alert_bus_text, bus.badge, bus.towards, TimeUtils.format(bus.minutes))
-                            else stringResource(R.string.alert_no_bus),
+                            label,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = if (on) FontWeight.Bold else null,
+                            color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
                         )
                     }
                 }
             }
-            Button(
-                enabled = a.days.isNotEmpty() && next != null,
-                onClick = {
-                    // Kept for days with no bus picked (a public holiday on a weekday)
-                    val main = a.buses[DayType.WEEKDAY] ?: a.buses.values.firstOrNull()
-                    onSave(a.copy(on = true, arriveBy = main?.let { it.minutes - WalkAlert.EARLY } ?: a.arriveBy))
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.save)) }
-            if (exists) TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Rounded.Delete, null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.alert_delete))
+        }
+    }
+}
+
+/** The day's buses as a grid, 3 per row: 6 around yours, "Show all departures" for the rest. */
+@Composable
+private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, onPick: (StopBus) -> Unit) {
+    var all by remember { mutableStateOf(false) }
+    fun isMine(b: StopBus) = mine != null && b.minutes == mine.minutes && "${b.lineId}|${b.dirIndex}" == mine.line
+    when {
+        list.isEmpty() && loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+        list.isEmpty() -> Text(stringResource(R.string.alert_no_buses_day), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        else -> {
+            val at = list.indexOfFirst { isMine(it) }.coerceAtLeast(0)
+            val from = (at - 1).coerceIn(0, maxOf(0, list.size - 6))
+            val shown = if (all) list else list.subList(from, minOf(list.size, from + 6))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                shown.chunked(3).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { b ->
+                            val on = isMine(b)
+                            Surface(
+                                onClick = { onPick(b) },
+                                shape = RoundedCornerShape(22.dp),
+                                color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(TimeUtils.format(b.minutes % 1440), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                                    Text(b.badge + if (on) " ✓" else "", style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                        }
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+            if (list.size > 6) TextButton(onClick = { all = !all }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(if (all) R.string.alert_show_fewer else R.string.alert_show_all), style = MaterialTheme.typography.titleSmall)
             }
         }
     }
@@ -470,88 +656,6 @@ private fun dayTypesOf(a: WalkAlert): List<Pair<DayType, LocalDate>> {
         val day = (0..21L).map { today.plusDays(it) }
             .firstOrNull { it.dayOfWeek.value in dows && !Holidays.isHoliday(it) } ?: return@mapNotNull null
         t to day
-    }
-}
-
-/** "Pick your bus": weekday / Saturday / Sunday, then the day's buses as chips to scroll through. */
-@Composable
-private fun BusPicker(
-    types: List<Pair<DayType, LocalDate>>,
-    buses: Map<DayType, List<StopBus>>,
-    picked: Map<DayType, PickedBus>,
-    loading: Boolean,
-    onPick: (DayType, StopBus) -> Unit,
-) {
-    var shown by remember { mutableStateOf<DayType?>(null) }
-    val type = types.firstOrNull { it.first == shown } ?: types.firstOrNull() ?: return
-    val list = buses[type.first].orEmpty()
-    val mine = picked[type.first]
-    fun isMine(b: StopBus) = mine != null && b.minutes == mine.minutes && "${b.lineId}|${b.dirIndex}" == mine.line
-
-    Text(stringResource(R.string.alert_pick_bus), style = MaterialTheme.typography.titleSmall)
-    if (types.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        types.forEach { (t, _) ->
-            FilterChip(
-                selected = t == type.first,
-                onClick = { shown = t },
-                label = {
-                    Text(stringResource(when (t) {
-                        DayType.WEEKDAY -> R.string.day_weekday
-                        DayType.SATURDAY -> R.string.day_saturday
-                        DayType.SUNDAY -> R.string.day_sunday
-                    }))
-                },
-            )
-        }
-    }
-    when {
-        list.isEmpty() && loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
-        list.isEmpty() -> Text(
-            stringResource(R.string.alert_no_buses_day),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        else -> {
-            val state = androidx.compose.foundation.lazy.rememberLazyListState()
-            // Start with your bus in view
-            LaunchedEffect(type.first, list.size) {
-                val i = list.indexOfFirst { isMine(it) }
-                if (i >= 0) state.scrollToItem(maxOf(0, i - 1))
-            }
-            androidx.compose.foundation.lazy.LazyRow(
-                state = state,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                items(list, key = { "${it.lineId}|${it.dirIndex}|${it.minutes}" }) { b ->
-                    val on = isMine(b)
-                    Surface(
-                        onClick = { onPick(type.first, b) },
-                        shape = RoundedCornerShape(20.dp),
-                        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                    ) {
-                        Column(
-                            Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(
-                                TimeUtils.format(b.minutes % 1440),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(b.badge, style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                }
-            }
-            list.firstOrNull { isMine(it) }?.let { b ->
-                Text(
-                    "${b.badge} ${b.towards}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
     }
 }
 

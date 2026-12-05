@@ -8,6 +8,12 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_42_1">
+        <item>[fix] Offline map: downloading again carries on instead of saving a second copy</item>
+        <item>[fix] Walk alert editor: switching Weekday / Saturday / Sunday jumps to that day\'s bus hour</item>
+        <item>[fix] Walk alerts: deleting a stop\'s last alert goes back to the full list</item>
+        <item>[fix] Trip planner: no location message when it opens with location off</item>
+    </string-array>
     <string-array name="changelog_3_42_0">
         <item>[look] Map: the line colors are one tidy row you can scroll, sorted, each line once; tap one to show it alone, All to go back</item>
         <item>[master] Master: copy or share a download link of the public app for friends</item>

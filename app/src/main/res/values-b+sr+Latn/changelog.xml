@@ -8,6 +8,12 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_42_1">
+        <item>[fix] Mapa bez interneta: ponovno preuzimanje nastavlja umesto da čuva drugu kopiju</item>
+        <item>[fix] Uređivanje podsetnika: promena Radni dan / Subota / Nedelja skače na sat autobusa za taj dan</item>
+        <item>[fix] Podsetnici: brisanje poslednjeg podsetnika stanice vraća na ceo spisak</item>
+        <item>[fix] Planer putovanja: nema poruke o lokaciji kad se otvori sa isključenom lokacijom</item>
+    </string-array>
     <string-array name="changelog_3_42_0">
         <item>[look] Mapa: boje linija su jedan uredan red koji se pomera, sortiran, svaka linija jednom; dodirnite jednu da se prikaže sama, Sve za povratak</item>
         <item>[master] Master: kopirajte ili podelite link za preuzimanje javne aplikacije prijateljima</item>

@@ -400,17 +400,13 @@ private fun DaySelector(selected: DayType, onSelect: (DayType) -> Unit) {
         DayType.SATURDAY to R.string.day_saturday,
         DayType.SUNDAY to R.string.day_sunday,
     )
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        DayType.entries.forEachIndexed { i, d ->
-            SegmentedButton(
-                selected = selected == d,
-                onClick = { onSelect(d) },
-                shape = SegmentedButtonDefaults.itemShape(index = i, count = DayType.entries.size),
-            ) {
-                Text(stringResource(labels.getValue(d)))
-            }
-        }
-    }
+    com.nisredvoznje.app.ui.PillToggle(
+        options = DayType.entries.map { stringResource(labels.getValue(it)) },
+        selected = DayType.entries.indexOf(selected).coerceAtLeast(0),
+        onSelect = { onSelect(DayType.entries[it]) },
+        pill = MaterialTheme.colorScheme.tertiary,
+        onPill = MaterialTheme.colorScheme.onTertiary,
+    )
 }
 
 @Composable

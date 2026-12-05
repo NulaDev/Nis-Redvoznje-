@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nisredvoznje.app.R
+import com.nisredvoznje.app.ui.PillToggle
 import com.nisredvoznje.app.data.*
 import com.nisredvoznje.app.reminder.Reminders
 import com.nisredvoznje.app.reminder.PickedBus
@@ -734,65 +735,6 @@ private fun Section(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun SectionTitle(text: String, modifier: Modifier = Modifier) =
     Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = modifier)
-
-/** Two or three choices in a track; the chosen one is a colored pill. Tap a choice, or drag the pill with your finger. */
-@Composable
-private fun PillToggle(
-    options: List<String>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    pill: Color = MaterialTheme.colorScheme.primary,
-    onPill: Color = MaterialTheme.colorScheme.onPrimary,
-) {
-    val scope = rememberCoroutineScope()
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-        BoxWithConstraints(Modifier.padding(5.dp)) {
-            val wPx = with(density) { (maxWidth / options.size).toPx() }
-            val x = remember { androidx.compose.animation.core.Animatable(selected * wPx) }
-            val spring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.7f, stiffness = 450f)
-            LaunchedEffect(selected, wPx) { x.animateTo(selected * wPx, spring) }
-            val max = wPx * (options.size - 1)
-            // Which choice the pill is over right now (the text color follows it while dragging)
-            val over = (x.value / wPx).roundToInt().coerceIn(0, options.lastIndex)
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = pill,
-                shadowElevation = 2.dp,
-                modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset(x.value.roundToInt(), 0) }
-                    .width(maxWidth / options.size).height(44.dp),
-            ) {}
-            Row(
-                Modifier.pointerInput(options.size, wPx) {
-                    detectHorizontalDragGestures(
-                        onDragEnd = {
-                            val to = (x.value / wPx).roundToInt().coerceIn(0, options.lastIndex)
-                            scope.launch { x.animateTo(to * wPx, spring) }
-                            if (to != selected) onSelect(to)
-                        },
-                        onDragCancel = { scope.launch { x.animateTo(selected * wPx, spring) } },
-                    ) { change, dx ->
-                        change.consume()
-                        scope.launch { x.snapTo((x.value + dx).coerceIn(0f, max)) }
-                    }
-                },
-            ) {
-                options.forEachIndexed { i, label ->
-                    val on = i == over
-                    val color by androidx.compose.animation.animateColorAsState(
-                        if (on) onPill else MaterialTheme.colorScheme.onSurfaceVariant, label = "pillText",
-                    )
-                    Box(
-                        Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(50)).clickable { onSelect(i) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = if (on) FontWeight.Bold else null, color = color, maxLines = 1)
-                    }
-                }
-            }
-        }
-    }
-}
 
 /** A part's title with its icon in a small colored circle. */
 @Composable

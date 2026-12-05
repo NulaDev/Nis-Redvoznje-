@@ -113,15 +113,11 @@ fun SettingsScreen(
             SettingsCard(stringResource(R.string.theme)) {
                 val modes = ThemeMode.entries
                 val labels = listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    modes.forEachIndexed { i, mode ->
-                        SegmentedButton(
-                            selected = settings.themeMode == mode,
-                            onClick = { vm.setThemeMode(mode) },
-                            shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                        ) { Text(stringResource(labels[i])) }
-                    }
-                }
+                com.nisredvoznje.app.ui.PillToggle(
+                    options = labels.map { stringResource(it) },
+                    selected = modes.indexOf(settings.themeMode).coerceAtLeast(0),
+                    onSelect = { vm.setThemeMode(modes[it]) },
+                )
                 ThemeCards(vm, settings)
                 SwitchRow(
                     title = stringResource(R.string.amoled),
@@ -149,20 +145,18 @@ fun SettingsScreen(
                     current.startsWith("en") -> 1
                     else -> 0
                 }
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    labels.forEachIndexed { i, label ->
-                        SegmentedButton(
-                            selected = selected == i,
-                            onClick = {
-                                AppCompatDelegate.setApplicationLocales(
-                                    if (tags[i].isEmpty()) LocaleListCompat.getEmptyLocaleList()
-                                    else LocaleListCompat.forLanguageTags(tags[i]),
-                                )
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(i, labels.size),
-                        ) { Text(stringResource(label)) }
-                    }
-                }
+                com.nisredvoznje.app.ui.PillToggle(
+                    options = labels.map { stringResource(it) },
+                    selected = selected.coerceAtLeast(0),
+                    onSelect = { i ->
+                        AppCompatDelegate.setApplicationLocales(
+                            if (tags[i].isEmpty()) LocaleListCompat.getEmptyLocaleList()
+                            else LocaleListCompat.forLanguageTags(tags[i]),
+                        )
+                    },
+                    pill = MaterialTheme.colorScheme.secondary,
+                    onPill = MaterialTheme.colorScheme.onSecondary,
+                )
             }
 
             }
@@ -173,15 +167,13 @@ fun SettingsScreen(
                 var mode by remember { mutableStateOf(com.nisredvoznje.app.data.SchoolCalendar.mode) }
                 val modes = com.nisredvoznje.app.data.SchoolCalendar.Mode.entries
                 val labels = listOf(R.string.mode_auto, R.string.mode_school, R.string.mode_break)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    modes.forEachIndexed { i, m ->
-                        SegmentedButton(
-                            selected = mode == m,
-                            onClick = { mode = m; vm.setWeekdayMode(ctx, m) },
-                            shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                        ) { Text(stringResource(labels[i]), maxLines = 1) }
-                    }
-                }
+                com.nisredvoznje.app.ui.PillToggle(
+                    options = labels.map { stringResource(it) },
+                    selected = modes.indexOf(mode).coerceAtLeast(0),
+                    onSelect = { mode = modes[it]; vm.setWeekdayMode(ctx, modes[it]) },
+                    pill = MaterialTheme.colorScheme.tertiary,
+                    onPill = MaterialTheme.colorScheme.onTertiary,
+                )
                 Text(
                     stringResource(
                         R.string.weekday_timetable_desc,
@@ -283,19 +275,17 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     val choices = com.nisredvoznje.app.data.BatteryPrefs.widgetChoices
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        choices.forEachIndexed { i, m ->
-                            SegmentedButton(
-                                selected = minutes == m,
-                                onClick = {
-                                    minutes = m
-                                    com.nisredvoznje.app.data.BatteryPrefs.setWidgetMinutes(ctx, m)
-                                    com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(ctx, changed = true)
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(i, choices.size),
-                            ) { Text(stringResource(R.string.min_short, m), maxLines = 1) }
-                        }
-                    }
+                    com.nisredvoznje.app.ui.PillToggle(
+                        options = choices.map { stringResource(R.string.min_short, it) },
+                        selected = choices.indexOf(minutes).coerceAtLeast(0),
+                        onSelect = {
+                            minutes = choices[it]
+                            com.nisredvoznje.app.data.BatteryPrefs.setWidgetMinutes(ctx, choices[it])
+                            com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(ctx, changed = true)
+                        },
+                        pill = MaterialTheme.colorScheme.secondary,
+                        onPill = MaterialTheme.colorScheme.onSecondary,
+                    )
                 }
                 // Precise location on maps
                 var precise by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.preciseLocation(ctx)) }

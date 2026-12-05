@@ -586,26 +586,21 @@ private fun SectionHeader(text: String, pin: Boolean) {
 @Composable
 private fun GroupSelector(groups: List<LineGroup>, selected: LineGroup?, onSelect: (LineGroup?) -> Unit) {
     val options = groups + listOf<LineGroup?>(null) // Gradske, Prigradske, Sve
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, g ->
-            SegmentedButton(
-                selected = selected == g,
-                onClick = { onSelect(g) },
-                shape = SegmentedButtonDefaults.itemShape(i, options.size),
-            ) {
-                Text(
-                    stringResource(
-                        when (g) {
-                            null -> R.string.group_all
-                            LineGroup.CITY -> R.string.group_city
-                            LineGroup.SUBURBAN -> R.string.group_suburban
-                            LineGroup.OTHER -> R.string.group_other
-                        },
-                    ),
-                )
-            }
-        }
-    }
+    // A pill you can tap or drag, like in the walk alert editor
+    com.nisredvoznje.app.ui.PillToggle(
+        options = options.map { g ->
+            stringResource(
+                when (g) {
+                    null -> R.string.group_all
+                    LineGroup.CITY -> R.string.group_city
+                    LineGroup.SUBURBAN -> R.string.group_suburban
+                    LineGroup.OTHER -> R.string.group_other
+                },
+            )
+        },
+        selected = options.indexOf(selected).coerceAtLeast(0),
+        onSelect = { onSelect(options[it]) },
+    )
 }
 
 @Composable

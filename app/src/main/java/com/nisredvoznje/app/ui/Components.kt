@@ -1,5 +1,11 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.clickable
+import kotlinx.coroutines.launch
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -84,10 +90,11 @@ fun LineNumberBadge(
     customColor: Color? = null,
     textStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleLarge,
 ) {
+    // Filled, strong colors: city lines in the main color, suburban in the third color
     val container = customColor
-        ?: if (suburban) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer
+        ?: if (suburban) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
     val content = if (customColor != null) Color.White
-        else if (suburban) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
+        else if (suburban) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimary
     Box(
         modifier
             .height(height)
@@ -439,3 +446,64 @@ fun durationText(minutes: Int): String {
     androidx.compose.ui.platform.LocalConfiguration.current // read again when the language changes
     return durationText(androidx.compose.ui.platform.LocalContext.current, minutes)
 }
+
+/** Two or three choices in a track; the chosen one is a colored pill. Tap a choice, or drag the pill with your finger. */
+@Composable
+fun PillToggle(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    pill: Color = MaterialTheme.colorScheme.primary,
+    onPill: Color = MaterialTheme.colorScheme.onPrimary,
+    modifier: Modifier = Modifier,
+) {
+    val scope = rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
+        BoxWithConstraints(Modifier.padding(5.dp)) {
+            val wPx = with(density) { (maxWidth / options.size).toPx() }
+            val x = remember { androidx.compose.animation.core.Animatable(selected * wPx) }
+            val spring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.7f, stiffness = 450f)
+            LaunchedEffect(selected, wPx) { x.animateTo(selected * wPx, spring) }
+            val max = wPx * (options.size - 1)
+            // Which choice the pill is over right now (the text color follows it while dragging)
+            val over = (x.value / wPx).let { kotlin.math.round(it).toInt() }.coerceIn(0, options.lastIndex)
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = pill,
+                shadowElevation = 2.dp,
+                modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset(x.value.let { kotlin.math.round(it).toInt() }, 0) }
+                    .width(maxWidth / options.size).height(44.dp),
+            ) {}
+            Row(
+                Modifier.pointerInput(options.size, wPx) {
+                    androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                        onDragEnd = {
+                            val to = (x.value / wPx).let { kotlin.math.round(it).toInt() }.coerceIn(0, options.lastIndex)
+                            scope.launch { x.animateTo(to * wPx, spring) }
+                            if (to != selected) onSelect(to)
+                        },
+                        onDragCancel = { scope.launch { x.animateTo(selected * wPx, spring) } },
+                    ) { change, dx ->
+                        change.consume()
+                        scope.launch { x.snapTo((x.value + dx).coerceIn(0f, max)) }
+                    }
+                },
+            ) {
+                options.forEachIndexed { i, label ->
+                    val on = i == over
+                    val color by androidx.compose.animation.animateColorAsState(
+                        if (on) onPill else MaterialTheme.colorScheme.onSurfaceVariant, label = "pillText",
+                    )
+                    Box(
+                        Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(50)).clickable { onSelect(i) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = if (on) FontWeight.Bold else null, color = color, maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
+}
+

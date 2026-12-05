@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_40_0">
+        <item>[look] Gradske / Prigradske / Sve, Radni dan / Subota / Nedelja i prekidači u Podešavanjima su klizne pilule koje dodirnete ili prevučete</item>
+        <item>[look] Brojevi linija u jakim punim bojama (gradske i prigradske u različitim bojama)</item>
+    </string-array>
     <string-array name="changelog_3_39_5">
         <item>[look] Vreme hoda i vaše vreme podsetnika: točkić kao na satu koji se vrti ukrug</item>
         <item>[fix] Biranje linija pod Samo linije više ne skače; promene su glatkije</item>

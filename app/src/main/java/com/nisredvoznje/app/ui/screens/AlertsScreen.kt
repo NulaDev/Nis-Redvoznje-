@@ -210,7 +210,7 @@ private fun AddButton(onClick: () -> Unit) {
     ) { Icon(Icons.Rounded.Add, stringResource(R.string.alert_add), Modifier.size(44.dp)) }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AlertEditor(
     vm: MainViewModel,

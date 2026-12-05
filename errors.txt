@@ -1,0 +1,14 @@
+> Task :app:mergePreviewReleaseResources FAILED
+> Task :app:processPreviewReleaseMainManifest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796473808045.json
+
+FAILURE: Build failed with an exception.
+--
+* What went wrong:
+Execution failed for task ':app:mergePreviewReleaseResources'.
+> A failure occurred while executing com.android.build.gradle.internal.res.ResourceCompilerRunnable
+   > Resource compilation failed (Failed to compile values resource file /home/runner/work/Nis-Redvoznje-/Nis-Redvoznje-/app/build/intermediates/incremental/previewRelease/mergePreviewReleaseResources/merged.dir/values/values.xml. Cause: java.lang.NullPointerException: Cannot invoke "javax.xml.stream.events.Attribute.getValue()" because the return value of "javax.xml.stream.events.StartElement.getAttributeByName(javax.xml.namespace.QName)" is null). Check logs for more details.
+
+--
+BUILD FAILED in 25s
+17 actionable tasks: 17 executed

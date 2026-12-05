@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_39_3">
+        <item>[look] Uređivanje podsetnika: dugmad koja poskoče za Podseti me pre (Isklj., 5, 10, 15, 20 ili vaše vreme do 20 min), Sačuvaj je veliko plutajuće dugme</item>
+        <item>[fix] Ekran se pomera i kad prevlačite između kartica</item>
+    </string-array>
     <string-array name="changelog_3_39_2">
         <item>[fix] Uređivanje podsetnika je glatkije (bez kašnjenja kod klizača i dodira)</item>
         <item>[look] Sati imaju istu boju, okvir označava izabrani, bez brojeva; gore piše sve linije izabrane pod Samo linije</item>

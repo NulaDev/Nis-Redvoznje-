@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_39_3">
+        <item>[look] Walk alert editor: bouncy buttons for Remind me before (Off, 5, 10, 15, 20 or your own up to 20 min), Save is a big floating pill</item>
+        <item>[fix] The editor scrolls when you drag between the cards</item>
+    </string-array>
     <string-array name="changelog_3_39_2">
         <item>[fix] Walk alert editor is smoother (no lag when moving the slider or tapping)</item>
         <item>[look] Hours keep one color, an outline marks the chosen one, no numbers; the top shows all lines you picked under Only lines</item>

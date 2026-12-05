@@ -1,5 +1,8 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import kotlin.math.roundToInt
@@ -287,11 +290,6 @@ private fun AlertEditor(
         }
     }
     // What will happen next time (bottom bar)
-    // Worked out off the main thread and only when it can change (not on every tap or slider move): no lag
-    val next by produceState<Pair<LocalDateTime, LocalDate>?>(null, a.days, a.lastDay, a.buses, a.walkMinutes, a.lines, a.stop) {
-        val x = a.copy(on = true)
-        value = withContext(Dispatchers.Default) { x.next(LocalDateTime.now()) }
-    }
     Scaffold(
         topBar = {
             AppTopBar(
@@ -304,40 +302,9 @@ private fun AlertEditor(
                 },
             )
         },
-        // Next time + Save, always at the bottom
-        bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
-                Row(
-                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.alert_next_label), style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            next?.first?.let { t ->
-                                stringResource(R.string.alert_next_short, dayName(t.dayOfWeek.value), TimeUtils.format(t.hour * 60 + t.minute))
-                            } ?: "—",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                    Button(
-                        enabled = a.days.isNotEmpty() && next != null,
-                        onClick = {
-                            // Kept for days with no bus picked (a public holiday on a weekday)
-                            val main = a.buses[DayType.WEEKDAY] ?: a.buses.values.firstOrNull()
-                            onSave(a.copy(on = true, arriveBy = main?.let { it.minutes - WalkAlert.EARLY } ?: a.arriveBy))
-                        },
-                        contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
-                    ) { Text(stringResource(R.string.save), style = MaterialTheme.typography.titleMedium) }
-                }
-            }
-        },
         // Taps on empty parts must not reach the list and its + button underneath
-        modifier = Modifier.fillMaxSize().pointerInput(Unit) {
-            awaitPointerEventScope { while (true) awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final).changes.forEach { it.consume() } }
-        }.graphicsLayer {
+        // Taps on empty parts are caught here (not by the list behind); drags still scroll
+        modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }.graphicsLayer {
             val scale = 1f - 0.1f * backProgress
             scaleX = scale
             scaleY = scale
@@ -345,8 +312,9 @@ private fun AlertEditor(
             clip = backProgress > 0f
         },
     ) { inner ->
+        Box(Modifier.padding(inner).fillMaxSize()) {
         Column(
-            Modifier.padding(inner).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // The stop, big, in a colored card
@@ -373,7 +341,7 @@ private fun AlertEditor(
                 val mine = type?.let { a.buses[it.first] }
                 val mineBus = type?.let { t -> dayBuses[t.first].orEmpty().firstOrNull { mine != null && it.minutes == mine.minutes && lineKey(it) == mine.line } }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle("1 · " + stringResource(R.string.alert_pick_bus), Modifier.weight(1f))
+                    SectionTitle(stringResource(R.string.alert_pick_bus), Modifier.weight(1f))
                     val chosen = lines.filter { "${it.lineId}|${it.dirIndex}" in a.lines }
                     (if (chosen.isNotEmpty()) chosen.joinToString(" · ") { it.badge } else mineBus?.let { "${it.badge} ${it.towards}" })?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium,
@@ -427,7 +395,7 @@ private fun AlertEditor(
 
             // 2 · Which days
             Section {
-                SectionTitle("2 · " + stringResource(R.string.alert_which_days))
+                SectionTitle(stringResource(R.string.alert_which_days))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     (1..7).forEach { d ->
                         val on = d in a.days
@@ -472,7 +440,7 @@ private fun AlertEditor(
 
             // 3 · The walk to the stop
             Section {
-                SectionTitle("3 · " + stringResource(R.string.alert_way_title))
+                SectionTitle(stringResource(R.string.alert_way_title))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, Modifier.size(28.dp))
                     Spacer(Modifier.width(12.dp))
@@ -540,63 +508,141 @@ private fun AlertEditor(
                 }
             }
 
-            // 4 · Remind me before it's time to go
-            var headsDrag by remember { mutableStateOf<Float?>(null) }
+            // Remind me before it's time to go: Off / 5 / 10 / 15 / 20 / your own (1–20)
+            var customOpen by remember { mutableStateOf(false) }
             Section {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.NotificationsNone, null, Modifier.size(26.dp))
                     Spacer(Modifier.width(10.dp))
-                    SectionTitle("4 · " + stringResource(R.string.alert_heads_section), Modifier.weight(1f))
-                    val shownHeads = headsDrag?.roundToInt() ?: a.heads
-                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
-                        Text(
-                            if (shownHeads == 0) stringResource(R.string.off) else stringResource(R.string.min_short, shownHeads),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                        )
-                    }
+                    SectionTitle(stringResource(R.string.alert_heads_section), Modifier.weight(1f))
                 }
                 Text(
                     if (a.heads == 0) stringResource(R.string.alert_heads_off) else stringResource(R.string.alert_heads_desc, a.heads),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                // Any minute from 1 to 30 (0 = off); the knob glides, the number follows your finger
-                Slider(
-                    value = headsDrag ?: a.heads.toFloat(),
-                    onValueChange = { headsDrag = it },
-                    onValueChangeFinished = { headsDrag?.let { a = a.copy(heads = it.roundToInt()) }; headsDrag = null },
-                    valueRange = 0f..30f,
-                )
-                Row(Modifier.fillMaxWidth()) {
-                    listOf(stringResource(R.string.off), "10 min", "20 min", "30 min").forEachIndexed { i, t ->
-                        Text(t, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f),
-                            textAlign = when (i) { 0 -> androidx.compose.ui.text.style.TextAlign.Start; 3 -> androidx.compose.ui.text.style.TextAlign.End
-                                else -> androidx.compose.ui.text.style.TextAlign.Center })
+                val presets = listOf(0, 5, 10, 15, 20)
+                val custom = a.heads !in presets
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                ) {
+                    presets.forEachIndexed { i, m ->
+                        BouncyToggle(
+                            checked = a.heads == m,
+                            onCheckedChange = { a = a.copy(heads = m) },
+                            shapes = if (i == 0) ButtonGroupDefaults.connectedLeadingButtonShapes() else ButtonGroupDefaults.connectedMiddleButtonShapes(),
+                            modifier = Modifier.weight(1f),
+                        ) { Text(if (m == 0) stringResource(R.string.off_short) else m.toString(), maxLines = 1) }
+                    }
+                    BouncyToggle(
+                        checked = custom,
+                        onCheckedChange = { customOpen = true },
+                        shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                        modifier = Modifier.weight(1.2f),
+                    ) {
+                        if (custom) Text(a.heads.toString(), maxLines = 1)
+                        else Icon(Icons.Rounded.Edit, stringResource(R.string.alert_heads_custom), Modifier.size(18.dp))
                     }
                 }
-                // Quick picks for the usual ones
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(5, 10, 15, 20).forEach { m ->
-                        FilterChip(
-                            selected = a.heads == m,
-                            onClick = { a = a.copy(heads = if (a.heads == m) 0 else m) },
-                            label = { Text(stringResource(R.string.min_short, m)) },
-                        )
-                    }
-                }
+                Text(stringResource(R.string.alert_heads_unit), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.alert_bus_switch, WalkAlerts.BUS_BEFORE), Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium)
                     Switch(checked = a.busAlert, onCheckedChange = { a = a.copy(busAlert = it) })
                 }
             }
+            if (customOpen) {
+                var v by remember { mutableIntStateOf(a.heads.coerceIn(1, 20)) }
+                AlertDialog(
+                    onDismissRequest = { customOpen = false },
+                    title = { Text(stringResource(R.string.alert_heads_custom)) },
+                    text = {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            FilledTonalIconButton(onClick = { v = (v - 1).coerceAtLeast(1) }, modifier = Modifier.size(56.dp)) {
+                                Icon(Icons.Rounded.Remove, stringResource(R.string.less))
+                            }
+                            androidx.compose.animation.AnimatedContent(
+                                targetState = v,
+                                transitionSpec = {
+                                    val up = targetState > initialState
+                                    (androidx.compose.animation.slideInVertically { if (up) it else -it } + androidx.compose.animation.fadeIn()) togetherWith
+                                        (androidx.compose.animation.slideOutVertically { if (up) -it else it } + androidx.compose.animation.fadeOut())
+                                },
+                                label = "customMin",
+                            ) { n ->
+                                Text(stringResource(R.string.min_short, n), style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 120.dp),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
+                            FilledTonalIconButton(onClick = { v = (v + 1).coerceAtMost(20) }, modifier = Modifier.size(56.dp)) {
+                                Icon(Icons.Rounded.Add, stringResource(R.string.more))
+                            }
+                        }
+                    },
+                    confirmButton = { Button(onClick = { a = a.copy(heads = v); customOpen = false }) { Text(stringResource(R.string.ok)) } },
+                    dismissButton = { TextButton(onClick = { customOpen = false }) { Text(stringResource(R.string.cancel)) } },
+                )
+            }
+        }
+        // Save: a big floating pill at the bottom, like the tab bar
+        val saveScale = remember { androidx.compose.animation.core.Animatable(1f) }
+        Button(
+            enabled = a.days.isNotEmpty(),
+            onClick = {
+                scope.launch {
+                    saveScale.animateTo(0.92f, androidx.compose.animation.core.tween(70))
+                    saveScale.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = 700f))
+                    // Kept for days with no bus picked (a public holiday on a weekday)
+                    val main = a.buses[DayType.WEEKDAY] ?: a.buses.values.firstOrNull()
+                    onSave(a.copy(on = true, arriveBy = main?.let { it.minutes - WalkAlert.EARLY } ?: a.arriveBy))
+                }
+            },
+            shape = RoundedCornerShape(50),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp, pressedElevation = 2.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp).fillMaxWidth().height(64.dp)
+                .graphicsLayer { scaleX = saveScale.value; scaleY = saveScale.value },
+        ) {
+            Icon(Icons.Rounded.Check, null)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.save), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        }
         }
     }
 }
 
-/** A white rounded card for one numbered step of the editor. */
+/** An expressive toggle button (its corners morph when pressed) that also bounces when tapped. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BouncyToggle(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    shapes: ToggleButtonShapes,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    val scope = rememberCoroutineScope()
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = {
+            onCheckedChange(it)
+            scope.launch {
+                pop.animateTo(1.08f, androidx.compose.animation.core.tween(80))
+                pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = 600f))
+            }
+        },
+        shapes = shapes,
+        contentPadding = PaddingValues(horizontal = 4.dp),
+        modifier = modifier.height(48.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value },
+        content = content,
+    )
+}
+
+/** A white rounded card for one part of the editor. */
 @Composable
 private fun Section(content: @Composable ColumnScope.() -> Unit) {
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {

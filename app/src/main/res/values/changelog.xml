@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_48_0">
+        <item>[new] Settings → Accessibility (all off until you turn them on): text size in the app, high contrast, simple view of My stops, strong walk alert vibration</item>
+    </string-array>
     <string-array name="changelog_3_47_0">
         <item>[new] Long-press the app icon: My stops and your favorite stops, next to your pinned lines</item>
         <item>[new] Search on Lines: recent searches, Cyrillic typing (чаир finds Čair) and dj for đ</item>

@@ -160,6 +160,49 @@ fun SettingsScreen(
             }
 
             }
+            if (page == "accessibility") {
+            // Everything here is off until you turn it on
+            SettingsCard(stringResource(R.string.set_a11y)) {
+                Text(stringResource(R.string.a11y_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // 1. Text size inside the app
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.a11y_text_size), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.a11y_text_size_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val scales = com.nisredvoznje.app.data.A11yPrefs.textScales
+                    com.nisredvoznje.app.ui.PillToggle(
+                        options = scales.map { "${(it * 100).toInt()}%" },
+                        selected = scales.indexOfFirst { kotlin.math.abs(it - settings.textScale) < 0.01f }.coerceAtLeast(0),
+                        onSelect = { vm.setTextScale(scales[it]) },
+                        pill = MaterialTheme.colorScheme.secondary,
+                        onPill = MaterialTheme.colorScheme.onSecondary,
+                    )
+                }
+                // 2. High contrast
+                SwitchRow(
+                    title = stringResource(R.string.a11y_contrast),
+                    subtitle = stringResource(R.string.a11y_contrast_desc),
+                    checked = settings.highContrast,
+                    onChange = vm::setHighContrast,
+                )
+                // 6. Simple view
+                SwitchRow(
+                    title = stringResource(R.string.a11y_simple),
+                    subtitle = stringResource(R.string.a11y_simple_desc),
+                    checked = settings.simpleView,
+                    onChange = vm::setSimpleView,
+                )
+                // 4. Stronger walk-alert vibration, with a button to feel it
+                SwitchRow(
+                    title = stringResource(R.string.a11y_vibration),
+                    subtitle = stringResource(R.string.a11y_vibration_desc),
+                    checked = settings.strongVibration,
+                    onChange = vm::setStrongVibration,
+                )
+                OutlinedButton(onClick = { com.nisredvoznje.app.reminder.WalkAlerts.vibrateStrong(context) }) {
+                    Text(stringResource(R.string.a11y_vibration_try))
+                }
+            }
+            }
             if (page == "timetable") {
             // Weekday timetable: school days (full) or school break (reduced); automatic by the school calendar
             SettingsCard(stringResource(R.string.weekday_timetable)) {

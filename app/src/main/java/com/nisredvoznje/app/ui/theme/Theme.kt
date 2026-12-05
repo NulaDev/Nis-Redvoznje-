@@ -120,16 +120,54 @@ fun NisRedvoznjeTheme(
     dynamicColor: Boolean,
     amoled: Boolean = false,
     style: com.nisredvoznje.app.data.AppStyle = com.nisredvoznje.app.data.AppStyle.MATERIAL,
+    /** Accessibility: text size in the app (1 = normal), high contrast, simple view. */
+    a11y: A11y = A11y(),
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val finalColors = appColorScheme(context, darkTheme, dynamicColor, amoled, style)
-    MaterialExpressiveTheme(
-        colorScheme = finalColors.animated(),
-        motionScheme = MotionScheme.expressive(),
-        shapes = ExpressiveShapes,
-        typography = Typography(),
-        content = content,
+    val base = appColorScheme(context, darkTheme, dynamicColor, amoled, style)
+    val finalColors = if (a11y.highContrast) base.highContrast(darkTheme) else base
+    // Bigger text: scales every text in the app, on top of the phone's own text size
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val scaled = androidx.compose.ui.unit.Density(density.density, density.fontScale * a11y.textScale)
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalA11y provides a11y,
+        androidx.compose.ui.platform.LocalDensity provides scaled,
+    ) {
+        MaterialExpressiveTheme(
+            colorScheme = finalColors.animated(),
+            motionScheme = MotionScheme.expressive(),
+            shapes = ExpressiveShapes,
+            typography = Typography(),
+            content = content,
+        )
+    }
+}
+
+/** Accessibility choices the screens need to know about (Settings → Accessibility). */
+data class A11y(val textScale: Float = 1f, val highContrast: Boolean = false, val simpleView: Boolean = false)
+
+val LocalA11y = androidx.compose.runtime.staticCompositionLocalOf { A11y() }
+
+/**
+ * High contrast: the same theme colors, but grey text becomes full text color, outlines get much stronger
+ * and text on colored boxes moves toward black / white. Readable in sunlight and with weak eyes.
+ */
+private fun ColorScheme.highContrast(dark: Boolean): ColorScheme {
+    val max = if (dark) Color.White else Color.Black
+    fun toward(c: Color, t: Float) = Color(
+        c.red + (max.red - c.red) * t, c.green + (max.green - c.green) * t, c.blue + (max.blue - c.blue) * t, c.alpha,
+    )
+    return copy(
+        onBackground = toward(onBackground, 0.6f),
+        onSurface = toward(onSurface, 0.6f),
+        onSurfaceVariant = toward(onSurface, 0.6f),
+        onPrimaryContainer = toward(onPrimaryContainer, 0.6f),
+        onSecondaryContainer = toward(onSecondaryContainer, 0.6f),
+        onTertiaryContainer = toward(onTertiaryContainer, 0.6f),
+        primary = toward(primary, 0.25f),
+        outline = toward(outline, 0.6f),
+        outlineVariant = toward(outlineVariant, 0.5f),
     )
 }
 

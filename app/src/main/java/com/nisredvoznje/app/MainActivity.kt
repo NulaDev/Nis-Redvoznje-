@@ -117,6 +117,7 @@ class MainActivity : AppCompatActivity() {
                 dynamicColor = settings.dynamicColor,
                 amoled = settings.amoled,
                 style = settings.style,
+                a11y = com.nisredvoznje.app.ui.theme.A11y(settings.textScale, settings.highContrast, settings.simpleView),
             ) {
                 NisRedvoznjeApp(
                     vm,

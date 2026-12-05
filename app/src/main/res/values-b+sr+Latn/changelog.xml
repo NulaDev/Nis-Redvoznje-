@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_48_0">
+        <item>[new] Podešavanja → Pristupačnost (sve isključeno dok ne uključite): veličina teksta u aplikaciji, visok kontrast, jednostavan prikaz Mojih stanica, jaka vibracija podsetnika</item>
+    </string-array>
     <string-array name="changelog_3_47_0">
         <item>[new] Dugi pritisak na ikonicu: Moje stanice i omiljene stanice, pored zakačenih linija</item>
         <item>[new] Pretraga na Linijama: nedavne pretrage, kucanje ćirilicom (чаир nalazi Čair) i dj za đ</item>

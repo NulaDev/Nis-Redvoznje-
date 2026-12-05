@@ -35,6 +35,19 @@ enum class AppStyle(val label: String) {
     }
 }
 
+/** Accessibility setting keys; also read outside the screens (walk alerts). */
+object A11yPrefs {
+    const val TEXT_SCALE = "a11y_text_scale"
+    const val HIGH_CONTRAST = "a11y_high_contrast"
+    const val STRONG_VIBRATION = "a11y_strong_vibration"
+    const val SIMPLE_VIEW = "a11y_simple_view"
+
+    /** Text size choices: normal, bigger, large, largest. */
+    val textScales = listOf(1f, 1.15f, 1.3f, 1.5f)
+
+    fun strongVibration(context: Context) = PinStore.prefs(context).getBoolean(STRONG_VIBRATION, false)
+}
+
 enum class ThemeMode {
     SYSTEM, LIGHT, DARK;
 
@@ -57,6 +70,15 @@ data class AppSettings(
     val style: AppStyle = AppStyle.MATERIAL,
     /** Moving screens and buttons; off = everything changes at once. */
     val animations: Boolean = true,
+    // Accessibility (Settings → Accessibility), all off until the user turns them on
+    /** Text size inside the app, on top of the phone's own (1 = normal). */
+    val textScale: Float = 1f,
+    /** Stronger text and outlines, nothing faded. */
+    val highContrast: Boolean = false,
+    /** A long, strong vibration for walk alerts ("leave now"). */
+    val strongVibration: Boolean = false,
+    /** My stops: only the next bus of each line, big; fewer extras. */
+    val simpleView: Boolean = false,
 )
 
 class Prefs(context: Context) {
@@ -103,7 +125,31 @@ class Prefs(context: Context) {
         amoled = sp.getBoolean(KEY_AMOLED, false),
         style = AppStyle.read(sp),
         animations = sp.getBoolean(KEY_ANIMATIONS, true),
+        textScale = sp.getFloat(A11yPrefs.TEXT_SCALE, 1f),
+        highContrast = sp.getBoolean(A11yPrefs.HIGH_CONTRAST, false),
+        strongVibration = sp.getBoolean(A11yPrefs.STRONG_VIBRATION, false),
+        simpleView = sp.getBoolean(A11yPrefs.SIMPLE_VIEW, false),
     )
+
+    fun setTextScale(scale: Float) {
+        sp.edit { putFloat(A11yPrefs.TEXT_SCALE, scale) }
+        _settings.value = _settings.value.copy(textScale = scale)
+    }
+
+    fun setHighContrast(on: Boolean) {
+        sp.edit { putBoolean(A11yPrefs.HIGH_CONTRAST, on) }
+        _settings.value = _settings.value.copy(highContrast = on)
+    }
+
+    fun setStrongVibration(on: Boolean) {
+        sp.edit { putBoolean(A11yPrefs.STRONG_VIBRATION, on) }
+        _settings.value = _settings.value.copy(strongVibration = on)
+    }
+
+    fun setSimpleView(on: Boolean) {
+        sp.edit { putBoolean(A11yPrefs.SIMPLE_VIEW, on) }
+        _settings.value = _settings.value.copy(simpleView = on)
+    }
 
     fun setAnimations(enabled: Boolean) {
         sp.edit { putBoolean(KEY_ANIMATIONS, enabled) }

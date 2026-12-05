@@ -271,6 +271,7 @@ fun LinesScreen(
             is UiState.Ready -> {
                 // My stops has no search bar (stops are added with the Stop button), so no search there
                 val key = if (favoritesOnly) "" else query.searchKey()
+                val simpleView = com.nisredvoznje.app.ui.theme.LocalA11y.current.simpleView // Settings → Accessibility
                 // Typing in the search bar also finds stations (☆ to add to favorites)
                 val stopHits = remember(key) {
                     if (key.length < 2) emptyList()
@@ -379,7 +380,7 @@ fun LinesScreen(
                         if (favoritesOnly && !editMode && key.isBlank()) {
                             item(key = "walk-alerts") { com.nisredvoznje.app.ui.AlertsCard(onOpenAlerts) }
                             // Saved places: one tap to plan the trip from here
-                            item(key = "saved-places") {
+                            if (!simpleView) item(key = "saved-places") {
                                 val openTrip = com.nisredvoznje.app.ui.LocalOpenPlanner.current
                                 com.nisredvoznje.app.ui.SavedPlacesRow(
                                     onGo = { p ->
@@ -469,7 +470,7 @@ fun LinesScreen(
                         }
 
                         // Said once under the stops instead of "≈" on every row
-                        if (favoritesOnly && !editMode && favoriteStops.isNotEmpty()) {
+                        if (favoritesOnly && !editMode && favoriteStops.isNotEmpty() && !simpleView) {
                             item(key = "times-hint") {
                                 Text(
                                     stringResource(R.string.times_estimated),
@@ -1186,11 +1187,15 @@ private fun ArrivalRows(
     textColor: androidx.compose.ui.graphics.Color,
     maxRows: Int,
 ) {
+    val a11y = com.nisredvoznje.app.ui.theme.LocalA11y.current
+    // Simple view: one row per line (its next bus), big; nothing else
+    val simple = a11y.simpleView
+    val faint = if (a11y.highContrast) 1f else 0.7f
     val groups = arrivals
-        .groupBy { it.rowKey }
+        .groupBy { if (simple) it.lineId else it.rowKey }
         .values
         .sortedBy { g -> g.minOf { it.minutes } }
-        .take(maxRows)
+        .take(if (simple) maxOf(maxRows, 6) else maxRows)
     if (groups.isEmpty()) {
         Text(
             stringResource(R.string.bus_at_stop_none),
@@ -1208,19 +1213,19 @@ private fun ArrivalRows(
                 .padding(vertical = 3.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .border(
-                    androidx.compose.foundation.BorderStroke(1.dp, textColor.copy(alpha = 0.28f)),
+                    androidx.compose.foundation.BorderStroke(if (a11y.highContrast) 2.dp else 1.dp, textColor.copy(alpha = if (a11y.highContrast) 0.7f else 0.28f)),
                     RoundedCornerShape(16.dp),
                 )
                 .background(textColor.copy(alpha = 0.04f))
                 .clickable { onOpen(first) }
-                .padding(vertical = 6.dp, horizontal = 8.dp),
+                .padding(vertical = if (simple) 10.dp else 6.dp, horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // The line as riders know it ("34B" for the loop lines), no A/B chip; the destination says the way
             LineNumberBadge(
                 if (first.badge != first.lineNumber) first.badge else first.lineNumber,
-                height = 32.dp,
-                corner = 10.dp,
+                height = if (simple) 44.dp else 32.dp,
+                corner = if (simple) 13.dp else 10.dp,
                 customColor = LineColors.of(lineColors[first.lineId]),
             )
             Spacer(Modifier.width(10.dp))
@@ -1235,15 +1240,16 @@ private fun ArrivalRows(
                 val wait = first.minutes - now
                 Text(
                     if (wait <= 0) stringResource(R.string.due_now) else com.nisredvoznje.app.ui.durationText(wait),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = if (simple) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
                     color = if (first.live) MaterialTheme.colorScheme.tertiary else textColor,
                 )
                 Text(
+                    // Simple view: just the clock time, no "then …"
                     TimeUtils.format(first.minutes) +
-                        (later?.let { " · " + stringResource(R.string.then_at, TimeUtils.format(it)) } ?: ""),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = textColor.copy(alpha = 0.7f),
+                        (later?.takeIf { !simple }?.let { " · " + stringResource(R.string.then_at, TimeUtils.format(it)) } ?: ""),
+                    style = if (simple) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall,
+                    color = textColor.copy(alpha = faint),
                 )
             }
         }

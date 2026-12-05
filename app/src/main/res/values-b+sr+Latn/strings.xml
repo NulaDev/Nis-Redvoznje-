@@ -447,4 +447,17 @@
     <string name="source_back_default">Nazad na jgpnis.rs</string>
     <string name="recent_searches">Nedavne pretrage</string>
     <string name="recent_remove">Ukloni %1$s</string>
+    <string name="set_a11y">Pristupačnost</string>
+    <string name="set_a11y_desc">Veličina teksta, visok kontrast, jednostavan prikaz, jaka vibracija</string>
+    <string name="a11y_intro">Sve ovo je isključeno dok ga ne uključite.</string>
+    <string name="a11y_text_size">Veličina teksta u aplikaciji</string>
+    <string name="a11y_text_size_desc">Povrh veličine teksta u telefonu. Vremena autobusa i imena stanica postaju veća.</string>
+    <string name="a11y_contrast">Visok kontrast</string>
+    <string name="a11y_contrast_desc">Tamniji tekst i jače ivice, ništa izbledelo. Lakše se čita na suncu.</string>
+    <string name="a11y_simple">Jednostavan prikaz</string>
+    <string name="a11y_simple_desc">Moje stanice pokazuju samo sledeći autobus svake linije, krupno, sa manje dodataka</string>
+    <string name="a11y_vibration">Jaka vibracija podsetnika</string>
+    <string name="a11y_vibration_desc">Duga, jaka vibracija za podsetnike za polazak, da je osetite u džepu</string>
+    <string name="a11y_vibration_try">Probaj</string>
+    <string name="alerts_title_strong">Podsetnici za polazak (jaka vibracija)</string>
 </resources>

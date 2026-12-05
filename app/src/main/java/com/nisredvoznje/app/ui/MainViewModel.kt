@@ -284,6 +284,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun setAmoled(enabled: Boolean) = prefs.setAmoled(enabled)
     fun setAnimations(enabled: Boolean) = prefs.setAnimations(enabled)
+    fun setTextScale(scale: Float) = prefs.setTextScale(scale)
+    fun setHighContrast(on: Boolean) = prefs.setHighContrast(on)
+    fun setStrongVibration(on: Boolean) = prefs.setStrongVibration(on)
+    fun setSimpleView(on: Boolean) = prefs.setSimpleView(on)
     fun linesAtStop(lat: Double, lon: Double): List<String> = repo.linesAtStop(lat, lon)
 
     fun toggleFavorite(id: String) {

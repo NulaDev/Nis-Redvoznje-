@@ -445,4 +445,17 @@
     <string name="source_back_default">Back to jgpnis.rs</string>
     <string name="recent_searches">Recent searches</string>
     <string name="recent_remove">Remove %1$s</string>
+    <string name="set_a11y">Accessibility</string>
+    <string name="set_a11y_desc">Text size, high contrast, simple view, strong vibration</string>
+    <string name="a11y_intro">All of these are off until you turn them on.</string>
+    <string name="a11y_text_size">Text size in the app</string>
+    <string name="a11y_text_size_desc">On top of your phone\'s text size. Bus times and stop names get bigger.</string>
+    <string name="a11y_contrast">High contrast</string>
+    <string name="a11y_contrast_desc">Darker text and stronger outlines, nothing faded. Easier to read in sunlight.</string>
+    <string name="a11y_simple">Simple view</string>
+    <string name="a11y_simple_desc">My stops shows only the next bus of each line, big, with fewer extras</string>
+    <string name="a11y_vibration">Strong walk alert vibration</string>
+    <string name="a11y_vibration_desc">A long, strong vibration for walk alerts, so you feel it in a pocket</string>
+    <string name="a11y_vibration_try">Feel it</string>
+    <string name="alerts_title_strong">Walk alerts (strong vibration)</string>
 </resources>

@@ -256,8 +256,8 @@ fun MapScreen(
     val colors = RouteColors(
         walk = scheme.tertiary.toArgb(),
         selectedFill = scheme.primaryContainer.toArgb(),
-        start = if (dark) 0xFF7BD88F.toInt() else 0xFF1E8E4E.toInt(),
-        end = if (dark) 0xFFFF8A80.toInt() else 0xFFD32F2F.toInt(),
+        start = com.nisredvoznje.app.ui.routeStartArgb(dark),
+        end = com.nisredvoznje.app.ui.routeEndArgb(dark),
         line = scheme.primary.toArgb(),
         casing = scheme.surface.toArgb(),
         stopFill = scheme.surface.toArgb(),
@@ -645,7 +645,7 @@ fun MapScreen(
                         com.nisredvoznje.app.ui.RoutePills(choices, choiceIndex, next, pillNow, ::pick)
                     } else if (line != null && dirs.size > 1) {
                         // Switch direction without leaving the map: each side shows where the bus goes
-                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(60.dp)) {
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().heightIn(min = 60.dp)) {
                             dirs.forEachIndexed { i, _ ->
                                 val info = remember(line, i) { vm.describeDirection(line, i) }
                                 SegmentedButton(
@@ -1105,7 +1105,7 @@ private fun drawRoute(map: MapLibreMap, style: Style, route: OsmRoute?, real: Os
             ),
         )
     }
-    // Last station: red circle (no glow), so both ends of the route are easy to see
+    // Last station: a red ring (no glow, hollow), so both ends differ by shape too, not only color
     route.stops.lastOrNull { it.lat != null && it.lon != null }
         ?.takeIf { last -> route.stops.firstOrNull { it.lat != null }?.let { it.lat != last.lat || it.lon != last.lon } ?: true }
         ?.let { last ->
@@ -1117,10 +1117,10 @@ private fun drawRoute(map: MapLibreMap, style: Style, route: OsmRoute?, real: Os
             )
             style.addLayer(
                 CircleLayer(LAYER_LAST_RING, SRC_LAST).withProperties(
-                    PropertyFactory.circleRadius(9f),
-                    PropertyFactory.circleColor(c.end),
-                    PropertyFactory.circleStrokeColor(c.casing),
-                    PropertyFactory.circleStrokeWidth(3f),
+                    PropertyFactory.circleRadius(8f),
+                    PropertyFactory.circleColor(c.casing),
+                    PropertyFactory.circleStrokeColor(c.end),
+                    PropertyFactory.circleStrokeWidth(5f),
                 ),
             )
         }
@@ -1328,8 +1328,8 @@ fun NearbyMap(
     val textColor = scheme.onSurface.toArgb()
     val locColors = LocationColors(dot = scheme.primary.toArgb(), ring = scheme.surface.toArgb(), pulse = scheme.primary.toArgb())
     // Route ends: green = first station, red = last station (same as the line map)
-    val startColor = if (dark) 0xFF7BD88F.toInt() else 0xFF1E8E4E.toInt()
-    val endColor = if (dark) 0xFFFF8A80.toInt() else 0xFFD32F2F.toInt()
+    val startColor = com.nisredvoznje.app.ui.routeStartArgb(dark)
+    val endColor = com.nisredvoznje.app.ui.routeEndArgb(dark)
 
     // Same color as the screen until the map has drawn (no white flash when it opens)
     val mapLoadColor = MaterialTheme.colorScheme.surface.toArgb()
@@ -1658,10 +1658,17 @@ fun NearbyMap(
                 )
                 s.addLayerAbove(
                     CircleLayer(LAYER_NEAR_ENDS, SRC_NEAR_ENDS).withProperties(
-                        PropertyFactory.circleRadius(Expression.match(Expression.get("kind"), Expression.literal("start"), Expression.literal(10f), Expression.literal(9f))),
-                        PropertyFactory.circleColor(endsColor),
-                        PropertyFactory.circleStrokeColor(ringColor),
-                        PropertyFactory.circleStrokeWidth(3f),
+                        // Start: filled dot; end: a ring in the end color (shape differs too, for color-blind eyes)
+                        PropertyFactory.circleRadius(Expression.match(Expression.get("kind"), Expression.literal("start"), Expression.literal(10f), Expression.literal(8f))),
+                        PropertyFactory.circleColor(
+                            Expression.match(Expression.get("kind"), Expression.literal("start"), Expression.color(startColor), Expression.color(ringColor)),
+                        ),
+                        PropertyFactory.circleStrokeColor(
+                            Expression.match(Expression.get("kind"), Expression.literal("start"), Expression.color(ringColor), Expression.color(endColor)),
+                        ),
+                        PropertyFactory.circleStrokeWidth(
+                            Expression.match(Expression.get("kind"), Expression.literal("start"), Expression.literal(3f), Expression.literal(5f)),
+                        ),
                     ),
                     LAYER_NEAR_ENDS_GLOW,
                 )

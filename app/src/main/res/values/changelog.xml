@@ -8,6 +8,12 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_47_0">
+        <item>[new] Long-press the app icon: My stops and your favorite stops, next to your pinned lines</item>
+        <item>[new] Search on Lines: recent searches, Cyrillic typing (чаир finds Čair) and dj for đ</item>
+        <item>[look] Bigger system text: tabs, switches and buttons grow instead of cutting words; TalkBack says which tab is selected</item>
+        <item>[look] Route start and end: color-blind safe colors, and the last station is a ring, not a dot</item>
+    </string-array>
     <string-array name="changelog_3_46_1">
         <item>[look] My stops: no search bar at the top (add stops with the Stop button; search is on Lines)</item>
     </string-array>

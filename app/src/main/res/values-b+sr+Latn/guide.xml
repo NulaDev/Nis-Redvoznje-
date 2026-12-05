@@ -113,4 +113,18 @@
         <item>Vaši podaci: Sačuvaj pravi fajl sa kopijom</item>
         <item>Vrati iz kopije je vraća na novom telefonu</item>
     </string-array>
+    <string name="guide_smart_shortcuts_title">Prečice na ikonici</string>
+    <string name="guide_smart_shortcuts_what">Dugo pritisnite ikonicu aplikacije da odmah otvorite Moje stanice ili jednu od omiljenih stanica.</string>
+    <string-array name="guide_smart_shortcuts_steps">
+        <item>Dodajte stanice u Moje stanice zvezdicom.</item>
+        <item>Dugo pritisnite ikonicu Nis Redvoznje na početnom ekranu.</item>
+        <item>Dodirnite Moje stanice ili stanicu. Možete je i prevući na početni ekran.</item>
+    </string-array>
+    <string name="guide_smart_search_title">Pametnija pretraga</string>
+    <string name="guide_smart_search_what">Pretraga nalazi stanice i bez č, ć, š, đ (cair, djordje) i na ćirilici, i pamti šta ste tražili.</string>
+    <string-array name="guide_smart_search_steps">
+        <item>Na Linijama dodirnite polje za pretragu.</item>
+        <item>Pojavljuju se nedavne pretrage: dodirnite jednu da ponovo tražite, × da je zaboravite.</item>
+        <item>Kucajte kako vam odgovara: cair, Čair ili чаир nalaze Čair.</item>
+    </string-array>
 </resources>

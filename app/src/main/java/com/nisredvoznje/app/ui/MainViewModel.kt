@@ -306,12 +306,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         updateShortcuts()
     }
 
-    /** Long-press app icon → top pinned lines. */
+    /** Long-press app icon → My stops, favorite stops, top pinned lines. */
     private fun updateShortcuts() {
         val all = (_lines.value as? UiState.Ready)?.data ?: return
         val byId = all.associateBy { it.id }
         val pinned = PinStore.ordered(PinStore.prefs(getApplication())).mapNotNull { byId[it] }
-        Shortcuts.update(getApplication(), pinned)
+        Shortcuts.update(getApplication(), pinned, StopArrivals.favorites(getApplication())) // read fresh: just changed
     }
     fun setThemeMode(mode: ThemeMode) {
         prefs.setThemeMode(mode)

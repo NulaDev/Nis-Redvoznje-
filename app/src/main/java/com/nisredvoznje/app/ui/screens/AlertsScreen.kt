@@ -549,7 +549,7 @@ private fun AlertEditor(
                 }
                 OutlinedButton(
                     enabled = !measuring,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     onClick = {
                         val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
                         if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) measure()
@@ -672,7 +672,7 @@ private fun AlertEditor(
             shape = RoundedCornerShape(50),
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp, pressedElevation = 2.dp),
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 16.dp).fillMaxWidth().height(64.dp)
+                .padding(horizontal = 24.dp, vertical = 16.dp).fillMaxWidth().heightIn(min = 64.dp)
                 .graphicsLayer { scaleX = saveScale.value; scaleY = saveScale.value },
         ) {
             Icon(Icons.Rounded.Check, null)
@@ -706,7 +706,7 @@ private fun BouncyToggle(
         },
         shapes = shapes,
         contentPadding = PaddingValues(horizontal = 4.dp),
-        modifier = modifier.height(48.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value },
+        modifier = modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value },
         content = content,
     )
 }

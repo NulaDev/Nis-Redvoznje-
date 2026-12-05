@@ -67,15 +67,27 @@ object TimeUtils {
     }
 }
 
-/** Lowercase, accent-free key so "niska" matches "NIŠKA". */
+/**
+ * Lowercase, accent-free key so "niska" matches "NIŠKA", "cair" matches "Čair",
+ * "djordje" matches "Đorđe", and Cyrillic typing ("чаир") matches the Latin names.
+ */
 fun String.searchKey(): String {
     searchKeys[this]?.let { return it }
-    val key = Normalizer.normalize(lowercase(), Normalizer.Form.NFD).replace(MARKS, "").replace('đ', 'd')
+    val latin = buildString(length) { for (ch in this@searchKey.lowercase()) append(CYRILLIC[ch] ?: ch) }
+    val key = Normalizer.normalize(latin, Normalizer.Form.NFD).replace(MARKS, "").replace('đ', 'd').replace("dj", "d")
     if (searchKeys.size > 4000) searchKeys.clear()
     searchKeys[this] = key
     return key
 }
 
 private val MARKS = Regex("\\p{M}+")
+
+/** Serbian Cyrillic → Latin (the stop names are in Latin). */
+private val CYRILLIC: Map<Char, String> = mapOf(
+    'а' to "a", 'б' to "b", 'в' to "v", 'г' to "g", 'д' to "d", 'ђ' to "đ", 'е' to "e", 'ж' to "ž", 'з' to "z",
+    'и' to "i", 'ј' to "j", 'к' to "k", 'л' to "l", 'љ' to "lj", 'м' to "m", 'н' to "n", 'њ' to "nj", 'о' to "o",
+    'п' to "p", 'р' to "r", 'с' to "s", 'т' to "t", 'ћ' to "ć", 'у' to "u", 'ф' to "f", 'х' to "h", 'ц' to "c",
+    'ч' to "č", 'џ' to "dž", 'ш' to "š",
+)
 /** The same names are compared again with every letter typed. */
 private val searchKeys = java.util.concurrent.ConcurrentHashMap<String, String>()

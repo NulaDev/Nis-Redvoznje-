@@ -445,4 +445,6 @@
     <string name="cache_cleared">Obrisano · preuzimaju se sveži podaci</string>
     <string name="battery_alert">Podsetnici mogu da kasne</string>
     <string name="source_back_default">Nazad na jgpnis.rs</string>
+    <string name="recent_searches">Nedavne pretrage</string>
+    <string name="recent_remove">Ukloni %1$s</string>
 </resources>

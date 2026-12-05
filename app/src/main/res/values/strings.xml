@@ -443,4 +443,6 @@
     <string name="cache_cleared">Cleared · downloading fresh data</string>
     <string name="battery_alert">Walk alerts may come late</string>
     <string name="source_back_default">Back to jgpnis.rs</string>
+    <string name="recent_searches">Recent searches</string>
+    <string name="recent_remove">Remove %1$s</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.offset
@@ -358,20 +360,25 @@ fun routeEnds(name: String): Pair<String, String> {
     return nice(parts.firstOrNull().orEmpty()) to nice(parts.lastOrNull().orEmpty())
 }
 
-/** Start (green, like on the map) and end (red) colors. */
+/**
+ * Route ends, the same in lists and on the map: bluish green = first station, vermillion = last station.
+ * A color-blind safe pair (Okabe–Ito): people who can't tell green from red still see two different colors,
+ * and the shapes differ too (start: filled dot; end: ring).
+ */
+fun routeStartArgb(dark: Boolean): Int = if (dark) 0xFF4CD6AE.toInt() else 0xFF009E73.toInt()
+fun routeEndArgb(dark: Boolean): Int = if (dark) 0xFFFF9452.toInt() else 0xFFD55E00.toInt()
+
 @Composable
 fun routeStartColor(): androidx.compose.ui.graphics.Color =
-    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) androidx.compose.ui.graphics.Color(0xFF7BD88F)
-    else androidx.compose.ui.graphics.Color(0xFF1E8E4E)
+    androidx.compose.ui.graphics.Color(routeStartArgb(MaterialTheme.colorScheme.surface.luminance() < 0.5f))
 
 @Composable
 fun routeEndColor(): androidx.compose.ui.graphics.Color =
-    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) androidx.compose.ui.graphics.Color(0xFFFF8A80)
-    else androidx.compose.ui.graphics.Color(0xFFD32F2F)
+    androidx.compose.ui.graphics.Color(routeEndArgb(MaterialTheme.colorScheme.surface.luminance() < 0.5f))
 
 /**
- * First station big and bold with a green dot, a short dotted line, then the last station
- * with a red dot — same colors as the route ends on the map.
+ * First station big and bold with a filled green dot, a short dotted line, then the last station
+ * with a red ring — same colors and shapes as the route ends on the map.
  */
 @Composable
 fun RouteEnds(from: String, to: String, modifier: Modifier = Modifier) {
@@ -394,7 +401,7 @@ fun RouteEnds(from: String, to: String, modifier: Modifier = Modifier) {
             repeat(2) { Box(Modifier.size(3.dp).background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)) }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(12.dp).padding(1.dp).background(end, CircleShape))
+            Box(Modifier.size(14.dp).border(3.5.dp, end, CircleShape)) // a ring: not the same shape as the start
             Spacer(Modifier.width(10.dp))
             Text(
                 to,
@@ -469,6 +476,8 @@ fun PillToggle(
     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         BoxWithConstraints(Modifier.padding(5.dp)) {
             val wPx = with(density) { (maxWidth / options.size).toPx() }
+            // 44 dp, taller when the phone's text size is bigger (the label never gets cut)
+            val pillH = 44.dp + (with(density) { MaterialTheme.typography.titleSmall.lineHeight.toDp() } - 20.dp).coerceAtLeast(0.dp)
             val x = remember { androidx.compose.animation.core.Animatable(selected * wPx) }
             val spring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.7f, stiffness = 450f)
             LaunchedEffect(selected, wPx) { x.animateTo(selected * wPx, spring) }
@@ -480,7 +489,7 @@ fun PillToggle(
                 color = pill,
                 shadowElevation = 2.dp,
                 modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset(x.value.let { kotlin.math.round(it).toInt() }, 0) }
-                    .width(maxWidth / options.size).height(44.dp),
+                    .width(maxWidth / options.size).height(pillH),
             ) {}
             Row(
                 Modifier.pointerInput(options.size, wPx) {
@@ -503,7 +512,9 @@ fun PillToggle(
                         if (on) onPill else MaterialTheme.colorScheme.onSurfaceVariant, label = "pillText",
                     )
                     Box(
-                        Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(50)).clickable { onSelect(i) },
+                        Modifier.weight(1f).height(pillH).clip(RoundedCornerShape(50))
+                            // TalkBack: "Saturday, selected, 2 of 3"-style, not just a tap target
+                            .selectable(selected = i == selected, role = androidx.compose.ui.semantics.Role.Tab) { onSelect(i) },
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = if (on) FontWeight.Bold else null, color = color, maxLines = 1)

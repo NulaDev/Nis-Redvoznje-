@@ -1,5 +1,7 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import com.nisredvoznje.app.ui.rememberArrivals
 import com.nisredvoznje.app.data.upcomingAt
@@ -232,6 +234,7 @@ fun LinesScreen(
         }
     }
     var query by rememberSaveable { mutableStateOf("") }
+    val ctxRecent = LocalContext.current
     var groupFilter by rememberSaveable { mutableStateOf(LineGroup.CITY.name) }
 
     Scaffold(
@@ -294,11 +297,29 @@ fun LinesScreen(
                 // A new version: a bar above the search (pushes the screen down, covers nothing)
                 com.nisredvoznje.app.ui.UpdateBar()
                 // Search stays at the top while the list scrolls under it (Lines only).
-                if (!favoritesOnly) SearchBarField(
-                    query = query,
-                    onQueryChange = { query = it },
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
-                )
+                if (!favoritesOnly) {
+                    var focused by remember { mutableStateOf(false) }
+                    SearchBarField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        modifier = Modifier
+                            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
+                            .onFocusChanged { focused = it.isFocused },
+                    )
+                    // Recent searches: while the box is empty and you are about to type
+                    var recent by remember { mutableStateOf(com.nisredvoznje.app.data.RecentSearches.all(ctxRecent)) }
+                    LaunchedEffect(focused) { if (focused) recent = com.nisredvoznje.app.data.RecentSearches.all(ctxRecent) }
+                    androidx.compose.animation.AnimatedVisibility(focused && query.isEmpty() && recent.isNotEmpty()) {
+                        RecentSearchChips(
+                            recent,
+                            onPick = { query = it },
+                            onRemove = { r ->
+                                com.nisredvoznje.app.data.RecentSearches.remove(ctxRecent, r)
+                                recent = recent - r
+                            },
+                        )
+                    }
+                }
                 // No pull-to-refresh here: scrolling up should only scroll (timetables refresh on their own;
                 // Lines has a ⟳ button at the top for a manual update).
                 Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
@@ -327,7 +348,10 @@ fun LinesScreen(
                                     StopChoiceRow(
                                         c,
                                         isFav = c.key in favKeys,
-                                        onOpen = { onOpenStopMap("", 0, c.lat, c.lon) },
+                                        onOpen = {
+                                            com.nisredvoznje.app.data.RecentSearches.add(ctxRecent, query)
+                                            onOpenStopMap("", 0, c.lat, c.lon)
+                                        },
                                     ) {
                                         vm.toggleFavoriteStop(FavoriteStop(c.name, c.lat, c.lon))
                                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -500,7 +524,10 @@ fun LinesScreen(
                                 isFavorite = isPinned,
                                 badgeColor = LineColors.of(lineColors[line.id]),
                                 subtitle = countdown(line),
-                                onClick = { onOpenLine(line.id) },
+                                onClick = {
+                                    if (query.isNotBlank()) com.nisredvoznje.app.data.RecentSearches.add(ctxRecent, query)
+                                    onOpenLine(line.id)
+                                },
                                 // Not pinned: pin it. Pinned: color, unpin (the same as it was in My stops)
                                 onLongClick = {
                                     if (isPinned) {
@@ -633,6 +660,36 @@ private fun ColorSwatches(selected: Int?, onPick: (Int?) -> Unit) {
 }
 
 /** Bold, filled search field that stays visible above the list. */
+/** Recent searches as chips you can tap (search again) or close (forget). */
+@Composable
+private fun RecentSearchChips(recent: List<String>, onPick: (String) -> Unit, onRemove: (String) -> Unit) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+        Text(
+            stringResource(R.string.recent_searches),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+        )
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(recent, key = { it }) { r ->
+                androidx.compose.material3.InputChip(
+                    selected = false,
+                    onClick = { onPick(r) },
+                    label = { Text(r) },
+                    leadingIcon = { Icon(Icons.Rounded.History, null, Modifier.size(18.dp)) },
+                    trailingIcon = {
+                        Icon(
+                            Icons.Rounded.Close,
+                            stringResource(R.string.recent_remove, r),
+                            Modifier.size(18.dp).clickable { onRemove(r) },
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 internal fun SearchBarField(
     query: String,

@@ -113,4 +113,18 @@
         <item>Your data: Save makes a backup file</item>
         <item>Restore brings it back on a new phone</item>
     </string-array>
+    <string name="guide_smart_shortcuts_title">App icon shortcuts</string>
+    <string name="guide_smart_shortcuts_what">Long-press the app icon to jump straight to My stops or one of your favorite stops.</string>
+    <string-array name="guide_smart_shortcuts_steps">
+        <item>Add stops to My stops with the star.</item>
+        <item>Long-press the Nis Redvoznje icon on your home screen.</item>
+        <item>Tap My stops or a stop. You can also drag one onto the home screen.</item>
+    </string-array>
+    <string name="guide_smart_search_title">Smarter search</string>
+    <string name="guide_smart_search_what">Search finds stations without č, ć, š, đ (cair, djordje) and in Cyrillic, and remembers what you searched.</string>
+    <string-array name="guide_smart_search_steps">
+        <item>On Lines, tap the search box.</item>
+        <item>Your recent searches show up: tap one to search again, × to forget it.</item>
+        <item>Type the way you like: cair, Čair or чаир all find Čair.</item>
+    </string-array>
 </resources>

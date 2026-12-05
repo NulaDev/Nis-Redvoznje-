@@ -85,7 +85,7 @@ fun UpdateBar(modifier: Modifier = Modifier, fromTop: Boolean = false) {
                     FilledTonalButton(
                         enabled = progress == null,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                        modifier = Modifier.height(34.dp),
+                        modifier = Modifier.heightIn(min = 34.dp),
                         onClick = { scope.launch { message = Updater.update(context, r) } },
                     ) { Text(stringResource(R.string.update_now), style = MaterialTheme.typography.labelLarge) }
                     IconButton(enabled = progress == null, onClick = { Updater.offer.value = null }) {
@@ -179,7 +179,7 @@ fun UpdateCheckPill(showInstalled: Boolean = true) {
     )
     val shape = androidx.compose.foundation.shape.CircleShape
     Box(
-        Modifier.fillMaxWidth().height(48.dp).clip(shape)
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape)
             .background(bg)
             .border(1.dp, edge, shape)
             .clickable(enabled = !busy && progress == null) {

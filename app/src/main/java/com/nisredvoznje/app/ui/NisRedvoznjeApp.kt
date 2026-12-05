@@ -1,5 +1,6 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.foundation.selection.selectable
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -119,7 +120,8 @@ fun NisRedvoznjeApp(
     // From the widget: a station on the map, or a line with times at a stop
     LaunchedEffect(openRoute) {
         if (openRoute != null) {
-            runCatching { nav.navigate(openRoute) { launchSingleTop = true } }
+            // A tab (app-icon shortcut "My stops"): like tapping the tab; anything else opens on top
+            runCatching { openFeature(openRoute) }
             onRouteOpened()
         }
     }
@@ -171,7 +173,7 @@ fun NisRedvoznjeApp(
         route != Routes.NEWS && route != Routes.TRIP && route != Routes.GUIDE && route != Routes.ALERTS && route != Routes.NEWS_ITEM
     // Room the tab pill takes at the bottom, so lists can scroll their last row above it
     val bottomSpace = androidx.compose.foundation.layout.WindowInsets.navigationBars
-        .asPaddingValues().calculateBottomPadding() + PILL_HEIGHT + 16.dp
+        .asPaddingValues().calculateBottomPadding() + pillHeight() + 16.dp
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
@@ -437,7 +439,7 @@ private fun PillBar(content: @Composable androidx.compose.foundation.layout.RowS
             color = MaterialTheme.colorScheme.surfaceContainer,
             tonalElevation = 3.dp,
             shadowElevation = 6.dp,
-            modifier = Modifier.fillMaxWidth().height(PILL_HEIGHT),
+            modifier = Modifier.fillMaxWidth().height(pillHeight()),
         ) {
             androidx.compose.foundation.layout.Row(
                 Modifier.fillMaxSize().padding(horizontal = 6.dp),
@@ -465,7 +467,7 @@ private fun androidx.compose.foundation.layout.RowScope.PillTab(
         Modifier.weight(1f).fillMaxHeight().padding(vertical = 6.dp, horizontal = 2.dp)
             .clip(androidx.compose.foundation.shape.CircleShape)
             .background(bg)
-            .clickable(onClick = onClick, role = androidx.compose.ui.semantics.Role.Tab),
+            .selectable(selected = selected, onClick = onClick, role = androidx.compose.ui.semantics.Role.Tab),
         horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
     ) {
@@ -480,4 +482,9 @@ private fun androidx.compose.foundation.layout.RowScope.PillTab(
     }
 }
 
-private val PILL_HEIGHT = 64.dp
+/** 64 dp, taller when the phone's text size is bigger, so the tab names are never cut. */
+@Composable
+private fun pillHeight(): androidx.compose.ui.unit.Dp {
+    val line = with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() }
+    return 64.dp + (line - 16.dp).coerceAtLeast(0.dp)
+}

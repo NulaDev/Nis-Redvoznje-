@@ -8,6 +8,12 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_47_0">
+        <item>[new] Dugi pritisak na ikonicu: Moje stanice i omiljene stanice, pored zakačenih linija</item>
+        <item>[new] Pretraga na Linijama: nedavne pretrage, kucanje ćirilicom (чаир nalazi Čair) i dj za đ</item>
+        <item>[look] Veći tekst u telefonu: kartice, prekidači i dugmad rastu umesto da seku reči; TalkBack kaže koja kartica je izabrana</item>
+        <item>[look] Početak i kraj linije: boje jasne i daltonistima, a poslednja stanica je prsten, ne tačka</item>
+    </string-array>
     <string-array name="changelog_3_46_1">
         <item>[look] Moje stanice: bez pretrage na vrhu (stanice dodajte dugmetom Stanica; pretraga je na Linijama)</item>
     </string-array>

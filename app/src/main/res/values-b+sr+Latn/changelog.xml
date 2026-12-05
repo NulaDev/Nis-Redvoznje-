@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_38_1">
+        <item>[look] Traka za ažuriranje je iznad pretrage, sa obojenim okvirom, i više ništa ne prekriva</item>
+    </string-array>
     <string-array name="changelog_3_38_0">
         <item>[look] Moje stanice: nema praznog prostora iznad stanica; stanicu dodajete pločicom + Stanica pored Kuće i Posla</item>
     </string-array>

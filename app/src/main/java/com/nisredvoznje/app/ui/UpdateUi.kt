@@ -1,5 +1,7 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
@@ -34,8 +36,9 @@ fun UpdateBar(modifier: Modifier = Modifier, fromTop: Boolean = false) {
     val release = Updater.offer.collectAsStateWithLifecycle().value
     androidx.compose.animation.AnimatedVisibility(
         visible = release != null,
-        enter = androidx.compose.animation.slideInVertically { if (fromTop) -it else it } + androidx.compose.animation.fadeIn(),
-        exit = androidx.compose.animation.slideOutVertically { if (fromTop) -it else it } + androidx.compose.animation.fadeOut(),
+        // Opens up in place above the search bar, pushing the screen down
+        enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
         modifier = modifier,
     ) {
         val r = release ?: return@AnimatedVisibility
@@ -48,11 +51,19 @@ fun UpdateBar(modifier: Modifier = Modifier, fromTop: Boolean = false) {
         val notes = Updater.notes(r, LocalConfiguration.current.locales[0].language == "sr")
         Card(
             shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            // A colored border, so it stands out from the cards in the list
+            border = androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
         ) {
-            Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
+            Column(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Rounded.SystemUpdate,
+                        null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(end = 12.dp).size(26.dp),
+                    )
                     Column(
                         Modifier.weight(1f).clip(MaterialTheme.shapes.medium)
                             .clickable(enabled = notes.isNotEmpty()) { showNotes = !showNotes }.padding(vertical = 6.dp),

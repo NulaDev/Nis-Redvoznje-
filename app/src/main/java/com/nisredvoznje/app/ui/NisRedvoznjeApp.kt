@@ -356,11 +356,6 @@ fun NisRedvoznjeApp(
             }
         }
         }
-        // The update bar: at the top of the tab screens (Lines, My stops, Nearby), under their title bar
-        if (showTabs) UpdateBar(
-            Modifier.align(androidx.compose.ui.Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp),
-            fromTop = true,
-        )
         // On top of the screens: the tab pill
         androidx.compose.foundation.layout.Column(
             Modifier.align(androidx.compose.ui.Alignment.BottomCenter).then(if (showTabs) Modifier else Modifier.navigationBarsPadding()),

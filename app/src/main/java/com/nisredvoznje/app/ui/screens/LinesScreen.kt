@@ -288,6 +288,8 @@ fun LinesScreen(
                 }
 
                 Column(Modifier.fillMaxSize().padding(inner)) {
+                // A new version: a bar above the search (pushes the screen down, covers nothing)
+                com.nisredvoznje.app.ui.UpdateBar()
                 // Search stays at the top while the list scrolls under it.
                 SearchBarField(
                     query = query,
@@ -998,7 +1000,9 @@ fun NearbyScreen(
         },
     ) { inner ->
         val list = nearby
-        Box(Modifier.fillMaxSize().padding(inner)) {
+        Column(Modifier.fillMaxSize().padding(inner)) {
+        com.nisredvoznje.app.ui.UpdateBar()
+        Box(Modifier.weight(1f).fillMaxWidth()) {
         // Map stays fixed at the top (so it can be zoomed and moved); the stop list scrolls under it
         if (!list.isNullOrEmpty()) {
             NearbyMap(
@@ -1106,6 +1110,7 @@ fun NearbyScreen(
                     }
                 }
             }
+        }
         }
         }
     }

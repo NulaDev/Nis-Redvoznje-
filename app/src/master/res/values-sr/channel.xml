@@ -63,4 +63,10 @@
     <string name="mt_smooth_none">Još nema podataka: koristite aplikaciju malo, pa pogledajte ponovo</string>
     <string name="mt_smooth_summary">%1$.1f%% sličica je seckalo · %2$d sličica</string>
     <string name="mt_smooth_row">%1$.1f%% · %2$d sličica · najgora %3$d ms</string>
+    <string name="mt_downloads">Preuzimanja javne aplikacije</string>
+    <string name="mt_downloads_loading">Pitam GitHub…</string>
+    <string name="mt_downloads_failed">GitHub nije dostupan</string>
+    <string name="mt_downloads_summary">%1$d ukupno · %2$s: %3$d</string>
+    <string name="mt_downloads_total">Ukupno</string>
+    <string name="mt_downloads_desc">Koliko puta je javni APK svake verzije preuzet sa GitHub-a: linkovi koje delite i ažuriranja iz aplikacije. Broji preuzimanja, ne ljude: telefon koji se ažurira 5 puta broji se 5 puta.</string>
 </resources>

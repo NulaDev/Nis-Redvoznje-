@@ -94,6 +94,26 @@ fun MasterTools() {
         }
     }
 
+    // Public app downloads, asked from GitHub once when Advanced opens
+    var downloads by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
+    var downloadsFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        try {
+            downloads = Updater.publicDownloads()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            downloadsFailed = true
+        }
+    }
+    val downloadsStatus = when {
+        downloadsFailed -> stringResource(R.string.mt_downloads_failed)
+        downloads == null -> stringResource(R.string.mt_downloads_loading)
+        else -> downloads!!.let { d ->
+            stringResource(R.string.mt_downloads_summary, d.sumOf { it.second }, d.firstOrNull()?.first ?: "—", d.firstOrNull()?.second ?: 0)
+        }
+    }
+    Tool("downloads", R.string.mt_downloads, downloadsStatus) { Downloads(downloads.orEmpty()) }
     val smoothStatus = remember(opened) { smoothSummary(context) }
     Tool("smooth", R.string.mt_smooth, smoothStatus) { Smoothness() }
     Tool("date", R.string.mt_pretend_date, dateStatus) { PretendDate() }
@@ -138,6 +158,26 @@ fun TestModeBanner() {
             }) { Text(stringResource(R.string.mt_all_off)) }
         }
     }
+}
+
+/** Downloads of the public APK per version, newest first, with a bar to compare. */
+@Composable
+private fun Downloads(list: List<Pair<String, Int>>) {
+    Small(stringResource(R.string.mt_downloads_desc))
+    val most = (list.maxOfOrNull { it.second } ?: 0).coerceAtLeast(1)
+    list.take(20).forEach { (version, n) ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(version, Modifier.width(72.dp), style = MaterialTheme.typography.titleSmall)
+            Box(Modifier.weight(1f).height(10.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+                Box(
+                    Modifier.fillMaxHeight().fillMaxWidth(n.toFloat() / most)
+                        .clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.primary),
+                )
+            }
+            Text(n.toString(), Modifier.width(56.dp), style = MaterialTheme.typography.titleSmall, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        }
+    }
+    if (list.isNotEmpty()) InfoRow(stringResource(R.string.mt_downloads_total), list.sumOf { it.second }.toString())
 }
 
 /** All screens together: how many frames stuttered. */

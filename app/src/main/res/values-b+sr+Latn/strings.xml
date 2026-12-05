@@ -460,5 +460,5 @@
     <string name="a11y_vibration_desc">Duga, jaka vibracija za podsetnike za polazak, da je osetite u džepu</string>
     <string name="a11y_vibration_try">Probaj</string>
     <string name="alerts_title_strong">Podsetnici za polazak (jaka vibracija)</string>
-    <string name="a11y_preview">Pregled: stanica kao u Mojim stanicama</string>
+    <string name="a11y_preview">Pregled: linije kao na Linijama</string>
 </resources>

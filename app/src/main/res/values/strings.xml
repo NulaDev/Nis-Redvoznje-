@@ -458,5 +458,5 @@
     <string name="a11y_vibration_desc">A long, strong vibration for walk alerts, so you feel it in a pocket</string>
     <string name="a11y_vibration_try">Feel it</string>
     <string name="alerts_title_strong">Walk alerts (strong vibration)</string>
-    <string name="a11y_preview">Preview: a stop as on My stops</string>
+    <string name="a11y_preview">Preview: lines as on Lines</string>
 </resources>

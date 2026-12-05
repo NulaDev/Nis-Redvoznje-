@@ -164,40 +164,7 @@ fun LinesScreen(
     val updatedAt by vm.linesUpdatedAt.collectAsStateWithLifecycle()
     val now by rememberNowMinutes()
     val ctx = LocalContext.current
-    // Each direction gets its own color, so "Skopska 14 min" and "Žel. Stanica 38 min" don't run together
-    val dirColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
-    /**
-     * Next bus for a line. One direction: "Next in 6 min". Two or more: one row per direction, named by where
-     * the bus starts ("Brzi Brod · 15 min" over "Nas. R. Jović · 19 min"), each in its own color.
-     */
-    fun countdown(line: BusLine): androidx.compose.ui.text.AnnotatedString? {
-        if (line.directions.isEmpty()) return null
-        val waits = line.directions.mapNotNull { d -> d.upcomingAt(0, now, 1).minOrNull()?.let { d to it - now } }
-        if (waits.isEmpty()) return androidx.compose.ui.text.AnnotatedString(ctx.getString(R.string.no_more_today))
-        if (line.directions.size == 1) {
-            val wait = waits.first().second
-            return androidx.compose.ui.text.AnnotatedString(
-                if (wait <= 0) ctx.getString(R.string.departing_now)
-                else ctx.getString(R.string.next_in, com.nisredvoznje.app.ui.durationText(ctx, wait)),
-            )
-        }
-        // Each row by where the bus starts (the same as the big green dot on the line's page).
-        // Loop lines like 34 start and end at the same place ("Aerodrom" both ways): name them 34A / 34B instead
-        val starts = line.directions.map { directionStart(it.name) }
-        val byLetter = starts.distinct().size < starts.size || line.directions.any { isLoop(it.name) }
-        fun label(d: com.nisredvoznje.app.data.Direction) =
-            if (byLetter && d.label.isNotBlank()) line.number + d.label else directionStart(d.name)
-        return androidx.compose.ui.text.buildAnnotatedString {
-            waits.forEachIndexed { i, (d, wait) ->
-                if (i > 0) append("\n") // one direction under the other
-                val c = dirColors[line.directions.indexOf(d) % dirColors.size]
-                withStyle(androidx.compose.ui.text.SpanStyle(color = c)) {
-                    append("● ")
-                    append(label(d) + " · " + (if (wait <= 0) ctx.getString(R.string.due_now) else com.nisredvoznje.app.ui.durationText(ctx, wait)))
-                }
-            }
-        }
-    }
+    val countdown = lineCountdown(now)
     var menuFor by rememberSaveable { mutableStateOf<String?>(null) }
     // Order while a drag is in progress; saved when the finger lifts.
     var dragOrder by remember { mutableStateOf<List<String>?>(null) }
@@ -686,6 +653,49 @@ private fun RecentSearchChips(recent: List<String>, onPick: (String) -> Unit, on
                         )
                     },
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Next bus for a line, as shown under each line on Lines (also the Accessibility preview).
+ * One direction: "Next in 6 min". Two or more: one row per direction, named by where the bus starts.
+ */
+@Composable
+internal fun lineCountdown(now: Int): (BusLine) -> androidx.compose.ui.text.AnnotatedString? {
+    val ctx = LocalContext.current
+    // Each direction gets its own color, so "Skopska 14 min" and "Žel. Stanica 38 min" don't run together
+    val dirColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+    /**
+     * Next bus for a line. One direction: "Next in 6 min". Two or more: one row per direction, named by where
+     * the bus starts ("Brzi Brod · 15 min" over "Nas. R. Jović · 19 min"), each in its own color.
+     */
+    return countdown@{ line: BusLine ->
+        if (line.directions.isEmpty()) return@countdown null
+        val waits = line.directions.mapNotNull { d -> d.upcomingAt(0, now, 1).minOrNull()?.let { d to it - now } }
+        if (waits.isEmpty()) return@countdown androidx.compose.ui.text.AnnotatedString(ctx.getString(R.string.no_more_today))
+        if (line.directions.size == 1) {
+            val wait = waits.first().second
+            return@countdown androidx.compose.ui.text.AnnotatedString(
+                if (wait <= 0) ctx.getString(R.string.departing_now)
+                else ctx.getString(R.string.next_in, com.nisredvoznje.app.ui.durationText(ctx, wait)),
+            )
+        }
+        // Each row by where the bus starts (the same as the big green dot on the line's page).
+        // Loop lines like 34 start and end at the same place ("Aerodrom" both ways): name them 34A / 34B instead
+        val starts = line.directions.map { directionStart(it.name) }
+        val byLetter = starts.distinct().size < starts.size || line.directions.any { isLoop(it.name) }
+        fun label(d: com.nisredvoznje.app.data.Direction) =
+            if (byLetter && d.label.isNotBlank()) line.number + d.label else directionStart(d.name)
+        return@countdown androidx.compose.ui.text.buildAnnotatedString {
+            waits.forEachIndexed { i, (d, wait) ->
+                if (i > 0) append("\n") // one direction under the other
+                val c = dirColors[line.directions.indexOf(d) % dirColors.size]
+                withStyle(androidx.compose.ui.text.SpanStyle(color = c)) {
+                    append("● ")
+                    append(label(d) + " · " + (if (wait <= 0) ctx.getString(R.string.due_now) else com.nisredvoznje.app.ui.durationText(ctx, wait)))
+                }
             }
         }
     }

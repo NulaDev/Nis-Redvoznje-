@@ -165,7 +165,7 @@ fun SettingsScreen(
             SettingsCard(stringResource(R.string.set_a11y)) {
                 Text(stringResource(R.string.a11y_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // Live preview: a stop like on My stops, drawn with the choices below (changes as you tap)
-                A11yPreview()
+                A11yPreview(vm)
                 // 1. Text size inside the app
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.a11y_text_size), style = MaterialTheme.typography.titleSmall)
@@ -477,33 +477,26 @@ fun SettingsScreen(
     }
 }
 
-/** A sample stop card, the same as on My stops, so text size / contrast / simple view can be seen at once. */
+/** The first city lines exactly as on Lines (live next buses), so text size and contrast can be seen at once. */
 @Composable
-private fun A11yPreview() {
+private fun A11yPreview(vm: MainViewModel) {
+    val state by vm.lines.collectAsStateWithLifecycle()
+    val lineColors by vm.lineColors.collectAsStateWithLifecycle()
     val now by com.nisredvoznje.app.ui.rememberNowMinutes()
-    val sample = remember(now) {
-        listOf(
-            com.nisredvoznje.app.data.Arrival("p9", "9", false, 0, "B. Bjegović", now + 5),
-            com.nisredvoznje.app.data.Arrival("p9", "9", false, 0, "B. Bjegović", now + 30),
-            com.nisredvoznje.app.data.Arrival("p12", "12", false, 0, "Donji Komren", now + 8),
-            com.nisredvoznje.app.data.Arrival("p12", "12", false, 0, "Donji Komren", now + 43),
-            com.nisredvoznje.app.data.Arrival("p34", "34", false, 1, "via Proleterska", now + 21, badge = "34B"),
-        )
-    }
+    val countdown = lineCountdown(now)
+    val sample = (state as? com.nisredvoznje.app.ui.UiState.Ready)?.data
+        ?.filter { it.group == com.nisredvoznje.app.data.LineGroup.CITY }?.take(2).orEmpty()
+    if (sample.isEmpty()) return
     Text(stringResource(R.string.a11y_preview), style = MaterialTheme.typography.titleSmall)
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-    ) {
-        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {
-            Text(
-                "Stanoja Bunuševca",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        sample.forEach { line ->
+            com.nisredvoznje.app.ui.LineCard(
+                line = line,
+                isFavorite = false,
+                onClick = {},
+                subtitle = countdown(line),
+                badgeColor = com.nisredvoznje.app.data.LineColors.of(lineColors[line.id]),
             )
-            ArrivalRows(sample, now, emptyMap(), {}, MaterialTheme.colorScheme.onSecondaryContainer, maxRows = 4)
         }
     }
 }

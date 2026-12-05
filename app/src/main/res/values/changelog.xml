@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_48_3">
+        <item>[look] Accessibility: the preview shows real line cards as on Lines, with the live next buses</item>
+    </string-array>
     <string-array name="changelog_3_48_2">
         <item>[fix] Map: the direction buttons (e.g. 34A / 34B) are normal size again instead of filling the whole sheet</item>
         <item>[fix] Updates: the download progress fills the bar again</item>

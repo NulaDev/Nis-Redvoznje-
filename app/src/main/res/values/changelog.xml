@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_39_1">
+        <item>[look] Walk alert editor: the switches slide, the days bounce, pick your bus by hour first</item>
+        <item>[new] Remind me before: any minute from 1 to 30, with quick 5 / 10 / 15 / 20 min choices</item>
+    </string-array>
     <string-array name="changelog_3_39_0">
         <item>[look] The walk alert editor has a new look: numbered cards, times in a grid, Save at the bottom</item>
         <item>[new] Walk alerts can remind you 5, 10 or 15 min before it\'s time to go</item>

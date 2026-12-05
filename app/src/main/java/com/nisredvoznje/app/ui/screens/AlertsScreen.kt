@@ -1,5 +1,6 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import kotlin.math.roundToInt
 import androidx.compose.material.icons.rounded.NotificationsNone
@@ -427,13 +428,28 @@ private fun AlertEditor(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     (1..7).forEach { d ->
                         val on = d in a.days
+                        val fill by androidx.compose.animation.animateColorAsState(
+                            if (on) MaterialTheme.colorScheme.primary else Color.Transparent, label = "dayFill",
+                        )
+                        val ink by androidx.compose.animation.animateColorAsState(
+                            if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, label = "dayInk",
+                        )
+                        val edge by androidx.compose.animation.animateColorAsState(
+                            if (on) Color.Transparent else MaterialTheme.colorScheme.outlineVariant, label = "dayEdge",
+                        )
+                        // A quick bounce: bigger when turned on, smaller when turned off
+                        val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+                        LaunchedEffect(on) {
+                            pop.animateTo(if (on) 1.12f else 0.9f, androidx.compose.animation.core.tween(90))
+                            pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f))
+                        }
                         Surface(
                             onClick = { a = a.copy(days = if (on) a.days - d else a.days + d) },
                             shape = androidx.compose.foundation.shape.CircleShape,
-                            color = if (on) MaterialTheme.colorScheme.primary else Color.Transparent,
-                            contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                            border = if (on) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            modifier = Modifier.weight(1f).aspectRatio(1f),
+                            color = fill,
+                            contentColor = ink,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, edge),
+                            modifier = Modifier.weight(1f).aspectRatio(1f).graphicsLayer { scaleX = pop.value; scaleY = pop.value },
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(dayName(d).take(1), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -538,17 +554,29 @@ private fun AlertEditor(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // Any minute from 1 to 30 (0 = off); the knob glides, the number follows your finger
+                var drag by remember { mutableStateOf<Float?>(null) }
                 Slider(
-                    value = a.heads.toFloat(),
-                    onValueChange = { a = a.copy(heads = (it / 5f).roundToInt() * 5) },
-                    valueRange = 0f..15f,
-                    steps = 2,
+                    value = drag ?: a.heads.toFloat(),
+                    onValueChange = { drag = it; a = a.copy(heads = it.roundToInt()) },
+                    onValueChangeFinished = { drag = null },
+                    valueRange = 0f..30f,
                 )
                 Row(Modifier.fillMaxWidth()) {
-                    listOf(stringResource(R.string.off), "5 min", "10 min", "15 min").forEachIndexed { i, t ->
+                    listOf(stringResource(R.string.off), "10 min", "20 min", "30 min").forEachIndexed { i, t ->
                         Text(t, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f),
                             textAlign = when (i) { 0 -> androidx.compose.ui.text.style.TextAlign.Start; 3 -> androidx.compose.ui.text.style.TextAlign.End
                                 else -> androidx.compose.ui.text.style.TextAlign.Center })
+                    }
+                }
+                // Quick picks for the usual ones
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(5, 10, 15, 20).forEach { m ->
+                        FilterChip(
+                            selected = a.heads == m,
+                            onClick = { a = a.copy(heads = if (a.heads == m) 0 else m) },
+                            label = { Text(stringResource(R.string.min_short, m)) },
+                        )
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -573,28 +601,35 @@ private fun Section(content: @Composable ColumnScope.() -> Unit) {
 private fun SectionTitle(text: String, modifier: Modifier = Modifier) =
     Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = modifier)
 
-/** Two or three choices in a grey track; the chosen one is a white pill. */
+/** Two or three choices in a grey track; the chosen one is a white pill that slides over. */
 @Composable
 private fun PillToggle(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(5.dp)) {
-            options.forEachIndexed { i, label ->
-                val on = i == selected
-                Surface(
-                    onClick = { onSelect(i) },
-                    shape = RoundedCornerShape(50),
-                    color = if (on) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
-                    shadowElevation = if (on) 2.dp else 0.dp,
-                    modifier = Modifier.weight(1f).height(44.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            label,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = if (on) FontWeight.Bold else null,
-                            color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                        )
+        BoxWithConstraints(Modifier.padding(5.dp)) {
+            val w = maxWidth / options.size
+            val x by androidx.compose.animation.core.animateDpAsState(
+                w * selected,
+                androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = 500f),
+                label = "pill",
+            )
+            // The moving pill
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                shadowElevation = 2.dp,
+                modifier = Modifier.offset(x = x).width(w).height(44.dp),
+            ) {}
+            Row {
+                options.forEachIndexed { i, label ->
+                    val on = i == selected
+                    val color by androidx.compose.animation.animateColorAsState(
+                        if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, label = "pillText",
+                    )
+                    Box(
+                        Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(50)).clickable { onSelect(i) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = if (on) FontWeight.Bold else null, color = color, maxLines = 1)
                     }
                 }
             }
@@ -602,60 +637,87 @@ private fun PillToggle(options: List<String>, selected: Int, onSelect: (Int) -> 
     }
 }
 
-/** The day's buses as a grid, 3 per row: 6 around yours, "Show all departures" for the rest. */
+/**
+ * Pick your bus: a row of hours (only those with buses, a dot on yours), then that hour's buses.
+ * Opens on the hour of your bus; the row scrolls so it is in view.
+ */
 @Composable
 private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, onPick: (StopBus) -> Unit) {
-    var all by remember { mutableStateOf(false) }
     fun isMine(b: StopBus) = mine != null && b.minutes == mine.minutes && "${b.lineId}|${b.dirIndex}" == mine.line
     when {
         list.isEmpty() && loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
         list.isEmpty() -> Text(stringResource(R.string.alert_no_buses_day), color = MaterialTheme.colorScheme.onSurfaceVariant)
         else -> {
-            val at = list.indexOfFirst { isMine(it) }.coerceAtLeast(0)
-            val from = (at - 1).coerceIn(0, maxOf(0, list.size - 6))
-            val shown = if (all) list else list.subList(from, minOf(list.size, from + 6))
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                shown.chunked(3).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { b ->
-                            val on = isMine(b)
-                            Surface(
-                                onClick = { onPick(b) },
-                                shape = RoundedCornerShape(22.dp),
-                                color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(TimeUtils.format(b.minutes % 1440), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                                    Text(b.badge + if (on) " ✓" else "", style = MaterialTheme.typography.labelLarge)
-                                }
-                            }
+            val byHour = remember(list) { list.groupBy { (it.minutes % 1440) / 60 }.toSortedMap() }
+            val hours = byHour.keys.toList()
+            val mineHour = list.firstOrNull { isMine(it) }?.let { (it.minutes % 1440) / 60 }
+            var hour by remember(list) { mutableIntStateOf(mineHour ?: hours.first()) }
+            if (hour !in byHour) hour = hours.first()
+            val strip = androidx.compose.foundation.lazy.rememberLazyListState()
+            LaunchedEffect(hour, hours) { strip.animateScrollToItem(maxOf(0, hours.indexOf(hour) - 2)) }
+            androidx.compose.foundation.lazy.LazyRow(
+                state = strip,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                items(hours) { h ->
+                    val on = h == hour
+                    val bg by androidx.compose.animation.animateColorAsState(
+                        if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, label = "hourBg",
+                    )
+                    Surface(onClick = { hour = h }, shape = RoundedCornerShape(16.dp), color = bg) {
+                        Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("%02d".format(h), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            // How many buses that hour; a dot marks the hour of your bus
+                            Text(
+                                if (h == mineHour) "●" else byHour[h].orEmpty().size.toString(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (h == mineHour) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
-            if (list.size > 6) TextButton(onClick = { all = !all }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (all) R.string.alert_show_fewer else R.string.alert_show_all), style = MaterialTheme.typography.titleSmall)
+            // That hour's buses, sliding in when you change the hour
+            androidx.compose.animation.AnimatedContent(
+                targetState = hour,
+                transitionSpec = {
+                    val dir = if (targetState > initialState) 1 else -1
+                    (androidx.compose.animation.slideInHorizontally { it / 4 * dir } + androidx.compose.animation.fadeIn()) togetherWith
+                        (androidx.compose.animation.slideOutHorizontally { -it / 4 * dir } + androidx.compose.animation.fadeOut())
+                },
+                label = "hourBuses",
+            ) { h ->
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    byHour[h].orEmpty().chunked(3).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            row.forEach { b ->
+                                val on = isMine(b)
+                                val bg by androidx.compose.animation.animateColorAsState(
+                                    if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh, label = "busBg",
+                                )
+                                val ink by androidx.compose.animation.animateColorAsState(
+                                    if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, label = "busInk",
+                                )
+                                Surface(
+                                    onClick = { onPick(b) },
+                                    shape = RoundedCornerShape(22.dp),
+                                    color = bg,
+                                    contentColor = ink,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(TimeUtils.format(b.minutes % 1440), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                                        Text(b.badge + if (on) " ✓" else "", style = MaterialTheme.typography.labelLarge)
+                                    }
+                                }
+                            }
+                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
             }
         }
-    }
-}
-
-/** The timetables an alert's days use, with the next such day (not a holiday) to read buses from. */
-private fun dayTypesOf(a: WalkAlert): List<Pair<DayType, LocalDate>> {
-    val today = LocalDate.now()
-    return listOf(DayType.WEEKDAY, DayType.SATURDAY, DayType.SUNDAY).mapNotNull { t ->
-        val dows = when (t) {
-            DayType.WEEKDAY -> (1..5).toSet()
-            DayType.SATURDAY -> setOf(6)
-            DayType.SUNDAY -> setOf(7)
-        } intersect a.days
-        if (dows.isEmpty()) return@mapNotNull null
-        val day = (0..21L).map { today.plusDays(it) }
-            .firstOrNull { it.dayOfWeek.value in dows && !Holidays.isHoliday(it) } ?: return@mapNotNull null
-        t to day
     }
 }
 

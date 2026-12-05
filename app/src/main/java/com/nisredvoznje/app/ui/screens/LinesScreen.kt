@@ -302,7 +302,8 @@ fun LinesScreen(
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp + com.nisredvoznje.app.ui.LocalBottomBarSpace.current),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        if (!favoritesOnly) item(key = "banner") { OriginBanner(s.origin, s.error) }
+                        // Offline / built-in timetable: on Lines and My stops, with the date of the saved data
+                        item(key = "banner") { OriginBanner(s.origin, s.error, savedAt = updatedAt) }
                         if (stopHits.isNotEmpty()) {
                             item(key = "stop-hits-header") {
                                 SectionHeader(stringResource(R.string.stations_found), pin = false)

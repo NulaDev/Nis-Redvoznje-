@@ -69,4 +69,10 @@
     <string name="mt_downloads_summary">%1$d ukupno · %2$s: %3$d</string>
     <string name="mt_downloads_total">Ukupno</string>
     <string name="mt_downloads_desc">Koliko puta je javni APK svake verzije preuzet sa GitHub-a: linkovi koje delite i ažuriranja iz aplikacije. Broji preuzimanja, ne ljude: telefon koji se ažurira 5 puta broji se 5 puta.</string>
+    <string name="mt_site">Provera jgpnis.rs</string>
+    <string name="mt_site_never">Još nije provereno</string>
+    <string name="mt_site_ok">U redu · %1$d linija · %2$s</string>
+    <string name="mt_site_problem">Problem: %1$s · %2$s</string>
+    <string name="mt_site_network">Nema interneta: pokušajte ponovo</string>
+    <string name="mt_site_desc">Čita stranicu sa linijama i jednu gradsku liniju, kao aplikacija. Stiže obaveštenje ako se njihov sajt promeni i ne može da se pročita (proverava se na 6 sati). Bez interneta se ne računa kao problem.</string>
 </resources>

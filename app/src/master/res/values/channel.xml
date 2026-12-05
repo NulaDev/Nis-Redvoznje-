@@ -70,4 +70,10 @@
     <string name="mt_downloads_summary">%1$d in total · %2$s: %3$d</string>
     <string name="mt_downloads_total">Total</string>
     <string name="mt_downloads_desc">How many times the public APK of each version was downloaded from GitHub: links you share and in-app updates. It counts downloads, not people: one phone that updates 5 times counts 5.</string>
+    <string name="mt_site">jgpnis.rs check</string>
+    <string name="mt_site_never">Not checked yet</string>
+    <string name="mt_site_ok">OK · %1$d lines · %2$s</string>
+    <string name="mt_site_problem">Problem: %1$s · %2$s</string>
+    <string name="mt_site_network">No internet: try again</string>
+    <string name="mt_site_desc">Reads the lines page and one city line, like the app does. A notification comes if their website changes and can\'t be read (checked every 6 hours). No internet is not counted as a problem.</string>
 </resources>

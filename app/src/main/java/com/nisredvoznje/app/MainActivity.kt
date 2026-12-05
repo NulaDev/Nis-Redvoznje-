@@ -84,13 +84,19 @@ class MainActivity : AppCompatActivity() {
         com.nisredvoznje.app.data.CrashLog.install(app)
         com.nisredvoznje.app.data.AppClock.load(app)
         com.nisredvoznje.app.data.FakeLocation.load(app)
+        // Faster first screen: start reading the bundled routes now, alongside the window being drawn
+        kotlin.concurrent.thread(priority = Thread.NORM_PRIORITY) { runCatching { com.nisredvoznje.app.data.GtfsData.get(app) } }
         kotlin.concurrent.thread { runCatching { com.nisredvoznje.app.reminder.WalkAlerts.scheduleAll(app) } }
         ChangeCheckWorker.scheduleForAlerts(this)
         ChangeCheckWorker.schedule(this) // weekly check for timetable changes of pinned lines
         com.nisredvoznje.app.update.UpdateCheckWorker.schedule(this) // notification when a new version is out
         com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(this) // widgets: next buses (only while a widget is placed)
         // Master: count stutter per screen (Settings → Advanced → Testing → Smoothness)
-        if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) com.nisredvoznje.app.data.FrameMeter.start(this)
+        if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) {
+            com.nisredvoznje.app.data.FrameMeter.start(this)
+            // Master: warn when jgpnis.rs can't be read any more (checks every 6 hours)
+            com.nisredvoznje.app.data.SourceHealth.schedule(this)
+        }
 
         systemDark.value = readSystemDark()
         if (savedInstanceState == null) {

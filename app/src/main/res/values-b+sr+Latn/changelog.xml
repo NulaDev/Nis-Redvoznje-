@@ -8,6 +8,13 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_49_0">
+        <item>[new] Podešavanja → O aplikaciji: šta aplikacija može, i dugme da je podelite</item>
+        <item>[fix] Brže pokretanje: ugrađene trase se čitaju u pozadini, a otvaranje linije više ne čeka na glavnoj niti</item>
+        <item>[look] Bez interneta: napomena kaže koliko su stari sačuvani podaci („Podaci od: 5. dec“), na Linijama i u Mojim stanicama</item>
+        <item>[new] Ako se aplikacija zatvorila zbog greške, nudi da pošalje kratak izveštaj (samo ako dodirnete)</item>
+        <item>[master] Master: provera jgpnis.rs na 6 sati sa obaveštenjem ako sajt ne može da se pročita; broj preuzimanja javne aplikacije</item>
+    </string-array>
     <string-array name="changelog_3_48_4">
         <item>[look] Ažuriranja: glatka talasasta traka napretka sa procentom, preuzetim MB i koliko je još ostalo; veličina ažuriranja se vidi pre preuzimanja</item>
         <item>[fix] Ažuriranja: napredak više ne secka na brzom internetu</item>

@@ -94,6 +94,13 @@ fun MasterTools() {
         }
     }
 
+    // Is jgpnis.rs still readable? (also checked every 6 hours in the background)
+    var site by remember { mutableStateOf(com.nisredvoznje.app.data.SourceHealth.last(context)) }
+    val siteStatus = site?.let { s ->
+        if (s.ok) stringResource(R.string.mt_site_ok, s.lines, ago(s.at)) else stringResource(R.string.mt_site_problem, s.problem ?: "?", ago(s.at))
+    } ?: stringResource(R.string.mt_site_never)
+    Tool("site", R.string.mt_site, siteStatus) { SiteCheck(onDone = { site = it }) }
+
     // Public app downloads, asked from GitHub once when Advanced opens
     var downloads by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
     var downloadsFailed by remember { mutableStateOf(false) }
@@ -157,6 +164,29 @@ fun TestModeBanner() {
                 if (restart) { AppClock.pretend(context, null); offset = 0; restartApp(context) }
             }) { Text(stringResource(R.string.mt_all_off)) }
         }
+    }
+}
+
+/** Check jgpnis.rs now: the lines page and one city line must still be readable. */
+@Composable
+private fun SiteCheck(onDone: (com.nisredvoznje.app.data.SourceHealth.Status) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    Small(stringResource(R.string.mt_site_desc))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FilledTonalButton(enabled = !busy, onClick = {
+            busy = true
+            note = null
+            scope.launch {
+                val s = com.nisredvoznje.app.data.SourceHealth.check(context)
+                if (s == null) note = context.getString(R.string.mt_site_network) else onDone(s)
+                busy = false
+            }
+        }) { Text(stringResource(R.string.mt_check)) }
+        if (busy) CircularProgressIndicator(Modifier.size(24.dp))
+        note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     }
 }
 

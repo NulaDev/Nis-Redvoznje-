@@ -407,7 +407,7 @@
     <string name="set_news_desc">Izmene i kako se koristi aplikacija</string>
     <string name="set_sources_desc">Odakle su redovi vožnje i mape</string>
     <string name="set_advanced_desc">Baterija, mapa bez interneta, rezervna kopija, podaci uživo</string>
-    <string name="set_about_desc">Verzija, izvori podataka</string>
+    <string name="set_about_desc">Šta aplikacija radi, verzija, izvori podataka</string>
     <string name="set_search">Pretraži podešavanja</string>
     <string name="look_default">Osnovna</string>
     <string name="look_dynamic">Dinamička</string>
@@ -464,4 +464,25 @@
     <string name="update_size_of">%1$s od %2$s</string>
     <string name="update_secs_left">još oko %1$d s</string>
     <string name="update_mins_left">još oko %1$d min</string>
+    <string name="source_channel">Problemi sa izvorom reda vožnje</string>
+    <string name="source_problem_title">jgpnis.rs ne može da se pročita</string>
+    <string name="source_problem_text">%1$s. Njihov sajt se možda promenio: putnici uskoro mogu videti stara ili pogrešna vremena.</string>
+    <string name="origin_cache_from">Bez interneta: podaci od %1$s</string>
+    <string name="crash_title">Aplikacija se neočekivano zatvorila</string>
+    <string name="crash_text">Prošli put se Nis Redvoznje zaustavila zbog greške. Možete poslati kratak izveštaj (verzija, model telefona i greška, ništa lično) da se popravi. Vidite ga pre nego što se išta pošalje.</string>
+    <string name="crash_send">Pošalji izveštaj</string>
+    <string name="crash_copy">Kopiraj</string>
+    <string name="crash_not_now">Ne sada</string>
+    <string name="pitch_title">O aplikaciji</string>
+    <string name="pitch_intro">Nis Redvoznje pokazuje kada polazi sledeći autobus u Nišu: sve gradske i prigradske linije, napravljeno da bude brzo na stanici.</string>
+    <string name="pitch_lines">Svaka linija i stanica, sa redom vožnje sa jgpnis.rs. Zimski i letnji red vožnje, vikendi i praznici biraju se sami.</string>
+    <string name="pitch_stops">Moje stanice: vaše stanice sa odbrojavanjem do sledećih autobusa, uz vidžete na početnom ekranu i prečice na ikonici.</string>
+    <string name="pitch_map">Mape svih trasa, stanice u blizini i pešačka putanja do stanice koja vas prati.</string>
+    <string name="pitch_alerts">Podsetnici za polazak: obaveštenje kada je vreme da krenete na stanicu za vaš autobus.</string>
+    <string name="pitch_trip">Planer putovanja: od mesta gde ste do mesta gde idete, sa presedanjem između linija.</string>
+    <string name="pitch_offline">Radi bez interneta: sačuvani red vožnje i mapa bez interneta. Besplatno, bez reklama, bez naloga.</string>
+    <string name="pitch_access">Na srpskom i engleskom, sa većim tekstom, visokim kontrastom i jednostavnim prikazom za sve kojima trebaju.</string>
+    <string name="pitch_live">Spremna za položaje autobusa uživo čim podaci uživo budu dostupni.</string>
+    <string name="pitch_share">Podeli aplikaciju</string>
+    <string name="pitch_share_text">Nis Redvoznje: red vožnje autobusa u Nišu na telefonu. Preuzimanje: %1$s</string>
 </resources>

@@ -56,7 +56,8 @@ class TransitRepository(
 
     /** Lines with both weekday timetables (school days / school breaks), see [WeekdayModes]. */
     suspend fun loadLines(force: Boolean): LoadResult<List<BusLine>> =
-        loadLinesRaw(force).let { r -> r.copy(data = WeekdayModes.apply(r.data, gtfsRoutes)) }
+        // Off the main thread: the first time this reads the bundled routes (~850 KB), which held up the first screen
+        withContext(Dispatchers.Default) { loadLinesRaw(force).let { r -> r.copy(data = WeekdayModes.apply(r.data, gtfsRoutes)) } }
 
     /** The timetable built into the app, for a first launch before (or without) the download; null once one is saved. */
     suspend fun firstLines(): List<BusLine>? = withContext(Dispatchers.IO) {
@@ -90,8 +91,10 @@ class TransitRepository(
     }
 
     suspend fun loadLineDetail(line: BusLine, force: Boolean): LoadResult<BusLine> =
-        loadLineDetailRaw(line, force).let { r ->
-            r.copy(data = WeekdayModes.apply(listOf(r.data), gtfsRoutes).first())
+        withContext(Dispatchers.Default) {
+            loadLineDetailRaw(line, force).let { r ->
+                r.copy(data = WeekdayModes.apply(listOf(r.data), gtfsRoutes).first())
+            }
         }
 
     private suspend fun loadLineDetailRaw(line: BusLine, force: Boolean): LoadResult<BusLine> =

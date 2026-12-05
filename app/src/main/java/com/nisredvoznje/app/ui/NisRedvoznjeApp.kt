@@ -117,6 +117,8 @@ fun NisRedvoznjeApp(
     // Not when a widget or notification opened a certain screen
     val plainStart = androidx.compose.runtime.saveable.rememberSaveable { openRoute == null && openLineId == null }
     if (plainStart) WhatsNew(onTry = openFeature)
+    // Public app: closed because of an error last time? Offer to send a report (only on a tap)
+    if (plainStart) CrashReportOffer()
     // From the widget: a station on the map, or a line with times at a stop
     LaunchedEffect(openRoute) {
         if (openRoute != null) {

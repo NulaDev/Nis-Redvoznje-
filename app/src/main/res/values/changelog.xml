@@ -8,6 +8,13 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_49_0">
+        <item>[new] Settings → About: what the app can do, and a button to share it</item>
+        <item>[fix] Faster start: the bundled routes are read in the background, and opening a line no longer waits on the main thread</item>
+        <item>[look] Offline: the note says how old the saved data is ("Data from: 5. Dec"), on Lines and My stops</item>
+        <item>[new] If the app closed because of an error, it offers to send a short report (only if you tap)</item>
+        <item>[master] Master: jgpnis.rs check every 6 hours with a notification if their website can\'t be read; public app download counts</item>
+    </string-array>
     <string-array name="changelog_3_48_4">
         <item>[look] Updates: a smooth wavy progress bar with the percent, MB downloaded and about how long is left; the update size shows before you download</item>
         <item>[fix] Updates: the progress no longer stutters on fast internet</item>

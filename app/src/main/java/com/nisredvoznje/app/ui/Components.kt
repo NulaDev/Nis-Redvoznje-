@@ -210,7 +210,7 @@ fun LineCard(
 }
 
 @Composable
-fun OriginBanner(origin: DataOrigin, error: String?, modifier: Modifier = Modifier) {
+fun OriginBanner(origin: DataOrigin, error: String?, modifier: Modifier = Modifier, savedAt: Long? = null) {
     val message = when {
         origin == DataOrigin.BUNDLED -> R.string.origin_bundled
         origin == DataOrigin.CACHE && error != null -> R.string.origin_cache
@@ -226,7 +226,15 @@ fun OriginBanner(origin: DataOrigin, error: String?, modifier: Modifier = Modifi
             Icon(Icons.Rounded.CloudOff, contentDescription = null)
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(stringResource(message), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                // Offline with saved data: say how old it is ("Data from: 5. Dec")
+                val fmt = rememberDateFormat("d. MMM")
+                val text = if (message == R.string.origin_cache && savedAt != null && savedAt > 0) {
+                    stringResource(
+                        R.string.origin_cache_from,
+                        fmt.format(java.time.Instant.ofEpochMilli(savedAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
+                    )
+                } else stringResource(message)
+                Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 if (error != null) {
                     Text(
                         stringResource(R.string.error_reason, error),

@@ -1,5 +1,13 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.Accessibility
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.DirectionsBus
 import com.nisredvoznje.app.ui.AppTopBar
 import com.nisredvoznje.app.data.AppStyle
 import com.nisredvoznje.app.ui.theme.styleScheme
@@ -434,6 +442,34 @@ fun SettingsScreen(
 
             }
             if (page == "about") {
+            // About this app: what it does, in a few lines (also for showing it to the city's bus company)
+            SettingsCard(stringResource(R.string.pitch_title)) {
+                Text(stringResource(R.string.pitch_intro), style = MaterialTheme.typography.bodyLarge)
+                listOf(
+                    Icons.Rounded.DirectionsBus to R.string.pitch_lines,
+                    Icons.Rounded.Star to R.string.pitch_stops,
+                    Icons.Rounded.Map to R.string.pitch_map,
+                    Icons.Rounded.NotificationsActive to R.string.pitch_alerts,
+                    Icons.Rounded.Route to R.string.pitch_trip,
+                    Icons.Rounded.CloudOff to R.string.pitch_offline,
+                    Icons.Rounded.Accessibility to R.string.pitch_access,
+                    Icons.Rounded.Sensors to R.string.pitch_live,
+                ).forEach { (icon, text) ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp).size(22.dp))
+                        Spacer(Modifier.width(14.dp))
+                        Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                Button(
+                    onClick = {
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                            .putExtra(android.content.Intent.EXTRA_TEXT, context.getString(R.string.pitch_share_text, PUBLIC_DOWNLOAD))
+                        runCatching { context.startActivity(android.content.Intent.createChooser(send, null)) }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.pitch_share)) }
+            }
             // About
             SettingsCard(stringResource(R.string.about)) {
                 Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
@@ -505,6 +541,8 @@ private fun A11yPreview(vm: MainViewModel) {
 private const val SHOW_AUTHOR = false
 
 private const val GITHUB_PROFILE = "https://github.com/NulaDev"
+/** The public app's newest release (download page for friends). */
+private const val PUBLIC_DOWNLOAD = "https://github.com/NulaDev/Nis-Redvoznje-/releases/latest"
 private const val GITHUB_REPO = "https://github.com/NulaDev/Nis-Redvoznje-"
 
 /** A row that opens a web page: icon, title, small text under it. */

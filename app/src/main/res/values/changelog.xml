@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_39_4">
+        <item>[look] Walk alert editor: drag the Weekday / Saturday / Sunday pill with your finger, more colors, and your bus shown big with its line badge and time</item>
+    </string-array>
     <string-array name="changelog_3_39_3">
         <item>[look] Walk alert editor: bouncy buttons for Remind me before (Off, 5, 10, 15, 20 or your own up to 20 min), Save is a big floating pill</item>
         <item>[fix] The editor scrolls when you drag between the cards</item>

@@ -375,6 +375,7 @@
     <string name="wheel_hours">Hours</string>
     <string name="wheel_minutes">Minutes</string>
     <string name="alert_edit">Change walk alert</string>
+    <string name="alert_only_badges">only %1$s</string>
     <string name="off_short">Off</string>
     <string name="alert_heads_custom">Your own time</string>
     <string name="alert_heads_unit">minutes before you leave</string>

@@ -1,5 +1,7 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -340,17 +342,32 @@ private fun AlertEditor(
                 val type = types.firstOrNull { it.first == shownType.value } ?: types.firstOrNull()
                 val mine = type?.let { a.buses[it.first] }
                 val mineBus = type?.let { t -> dayBuses[t.first].orEmpty().firstOrNull { mine != null && it.minutes == mine.minutes && lineKey(it) == mine.line } }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle(stringResource(R.string.alert_pick_bus), Modifier.weight(1f))
-                    val chosen = lines.filter { "${it.lineId}|${it.dirIndex}" in a.lines }
-                    (if (chosen.isNotEmpty()) chosen.joinToString(" · ") { it.badge } else mineBus?.let { "${it.badge} ${it.towards}" })?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = 8.dp).weight(1f, fill = false))
+                SectionHeader(Icons.Rounded.DirectionsBus, stringResource(R.string.alert_pick_bus), MaterialTheme.colorScheme.primaryContainer,
+                    MaterialTheme.colorScheme.onPrimaryContainer)
+                // Your bus at a glance: its line badge, the time, where it goes (and the lines you limited it to)
+                val chosen = lines.filter { "${it.lineId}|${it.dirIndex}" in a.lines }
+                if (mineBus != null) Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        com.nisredvoznje.app.ui.LineNumberBadge(mineBus.badge, height = 48.dp, corner = 16.dp,
+                            textStyle = MaterialTheme.typography.headlineSmall)
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            androidx.compose.animation.AnimatedContent(mineBus.minutes, label = "mineTime") { m ->
+                                Text(TimeUtils.format(m % 1440), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                            }
+                            Text(mineBus.towards, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                        if (chosen.isNotEmpty()) Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
+                            Text(stringResource(R.string.alert_only_badges, chosen.joinToString(", ") { it.badge }),
+                                style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                        }
                     }
                 }
                 if (types.size > 1) PillToggle(
+                    pill = MaterialTheme.colorScheme.primary, onPill = MaterialTheme.colorScheme.onPrimary,
                     options = types.map { (t, _) ->
                         stringResource(when (t) {
                             DayType.WEEKDAY -> R.string.day_weekday
@@ -395,15 +412,16 @@ private fun AlertEditor(
 
             // 2 · Which days
             Section {
-                SectionTitle(stringResource(R.string.alert_which_days))
+                SectionHeader(Icons.Rounded.CalendarMonth, stringResource(R.string.alert_which_days), MaterialTheme.colorScheme.tertiaryContainer,
+                    MaterialTheme.colorScheme.onTertiaryContainer)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     (1..7).forEach { d ->
                         val on = d in a.days
                         val fill by androidx.compose.animation.animateColorAsState(
-                            if (on) MaterialTheme.colorScheme.primary else Color.Transparent, label = "dayFill",
+                            if (on) MaterialTheme.colorScheme.tertiary else Color.Transparent, label = "dayFill",
                         )
                         val ink by androidx.compose.animation.animateColorAsState(
-                            if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, label = "dayInk",
+                            if (on) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface, label = "dayInk",
                         )
                         val edge by androidx.compose.animation.animateColorAsState(
                             if (on) Color.Transparent else MaterialTheme.colorScheme.outlineVariant, label = "dayEdge",
@@ -432,6 +450,7 @@ private fun AlertEditor(
                     }
                 }
                 PillToggle(
+                    pill = MaterialTheme.colorScheme.tertiary, onPill = MaterialTheme.colorScheme.onTertiary,
                     options = listOf(stringResource(R.string.alert_every_week), stringResource(R.string.alert_this_week)),
                     selected = if (a.lastDay == null) 0 else 1,
                     onSelect = { a = a.copy(lastDay = if (it == 0) null else LocalDate.now().plusDays(6).toEpochDay()) },
@@ -440,7 +459,8 @@ private fun AlertEditor(
 
             // 3 · The walk to the stop
             Section {
-                SectionTitle(stringResource(R.string.alert_way_title))
+                SectionHeader(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.alert_way_title), MaterialTheme.colorScheme.secondaryContainer,
+                    MaterialTheme.colorScheme.onSecondaryContainer)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, Modifier.size(28.dp))
                     Spacer(Modifier.width(12.dp))
@@ -450,7 +470,8 @@ private fun AlertEditor(
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     // − 6 min +
-                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { a = a.copy(walkMinutes = (a.walkMinutes - 1).coerceAtLeast(1)) }) {
                                 Icon(Icons.Rounded.Remove, stringResource(R.string.less))
@@ -511,11 +532,8 @@ private fun AlertEditor(
             // Remind me before it's time to go: Off / 5 / 10 / 15 / 20 / your own (1–20)
             var customOpen by remember { mutableStateOf(false) }
             Section {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.NotificationsNone, null, Modifier.size(26.dp))
-                    Spacer(Modifier.width(10.dp))
-                    SectionTitle(stringResource(R.string.alert_heads_section), Modifier.weight(1f))
-                }
+                SectionHeader(Icons.Rounded.NotificationsNone, stringResource(R.string.alert_heads_section), MaterialTheme.colorScheme.errorContainer,
+                    MaterialTheme.colorScheme.onErrorContainer)
                 Text(
                     if (a.heads == 0) stringResource(R.string.alert_heads_off) else stringResource(R.string.alert_heads_desc, a.heads),
                     style = MaterialTheme.typography.bodyMedium,
@@ -654,29 +672,52 @@ private fun Section(content: @Composable ColumnScope.() -> Unit) {
 private fun SectionTitle(text: String, modifier: Modifier = Modifier) =
     Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = modifier)
 
-/** Two or three choices in a grey track; the chosen one is a white pill that slides over. */
+/** Two or three choices in a track; the chosen one is a colored pill. Tap a choice, or drag the pill with your finger. */
 @Composable
-private fun PillToggle(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+private fun PillToggle(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    pill: Color = MaterialTheme.colorScheme.primary,
+    onPill: Color = MaterialTheme.colorScheme.onPrimary,
+) {
+    val scope = rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         BoxWithConstraints(Modifier.padding(5.dp)) {
-            val w = maxWidth / options.size
-            val x by androidx.compose.animation.core.animateDpAsState(
-                w * selected,
-                androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = 500f),
-                label = "pill",
-            )
-            // The moving pill
+            val wPx = with(density) { (maxWidth / options.size).toPx() }
+            val x = remember { androidx.compose.animation.core.Animatable(selected * wPx) }
+            val spring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.7f, stiffness = 450f)
+            LaunchedEffect(selected, wPx) { x.animateTo(selected * wPx, spring) }
+            val max = wPx * (options.size - 1)
+            // Which choice the pill is over right now (the text color follows it while dragging)
+            val over = (x.value / wPx).roundToInt().coerceIn(0, options.lastIndex)
             Surface(
                 shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                color = pill,
                 shadowElevation = 2.dp,
-                modifier = Modifier.offset(x = x).width(w).height(44.dp),
+                modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset(x.value.roundToInt(), 0) }
+                    .width(maxWidth / options.size).height(44.dp),
             ) {}
-            Row {
+            Row(
+                Modifier.pointerInput(options.size, wPx) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            val to = (x.value / wPx).roundToInt().coerceIn(0, options.lastIndex)
+                            scope.launch { x.animateTo(to * wPx, spring) }
+                            if (to != selected) onSelect(to)
+                        },
+                        onDragCancel = { scope.launch { x.animateTo(selected * wPx, spring) } },
+                    ) { change, dx ->
+                        change.consume()
+                        scope.launch { x.snapTo((x.value + dx).coerceIn(0f, max)) }
+                    }
+                },
+            ) {
                 options.forEachIndexed { i, label ->
-                    val on = i == selected
+                    val on = i == over
                     val color by androidx.compose.animation.animateColorAsState(
-                        if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, label = "pillText",
+                        if (on) onPill else MaterialTheme.colorScheme.onSurfaceVariant, label = "pillText",
                     )
                     Box(
                         Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(50)).clickable { onSelect(i) },
@@ -687,6 +728,18 @@ private fun PillToggle(options: List<String>, selected: Int, onSelect: (Int) -> 
                 }
             }
         }
+    }
+}
+
+/** A part's title with its icon in a small colored circle. */
+@Composable
+private fun SectionHeader(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, bg: Color, fg: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(bg), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = fg, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        SectionTitle(title)
     }
 }
 
@@ -716,7 +769,7 @@ private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, onP
                 items(hours) { h ->
                     val on = h == hour
                     val edge by androidx.compose.animation.animateColorAsState(
-                        if (on) MaterialTheme.colorScheme.primary else Color.Transparent, label = "hourEdge",
+                        if (on) MaterialTheme.colorScheme.secondary else Color.Transparent, label = "hourEdge",
                     )
                     Surface(
                         onClick = { hour = h },

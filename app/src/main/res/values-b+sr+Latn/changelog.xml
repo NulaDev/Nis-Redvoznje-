@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_39_4">
+        <item>[look] Uređivanje podsetnika: prevucite prstom Radni dan / Subota / Nedelja, više boja, i vaš autobus prikazan krupno sa brojem linije i vremenom</item>
+    </string-array>
     <string-array name="changelog_3_39_3">
         <item>[look] Uređivanje podsetnika: dugmad koja poskoče za Podseti me pre (Isklj., 5, 10, 15, 20 ili vaše vreme do 20 min), Sačuvaj je veliko plutajuće dugme</item>
         <item>[fix] Ekran se pomera i kad prevlačite između kartica</item>

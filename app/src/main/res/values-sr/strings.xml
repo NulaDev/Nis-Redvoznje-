@@ -375,6 +375,7 @@
     <string name="wheel_hours">Sati</string>
     <string name="wheel_minutes">Minuti</string>
     <string name="alert_edit">Izmeni podsetnik</string>
+    <string name="alert_only_badges">samo %1$s</string>
     <string name="off_short">Isklj.</string>
     <string name="alert_heads_custom">Vaše vreme</string>
     <string name="alert_heads_unit">minuta pre polaska</string>

@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_38_0">
+        <item>[look] My stops: no gap above the stops; add a stop with the + Stop tile next to Home and Work</item>
+    </string-array>
     <string-array name="changelog_3_37_1">
         <item>[fix] The bell on a favorite stop: going back from its walk alert returns to My stops</item>
     </string-array>

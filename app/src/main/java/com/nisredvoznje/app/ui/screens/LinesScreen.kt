@@ -117,6 +117,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nisredvoznje.app.R
+import com.nisredvoznje.app.ui.AddTile
 import com.nisredvoznje.app.data.LineGroup
 import com.nisredvoznje.app.data.searchKey
 import com.nisredvoznje.app.ui.EmptyState
@@ -359,10 +360,13 @@ fun LinesScreen(
                                     },
                                     onSet = { openTrip?.invoke() },
                                     onlySaved = true,
+                                    showName = false,
+                                    // Adding a stop sits next to Kuća / Posao (no header with a big gap above the stops)
+                                    extra = { AddTile(stringResource(R.string.add_stop_tile)) { showPicker = true } },
                                 )
                             }
                         }
-                        if (favoritesOnly && (favoriteStops.isNotEmpty() || editMode)) {
+                        if (favoritesOnly && editMode) {
                             item(key = "fav-stops-header") {
                                 Column {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -435,6 +439,18 @@ fun LinesScreen(
                             }
                         }
 
+                        // Said once under the stops instead of "≈" on every row
+                        if (favoritesOnly && !editMode && favoriteStops.isNotEmpty()) {
+                            item(key = "times-hint") {
+                                Text(
+                                    stringResource(R.string.times_estimated),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                                )
+                            }
+                        }
                         if (favoritesOnly) {
                             val nothing = favoriteStops.isEmpty()
                             if (nothing) {

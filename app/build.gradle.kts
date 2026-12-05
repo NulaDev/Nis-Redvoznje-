@@ -22,8 +22,8 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 154
-        versionName = "3.37.1"
+        versionCode = 155
+        versionName = "3.38.0"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -77,6 +77,18 @@ android {
             dimension = "channel"
             applicationIdSuffix = ".master"
         }
+        // preview = Master code from a preview/* branch, installed as its own app ("Master Preview") to try
+        // a change before it goes to main. Only built with -Ppreview (see build-apk.yml).
+        create("preview") {
+            dimension = "channel"
+            applicationIdSuffix = ".preview"
+        }
+    }
+    sourceSets {
+        getByName("preview") {
+            java.srcDir("src/master/java")
+            res.srcDir("src/master/res")
+        }
     }
 
     compileOptions {
@@ -89,6 +101,13 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+// The preview app is built only when asked for (preview/* branches), so normal builds stay as fast as before
+androidComponents {
+    beforeVariants { v ->
+        if (v.productFlavors.any { it.second == "preview" } && !project.hasProperty("preview")) v.enable = false
     }
 }
 

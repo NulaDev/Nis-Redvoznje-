@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.AddLocationAlt
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.*
@@ -31,12 +32,20 @@ fun placeKindName(kind: String) = stringResource(
 /** Home / Work / School side by side. Tap: go there. Not set yet, or press and hold: set or change it. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SavedPlacesRow(onGo: (SavedPlace) -> Unit, onSet: (String) -> Unit, onlySaved: Boolean = false) {
+fun SavedPlacesRow(
+    onGo: (SavedPlace) -> Unit,
+    onSet: (String) -> Unit,
+    onlySaved: Boolean = false,
+    /** Under the label: the place's own name ("Kuća" → "Bulevar Nemanjića 5"). Off on My stops, where it only repeated the label. */
+    showName: Boolean = true,
+    /** One more tile at the end of the row (My stops: "+ Stanica"). */
+    extra: (@Composable RowScope.() -> Unit)? = null,
+) {
     val ctx = LocalContext.current
     val version by SavedPlaces.version.collectAsStateWithLifecycle()
     val places = remember(version) { SavedPlaces.all(ctx) }
     val kinds = SavedPlaces.KINDS.filter { !onlySaved || it in places }
-    if (kinds.isEmpty()) return
+    if (kinds.isEmpty() && extra == null) return
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         kinds.forEach { kind ->
             val place = places[kind]
@@ -56,7 +65,7 @@ fun SavedPlacesRow(onGo: (SavedPlace) -> Unit, onSet: (String) -> Unit, onlySave
                         null,
                     )
                     Text(placeKindName(kind), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text(
+                    if (showName || place == null) Text(
                         place?.name ?: stringResource(R.string.place_set),
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
@@ -71,6 +80,29 @@ fun SavedPlacesRow(onGo: (SavedPlace) -> Unit, onSet: (String) -> Unit, onlySave
                     )
                 }
             }
+        }
+        extra?.invoke(this)
+    }
+}
+
+/** A dashed "+" tile for the places row: same size as Kuća / Posao. */
+@Composable
+fun RowScope.AddTile(label: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.primary,
+        border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+    ) {
+        Column(
+            Modifier.padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(Icons.Rounded.AddLocationAlt, null)
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
 }

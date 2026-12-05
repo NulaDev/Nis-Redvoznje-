@@ -682,7 +682,7 @@ private fun FavoriteStopCard(
     towards: String? = null,
 ) {
     Card(
-        shape = com.nisredvoznje.app.ui.theme.cardShape(),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Column(Modifier.padding(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 12.dp)) {
@@ -746,7 +746,7 @@ private fun FavoriteStopCard(
 private fun AddStopCard(onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        shape = com.nisredvoznje.app.ui.theme.cardShape(),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         border = androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
         modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
@@ -885,7 +885,7 @@ private fun NearbyStopCard(
     onOpenMap: () -> Unit,
 ) {
     Card(
-        shape = com.nisredvoznje.app.ui.theme.cardShape(),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 12.dp)) {
@@ -1221,7 +1221,7 @@ private fun NearbyGroupCard(
 ) {
     val isSelected = sides.any { it.first.key == selectedKey }
     Card(
-        shape = com.nisredvoznje.app.ui.theme.cardShape(),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary) else null,
     ) {

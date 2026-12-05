@@ -445,13 +445,4 @@
     <string name="cache_cleared">Obrisano · preuzimaju se sveži podaci</string>
     <string name="battery_alert">Podsetnici mogu da kasne</string>
     <string name="source_back_default">Nazad na jgpnis.rs</string>
-    <string name="ui_style">Stil</string>
-    <string name="ui_style_material">Material</string>
-    <string name="ui_style_soft">Meko</string>
-    <string name="ui_style_glass">Staklo</string>
-    <string name="ui_style_clear">Providno</string>
-    <string name="ui_style_material_desc">Uobičajen izgled. Svaki stil koristi boje teme koju ste izabrali iznad.</string>
-    <string name="ui_style_soft_desc">Veliki naslovi i kartice koje se ističu na jednostavnoj pozadini, kao Samsung One UI</string>
-    <string name="ui_style_glass_desc">Kartice obojene glavnom bojom vaše teme, kao matirano staklo u Xiaomi HyperOS</string>
-    <string name="ui_style_clear_desc">Veoma zaobljene, lagane kartice koje deluju providno, kao Honor MagicOS</string>
 </resources>

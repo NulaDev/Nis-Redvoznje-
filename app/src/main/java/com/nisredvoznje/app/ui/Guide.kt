@@ -31,7 +31,6 @@ class GuideItem(val id: String, val version: String, val route: String, val titl
 
 /** Newest first. Texts are in res/values…/guide.xml. */
 val guide: List<GuideItem> = listOf(
-    GuideItem("style", "3.45.0", "settings/appearance", R.string.guide_style_title, R.string.guide_style_what, R.array.guide_style_steps),
     GuideItem("offline", "3.32.0", "settings/advanced", R.string.guide_offline_title, R.string.guide_offline_what, R.array.guide_offline_steps),
     GuideItem("alerts", "3.16.0", "alerts", R.string.guide_alerts_title, R.string.guide_alerts_what, R.array.guide_alerts_steps),
     GuideItem("search", "3.14.0", "trip", R.string.guide_search_title, R.string.guide_search_what, R.array.guide_search_steps),
@@ -138,7 +137,7 @@ fun GuideScreen(onBack: () -> Unit, onTry: (String) -> Unit) {
                 val isOpen = opened == g.id
                 Card(
                     onClick = { opened = if (isOpen) "" else g.id },
-                    shape = com.nisredvoznje.app.ui.theme.cardShape(),
+                    shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

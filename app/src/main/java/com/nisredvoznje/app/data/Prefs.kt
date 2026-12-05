@@ -35,23 +35,6 @@ enum class AppStyle(val label: String) {
     }
 }
 
-/**
- * How the app is shaped, on top of any color theme: corners, titles, how cards stand out.
- * Colors always come from the chosen color theme.
- */
-enum class UiStyle {
-    MATERIAL, // the normal look
-    SOFT,     // big titles, cards that stand out on a plain backdrop (like Samsung One UI)
-    GLASS,    // cards tinted with the theme's main color, like frosted glass (like Xiaomi HyperOS)
-    CLEAR;    // very round, see-through-looking cards (like Honor MagicOS)
-
-    companion object {
-        const val KEY = "ui_style"
-        fun read(sp: SharedPreferences): UiStyle =
-            runCatching { valueOf(sp.getString(KEY, null) ?: "MATERIAL") }.getOrDefault(MATERIAL)
-    }
-}
-
 enum class ThemeMode {
     SYSTEM, LIGHT, DARK;
 
@@ -72,7 +55,6 @@ data class AppSettings(
     /** Pure black dark mode (OLED screens). */
     val amoled: Boolean = false,
     val style: AppStyle = AppStyle.MATERIAL,
-    val uiStyle: UiStyle = UiStyle.MATERIAL,
     /** Moving screens and buttons; off = everything changes at once. */
     val animations: Boolean = true,
 )
@@ -120,7 +102,6 @@ class Prefs(context: Context) {
         customDataUrl = sp.getString(KEY_URL, "").orEmpty(),
         amoled = sp.getBoolean(KEY_AMOLED, false),
         style = AppStyle.read(sp),
-        uiStyle = UiStyle.read(sp),
         animations = sp.getBoolean(KEY_ANIMATIONS, true),
     )
 
@@ -158,11 +139,6 @@ class Prefs(context: Context) {
     fun setStyle(style: AppStyle) {
         sp.edit { putString(AppStyle.KEY, style.name) }
         _settings.value = _settings.value.copy(style = style)
-    }
-
-    fun setUiStyle(style: UiStyle) {
-        sp.edit { putString(UiStyle.KEY, style.name) }
-        _settings.value = _settings.value.copy(uiStyle = style)
     }
 
     fun setDynamicColor(enabled: Boolean) {

@@ -140,7 +140,7 @@ fun TripScreen(
             // From and To in one card, joined by a dotted line; swap on the right
             item {
                 Card(
-                    shape = com.nisredvoznje.app.ui.theme.cardShape(),
+                    shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -325,7 +325,7 @@ private fun DottedJoin() {
 private fun PlaceField(label: String, name: String?, onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        shape = com.nisredvoznje.app.ui.theme.cardShape(),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -343,7 +343,7 @@ private fun PlaceField(label: String, name: String?, onClick: () -> Unit) {
 @Composable
 private fun TripCard(trip: Trip, onOpenLineAt: (String, Int, String, Int) -> Unit) {
     Card(
-        shape = com.nisredvoznje.app.ui.theme.cardShape(),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         modifier = Modifier.fillMaxWidth(),
     ) {

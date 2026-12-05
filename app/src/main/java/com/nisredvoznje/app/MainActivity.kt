@@ -110,7 +110,6 @@ class MainActivity : AppCompatActivity() {
                 dynamicColor = settings.dynamicColor,
                 amoled = settings.amoled,
                 style = settings.style,
-                uiStyle = settings.uiStyle,
             ) {
                 NisRedvoznjeApp(
                     vm,

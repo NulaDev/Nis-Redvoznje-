@@ -133,11 +133,6 @@ fun SettingsScreen(
                 )
             }
 
-            // Style: shapes and cards, in the colors of the chosen theme
-            SettingsCard(stringResource(R.string.ui_style)) {
-                StyleCards(vm, settings)
-            }
-
             // Language
             SettingsCard(stringResource(R.string.language)) {
                 val tags = listOf("", "en", "sr")

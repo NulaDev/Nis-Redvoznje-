@@ -443,13 +443,4 @@
     <string name="cache_cleared">Cleared · downloading fresh data</string>
     <string name="battery_alert">Walk alerts may come late</string>
     <string name="source_back_default">Back to jgpnis.rs</string>
-    <string name="ui_style">Style</string>
-    <string name="ui_style_material">Material</string>
-    <string name="ui_style_soft">Soft</string>
-    <string name="ui_style_glass">Glass</string>
-    <string name="ui_style_clear">Clear</string>
-    <string name="ui_style_material_desc">The normal look. Every style uses the colors of the theme you chose above.</string>
-    <string name="ui_style_soft_desc">Big titles and cards that stand out from a plain page, like Samsung One UI</string>
-    <string name="ui_style_glass_desc">Cards tinted with your theme\'s main color, like frosted glass in Xiaomi HyperOS</string>
-    <string name="ui_style_clear_desc">Very round, light, see-through-looking cards, like Honor MagicOS</string>
 </resources>

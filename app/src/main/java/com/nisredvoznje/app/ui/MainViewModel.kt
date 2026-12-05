@@ -320,8 +320,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshWidget() // widgets use the same colors
     }
 
-    fun setUiStyle(style: com.nisredvoznje.app.data.UiStyle) = prefs.setUiStyle(style)
-
     fun setDynamicColor(enabled: Boolean) {
         prefs.setDynamicColor(enabled)
         viewModelScope.launch { DeparturesWidget.refreshAll(getApplication()) } // widget follows this setting

@@ -120,6 +120,9 @@ object Updater {
         return 0
     }
 
+    /** Size of the APK this phone would download for [r] (0 = unknown). */
+    fun downloadSize(r: Release): Long = assetFor(r)?.size ?: 0L
+
     private fun assetFor(r: Release): ReleaseAsset? {
         // Only 64-bit phones get APKs now: an old 32-bit phone isn't offered an update it can't install
         if ("arm64-v8a" !in Build.SUPPORTED_ABIS) return null
@@ -208,7 +211,12 @@ object Updater {
         }
         progress.value = 0f
         return try {
-            val apk = download(context, r) { progress.value = it }
+            // Once per percent, not every 64 KB (that redrew the bar hundreds of times a second)
+            var lastPct = -1
+            val apk = download(context, r) { f ->
+                val pct = (f * 100).toInt()
+                if (pct != lastPct) { lastPct = pct; progress.value = f }
+            }
             progress.value = INSTALLING
             install(context, apk, r.version)
             null

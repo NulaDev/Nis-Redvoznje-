@@ -461,4 +461,7 @@
     <string name="a11y_vibration_try">Probaj</string>
     <string name="alerts_title_strong">Podsetnici za polazak (jaka vibracija)</string>
     <string name="a11y_preview">Pregled: linije kao na Linijama</string>
+    <string name="update_size_of">%1$s od %2$s</string>
+    <string name="update_secs_left">još oko %1$d s</string>
+    <string name="update_mins_left">još oko %1$d min</string>
 </resources>

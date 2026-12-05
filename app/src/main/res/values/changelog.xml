@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_48_4">
+        <item>[look] Updates: a smooth wavy progress bar with the percent, MB downloaded and about how long is left; the update size shows before you download</item>
+        <item>[fix] Updates: the progress no longer stutters on fast internet</item>
+    </string-array>
     <string-array name="changelog_3_48_3">
         <item>[look] Accessibility: the preview shows real line cards as on Lines, with the live next buses</item>
     </string-array>

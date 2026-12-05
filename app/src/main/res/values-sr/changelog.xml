@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_48_4">
+        <item>[look] Ažuriranja: glatka talasasta traka napretka sa procentom, preuzetim MB i koliko je još ostalo; veličina ažuriranja se vidi pre preuzimanja</item>
+        <item>[fix] Ažuriranja: napredak više ne secka na brzom internetu</item>
+    </string-array>
     <string-array name="changelog_3_48_3">
         <item>[look] Pristupačnost: pregled pokazuje prave kartice linija kao na Linijama, sa sledećim polascima uživo</item>
     </string-array>

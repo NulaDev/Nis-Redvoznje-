@@ -73,12 +73,16 @@ fun UpdateBar(modifier: Modifier = Modifier, fromTop: Boolean = false) {
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         )
+                        val size = Updater.downloadSize(r)
+                        val sizeText = if (size > 0) android.text.format.Formatter.formatShortFileSize(LocalContext.current, size) else null
                         val sub = when {
-                            progress == Updater.INSTALLING -> stringResource(R.string.update_installing)
-                            progress != null -> stringResource(R.string.update_downloading, ((progress ?: 0f) * 100).toInt())
+                            progress != null -> null // the progress below says it all
                             message != null -> stringResource(message!!)
-                            notes.isNotEmpty() -> stringResource(if (showNotes) R.string.update_hide_notes else R.string.update_show_notes)
-                            else -> null
+                            // Before downloading: what's new, and how big it is (handy on mobile data)
+                            notes.isNotEmpty() -> listOfNotNull(
+                                stringResource(if (showNotes) R.string.update_hide_notes else R.string.update_show_notes), sizeText,
+                            ).joinToString(" · ")
+                            else -> sizeText
                         }
                         sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2) }
                     }
@@ -93,8 +97,7 @@ fun UpdateBar(modifier: Modifier = Modifier, fromTop: Boolean = false) {
                     }
                 }
                 progress?.let { p ->
-                    if (p == Updater.INSTALLING) LinearProgressIndicator(Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 6.dp))
-                    else LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 6.dp))
+                    UpdateProgress(p, Updater.downloadSize(r), Modifier.fillMaxWidth().padding(start = 38.dp, end = 14.dp, top = 2.dp, bottom = 8.dp))
                 }
                 androidx.compose.animation.AnimatedVisibility(showNotes && notes.isNotEmpty()) {
                     Text(
@@ -103,6 +106,50 @@ fun UpdateBar(modifier: Modifier = Modifier, fromTop: Boolean = false) {
                         modifier = Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState()).padding(end = 12.dp, bottom = 8.dp),
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Download progress, the smart way: a wavy bar that moves smoothly, the percent, how many MB of how many,
+ * and about how long is left. While Android installs: a moving wave and "Installing…".
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun UpdateProgress(p: Float, size: Long, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val installing = p == Updater.INSTALLING
+    val shown by androidx.compose.animation.core.animateFloatAsState(
+        p.coerceIn(0f, 1f), androidx.compose.animation.core.tween(350), label = "updateProgress",
+    )
+    // Time left from the speed so far (shown once there is enough to go on)
+    val startTime = remember { android.os.SystemClock.elapsedRealtime() }
+    val startP = remember { p.coerceIn(0f, 1f) }
+    val elapsed = android.os.SystemClock.elapsedRealtime() - startTime
+    val done = p.coerceIn(0f, 1f) - startP
+    val secondsLeft = if (!installing && elapsed > 1500 && done > 0.03f) ((elapsed / 1000f) * (1f - p) / done).toInt() else null
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (installing) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+        else LinearWavyProgressIndicator(progress = { shown }, modifier = Modifier.fillMaxWidth())
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (installing) stringResource(R.string.update_installing) else "${(p * 100).toInt()}%",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            )
+            Spacer(Modifier.weight(1f))
+            if (!installing && size > 0) {
+                val of = stringResource(
+                    R.string.update_size_of,
+                    android.text.format.Formatter.formatShortFileSize(context, (size * p).toLong()),
+                    android.text.format.Formatter.formatShortFileSize(context, size),
+                )
+                val left = secondsLeft?.let {
+                    if (it < 60) stringResource(R.string.update_secs_left, it.coerceAtLeast(1))
+                    else stringResource(R.string.update_mins_left, (it + 59) / 60)
+                }
+                Text(listOfNotNull(of, left).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -160,9 +207,6 @@ fun UpdateCheckPill(showInstalled: Boolean = true) {
     }
     // Check once when the page opens, so the pill's color tells right away
     LaunchedEffect(Unit) { if (Updater.offer.value == null && Updater.progress.value == null) runCheck(quiet = true) }
-    val shown by androidx.compose.animation.core.animateFloatAsState(
-        (progress ?: 0f).coerceAtMost(1f), label = "updateFill",
-    )
     val cs = MaterialTheme.colorScheme
     val hasUpdate = offer != null && progress == null
     val newest = offer == null && upToDate == true && progress == null && !busy
@@ -178,7 +222,17 @@ fun UpdateCheckPill(showInstalled: Boolean = true) {
         when { hasUpdate -> cs.primary; newest -> cs.tertiary; else -> cs.outline }, label = "updateEdge",
     )
     val shape = androidx.compose.foundation.shape.CircleShape
-    Box(
+    val p = progress
+    if (p != null) {
+        Column(
+            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(cs.surfaceContainerHigh)
+                .border(1.dp, cs.primary, MaterialTheme.shapes.extraLarge).padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            offer?.let { Text(stringResource(R.string.update_to, it.version), style = MaterialTheme.typography.labelLarge, color = cs.primary) }
+            UpdateProgress(p, offer?.let { Updater.downloadSize(it) } ?: 0L)
+        }
+    } else Box(
         // Exact height, so the download fill inside can use all of it: 48 dp, more only for bigger text
         Modifier.fillMaxWidth().height(
             48.dp + (with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.labelLarge.lineHeight.toDp() } - 20.dp)
@@ -199,16 +253,8 @@ fun UpdateCheckPill(showInstalled: Boolean = true) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        // The filled part: how much is downloaded (all of it while installing)
-        if (progress != null) Box(
-            Modifier.align(Alignment.CenterStart).fillMaxHeight()
-                .fillMaxWidth(if (progress == Updater.INSTALLING) 1f else shown)
-                .background(cs.primaryContainer),
-        )
         Text(
             when {
-                progress == Updater.INSTALLING -> stringResource(R.string.update_installing)
-                progress != null -> stringResource(R.string.update_downloading, ((progress ?: 0f) * 100).toInt())
                 busy -> stringResource(R.string.update_checking)
                 offer != null -> stringResource(R.string.update_to, offer!!.version)
                 else -> stringResource(R.string.update_check)

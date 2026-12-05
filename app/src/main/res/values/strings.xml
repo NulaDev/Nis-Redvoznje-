@@ -459,4 +459,7 @@
     <string name="a11y_vibration_try">Feel it</string>
     <string name="alerts_title_strong">Walk alerts (strong vibration)</string>
     <string name="a11y_preview">Preview: lines as on Lines</string>
+    <string name="update_size_of">%1$s of %2$s</string>
+    <string name="update_secs_left">about %1$d s left</string>
+    <string name="update_mins_left">about %1$d min left</string>
 </resources>

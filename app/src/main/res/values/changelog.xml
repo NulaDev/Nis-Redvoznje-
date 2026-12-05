@@ -8,6 +8,12 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_49_1">
+        <item>[fix] My stops: buses that already left no longer flash as "Now" when the app comes back after a while</item>
+        <item>[fix] Strong walk alert vibration no longer plays twice at once</item>
+        <item>[fix] My stops: no empty gap at the top when you are online</item>
+        <item>[master] Master: the jgpnis.rs check also warns when their pages are missing or give a server error</item>
+    </string-array>
     <string-array name="changelog_3_49_0">
         <item>[new] Settings → About: what the app can do, and a button to share it</item>
         <item>[fix] Faster start: the bundled routes are read in the background, and opening a line no longer waits on the main thread</item>

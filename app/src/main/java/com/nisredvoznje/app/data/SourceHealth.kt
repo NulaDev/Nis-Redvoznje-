@@ -50,6 +50,9 @@ object SourceHealth {
         else Status(p.getBoolean(KEY_OK, true), p.getString(KEY_PROBLEM, null), p.getInt(KEY_LINES, 0), p.getLong(KEY_AT, 0))
     }
 
+    /** The reader reports "HTTP 404 — …" as an IOException too: that is the site, not the internet. */
+    private fun IOException.fromSite() = message?.startsWith("HTTP ") == true || message?.startsWith("Empty response") == true
+
     /** Reads the lines page and one city line. Returns null when there was no internet (nothing learned). */
     suspend fun check(context: Context): Status? = withContext(Dispatchers.IO) {
         val source = JgpNisSource(Http.client)
@@ -58,6 +61,7 @@ object SourceHealth {
         val lines = try {
             source.fetchLineIndex()
         } catch (e: IOException) {
+            if (e.fromSite()) return@withContext problem("Lines page: " + e.message?.substringBefore(" — "))
             return@withContext null
         } catch (e: Exception) {
             return@withContext problem("Lines page: " + (e.message ?: e.javaClass.simpleName))
@@ -68,6 +72,7 @@ object SourceHealth {
         val detail = try {
             source.fetchLineDetail(sample)
         } catch (e: IOException) {
+            if (e.fromSite()) return@withContext problem("Line ${sample.number}: " + e.message?.substringBefore(" — "), lines.size)
             return@withContext null
         } catch (e: Exception) {
             return@withContext problem("Line ${sample.number}: " + (e.message ?: e.javaClass.simpleName), lines.size)

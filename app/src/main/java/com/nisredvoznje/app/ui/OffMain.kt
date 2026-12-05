@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun rememberArrivals(vm: MainViewModel, stop: FavoriteStop, now: Int, data: Any?): List<Arrival> {
-    var shown by remember(stop.key) { mutableStateOf(vm.lastArrivals(stop) ?: vm.scheduledArrivals(stop, now)) }
+    var shown by remember(stop.key) { mutableStateOf(vm.lastArrivals(stop, now) ?: vm.scheduledArrivals(stop, now)) }
     LaunchedEffect(stop.key, now, data) { shown = vm.arrivalsInBackground(stop, now) }
     return shown
 }

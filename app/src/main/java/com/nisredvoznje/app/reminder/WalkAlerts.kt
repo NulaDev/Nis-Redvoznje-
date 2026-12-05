@@ -326,7 +326,10 @@ object WalkAlerts {
             .build()
         runCatching { NotificationManagerCompat.from(context).notify("$kind-${alert.id}", 1, n) }
         // Also vibrate directly, in case the phone's notification settings mute the channel's vibration
-        if (strong) vibrateStrong(context)
+        // The channel vibrates by itself; vibrate directly only if the phone's settings turned that off
+        if (strong && context.getSystemService(NotificationManager::class.java).getNotificationChannel(CHANNEL_STRONG)?.shouldVibrate() != true) {
+            vibrateStrong(context)
+        }
     }
 
     /** The strong walk-alert vibration (also the "Try it" button in Settings → Accessibility). */

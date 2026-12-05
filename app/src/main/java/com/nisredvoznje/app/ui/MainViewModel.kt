@@ -216,13 +216,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun scheduledArrivals(stop: FavoriteStop, now: Int): List<Arrival> {
         val lines = (_lines.value as? UiState.Ready)?.data ?: return emptyList()
-        return stopArrivals.arrivals(stop, lines, now).also { lastArrivals[stop.key] = it }
+        return stopArrivals.arrivals(stop, lines, now).also { lastArrivals[stop.key] = now to it }
     }
 
-    /** The last bus times worked out for each stop: shown at once while new ones are worked out. */
-    private val lastArrivals = java.util.concurrent.ConcurrentHashMap<String, List<Arrival>>()
+    /** The last bus times worked out for each stop (with the minute), shown at once while new ones are worked out. */
+    private val lastArrivals = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, List<Arrival>>>()
 
-    fun lastArrivals(stop: FavoriteStop): List<Arrival>? = lastArrivals[stop.key]
+    /** Only times worked out this same minute: older ones could show buses that already left as "Now". */
+    fun lastArrivals(stop: FavoriteStop, now: Int): List<Arrival>? = lastArrivals[stop.key]?.takeIf { it.first == now }?.second
 
     /** Same as [scheduledArrivals], but worked out off the main thread (no hitch while scrolling). */
     suspend fun arrivalsInBackground(stop: FavoriteStop, now: Int): List<Arrival> =

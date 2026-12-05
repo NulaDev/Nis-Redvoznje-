@@ -8,6 +8,12 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_49_1">
+        <item>[fix] Moje stanice: autobusi koji su već otišli više ne bljesnu kao „Sada“ kad se vratite u aplikaciju posle nekog vremena</item>
+        <item>[fix] Jaka vibracija podsetnika se više ne pušta dvaput istovremeno</item>
+        <item>[fix] Moje stanice: nema praznog razmaka na vrhu kada ste na internetu</item>
+        <item>[master] Master: provera jgpnis.rs upozorava i kada njihove stranice nedostaju ili daju grešku servera</item>
+    </string-array>
     <string-array name="changelog_3_49_0">
         <item>[new] Podešavanja → O aplikaciji: šta aplikacija može, i dugme da je podelite</item>
         <item>[fix] Brže pokretanje: ugrađene trase se čitaju u pozadini, a otvaranje linije više ne čeka na glavnoj niti</item>

@@ -303,7 +303,9 @@ fun LinesScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         // Offline / built-in timetable: on Lines and My stops, with the date of the saved data
-                        item(key = "banner") { OriginBanner(s.origin, s.error, savedAt = updatedAt) }
+                        val showBanner = s.origin == com.nisredvoznje.app.data.DataOrigin.BUNDLED ||
+                            (s.origin == com.nisredvoznje.app.data.DataOrigin.CACHE && s.error != null)
+                        if (showBanner) item(key = "banner") { OriginBanner(s.origin, s.error, savedAt = updatedAt) }
                         if (stopHits.isNotEmpty()) {
                             item(key = "stop-hits-header") {
                                 SectionHeader(stringResource(R.string.stations_found), pin = false)

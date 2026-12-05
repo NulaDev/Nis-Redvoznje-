@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_48_1">
+        <item>[fix] Visok kontrast je mnogo jači, i u svetlom režimu: skoro crn tekst na skoro beloj pozadini (u tamnom obrnuto)</item>
+        <item>[new] Pristupačnost: živi pregled stanice pokazuje kako izgledaju veličina teksta, kontrast i jednostavan prikaz</item>
+    </string-array>
     <string-array name="changelog_3_48_0">
         <item>[new] Podešavanja → Pristupačnost (sve isključeno dok ne uključite): veličina teksta u aplikaciji, visok kontrast, jednostavan prikaz Mojih stanica, jaka vibracija podsetnika</item>
     </string-array>

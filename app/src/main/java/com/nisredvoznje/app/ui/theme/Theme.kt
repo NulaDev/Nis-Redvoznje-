@@ -154,20 +154,26 @@ val LocalA11y = androidx.compose.runtime.staticCompositionLocalOf { A11y() }
  * and text on colored boxes moves toward black / white. Readable in sunlight and with weak eyes.
  */
 private fun ColorScheme.highContrast(dark: Boolean): ColorScheme {
-    val max = if (dark) Color.White else Color.Black
-    fun toward(c: Color, t: Float) = Color(
-        c.red + (max.red - c.red) * t, c.green + (max.green - c.green) * t, c.blue + (max.blue - c.blue) * t, c.alpha,
+    // Text goes all the way toward black (light) / white (dark); the page the other way
+    val ink = if (dark) Color.White else Color.Black
+    val paper = if (dark) Color.Black else Color.White
+    fun mix(c: Color, to: Color, t: Float) = Color(
+        c.red + (to.red - c.red) * t, c.green + (to.green - c.green) * t, c.blue + (to.blue - c.blue) * t, c.alpha,
     )
+    val page = mix(background, paper, if (dark) 0.6f else 0.75f)
+    val text = mix(onSurface, ink, 0.9f)
     return copy(
-        onBackground = toward(onBackground, 0.6f),
-        onSurface = toward(onSurface, 0.6f),
-        onSurfaceVariant = toward(onSurface, 0.6f),
-        onPrimaryContainer = toward(onPrimaryContainer, 0.6f),
-        onSecondaryContainer = toward(onSecondaryContainer, 0.6f),
-        onTertiaryContainer = toward(onTertiaryContainer, 0.6f),
-        primary = toward(primary, 0.25f),
-        outline = toward(outline, 0.6f),
-        outlineVariant = toward(outlineVariant, 0.5f),
+        background = page, surface = page,
+        onBackground = text, onSurface = text,
+        onSurfaceVariant = mix(onSurface, ink, 0.8f), // no grey "small print"
+        onPrimaryContainer = mix(onPrimaryContainer, ink, 0.85f),
+        onSecondaryContainer = mix(onSecondaryContainer, ink, 0.85f),
+        onTertiaryContainer = mix(onTertiaryContainer, ink, 0.85f),
+        primary = mix(primary, ink, 0.35f),
+        secondary = mix(secondary, ink, 0.35f),
+        tertiary = mix(tertiary, ink, 0.35f),
+        outline = mix(onSurface, ink, 0.7f),
+        outlineVariant = mix(outline, ink, 0.55f),
     )
 }
 

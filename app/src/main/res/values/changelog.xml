@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_48_1">
+        <item>[fix] High contrast is much stronger, also in light mode: near-black text on a near-white page (dark mode: the other way)</item>
+        <item>[new] Accessibility: a live preview of a stop shows how text size, contrast and simple view look</item>
+    </string-array>
     <string-array name="changelog_3_48_0">
         <item>[new] Settings → Accessibility (all off until you turn them on): text size in the app, high contrast, simple view of My stops, strong walk alert vibration</item>
     </string-array>

@@ -1179,7 +1179,7 @@ fun NearbyScreen(
  * "9  Mokranjčeva   21:32 · 23 min" with "then 21:57" under it.
  */
 @Composable
-private fun ArrivalRows(
+internal fun ArrivalRows(
     arrivals: List<Arrival>,
     now: Int,
     lineColors: Map<String, Int>,

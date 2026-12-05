@@ -8,6 +8,12 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_43_0">
+        <item>[look] Podešavanja → Napredno su preglednija: Baterija i lokacija, Bez interneta i mobilni podaci, Vaši podaci, pa Veze za napredne</item>
+        <item>[look] Napredno: problem sa optimizacijom baterije se vidi na vrhu, sa dugmetom Popravi; izbor osvežavanja vidžeta se vidi samo kad je vidžet postavljen</item>
+        <item>[new] Izvor podataka: dugme za povratak na jgpnis.rs</item>
+        <item>[master] Master: alati za testiranje su skupljeni u kratke redove sa stanjem, a kartica na vrhu podseća dok je uključen lažni datum ili lažna lokacija</item>
+    </string-array>
     <string-array name="changelog_3_42_2">
         <item>[fix] Podsetnici: aplikacija se više ne ruši pri povratku sa podsetnika jedne stanice</item>
     </string-array>

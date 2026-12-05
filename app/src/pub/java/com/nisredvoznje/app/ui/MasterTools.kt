@@ -7,3 +7,7 @@ const val HAS_MASTER_TOOLS = false
 
 @Composable
 fun MasterTools() = Unit
+
+/** Only Master can pretend a date or a location, so there is nothing to remind about. */
+@Composable
+fun TestModeBanner() = Unit

@@ -8,6 +8,12 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_43_0">
+        <item>[look] Settings → Advanced is tidier: Battery and location, Offline and mobile data, Your data, then Connections for experts</item>
+        <item>[look] Advanced: a problem with battery optimization shows at the top with a Fix button; the widget refresh choice shows only when a widget is placed</item>
+        <item>[new] Data source: a button to go back to jgpnis.rs</item>
+        <item>[master] Master: testing tools fold into short rows with their status, and a card at the top reminds you while a pretend date or fake location is on</item>
+    </string-array>
     <string-array name="changelog_3_42_2">
         <item>[fix] Walk alerts: no crash when going back from one stop\'s alerts</item>
     </string-array>

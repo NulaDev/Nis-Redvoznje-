@@ -54,4 +54,9 @@
     <string name="share_link_share">Share</string>
     <string name="share_link_copied">Link to the public app copied</string>
     <string name="share_link_text">Nis Redvoznje %1$s, bus times for Niš: %2$s</string>
+    <string name="mt_pretending_short">Pretending it is %1$s</string>
+    <string name="mt_debug_summary">Timetable saved %1$s</string>
+    <string name="mt_history_summary">Approve a waiting version or take one back</string>
+    <string name="mt_active">Testing is on</string>
+    <string name="mt_all_off">Turn off</string>
 </resources>

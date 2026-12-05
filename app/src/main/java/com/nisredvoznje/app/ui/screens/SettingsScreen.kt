@@ -261,10 +261,24 @@ fun SettingsScreen(
 
             }
             if (page == "advanced") {
-            // Advanced: battery choices first, then data (live key, data source, cache)
+            // Advanced: problems first (only when there are any), then everyday choices, then expert things.
             val ctx = LocalContext.current
-            SettingsCard(stringResource(R.string.battery)) {
-                // Widget refresh: how often, and only while a widget is placed
+            com.nisredvoznje.app.ui.TestModeBanner() // Master: pretend date / fake location still on
+            com.nisredvoznje.app.ui.BatteryAlertCard() // Android may delay walk alerts
+
+            SettingsCard(stringResource(R.string.adv_battery_location)) {
+                // Precise location on maps
+                var precise by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.preciseLocation(ctx)) }
+                SwitchRow(
+                    title = stringResource(R.string.precise_location),
+                    subtitle = stringResource(if (precise) R.string.precise_location_on else R.string.precise_location_off),
+                    checked = precise,
+                    onChange = {
+                        precise = it
+                        com.nisredvoznje.app.data.BatteryPrefs.setPreciseLocation(ctx, it)
+                    },
+                )
+                // Widget refresh: the choice only matters while a widget is on the home screen
                 var minutes by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.widgetMinutes(ctx)) }
                 val hasWidgets = remember { com.nisredvoznje.app.widget.WidgetRefreshWorker.hasWidgets(ctx) }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -274,49 +288,56 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    val choices = com.nisredvoznje.app.data.BatteryPrefs.widgetChoices
-                    com.nisredvoznje.app.ui.PillToggle(
-                        options = choices.map { stringResource(R.string.min_short, it) },
-                        selected = choices.indexOf(minutes).coerceAtLeast(0),
-                        onSelect = {
-                            minutes = choices[it]
-                            com.nisredvoznje.app.data.BatteryPrefs.setWidgetMinutes(ctx, choices[it])
-                            com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(ctx, changed = true)
-                        },
-                        pill = MaterialTheme.colorScheme.secondary,
-                        onPill = MaterialTheme.colorScheme.onSecondary,
-                    )
-                }
-                // Precise location on maps
-                var precise by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.preciseLocation(ctx)) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.precise_location), style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            stringResource(if (precise) R.string.precise_location_on else R.string.precise_location_off),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (hasWidgets) {
+                        val choices = com.nisredvoznje.app.data.BatteryPrefs.widgetChoices
+                        com.nisredvoznje.app.ui.PillToggle(
+                            options = choices.map { stringResource(R.string.min_short, it) },
+                            selected = choices.indexOf(minutes).coerceAtLeast(0),
+                            onSelect = {
+                                minutes = choices[it]
+                                com.nisredvoznje.app.data.BatteryPrefs.setWidgetMinutes(ctx, choices[it])
+                                com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(ctx, changed = true)
+                            },
+                            pill = MaterialTheme.colorScheme.secondary,
+                            onPill = MaterialTheme.colorScheme.onSecondary,
                         )
                     }
-                    Switch(checked = precise, onCheckedChange = {
-                        precise = it
-                        com.nisredvoznje.app.data.BatteryPrefs.setPreciseLocation(ctx, it)
-                    })
                 }
-                com.nisredvoznje.app.ui.BatteryCheckRow()
+                com.nisredvoznje.app.ui.BatteryCheckRow() // a quiet ✓ when all is fine
             }
 
-            SettingsCard(stringResource(R.string.data_section)) {
-                // Live bus data: a row that opens the key field
-                var liveOpen by rememberSaveable { mutableStateOf(false) }
+            SettingsCard(stringResource(R.string.adv_offline)) {
+                com.nisredvoznje.app.ui.DataSaverAndOfflineMap()
+                // Clear cache, with how much is saved; says so after clearing
+                var cleared by remember { mutableIntStateOf(0) }
+                val cacheBytes = remember(cleared) {
+                    ctx.filesDir.listFiles { f -> f.name.endsWith(".json") }?.sumOf { it.length() } ?: 0L
+                }
+                com.nisredvoznje.app.ui.FoldRow(
+                    stringResource(R.string.clear_cache),
+                    if (cleared > 0) stringResource(R.string.cache_cleared)
+                    else stringResource(R.string.cache_size, android.text.format.Formatter.formatShortFileSize(ctx, cacheBytes)),
+                    open = null,
+                ) { vm.clearCacheAndRefresh(); cleared++ }
+            }
+
+            SettingsCard(stringResource(R.string.your_data)) {
+                com.nisredvoznje.app.ui.YourDataTools()
+            }
+
+            // For experts: folded rows, one open at a time
+            SettingsCard(stringResource(R.string.adv_connections)) {
+                var opened by rememberSaveable { mutableStateOf("") }
+                fun toggle(id: String) { opened = if (opened == id) "" else id }
+                // Live bus data: the key field
                 var liveKey by rememberSaveable { mutableStateOf(vm.liveApiKey()) }
                 var savedKey by remember { mutableStateOf(vm.liveApiKey()) }
-                AdvancedRow(
+                com.nisredvoznje.app.ui.FoldRow(
                     stringResource(R.string.live_data),
                     stringResource(if (savedKey.isBlank()) R.string.live_key_none else R.string.live_key_set),
-                    open = liveOpen,
-                ) { liveOpen = !liveOpen }
-                androidx.compose.animation.AnimatedVisibility(liveOpen) {
+                    open = opened == "live",
+                ) { toggle("live") }
+                androidx.compose.animation.AnimatedVisibility(opened == "live") {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(stringResource(R.string.live_data_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         OutlinedTextField(
@@ -327,19 +348,18 @@ fun SettingsScreen(
                             shape = RoundedCornerShape(20.dp),
                             label = { Text(stringResource(R.string.live_api_key)) },
                         )
-                        Button(onClick = { vm.setLiveApiKey(liveKey); savedKey = liveKey; liveOpen = false }, modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = { vm.setLiveApiKey(liveKey); savedKey = liveKey; opened = "" }, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.save))
                         }
                     }
                 }
-                // Timetable source: a row that opens the link field
-                var sourceOpen by rememberSaveable { mutableStateOf(false) }
-                AdvancedRow(
+                // Timetable source: the link field, and a way back to jgpnis.rs
+                com.nisredvoznje.app.ui.FoldRow(
                     stringResource(R.string.data_source),
                     settings.customDataUrl.ifBlank { stringResource(R.string.source_default) },
-                    open = sourceOpen,
-                ) { sourceOpen = !sourceOpen }
-                androidx.compose.animation.AnimatedVisibility(sourceOpen) {
+                    open = opened == "source",
+                ) { toggle("source") }
+                androidx.compose.animation.AnimatedVisibility(opened == "source") {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(stringResource(R.string.data_source_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         OutlinedTextField(
@@ -351,26 +371,15 @@ fun SettingsScreen(
                             label = { Text(stringResource(R.string.custom_url)) },
                             placeholder = { Text("https://…/timetable.json") },
                         )
-                        Button(onClick = { vm.setCustomUrl(url); sourceOpen = false }, modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = { vm.setCustomUrl(url); opened = "" }, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.save_refresh))
                         }
+                        if (settings.customDataUrl.isNotBlank()) OutlinedButton(
+                            onClick = { url = ""; vm.setCustomUrl(""); opened = "" },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.source_back_default)) }
                     }
                 }
-                // Clear cache, with how much is saved
-                var cleared by remember { mutableIntStateOf(0) }
-                val cacheBytes = remember(cleared) {
-                    ctx.filesDir.listFiles { f -> f.name.endsWith(".json") }?.sumOf { it.length() } ?: 0L
-                }
-                AdvancedRow(
-                    stringResource(R.string.clear_cache),
-                    stringResource(R.string.cache_size, android.text.format.Formatter.formatShortFileSize(ctx, cacheBytes)),
-                    open = null,
-                ) { vm.clearCacheAndRefresh(); cleared++ }
-                com.nisredvoznje.app.ui.DataSaverAndOfflineMap()
-            }
-
-            SettingsCard(stringResource(R.string.your_data)) {
-                com.nisredvoznje.app.ui.YourDataTools()
             }
 
             // Master only: tools for testing
@@ -428,25 +437,6 @@ private const val SHOW_AUTHOR = false
 
 private const val GITHUB_PROFILE = "https://github.com/NulaDev"
 private const val GITHUB_REPO = "https://github.com/NulaDev/Nis-Redvoznje-"
-
-/** A settings row: title, its current value under it, and an arrow that turns when it is open ([open] null = no arrow). */
-@Composable
-private fun AdvancedRow(title: String, value: String, open: Boolean?, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        }
-        if (open != null) {
-            val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 180f else 0f, label = "rowArrow")
-            Icon(Icons.Rounded.ExpandMore, null, Modifier.graphicsLayer { rotationZ = turn }, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
 
 /** A row that opens a web page: icon, title, small text under it. */
 @Composable

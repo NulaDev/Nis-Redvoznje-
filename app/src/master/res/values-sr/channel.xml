@@ -53,4 +53,9 @@
     <string name="share_link_share">Podeli</string>
     <string name="share_link_copied">Link do javne aplikacije je kopiran</string>
     <string name="share_link_text">Nis Redvoznje %1$s, red vožnje za Niš: %2$s</string>
+    <string name="mt_pretending_short">Aplikacija misli da je %1$s</string>
+    <string name="mt_debug_summary">Red vožnje sačuvan %1$s</string>
+    <string name="mt_history_summary">Odobrite verziju koja čeka ili povucite neku</string>
+    <string name="mt_active">Testiranje je uključeno</string>
+    <string name="mt_all_off">Isključi</string>
 </resources>

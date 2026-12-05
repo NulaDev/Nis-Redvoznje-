@@ -14,6 +14,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.nisredvoznje.app.BuildConfig
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.AppClock
@@ -36,9 +40,6 @@ import java.time.ZoneOffset
 const val HAS_MASTER_TOOLS = true
 
 @Composable
-private fun Label(text: String) = Text(text, style = MaterialTheme.typography.titleSmall)
-
-@Composable
 private fun Small(text: String) =
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
@@ -53,21 +54,87 @@ private fun InfoRow(label: String, value: String) {
 private fun ago(millis: Long): String =
     if (millis <= 0) "—" else DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
 
-/** Master: tools for testing the app. Shown in Settings → Advanced. */
+/**
+ * Master: tools for testing the app, in Settings → Advanced.
+ * Each tool is a folded row with its status; one opens at a time, so the page stays short.
+ */
 @Composable
 fun MasterTools() {
-    DebugInfo()
-    HorizontalDivider()
-    PretendDate()
-    HorizontalDivider()
-    FakePosition()
-    HorizontalDivider()
-    Label(stringResource(R.string.mt_force_mode))
-    Small(stringResource(R.string.mt_force_mode_desc))
-    HorizontalDivider()
-    SendLog()
-    HorizontalDivider()
-    ReleaseHistory()
+    val context = LocalContext.current
+    var opened by rememberSaveable { mutableStateOf("") }
+    // Status lines are read again whenever a tool closes (the opened tool shows its own live status)
+    val fmt = rememberDateFormat("EEE, d. MMM")
+    val dateStatus = remember(opened) {
+        if (AppClock.offsetDays == 0L) context.getString(R.string.mt_real_date)
+        else context.getString(R.string.mt_pretending_short, fmt.format(AppClock.today()))
+    }
+    val placeStatus = remember(opened) {
+        FakeLocation.point?.let { context.getString(R.string.mt_fake_on, "%.5f, %.5f".format(it.first, it.second)) }
+            ?: context.getString(R.string.mt_fake_off)
+    }
+    val debugStatus = remember(opened) {
+        context.getString(R.string.mt_debug_summary, ago(File(context.filesDir, LINES_CACHE_FILE).lastModified()))
+    }
+    val logStatus = remember(opened) {
+        context.getString(if (CrashLog.read(context) != null) R.string.mt_crash_found else R.string.mt_send_log_desc)
+    }
+
+    @Composable
+    fun Tool(id: String, title: Int, status: String, content: @Composable ColumnScope.() -> Unit) {
+        FoldRow(stringResource(title), status, open = opened == id, hideValueWhenOpen = true) {
+            opened = if (opened == id) "" else id
+        }
+        androidx.compose.animation.AnimatedVisibility(opened == id) {
+            Column(
+                Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                content = content,
+            )
+        }
+    }
+
+    Tool("date", R.string.mt_pretend_date, dateStatus) { PretendDate() }
+    Tool("place", R.string.mt_fake_location, placeStatus) { FakePosition() }
+    Tool("log", R.string.mt_send_log, logStatus) { SendLog() }
+    Tool("releases", R.string.mt_history, stringResource(R.string.mt_history_summary)) { ReleaseHistory() }
+    Tool("debug", R.string.mt_debug, debugStatus) { DebugInfo() }
+}
+
+/** Top of Advanced (Master): a reminder card while a pretend date or a fake location is on, with one button to stop both. */
+@Composable
+fun TestModeBanner() {
+    val context = LocalContext.current
+    val fmt = rememberDateFormat("EEE, d. MMM")
+    var offset by remember { mutableLongStateOf(AppClock.offsetDays) }
+    var point by remember { mutableStateOf(FakeLocation.point) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { offset = AppClock.offsetDays; point = FakeLocation.point }
+    if (offset == 0L && point == null) return
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(stringResource(R.string.mt_active), style = MaterialTheme.typography.titleSmall)
+                if (offset != 0L) Text(
+                    stringResource(R.string.mt_pretending_short, fmt.format(AppClock.today())),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                point?.let {
+                    Text(stringResource(R.string.mt_fake_on, "%.4f, %.4f".format(it.first, it.second)), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Button(onClick = {
+                val restart = AppClock.offsetDays != 0L
+                FakeLocation.set(context, null); point = null
+                if (restart) { AppClock.pretend(context, null); offset = 0; restartApp(context) }
+            }) { Text(stringResource(R.string.mt_all_off)) }
+        }
+    }
 }
 
 /** When data was saved, is jgpnis.rs answering, cache size, last update check. */
@@ -76,7 +143,6 @@ private fun DebugInfo() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var site by remember { mutableStateOf<String?>(null) }
-    Label(stringResource(R.string.mt_debug))
     val files = remember { context.filesDir.listFiles { f -> f.name.endsWith(".json") }.orEmpty() }
     InfoRow(stringResource(R.string.mt_timetable_saved), ago(File(context.filesDir, LINES_CACHE_FILE).lastModified()))
     InfoRow(stringResource(R.string.mt_news_saved), ago(File(context.filesDir, "news.json").lastModified()))
@@ -111,7 +177,6 @@ private fun PretendDate() {
     var offset by remember { mutableLongStateOf(AppClock.offsetDays) }
     var picking by remember { mutableStateOf(false) }
     val fmt = rememberDateFormat("EEEE, d. MMM yyyy")
-    Label(stringResource(R.string.mt_pretend_date))
     Small(if (offset == 0L) stringResource(R.string.mt_real_date) else stringResource(R.string.mt_pretending, fmt.format(AppClock.today())))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilledTonalButton(onClick = { picking = true }) { Text(stringResource(R.string.mt_pick_date)) }
@@ -119,6 +184,8 @@ private fun PretendDate() {
             Text(stringResource(R.string.mt_back_to_today))
         }
     }
+    // Only weekday mode to test? No date needed: Settings → Timetable → Winter / Summer
+    Small(stringResource(R.string.mt_force_mode_desc))
     if (picking) {
         val state = rememberDatePickerState(
             initialSelectedDateMillis = AppClock.today().atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
@@ -146,7 +213,6 @@ private fun FakePosition() {
     val context = LocalContext.current
     var point by remember { mutableStateOf(FakeLocation.point) }
     var text by remember { mutableStateOf(point?.let { "${it.first}, ${it.second}" } ?: "") }
-    Label(stringResource(R.string.mt_fake_location))
     Small(point?.let { stringResource(R.string.mt_fake_on, "%.5f, %.5f".format(it.first, it.second)) } ?: stringResource(R.string.mt_fake_off))
     OutlinedTextField(
         value = text,
@@ -175,7 +241,6 @@ private fun SendLog() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val crash = remember { CrashLog.read(context) }
-    Label(stringResource(R.string.mt_send_log))
     Small(if (crash != null) stringResource(R.string.mt_crash_found) else stringResource(R.string.mt_send_log_desc))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilledTonalButton(onClick = {
@@ -220,7 +285,6 @@ private fun ReleaseHistory() {
         }
     }
     LaunchedEffect(Unit) { load() }
-    Label(stringResource(R.string.mt_history))
     Small(stringResource(R.string.mt_history_desc))
     val hasToken = ApprovalKey.read(context) != null
     releases?.take(8)?.forEach { r ->

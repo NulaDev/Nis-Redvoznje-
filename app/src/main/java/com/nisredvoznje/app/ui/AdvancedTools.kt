@@ -8,8 +8,16 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,29 +45,90 @@ private fun ToolRow(title: String, sub: String, end: @Composable () -> Unit) {
     }
 }
 
-/** Battery: is Android allowed to delay the app (late walk alerts)? Button to fix it. */
+/**
+ * A row that folds open: title, a short status under it, and an arrow that turns when open
+ * ([open] null = no arrow, just a tap). [hideValueWhenOpen]: the opened part shows its own live status.
+ */
 @Composable
-fun BatteryCheckRow() {
+fun FoldRow(
+    title: String,
+    value: String,
+    open: Boolean?,
+    hideValueWhenOpen: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            if (!(hideValueWhenOpen && open == true)) Text(
+                value,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (open != null) {
+            val turn by animateFloatAsState(if (open) 180f else 0f, label = "foldArrow")
+            Icon(Icons.Rounded.ExpandMore, null, Modifier.graphicsLayer { rotationZ = turn }, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Is Android letting walk alerts and reminders arrive on time? Read again when coming back from Android's settings. */
+@Composable
+private fun rememberBatteryState(): Pair<Boolean, Boolean> {
     val context = LocalContext.current
     var free by remember { mutableStateOf(isUnrestricted(context)) }
     var exact by remember { mutableStateOf(Reminders.canRemindExactly(context)) }
-    // Coming back from Android's settings: read again
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         free = isUnrestricted(context)
         exact = Reminders.canRemindExactly(context)
     }
-    val ok = free && exact
-    ToolRow(
-        stringResource(R.string.battery_check),
-        stringResource(if (ok) R.string.battery_check_ok else R.string.battery_check_limited),
+    return free to exact
+}
+
+private fun openBatteryFix(context: Context, free: Boolean) {
+    val intent = if (!free) Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName))
+    else Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
+    runCatching { context.startActivity(intent) }
+        .onFailure { runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } }
+}
+
+/** Top of Advanced: a colored card with a Fix button, shown only while Android may delay the app. */
+@Composable
+fun BatteryAlertCard() {
+    val context = LocalContext.current
+    val (free, exact) = rememberBatteryState()
+    if (free && exact) return
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        if (!ok) FilledTonalButton(onClick = {
-            val intent = if (!free) Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName))
-            else Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
-            runCatching { context.startActivity(intent) }
-                .onFailure { runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } }
-        }) { Text(stringResource(R.string.fix)) }
-        else Text("✓", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(stringResource(R.string.battery_alert), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.battery_check_limited), style = MaterialTheme.typography.bodySmall)
+            }
+            Button(onClick = { openBatteryFix(context, free) }) { Text(stringResource(R.string.fix)) }
+        }
+    }
+}
+
+/** In the Battery section: a quiet ✓ row while everything is fine (the problem itself shows at the top). */
+@Composable
+fun BatteryCheckRow() {
+    val (free, exact) = rememberBatteryState()
+    if (!(free && exact)) return
+    ToolRow(stringResource(R.string.battery_check), stringResource(R.string.battery_check_ok)) {
+        Text("✓", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
     }
 }
 

@@ -95,6 +95,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // First launch: show the built-in timetable right away, then the downloaded one
             if (_lines.value is UiState.Loading) repo.firstLines()?.let { _lines.value = UiState.Ready(it, DataOrigin.CACHE) }
             val r = repo.loadLines(force)
+            // My stops' bus times worked out now, in the background, before the screen draws them
+            // (the first time is the slow one: it matches every line's route to your stops; ~250 ms on the main thread)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { warmArrivals(r.data) }
             _lines.value = UiState.Ready(r.data, r.origin, r.error)
             _linesRefreshing.value = false
             _linesUpdatedAt.value = repo.linesUpdatedAt()
@@ -221,6 +224,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The last bus times worked out for each stop (with the minute), shown at once while new ones are worked out. */
     private val lastArrivals = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, List<Arrival>>>()
+
+    /** Fills [lastArrivals] for every saved stop with [lines] (off the main thread), so My stops opens without a hitch. */
+    private fun warmArrivals(lines: List<BusLine>) {
+        val now = com.nisredvoznje.app.data.TimeUtils.nowMinutes()
+        runCatching {
+            prefs.favoriteStops.value.forEach { stop -> lastArrivals[stop.key] = now to stopArrivals.arrivals(stop, lines, now) }
+        }
+    }
 
     /** Only times worked out this same minute: older ones could show buses that already left as "Now". */
     fun lastArrivals(stop: FavoriteStop, now: Int): List<Arrival>? = lastArrivals[stop.key]?.takeIf { it.first == now }?.second

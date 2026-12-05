@@ -323,7 +323,8 @@ private fun Smoothness() {
         while (true) {
             rows = FrameMeter.byScreen.entries
                 .filter { it.value.frames.get() >= 30 }
-                .map { (route, c) -> route.substringBefore('?').substringBefore("/{") to c }
+                // "settings/{page}" → "settings/…", so the list and its pages don't look like the same screen
+                .map { (route, c) -> route.substringBefore('?').replace(Regex("\\{[^}]*\\}"), "…") to c }
                 .sortedByDescending { it.second.jankPercent }
             kotlinx.coroutines.delay(1_000)
         }

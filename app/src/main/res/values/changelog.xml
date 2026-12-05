@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_53_1">
+        <item>[fix] My stops opens without a hitch: the bus times of your stops are ready before the screen is drawn</item>
+        <item>[master] Beta: Smoothness names the Settings list and Settings pages apart</item>
+    </string-array>
     <string-array name="changelog_3_53_0">
         <item>[new] Settings → General: start screen, city lines only, vibration on taps and clearing search history</item>
         <item>[new] Settings → Appearance: solid or see-through home screen widgets</item>

@@ -1,0 +1,6 @@
+# Baseline profile: code Android compiles ahead of time on install, so the app does not stutter
+# while it "warms up" (first start, first scroll, first screen opens after an update).
+# The Compose / Material / Navigation libraries ship their own rules; these cover the app itself.
+# H = hot (used a lot), S = startup, P = after startup. ** = everything under that package.
+HSPLcom/nisredvoznje/app/**->**(**)**
+Lcom/nisredvoznje/app/**;

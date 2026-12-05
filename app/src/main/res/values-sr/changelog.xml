@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_45_2">
+        <item>[fix] Glatkije: aplikacija se priprema za vaš telefon pri instalaciji, pa prvo pokretanje i skrolovanje posle ažuriranja ne seckaju</item>
+        <item>[fix] Glatkije liste u planeru putovanja i podsetnicima</item>
+    </string-array>
     <string-array name="changelog_3_45_1">
         <item>[look] Izbor stila (Meko, Staklo, Providno) je uklonjen: aplikacija zadržava uobičajen izgled uz svaku temu boja</item>
     </string-array>

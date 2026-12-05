@@ -22,8 +22,8 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 171
-        versionName = "3.45.1"
+        versionCode = 172
+        versionName = "3.45.2"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -130,6 +130,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.0")
     implementation("androidx.navigation:navigation-compose:2.9.0")
+    // Baseline profile: installs src/main/baseline-prof.txt (and the Compose libraries' own profiles)
+    // so Android precompiles the app on install: smoother start and first scrolls, also for sideloaded APKs
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")

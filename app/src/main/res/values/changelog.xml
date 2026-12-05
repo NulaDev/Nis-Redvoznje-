@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_45_2">
+        <item>[fix] Smoother: the app is prepared for your phone when it installs, so the first start and scrolls after an update don\'t stutter</item>
+        <item>[fix] Smoother lists in the trip planner and walk alerts</item>
+    </string-array>
     <string-array name="changelog_3_45_1">
         <item>[look] The Style choice (Soft, Glass, Clear) is removed: the app keeps its normal look with every color theme</item>
     </string-array>

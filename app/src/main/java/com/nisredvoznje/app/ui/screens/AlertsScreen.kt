@@ -836,7 +836,7 @@ private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, day
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                items(hours) { h ->
+                items(hours, key = { it }) { h ->
                     val on = h == hour
                     val edge by androidx.compose.animation.animateColorAsState(
                         if (on) MaterialTheme.colorScheme.secondary else Color.Transparent, label = "hourEdge",

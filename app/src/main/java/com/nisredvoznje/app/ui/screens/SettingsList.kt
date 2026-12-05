@@ -125,7 +125,7 @@ fun ThemeCards(vm: MainViewModel, settings: AppSettings) {
         state = rememberLazyListState(initialFirstVisibleItemIndex = (looks.indexOfFirst(::chosen) - 1).coerceAtLeast(0)),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        items(looks) { l ->
+        items(looks, key = { it.style.name + it.dynamic }) { l ->
             val colors = remember(l, dark, settings.amoled) { appColorScheme(context, dark, l.dynamic, settings.amoled, l.style) }
             ThemeCard(if (l.label != 0) stringResource(l.label) else l.style.label, colors, chosen(l)) {
                 if (l.style == AppStyle.MATERIAL) vm.setDynamicColor(l.dynamic)

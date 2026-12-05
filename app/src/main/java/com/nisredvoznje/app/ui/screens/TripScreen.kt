@@ -191,7 +191,7 @@ fun TripScreen(
                                 modifier = Modifier.padding(top = 8.dp, start = 4.dp),
                             )
                         }
-                        items(recent) { r ->
+                        items(recent, key = { "recent:" + (if (it.from.isMe) "@me" else it.from.name) + ">" + (if (it.to.isMe) "@me" else it.to.name) }, contentType = { "recent" }) { r ->
                             val fromName = if (r.from.isMe) stringResource(R.string.my_location) else r.from.name
                             val toName = if (r.to.isMe) stringResource(R.string.my_location) else r.to.name
                             Row(
@@ -225,7 +225,7 @@ fun TripScreen(
                             stringResource(if (hasTimes) R.string.trip_none else R.string.trip_no_data),
                         )
                     }
-                    items(list) { TripCard(it, onOpenLineAt) }
+                    items(list, contentType = { "trip" }) { TripCard(it, onOpenLineAt) }
                     item {
                         Text(
                             stringResource(R.string.trip_note),
@@ -470,7 +470,7 @@ private fun PlacePicker(
             }
             if (popular.isNotEmpty()) {
                 item { PickerHeader(stringResource(R.string.trip_popular)) }
-                items(popular) { p ->
+                items(popular, contentType = { "pick" }) { p ->
                     PickRow(p.kind.icon(), p.name(serbian), p.detail) {
                         onPick(TripPlace(p.name(serbian), p.lat, p.lon))
                     }
@@ -479,10 +479,10 @@ private fun PlacePicker(
             if (q.isNotBlank() && (found.isNotEmpty() || searching)) {
                 item { PickerHeader(stringResource(R.string.trip_places)) }
                 if (searching) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(12.dp)) }
-                items(found) { f -> PickRow(Icons.Rounded.Place, f.name, f.detail) { onPick(TripPlace(f.name, f.lat, f.lon)) } }
+                items(found, contentType = { "pick" }) { f -> PickRow(Icons.Rounded.Place, f.name, f.detail) { onPick(TripPlace(f.name, f.lat, f.lon)) } }
             }
             if (shown.isNotEmpty()) item { PickerHeader(stringResource(R.string.trip_stations)) }
-            items(shown) { p -> PickRow(Icons.Rounded.DirectionsBus, p.name, "") { onPick(p) } }
+            items(shown, contentType = { "pick" }) { p -> PickRow(Icons.Rounded.DirectionsBus, p.name, "") { onPick(p) } }
         }
     }
 }

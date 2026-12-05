@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_39_0">
+        <item>[look] Uređivanje podsetnika ima novi izgled: numerisane kartice, vremena u mreži, Sačuvaj na dnu</item>
+        <item>[new] Podsetnik može da vas obavesti 5, 10 ili 15 min pre nego što treba da krenete</item>
+    </string-array>
     <string-array name="changelog_3_38_1">
         <item>[look] Traka za ažuriranje je iznad pretrage, sa obojenim okvirom, i više ništa ne prekriva</item>
     </string-array>

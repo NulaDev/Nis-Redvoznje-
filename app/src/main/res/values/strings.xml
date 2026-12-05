@@ -491,4 +491,24 @@
     <string name="adv_tab_beta">Beta tools</string>
     <string name="update_secs_short">%1$d s</string>
     <string name="update_mins_short">%1$d min</string>
+    <string name="set_general">General</string>
+    <string name="set_general_desc">Start screen, suburban lines, vibration, search history</string>
+    <string name="gen_start">Start screen</string>
+    <string name="gen_start_desc">What opens when you start the app. Auto: My stops when you have saved stops or lines, otherwise Lines.</string>
+    <string name="gen_start_auto">Auto</string>
+    <string name="gen_hide_suburban">City lines only</string>
+    <string name="gen_hide_suburban_desc">Hide suburban lines on Lines (your stops and the map still show every bus)</string>
+    <string name="gen_haptics">Vibration on taps</string>
+    <string name="gen_haptics_desc">Small vibrations on buttons, the time wheel and drag and drop</string>
+    <string name="gen_search_history">Search history</string>
+    <string name="gen_search_history_empty">Nothing saved</string>
+    <string name="gen_clear">Clear</string>
+    <string name="gen_widgets">Home screen widgets</string>
+    <string name="gen_widgets_solid">Solid</string>
+    <string name="gen_widgets_see_through">See-through</string>
+    <string name="gen_widgets_desc">See-through lets your wallpaper show behind the widget.</string>
+    <plurals name="gen_search_history_count">
+        <item quantity="one">%1$d recent search</item>
+        <item quantity="other">%1$d recent searches</item>
+    </plurals>
 </resources>

@@ -102,7 +102,13 @@ fun NisRedvoznjeApp(
 ) {
     val nav = rememberNavController()
     val animate = vm.settings.collectAsStateWithLifecycle().value.animations
-    androidx.compose.runtime.CompositionLocalProvider(LocalAnimations provides animate) {
+    val haptics = vm.settings.collectAsStateWithLifecycle().value.haptics
+    val realHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalAnimations provides animate,
+        // Settings → General → Vibration off: every tap, wheel tick and drag stays silent
+        androidx.compose.ui.platform.LocalHapticFeedback provides if (haptics) realHaptics else NoHaptics,
+    ) {
     // A week before school holidays start / end: small pop-up about the weekday timetable change
     ScheduleChangeNotice()
     val openFeature: (String) -> Unit = { r ->
@@ -146,10 +152,14 @@ fun NisRedvoznjeApp(
             Tab(Routes.NEARBY, R.string.tab_nearby, Icons.Outlined.Place, Icons.Filled.Place),
         )
     }
-    // Open on Favorites when there is something saved there, otherwise on Lines.
+    // Settings → General → Start screen; "auto": My stops when something is saved there, otherwise Lines.
     val startRoute = remember {
-        if (vm.favorites.value.isNotEmpty() || vm.favoriteStops.value.isNotEmpty())
-            Routes.FAVORITES else Routes.LINES
+        when (vm.settings.value.startScreen) {
+            "lines" -> Routes.LINES
+            "favorites" -> Routes.FAVORITES
+            "nearby" -> Routes.NEARBY
+            else -> if (vm.favorites.value.isNotEmpty() || vm.favoriteStops.value.isNotEmpty()) Routes.FAVORITES else Routes.LINES
+        }
     }
     // Which tab a timetable/map was opened from, so it stays highlighted.
     var lastTab by remember { mutableStateOf(startRoute) }
@@ -489,4 +499,9 @@ private fun androidx.compose.foundation.layout.RowScope.PillTab(
 private fun pillHeight(): androidx.compose.ui.unit.Dp {
     val line = with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() }
     return 64.dp + (line - 16.dp).coerceAtLeast(0.dp)
+}
+
+/** Vibration off: haptic feedback that does nothing. */
+private object NoHaptics : androidx.compose.ui.hapticfeedback.HapticFeedback {
+    override fun performHapticFeedback(hapticFeedbackType: androidx.compose.ui.hapticfeedback.HapticFeedbackType) = Unit
 }

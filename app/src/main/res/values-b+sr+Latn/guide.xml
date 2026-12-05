@@ -134,4 +134,11 @@
         <item>Izaberite veličinu teksta ili uključite Visok kontrast ili Jednostavan prikaz.</item>
         <item>Uključite Jaku vibraciju podsetnika i dodirnite Probaj.</item>
     </string-array>
+    <string name="guide_general_title">Opšta podešavanja</string>
+    <string name="guide_general_what">Izaberite šta se prvo otvara, prikažite samo gradske linije, isključite vibraciju, obrišite istoriju pretrage i napravite providne vidžete.</string>
+    <string-array name="guide_general_steps">
+        <item>Otvorite Podešavanja, pa Opšte.</item>
+        <item>Izaberite početni ekran i uključite ili isključite Samo gradske linije ili Vibraciju pri dodiru.</item>
+        <item>Vidžeti: Podešavanja, Izgled, Vidžeti na početnom ekranu.</item>
+    </string-array>
 </resources>

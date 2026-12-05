@@ -35,6 +35,16 @@ enum class AppStyle(val label: String) {
     }
 }
 
+/** General setting keys; the widget look is also read by the widgets. */
+object GeneralPrefs {
+    const val START = "start_screen"
+    const val HIDE_SUBURBAN = "hide_suburban"
+    const val HAPTICS = "haptics"
+    const val WIDGET_SEE_THROUGH = "widget_see_through"
+
+    fun widgetSeeThrough(context: Context) = PinStore.prefs(context).getBoolean(WIDGET_SEE_THROUGH, false)
+}
+
 /** Accessibility setting keys; also read outside the screens (walk alerts). */
 object A11yPrefs {
     const val TEXT_SCALE = "a11y_text_scale"
@@ -79,6 +89,15 @@ data class AppSettings(
     val strongVibration: Boolean = false,
     /** My stops: only the next bus of each line, big; fewer extras. */
     val simpleView: Boolean = false,
+    // General (Settings → General)
+    /** Which tab opens first: "auto" (My stops when something is saved there), "lines", "favorites", "nearby". */
+    val startScreen: String = "auto",
+    /** Lines shows only city lines (the City / Suburban / All switch goes away). */
+    val hideSuburban: Boolean = false,
+    /** Small vibrations on taps, the time wheel and drag and drop. */
+    val haptics: Boolean = true,
+    /** Home screen widgets with a see-through background. */
+    val widgetSeeThrough: Boolean = false,
 )
 
 class Prefs(context: Context) {
@@ -129,7 +148,31 @@ class Prefs(context: Context) {
         highContrast = sp.getBoolean(A11yPrefs.HIGH_CONTRAST, false),
         strongVibration = sp.getBoolean(A11yPrefs.STRONG_VIBRATION, false),
         simpleView = sp.getBoolean(A11yPrefs.SIMPLE_VIEW, false),
+        startScreen = sp.getString(GeneralPrefs.START, "auto") ?: "auto",
+        hideSuburban = sp.getBoolean(GeneralPrefs.HIDE_SUBURBAN, false),
+        haptics = sp.getBoolean(GeneralPrefs.HAPTICS, true),
+        widgetSeeThrough = sp.getBoolean(GeneralPrefs.WIDGET_SEE_THROUGH, false),
     )
+
+    fun setStartScreen(v: String) {
+        sp.edit { putString(GeneralPrefs.START, v) }
+        _settings.value = _settings.value.copy(startScreen = v)
+    }
+
+    fun setHideSuburban(on: Boolean) {
+        sp.edit { putBoolean(GeneralPrefs.HIDE_SUBURBAN, on) }
+        _settings.value = _settings.value.copy(hideSuburban = on)
+    }
+
+    fun setHaptics(on: Boolean) {
+        sp.edit { putBoolean(GeneralPrefs.HAPTICS, on) }
+        _settings.value = _settings.value.copy(haptics = on)
+    }
+
+    fun setWidgetSeeThrough(on: Boolean) {
+        sp.edit { putBoolean(GeneralPrefs.WIDGET_SEE_THROUGH, on) }
+        _settings.value = _settings.value.copy(widgetSeeThrough = on)
+    }
 
     fun setTextScale(scale: Float) {
         sp.edit { putFloat(A11yPrefs.TEXT_SCALE, scale) }

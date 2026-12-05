@@ -248,10 +248,13 @@ fun LinesScreen(
                 fun matches(line: com.nisredvoznje.app.data.BusLine) =
                     key.isBlank() || line.number.searchKey().startsWith(key) || key in line.name.searchKey()
 
-                val groups = s.data.map { it.group }.distinct().sortedBy { it.ordinal }
+                // Settings → General: city lines only (then the City / Suburban / All switch goes away)
+                val hideSuburban = vm.settings.collectAsStateWithLifecycle().value.hideSuburban
+                val lineData = if (hideSuburban) s.data.filter { it.group != LineGroup.SUBURBAN } else s.data
+                val groups = lineData.map { it.group }.distinct().sortedBy { it.ordinal }
                 val activeGroup = LineGroup.entries.firstOrNull { it.name == groupFilter }?.takeIf { it in groups }
                 val byId = s.data.associateBy { it.id }
-                val others = if (favoritesOnly) emptyList() else s.data
+                val others = if (favoritesOnly) emptyList() else lineData
                     .filter { activeGroup == null || it.group == activeGroup }
                     .filter(::matches)
                     // Pinned lines on top, in your order (✎ → drag); the sort keeps the rest as it is

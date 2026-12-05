@@ -18,6 +18,10 @@ object RecentSearches {
         PinStore.prefs(context).edit { putString(KEY, (listOf(q) + rest).take(MAX).joinToString("\n")) }
     }
 
+    fun count(context: Context) = all(context).size
+
+    fun clear(context: Context) = PinStore.prefs(context).edit { remove(KEY) }
+
     fun remove(context: Context, query: String) {
         PinStore.prefs(context).edit { putString(KEY, all(context).filterNot { it == query }.joinToString("\n")) }
     }

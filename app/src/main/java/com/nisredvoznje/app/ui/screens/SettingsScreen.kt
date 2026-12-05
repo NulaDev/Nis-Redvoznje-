@@ -144,6 +144,16 @@ fun SettingsScreen(
                 )
             }
 
+            // Home screen widgets: solid or see-through background
+            SettingsCard(stringResource(R.string.gen_widgets)) {
+                com.nisredvoznje.app.ui.PillToggle(
+                    options = listOf(stringResource(R.string.gen_widgets_solid), stringResource(R.string.gen_widgets_see_through)),
+                    selected = if (settings.widgetSeeThrough) 1 else 0,
+                    onSelect = { vm.setWidgetSeeThrough(it == 1) },
+                )
+                Text(stringResource(R.string.gen_widgets_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
             // Language
             SettingsCard(stringResource(R.string.language)) {
                 val tags = listOf("", "en", "sr")
@@ -170,6 +180,55 @@ fun SettingsScreen(
                 )
             }
 
+            }
+            if (page == "general") {
+            SettingsCard(stringResource(R.string.set_general)) {
+                // 2. Which tab opens first
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.gen_start), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.gen_start_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val starts = listOf("auto", "lines", "favorites", "nearby")
+                    val labels = listOf(R.string.gen_start_auto, R.string.tab_lines, R.string.tab_favorites, R.string.tab_nearby)
+                    com.nisredvoznje.app.ui.PillToggle(
+                        options = labels.map { stringResource(it) },
+                        selected = starts.indexOf(settings.startScreen).coerceAtLeast(0),
+                        onSelect = { vm.setStartScreen(starts[it]) },
+                        pill = MaterialTheme.colorScheme.secondary,
+                        onPill = MaterialTheme.colorScheme.onSecondary,
+                    )
+                }
+                // 3. City lines only
+                SwitchRow(
+                    title = stringResource(R.string.gen_hide_suburban),
+                    subtitle = stringResource(R.string.gen_hide_suburban_desc),
+                    checked = settings.hideSuburban,
+                    onChange = vm::setHideSuburban,
+                )
+                // 7. Vibration on taps
+                SwitchRow(
+                    title = stringResource(R.string.gen_haptics),
+                    subtitle = stringResource(R.string.gen_haptics_desc),
+                    checked = settings.haptics,
+                    onChange = vm::setHaptics,
+                )
+                // 8. Forget recent searches
+                var searches by remember { mutableIntStateOf(com.nisredvoznje.app.data.RecentSearches.count(context)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(stringResource(R.string.gen_search_history), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (searches == 0) stringResource(R.string.gen_search_history_empty)
+                            else androidx.compose.ui.res.pluralStringResource(R.plurals.gen_search_history_count, searches, searches),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    OutlinedButton(
+                        enabled = searches > 0,
+                        onClick = { com.nisredvoznje.app.data.RecentSearches.clear(context); searches = 0 },
+                    ) { Text(stringResource(R.string.gen_clear)) }
+                }
+            }
             }
             if (page == "accessibility") {
             // Everything here is off until you turn it on

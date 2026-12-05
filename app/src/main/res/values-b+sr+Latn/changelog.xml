@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_53_0">
+        <item>[new] Podešavanja → Opšte: početni ekran, samo gradske linije, vibracija pri dodiru i brisanje istorije pretrage</item>
+        <item>[new] Podešavanja → Izgled: puni ili providni vidžeti na početnom ekranu</item>
+    </string-array>
     <string-array name="changelog_3_52_2">
         <item>[look] Podešavanja → Ažuriranja: jedno dugme koje zadržava veličinu; puni se dok se preuzima i u jednom redu pokazuje %, MB i preostalo vreme</item>
     </string-array>

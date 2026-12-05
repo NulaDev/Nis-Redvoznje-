@@ -189,7 +189,12 @@ private fun WidgetContent(state: WidgetState) {
         modifier = GlanceModifier
             .fillMaxSize()
             .appWidgetBackground()
-            .background(colors.widgetBackground)
+            .background(
+                // Settings → Appearance → Widgets: solid, or see-through over the wallpaper
+                if (com.nisredvoznje.app.data.GeneralPrefs.widgetSeeThrough(context))
+                    androidx.glance.unit.ColorProvider(colors.widgetBackground.getColor(context).copy(alpha = 0.55f))
+                else colors.widgetBackground,
+            )
             .cornerRadius(24.dp)
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {

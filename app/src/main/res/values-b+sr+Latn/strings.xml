@@ -493,4 +493,25 @@
     <string name="adv_tab_beta">Beta alati</string>
     <string name="update_secs_short">%1$d s</string>
     <string name="update_mins_short">%1$d min</string>
+    <string name="set_general">Opšte</string>
+    <string name="set_general_desc">Početni ekran, prigradske linije, vibracija, istorija pretrage</string>
+    <string name="gen_start">Početni ekran</string>
+    <string name="gen_start_desc">Šta se otvara kada pokrenete aplikaciju. Auto: Moje stanice ako imate sačuvane stanice ili linije, inače Linije.</string>
+    <string name="gen_start_auto">Auto</string>
+    <string name="gen_hide_suburban">Samo gradske linije</string>
+    <string name="gen_hide_suburban_desc">Sakrij prigradske linije na Linijama (vaše stanice i mapa i dalje pokazuju sve autobuse)</string>
+    <string name="gen_haptics">Vibracija pri dodiru</string>
+    <string name="gen_haptics_desc">Male vibracije na dugmadima, točkiću za vreme i pri prevlačenju</string>
+    <string name="gen_search_history">Istorija pretrage</string>
+    <string name="gen_search_history_empty">Ništa nije sačuvano</string>
+    <string name="gen_clear">Obriši</string>
+    <string name="gen_widgets">Vidžeti na početnom ekranu</string>
+    <string name="gen_widgets_solid">Pun</string>
+    <string name="gen_widgets_see_through">Providan</string>
+    <string name="gen_widgets_desc">Providan vidžet pušta da se pozadina telefona vidi iza njega.</string>
+    <plurals name="gen_search_history_count">
+        <item quantity="one">%1$d nedavna pretraga</item>
+        <item quantity="few">%1$d nedavne pretrage</item>
+        <item quantity="other">%1$d nedavnih pretraga</item>
+    </plurals>
 </resources>

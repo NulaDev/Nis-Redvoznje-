@@ -289,6 +289,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setHighContrast(on: Boolean) = prefs.setHighContrast(on)
     fun setStrongVibration(on: Boolean) = prefs.setStrongVibration(on)
     fun setSimpleView(on: Boolean) = prefs.setSimpleView(on)
+    fun setStartScreen(v: String) = prefs.setStartScreen(v)
+    fun setHideSuburban(on: Boolean) = prefs.setHideSuburban(on)
+    fun setHaptics(on: Boolean) = prefs.setHaptics(on)
+    fun setWidgetSeeThrough(on: Boolean) {
+        prefs.setWidgetSeeThrough(on)
+        refreshWidget() // redraw the widgets with the new background
+    }
     fun linesAtStop(lat: Double, lon: Double): List<String> = repo.linesAtStop(lat, lon)
 
     fun toggleFavorite(id: String) {

@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_53_0">
+        <item>[new] Settings → General: start screen, city lines only, vibration on taps and clearing search history</item>
+        <item>[new] Settings → Appearance: solid or see-through home screen widgets</item>
+    </string-array>
     <string-array name="changelog_3_52_2">
         <item>[look] Settings → Updates: one button that keeps its size; it fills up while downloading and shows %, MB and time left in one line</item>
     </string-array>

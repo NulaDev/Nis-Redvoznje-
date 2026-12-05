@@ -45,6 +45,7 @@ import com.nisredvoznje.app.ui.theme.appColorScheme
 class SettingsPage(val id: String, val icon: ImageVector, val title: Int, val desc: Int)
 
 val settingsPages = listOf(
+    SettingsPage("general", Icons.Outlined.Tune, R.string.set_general, R.string.set_general_desc),
     SettingsPage("appearance", Icons.Outlined.Palette, R.string.set_appearance, R.string.set_appearance_desc),
     SettingsPage("accessibility", Icons.Outlined.Accessibility, R.string.set_a11y, R.string.set_a11y_desc),
     SettingsPage("timetable", Icons.Outlined.CalendarMonth, R.string.set_timetable, R.string.set_timetable_desc),

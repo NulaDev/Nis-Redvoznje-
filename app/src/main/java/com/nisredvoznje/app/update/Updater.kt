@@ -25,6 +25,8 @@ data class ReleaseAsset(
     val name: String,
     @SerialName("browser_download_url") val url: String,
     val size: Long = 0,
+    /** How many times GitHub served this file. */
+    @SerialName("download_count") val downloads: Int = 0,
 )
 
 @Serializable
@@ -88,6 +90,23 @@ object Updater {
         ?.let { json.decodeFromString(ListSerializer(Release.serializer()), it) }
         ?.filter { !it.draft && VERSION.matches(it.version) }
         ?.maxWithOrNull { a, b -> compare(a.version, b.version) }
+
+    /**
+     * Master: how often the public app's APK of each version was downloaded from GitHub (all versions),
+     * newest version first. Counts files served, not people.
+     */
+    suspend fun publicDownloads(): List<Pair<String, Int>> {
+        val out = mutableListOf<Pair<String, Int>>()
+        for (page in 1..5) {
+            val list = get("$REPO_API/releases?per_page=100&page=$page")
+                ?.let { json.decodeFromString(ListSerializer(Release.serializer()), it) } ?: break
+            list.filter { !it.draft && VERSION.matches(it.version) }.forEach { r ->
+                r.assets.firstOrNull { it.name == "NisRedvoznje-${r.version}.apk" }?.let { out += r.version to it.downloads }
+            }
+            if (list.size < 100) break
+        }
+        return out.sortedWith { a, b -> compare(b.first, a.first) }
+    }
 
     /** Recent releases, newest version first (Master's release history). */
     suspend fun releases(): List<Release> = get("$REPO_API/releases?per_page=15")

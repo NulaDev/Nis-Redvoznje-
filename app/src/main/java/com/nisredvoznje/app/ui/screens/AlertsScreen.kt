@@ -721,6 +721,22 @@ private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, onP
     }
 }
 
+/** The timetables an alert's days use, with the next such day (not a holiday) to read buses from. */
+private fun dayTypesOf(a: WalkAlert): List<Pair<DayType, LocalDate>> {
+    val today = LocalDate.now()
+    return listOf(DayType.WEEKDAY, DayType.SATURDAY, DayType.SUNDAY).mapNotNull { t ->
+        val dows = when (t) {
+            DayType.WEEKDAY -> (1..5).toSet()
+            DayType.SATURDAY -> setOf(6)
+            DayType.SUNDAY -> setOf(7)
+        } intersect a.days
+        if (dows.isEmpty()) return@mapNotNull null
+        val day = (0..21L).map { today.plusDays(it) }
+            .firstOrNull { it.dayOfWeek.value in dows && !Holidays.isHoliday(it) } ?: return@mapNotNull null
+        t to day
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StopPick(stops: List<StopChoice>, onPick: (StopChoice) -> Unit, onDismiss: () -> Unit) {

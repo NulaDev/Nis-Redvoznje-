@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_53_2">
+        <item>[look] Napredno: polje za ključ za podatke uživo je za sada uklonjeno (autobusi uživo dolaze kasnije)</item>
+    </string-array>
     <string-array name="changelog_3_53_1">
         <item>[fix] Moje stanice se otvaraju bez zastoja: vremena autobusa za vaše stanice su spremna pre nego što se ekran nacrta</item>
         <item>[master] Beta: Glatkoća razlikuje listu Podešavanja od stranica Podešavanja</item>

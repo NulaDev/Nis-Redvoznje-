@@ -406,7 +406,7 @@
     <string name="set_updates_desc">Nove verzije aplikacije</string>
     <string name="set_news_desc">Izmene i kako se koristi aplikacija</string>
     <string name="set_sources_desc">Odakle su redovi vožnje i mape</string>
-    <string name="set_advanced_desc">Baterija, mapa bez interneta, rezervna kopija, podaci uživo</string>
+    <string name="set_advanced_desc">Baterija, mapa bez interneta, rezervna kopija, izvor podataka</string>
     <string name="set_about_desc">Šta aplikacija radi, verzija, izvori podataka</string>
     <string name="set_search">Pretraži podešavanja</string>
     <string name="look_default">Osnovna</string>

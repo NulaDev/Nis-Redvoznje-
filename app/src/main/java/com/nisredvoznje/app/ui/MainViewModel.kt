@@ -286,8 +286,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
 
-    fun liveApiKey(): String = LiveBus.apiKey(getApplication())
-    fun setLiveApiKey(key: String) = LiveBus.setApiKey(getApplication(), key)
 
 
     fun setLineColor(lineId: String, index: Int?) {

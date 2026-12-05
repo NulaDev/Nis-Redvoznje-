@@ -456,30 +456,7 @@ fun SettingsScreen(
             SettingsCard(stringResource(R.string.adv_connections)) {
                 var opened by rememberSaveable { mutableStateOf("") }
                 fun toggle(id: String) { opened = if (opened == id) "" else id }
-                // Live bus data: the key field
-                var liveKey by rememberSaveable { mutableStateOf(vm.liveApiKey()) }
-                var savedKey by remember { mutableStateOf(vm.liveApiKey()) }
-                com.nisredvoznje.app.ui.FoldRow(
-                    stringResource(R.string.live_data),
-                    stringResource(if (savedKey.isBlank()) R.string.live_key_none else R.string.live_key_set),
-                    open = opened == "live",
-                ) { toggle("live") }
-                androidx.compose.animation.AnimatedVisibility(opened == "live") {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(stringResource(R.string.live_data_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedTextField(
-                            value = liveKey,
-                            onValueChange = { liveKey = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            shape = RoundedCornerShape(20.dp),
-                            label = { Text(stringResource(R.string.live_api_key)) },
-                        )
-                        Button(onClick = { vm.setLiveApiKey(liveKey); savedKey = liveKey; opened = "" }, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.save))
-                        }
-                    }
-                }
+                // (Live bus data: no key field until it's decided how live data will work; LiveBus.kt stays ready)
                 // Timetable source: the link field, and a way back to jgpnis.rs
                 com.nisredvoznje.app.ui.FoldRow(
                     stringResource(R.string.data_source),
@@ -524,7 +501,6 @@ fun SettingsScreen(
                     Icons.Rounded.Route to R.string.pitch_trip,
                     Icons.Rounded.CloudOff to R.string.pitch_offline,
                     Icons.Rounded.Accessibility to R.string.pitch_access,
-                    Icons.Rounded.Sensors to R.string.pitch_live,
                 ).forEach { (icon, text) ->
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp).size(22.dp))

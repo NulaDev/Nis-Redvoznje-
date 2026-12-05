@@ -89,7 +89,9 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
     var stopKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     fun keyOf(x: WalkAlert) = "%s|%.4f|%.4f".format(java.util.Locale.ROOT, x.stop, x.lat, x.lon)
     val groups = remember(alerts) { alerts.groupBy { keyOf(it) } }
-    val openGroup = stopKey?.let { groups[it] }
+    // Fixed copies: the list builds its rows later, after back may have cleared stopKey
+    val openKey = stopKey
+    val openGroup = openKey?.let { groups[it] }
     androidx.activity.compose.BackHandler(enabled = stopKey != null && editing == null) { stopKey = null }
     LaunchedEffect(groups) { if (stopKey != null && stopKey !in groups) stopKey = null }
     var startedNew by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -157,7 +159,7 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                     EmptyState(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.alerts_empty))
                 }
             }
-            val shown = if (openGroup != null) listOf(stopKey!! to openGroup) else groups.toList()
+            val shown = if (openGroup != null) listOf(openKey!! to openGroup) else groups.toList()
             if (openGroup != null) item(key = "stop-count") {
                 Text(
                     pluralStringResource(R.plurals.alerts_for_stop, openGroup.size, openGroup.size),

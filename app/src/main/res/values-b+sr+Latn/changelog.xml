@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_42_2">
+        <item>[fix] Podsetnici: aplikacija se više ne ruši pri povratku sa podsetnika jedne stanice</item>
+    </string-array>
     <string-array name="changelog_3_42_1">
         <item>[fix] Mapa bez interneta: ponovno preuzimanje nastavlja umesto da čuva drugu kopiju</item>
         <item>[fix] Uređivanje podsetnika: promena Radni dan / Subota / Nedelja skače na sat autobusa za taj dan</item>

@@ -157,6 +157,10 @@ fun NewsDetailScreen(vm: MainViewModel, newsId: String, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                ),
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = onBack) {

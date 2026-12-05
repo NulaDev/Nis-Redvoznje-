@@ -19,7 +19,14 @@ enum class AppStyle(val label: String) {
     EVERFOREST("Everforest"),
     SOLARIZED("Solarized"),
     ONE_DARK("One Dark"),
-    MONOKAI("Monokai");
+    MONOKAI("Monokai"),
+    KANAGAWA("Kanagawa"),
+    AYU("Ayu"),
+    NIGHT_OWL("Night Owl"),
+    GITHUB("GitHub"),
+    HORIZON("Horizon"),
+    MATERIAL_OCEAN("Ocean"),
+    SYNTHWAVE("Synthwave");
 
     companion object {
         const val KEY = "app_style"

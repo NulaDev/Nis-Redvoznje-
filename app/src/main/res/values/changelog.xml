@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_44_0">
+        <item>[new] 7 more color themes: Kanagawa, Ayu, Night Owl, GitHub, Horizon, Ocean and Synthwave</item>
+        <item>[fix] Switching light / dark or a theme: the top bar changes color together with the rest of the screen</item>
+    </string-array>
     <string-array name="changelog_3_43_0">
         <item>[look] Settings → Advanced is tidier: Battery and location, Offline and mobile data, Your data, then Connections for experts</item>
         <item>[look] Advanced: a problem with battery optimization shows at the top with a Fix button; the widget refresh choice shows only when a widget is placed</item>

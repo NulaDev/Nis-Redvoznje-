@@ -299,7 +299,13 @@ fun AppTopBar(
     onBack: (() -> Unit)? = null,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
 ) {
+    // See-through: the screen's background shows, so it changes color together with the theme
+    // (the bar's own color fade made it trail behind when switching light / dark / looks).
     androidx.compose.material3.TopAppBar(
+        colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+        ),
         title = {
             // Shrinks until it fits next to the buttons
             var size by remember(title) { mutableIntStateOf(28) }

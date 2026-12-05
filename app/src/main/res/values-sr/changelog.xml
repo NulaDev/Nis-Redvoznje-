@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_44_0">
+        <item>[new] Još 7 tema boja: Kanagawa, Ayu, Night Owl, GitHub, Horizon, Ocean i Synthwave</item>
+        <item>[fix] Promena svetle / tamne teme ili izgleda: gornja traka menja boju zajedno sa ostatkom ekrana</item>
+    </string-array>
     <string-array name="changelog_3_43_0">
         <item>[look] Podešavanja → Napredno su preglednija: Baterija i lokacija, Bez interneta i mobilni podaci, Vaši podaci, pa Veze za napredne</item>
         <item>[look] Napredno: problem sa optimizacijom baterije se vidi na vrhu, sa dugmetom Popravi; izbor osvežavanja vidžeta se vidi samo kad je vidžet postavljen</item>

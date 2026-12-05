@@ -1,5 +1,8 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Alignment
@@ -75,6 +78,34 @@ fun ChannelPanel(checkButton: @Composable () -> Unit) {
         VersionRow(stringResource(R.string.approve_row_mine), mine)
         VersionRow(stringResource(R.string.approve_row_public), public?.version ?: "…")
         VersionRow(stringResource(R.string.approve_row_newest), newest?.version ?: "…", waiting)
+    }
+
+    // Share the public app with friends: a direct download link of the public version
+    public?.version?.let { v ->
+        val link = "https://github.com/NulaDev/Nis-Redvoznje-/releases/download/v$v/NisRedvoznje-$v.apk"
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(
+                onClick = {
+                    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Nis Redvoznje", link))
+                    android.widget.Toast.makeText(context, R.string.share_link_copied, android.widget.Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Rounded.ContentCopy, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.share_link_copy), maxLines = 1)
+            }
+            OutlinedButton(onClick = {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(android.content.Intent.EXTRA_TEXT, context.getString(R.string.share_link_text, v, link))
+                context.startActivity(android.content.Intent.createChooser(send, null))
+            }) {
+                Icon(Icons.Rounded.Share, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.share_link_share), maxLines = 1)
+            }
+        }
     }
 
     if (!hasToken) {

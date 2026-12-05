@@ -10,7 +10,7 @@ Glance widgets, MapLibre). Languages: English + Serbian (Latin script). The owne
 - He tests on his phone and reports UI feedback with screenshots; small, focused changes per request.
 
 ## Build, install, release
-- PC: CachyOS. Project lives in `~/Projects/Nis-Redvoznje-` (git clone of GitHub `acicstefan-svg/Nis-Redvoznje-`).
+- PC: CachyOS. Project lives in `~/Projects/Nis-Redvoznje-` (git clone of GitHub `NulaDev/Nis-Redvoznje-`).
 - Local build + install over USB:
   ```fish
   cd ~/Projects/Nis-Redvoznje-

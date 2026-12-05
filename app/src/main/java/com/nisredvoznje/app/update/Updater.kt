@@ -43,7 +43,7 @@ data class Release(
  * Master also sees the ones waiting for approval (pre-releases).
  */
 object Updater {
-    const val REPO_API = "https://api.github.com/repos/acicstefan-svg/Nis-Redvoznje-"
+    const val REPO_API = "https://api.github.com/repos/NulaDev/Nis-Redvoznje-"
     val isMaster: Boolean get() = BuildConfig.FLAVOR == "master"
 
     private const val KEY_AUTO = "auto"

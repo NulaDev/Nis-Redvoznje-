@@ -1,5 +1,7 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -1732,7 +1734,7 @@ fun NearbyMap(
         // One compact panel: the line chips (wrap onto more rows) and, full-screen, the ✕
         if (shownRoutes.size > 1 || onClose != null) {
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(50),
                 color = scheme.surfaceContainerHigh.copy(alpha = 0.95f),
                 shadowElevation = 4.dp,
                 modifier = Modifier
@@ -1742,38 +1744,61 @@ fun NearbyMap(
                     .padding(10.dp)
                     .then(if (onClose != null) Modifier.fillMaxWidth() else Modifier),
             ) {
-                Row(verticalAlignment = Alignment.Top) {
-                    androidx.compose.foundation.layout.FlowRow(
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // One tidy row you can scroll sideways (not a block of chips over the map): sorted by line,
+                    // the same label only once; "All" comes first while one line is shown alone
+                    val chips = remember(shownRoutes) {
+                        shownRoutes.distinctBy { it.first }.sortedWith(
+                            compareBy<Pair<String, Int>>({ it.first.takeWhile { c -> c.isDigit() }.toIntOrNull() ?: Int.MAX_VALUE }, { it.first }),
+                        )
+                    }
+                    Row(
                         Modifier
-                            .then(if (onClose != null) Modifier.weight(1f) else Modifier)
-                            .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = if (onClose != null) 0.dp else 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                            .then(if (onClose != null) Modifier.weight(1f) else Modifier.weight(1f, fill = false))
+                            .horizontalScroll(rememberScrollState())
+                            .padding(start = 8.dp, top = 6.dp, bottom = 6.dp, end = if (onClose != null) 0.dp else 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (shownRoutes.size > 1) shownRoutes.forEach { (label, color) ->
-                            val on = onlyRoute == null || onlyRoute == label
-                            Row(
-                                Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    // darker chips on the lighter panel; the one shown alone is highlighted
-                                    .background(if (onlyRoute == label) scheme.secondaryContainer else scheme.surfaceContainerLowest)
-                                    .clickable { onlyRoute = if (onlyRoute == label) null else label }
-                                    .padding(horizontal = 8.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Box(
-                                    Modifier.size(9.dp).background(
-                                        androidx.compose.ui.graphics.Color(color).copy(alpha = if (on) 1f else 0.3f),
-                                        androidx.compose.foundation.shape.CircleShape,
-                                    ),
-                                )
-                                Spacer(Modifier.width(5.dp))
+                        if (chips.size > 1) {
+                            androidx.compose.animation.AnimatedVisibility(onlyRoute != null) {
                                 Text(
-                                    label,
-                                    style = MaterialTheme.typography.labelMedium,
+                                    stringResource(R.string.group_all),
+                                    style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = scheme.onSurface.copy(alpha = if (on) 1f else 0.45f),
+                                    color = scheme.onPrimary,
+                                    modifier = Modifier.clip(RoundedCornerShape(50)).background(scheme.primary)
+                                        .clickable { onlyRoute = null }.padding(horizontal = 12.dp, vertical = 6.dp),
                                 )
+                            }
+                            chips.forEach { (label, color) ->
+                                val alone = onlyRoute == label
+                                val on = onlyRoute == null || alone
+                                val bg by androidx.compose.animation.animateColorAsState(
+                                    if (alone) androidx.compose.ui.graphics.Color(color) else scheme.surfaceContainerLowest, label = "chipBg",
+                                )
+                                Row(
+                                    Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(bg)
+                                        .clickable { onlyRoute = if (alone) null else label }
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    if (!alone) Box(
+                                        Modifier.size(10.dp).background(
+                                            androidx.compose.ui.graphics.Color(color).copy(alpha = if (on) 1f else 0.3f),
+                                            androidx.compose.foundation.shape.CircleShape,
+                                        ),
+                                    )
+                                    if (!alone) Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        label.replace(" ", ""),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (alone) androidx.compose.ui.graphics.Color.White else scheme.onSurface.copy(alpha = if (on) 1f else 0.45f),
+                                    )
+                                }
                             }
                         }
                     }

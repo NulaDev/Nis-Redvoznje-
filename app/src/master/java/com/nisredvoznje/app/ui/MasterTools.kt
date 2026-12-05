@@ -189,7 +189,7 @@ private fun SendLog() {
                     crash?.let { append("**Last crash**\n```\n${it.take(2500)}\n```\n") }
                     if (log.isNotBlank()) append("**Recent warnings**\n```\n${log.takeLast(2500)}\n```\n")
                 }
-                val url = Uri.parse("https://github.com/acicstefan-svg/Nis-Redvoznje-/issues/new").buildUpon()
+                val url = Uri.parse("https://github.com/NulaDev/Nis-Redvoznje-/issues/new").buildUpon()
                     .appendQueryParameter("title", "Master ${BuildConfig.VERSION_NAME}: ")
                     .appendQueryParameter("body", body)
                     .build()

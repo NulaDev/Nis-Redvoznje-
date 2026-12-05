@@ -426,8 +426,8 @@ fun SettingsScreen(
 /** The "Autor" section in About is hidden for now; set to true to bring it back. */
 private const val SHOW_AUTHOR = false
 
-private const val GITHUB_PROFILE = "https://github.com/acicstefan-svg"
-private const val GITHUB_REPO = "https://github.com/acicstefan-svg/Nis-Redvoznje-"
+private const val GITHUB_PROFILE = "https://github.com/NulaDev"
+private const val GITHUB_REPO = "https://github.com/NulaDev/Nis-Redvoznje-"
 
 /** A settings row: title, its current value under it, and an arrow that turns when it is open ([open] null = no arrow). */
 @Composable

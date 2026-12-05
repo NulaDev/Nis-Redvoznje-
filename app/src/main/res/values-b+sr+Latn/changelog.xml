@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_42_0">
+        <item>[look] Mapa: boje linija su jedan uredan red koji se pomera, sortiran, svaka linija jednom; dodirnite jednu da se prikaže sama, Sve za povratak</item>
+        <item>[master] Master: kopirajte ili podelite link za preuzimanje javne aplikacije prijateljima</item>
+    </string-array>
     <string-array name="changelog_3_41_0">
         <item>[look] Podsetnici: kartica kaže koliko ih imate i koji je sledeći; spisak je po stanicama, dodirnite stanicu da vidite samo njene podsetnike i dodate novi</item>
     </string-array>

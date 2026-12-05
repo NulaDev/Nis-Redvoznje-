@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_42_0">
+        <item>[look] Map: the line colors are one tidy row you can scroll, sorted, each line once; tap one to show it alone, All to go back</item>
+        <item>[master] Master: copy or share a download link of the public app for friends</item>
+    </string-array>
     <string-array name="changelog_3_41_0">
         <item>[look] Walk alerts: the card says how many you have and which is next; the list is grouped by stop, tap a stop to see only its alerts and add another</item>
     </string-array>

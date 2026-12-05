@@ -49,4 +49,8 @@
     <string name="mt_undo_title">Povući %1$s?</string>
     <string name="mt_undo_confirm">Vraća se na čekanje (samo Master), a verzija pre nje ponovo postaje javna. Telefoni koji je već imaju zadržavaju je.</string>
     <string name="mt_needs_token">Dodajte GitHub token iznad da biste odobrili ili povukli.</string>
+    <string name="share_link_copy">Kopiraj javni link</string>
+    <string name="share_link_share">Podeli</string>
+    <string name="share_link_copied">Link do javne aplikacije je kopiran</string>
+    <string name="share_link_text">Nis Redvoznje %1$s, red vožnje za Niš: %2$s</string>
 </resources>

@@ -645,7 +645,11 @@ fun MapScreen(
                         com.nisredvoznje.app.ui.RoutePills(choices, choiceIndex, next, pillNow, ::pick)
                     } else if (line != null && dirs.size > 1) {
                         // Switch direction without leaving the map: each side shows where the bus goes
-                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().heightIn(min = 60.dp)) {
+                        // An exact height (its buttons fill whatever they get): 60 dp, more only for bigger text
+                        val dirH = 60.dp + (with(androidx.compose.ui.platform.LocalDensity.current) {
+                            MaterialTheme.typography.titleMedium.lineHeight.toDp()
+                        } - 24.dp).coerceAtLeast(0.dp)
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(dirH)) {
                             dirs.forEachIndexed { i, _ ->
                                 val info = remember(line, i) { vm.describeDirection(line, i) }
                                 SegmentedButton(

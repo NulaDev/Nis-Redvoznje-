@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_48_2">
+        <item>[fix] Mapa: dugmad za smer (npr. 34A / 34B) su opet normalne veličine umesto da popune ceo panel</item>
+        <item>[fix] Ažuriranja: napredak preuzimanja opet popunjava traku</item>
+    </string-array>
     <string-array name="changelog_3_48_1">
         <item>[fix] Visok kontrast je mnogo jači, i u svetlom režimu: skoro crn tekst na skoro beloj pozadini (u tamnom obrnuto)</item>
         <item>[new] Pristupačnost: živi pregled stanice pokazuje kako izgledaju veličina teksta, kontrast i jednostavan prikaz</item>

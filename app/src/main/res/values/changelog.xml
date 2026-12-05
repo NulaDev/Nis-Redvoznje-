@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_48_2">
+        <item>[fix] Map: the direction buttons (e.g. 34A / 34B) are normal size again instead of filling the whole sheet</item>
+        <item>[fix] Updates: the download progress fills the bar again</item>
+    </string-array>
     <string-array name="changelog_3_48_1">
         <item>[fix] High contrast is much stronger, also in light mode: near-black text on a near-white page (dark mode: the other way)</item>
         <item>[new] Accessibility: a live preview of a stop shows how text size, contrast and simple view look</item>

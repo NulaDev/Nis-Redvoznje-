@@ -179,7 +179,11 @@ fun UpdateCheckPill(showInstalled: Boolean = true) {
     )
     val shape = androidx.compose.foundation.shape.CircleShape
     Box(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape)
+        // Exact height, so the download fill inside can use all of it: 48 dp, more only for bigger text
+        Modifier.fillMaxWidth().height(
+            48.dp + (with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.labelLarge.lineHeight.toDp() } - 20.dp)
+                .coerceAtLeast(0.dp),
+        ).clip(shape)
             .background(bg)
             .border(1.dp, edge, shape)
             .clickable(enabled = !busy && progress == null) {

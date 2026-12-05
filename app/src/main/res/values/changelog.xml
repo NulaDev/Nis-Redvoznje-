@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_39_5">
+        <item>[look] Walk time and your own reminder time: a wheel like a clock that goes round</item>
+        <item>[fix] Ticking lines under Only lines no longer jumps; changes are smoother</item>
+    </string-array>
     <string-array name="changelog_3_39_4">
         <item>[look] Walk alert editor: drag the Weekday / Saturday / Sunday pill with your finger, more colors, and your bus shown big with its line badge and time</item>
     </string-array>

@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_39_5">
+        <item>[look] Vreme hoda i vaše vreme podsetnika: točkić kao na satu koji se vrti ukrug</item>
+        <item>[fix] Biranje linija pod Samo linije više ne skače; promene su glatkije</item>
+    </string-array>
     <string-array name="changelog_3_39_4">
         <item>[look] Uređivanje podsetnika: prevucite prstom Radni dan / Subota / Nedelja, više boja, i vaš autobus prikazan krupno sa brojem linije i vremenom</item>
     </string-array>

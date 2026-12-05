@@ -1,5 +1,6 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.material.icons.rounded.Check
@@ -346,6 +347,8 @@ private fun AlertEditor(
                     MaterialTheme.colorScheme.onPrimaryContainer)
                 // Your bus at a glance: its line badge, the time, where it goes (and the lines you limited it to)
                 val chosen = lines.filter { "${it.lineId}|${it.dirIndex}" in a.lines }
+                androidx.compose.animation.AnimatedVisibility(mineBus != null, enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
+                    exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
                 if (mineBus != null) Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -365,6 +368,7 @@ private fun AlertEditor(
                                 style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                         }
                     }
+                }
                 }
                 if (types.size > 1) PillToggle(
                     pill = MaterialTheme.colorScheme.primary, onPill = MaterialTheme.colorScheme.onPrimary,
@@ -469,21 +473,14 @@ private fun AlertEditor(
                         Text(stringResource(R.string.alert_walk_sub, a.walkMinutes), style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    // − 6 min +
-                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { a = a.copy(walkMinutes = (a.walkMinutes - 1).coerceAtLeast(1)) }) {
-                                Icon(Icons.Rounded.Remove, stringResource(R.string.less))
-                            }
-                            Text(stringResource(R.string.min_short, a.walkMinutes), style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 56.dp),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                            IconButton(onClick = { a = a.copy(walkMinutes = (a.walkMinutes + 1).coerceAtMost(90)) }) {
-                                Icon(Icons.Rounded.Add, stringResource(R.string.more))
-                            }
-                        }
-                    }
+                    // A wheel like a clock: scroll up or down, it goes round (1 ↔ 60)
+                    WheelPicker(
+                        range = 1..60,
+                        value = a.walkMinutes,
+                        onValue = { a = a.copy(walkMinutes = it) },
+                        label = { stringResource(R.string.min_short, it) },
+                        modifier = Modifier.width(120.dp),
+                    )
                 }
                 OutlinedButton(
                     enabled = !measuring,
@@ -578,26 +575,15 @@ private fun AlertEditor(
                     onDismissRequest = { customOpen = false },
                     title = { Text(stringResource(R.string.alert_heads_custom)) },
                     text = {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                            FilledTonalIconButton(onClick = { v = (v - 1).coerceAtLeast(1) }, modifier = Modifier.size(56.dp)) {
-                                Icon(Icons.Rounded.Remove, stringResource(R.string.less))
-                            }
-                            androidx.compose.animation.AnimatedContent(
-                                targetState = v,
-                                transitionSpec = {
-                                    val up = targetState > initialState
-                                    (androidx.compose.animation.slideInVertically { if (up) it else -it } + androidx.compose.animation.fadeIn()) togetherWith
-                                        (androidx.compose.animation.slideOutVertically { if (up) -it else it } + androidx.compose.animation.fadeOut())
-                                },
-                                label = "customMin",
-                            ) { n ->
-                                Text(stringResource(R.string.min_short, n), style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 120.dp),
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                            }
-                            FilledTonalIconButton(onClick = { v = (v + 1).coerceAtMost(20) }, modifier = Modifier.size(56.dp)) {
-                                Icon(Icons.Rounded.Add, stringResource(R.string.more))
-                            }
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            WheelPicker(
+                                range = 1..20,
+                                value = v,
+                                onValue = { v = it },
+                                label = { stringResource(R.string.min_short, it) },
+                                modifier = Modifier.width(160.dp),
+                                rows = 5,
+                            )
                         }
                     },
                     confirmButton = { Button(onClick = { a = a.copy(heads = v); customOpen = false }) { Text(stringResource(R.string.ok)) } },
@@ -660,10 +646,87 @@ private fun BouncyToggle(
     )
 }
 
+/**
+ * A wheel picker like a clock: drag up or down, it snaps to a number and goes round (after the last comes the first).
+ * The middle row is the chosen one, on a colored band; a little tick (haptic) on every step.
+ */
+@Composable
+private fun WheelPicker(
+    range: IntRange,
+    value: Int,
+    onValue: (Int) -> Unit,
+    label: @Composable (Int) -> String,
+    modifier: Modifier = Modifier,
+    rows: Int = 3,
+) {
+    val count = range.last - range.first + 1
+    val loops = 400 // far enough both ways that it never ends
+    val rowH = 44.dp
+    val half = rows / 2
+    fun indexFor(v: Int) = loops / 2 * count + (v - range.first)
+    val state = androidx.compose.foundation.lazy.rememberLazyListState(indexFor(value) - half)
+    val fling = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(state)
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val rowPx = with(androidx.compose.ui.platform.LocalDensity.current) { rowH.toPx() }
+    // The row in the middle right now
+    val center by remember {
+        derivedStateOf { state.firstVisibleItemIndex + (if (state.firstVisibleItemScrollOffset > rowPx / 2) 1 else 0) + half }
+    }
+    LaunchedEffect(center) {
+        val v = range.first + center.mod(count)
+        if (v != value) {
+            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+            onValue(v)
+        }
+    }
+    // Set from outside (e.g. "Measure from my location"): turn the wheel there
+    LaunchedEffect(value) {
+        val now = range.first + center.mod(count)
+        if (now != value && !state.isScrollInProgress) {
+            val diff = ((value - now) % count + count) % count
+            val step = if (diff <= count / 2) diff else diff - count
+            state.animateScrollToItem(center + step - half)
+        }
+    }
+    Box(modifier.height(rowH * rows), contentAlignment = Alignment.Center) {
+        // The band behind the chosen row
+        Box(Modifier.fillMaxWidth().height(rowH).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer))
+        androidx.compose.foundation.lazy.LazyColumn(
+            state = state,
+            flingBehavior = fling,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            items(loops * count) { i ->
+                val dist = kotlin.math.abs(i - center)
+                val v = range.first + i.mod(count)
+                Box(Modifier.height(rowH).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(
+                        label(v),
+                        style = if (dist == 0) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                        fontWeight = if (dist == 0) FontWeight.Bold else null,
+                        color = if (dist == 0) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (dist == 1) 0.6f else 0.3f),
+                        modifier = Modifier.graphicsLayer {
+                            val sc = if (dist == 0) 1f else 0.9f
+                            scaleX = sc
+                            scaleY = sc
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** A white rounded card for one part of the editor. */
 @Composable
 private fun Section(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier.fillMaxWidth().animateContentSize(androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 300f)),
+    ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
     }
 }
@@ -757,8 +820,9 @@ private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, onP
             val byHour = remember(list) { list.groupBy { (it.minutes % 1440) / 60 }.toSortedMap() }
             val hours = byHour.keys.toList()
             val mineHour = list.firstOrNull { isMine(it) }?.let { (it.minutes % 1440) / 60 }
-            var hour by remember(list) { mutableIntStateOf(mineHour ?: hours.first()) }
-            if (hour !in byHour) hour = hours.first()
+            // Stays on the same hour when the list changes (e.g. ticking a line), unless that hour has no buses left
+            var hour by remember { mutableIntStateOf(mineHour ?: hours.first()) }
+            if (hour !in byHour) hour = mineHour ?: hours.minByOrNull { kotlin.math.abs(it - hour) } ?: hours.first()
             val strip = androidx.compose.foundation.lazy.rememberLazyListState()
             LaunchedEffect(hour, hours) { strip.animateScrollToItem(maxOf(0, hours.indexOf(hour) - 2)) }
             androidx.compose.foundation.lazy.LazyRow(
@@ -790,8 +854,10 @@ private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, onP
                 targetState = hour,
                 transitionSpec = {
                     val dir = if (targetState > initialState) 1 else -1
-                    (androidx.compose.animation.slideInHorizontally { it / 4 * dir } + androidx.compose.animation.fadeIn()) togetherWith
-                        (androidx.compose.animation.slideOutHorizontally { -it / 4 * dir } + androidx.compose.animation.fadeOut())
+                    val t = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                    ((androidx.compose.animation.slideInHorizontally(t) { it / 5 * dir } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260, 60))) togetherWith
+                        (androidx.compose.animation.slideOutHorizontally(t) { -it / 5 * dir } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160))))
+                        .using(androidx.compose.animation.SizeTransform(clip = false) { _, _ -> androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing) })
                 },
                 label = "hourBuses",
             ) { h ->

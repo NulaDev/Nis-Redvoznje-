@@ -1,5 +1,8 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.CloudOff
@@ -461,14 +464,31 @@ fun SettingsScreen(
                         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                Button(
-                    onClick = {
-                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
-                            .putExtra(android.content.Intent.EXTRA_TEXT, context.getString(R.string.pitch_share_text, PUBLIC_DOWNLOAD))
-                        runCatching { context.startActivity(android.content.Intent.createChooser(send, null)) }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.pitch_share)) }
+                // Two ways to share: the link (any app), or a QR code for a friend standing next to you
+                var showQr by rememberSaveable { mutableStateOf(false) }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = {
+                            val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                                .putExtra(android.content.Intent.EXTRA_TEXT, context.getString(R.string.pitch_share_text, PUBLIC_DOWNLOAD))
+                            runCatching { context.startActivity(android.content.Intent.createChooser(send, null)) }
+                        },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Icon(Icons.Rounded.Share, null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.pitch_share_link), maxLines = 1)
+                    }
+                    androidx.compose.material3.FilledTonalButton(
+                        onClick = { showQr = true },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Icon(Icons.Rounded.QrCode2, null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.pitch_qr), maxLines = 1)
+                    }
+                }
+                if (showQr) com.nisredvoznje.app.ui.ShareQrSheet(PUBLIC_DOWNLOAD) { showQr = false }
             }
             // About
             SettingsCard(stringResource(R.string.about)) {

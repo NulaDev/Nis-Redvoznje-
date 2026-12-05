@@ -22,8 +22,8 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 183
-        versionName = "3.49.2"
+        versionCode = 184
+        versionName = "3.50.0"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -138,6 +138,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jsoup:jsoup:1.19.1")
+    // QR code for "Share the app" (makes the code only; drawing is ours)
+    implementation("com.google.zxing:core:3.5.3")
 
     // Weekly background check for timetable changes
     implementation("androidx.work:work-runtime-ktx:2.10.1")

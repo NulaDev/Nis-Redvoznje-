@@ -483,4 +483,8 @@
     <string name="pitch_live">Ready for live bus positions as soon as live data is available.</string>
     <string name="pitch_share">Share the app</string>
     <string name="pitch_share_text">Nis Redvoznje: bus timetables for Niš on your phone. Download: %1$s</string>
+    <string name="pitch_share_link">Share link</string>
+    <string name="pitch_qr">QR code</string>
+    <string name="pitch_qr_title">Scan to download Nis Redvoznje</string>
+    <string name="pitch_qr_hint">Point a phone camera at the code to open the download page.</string>
 </resources>

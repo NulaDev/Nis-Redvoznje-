@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_50_0">
+        <item>[new] About: share the app with a link or a QR code (round dots in a scalloped shape, in your theme colors) for a friend to scan</item>
+    </string-array>
     <string-array name="changelog_3_49_2">
         <item>[look] My stops: Home and Work are always there, also before you save them (tap to set them up)</item>
     </string-array>

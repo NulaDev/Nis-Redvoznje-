@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_50_0">
+        <item>[new] O aplikaciji: podelite aplikaciju linkom ili QR kodom (okrugle tačke u zaobljenom obliku, u bojama vaše teme) koji prijatelj skenira</item>
+    </string-array>
     <string-array name="changelog_3_49_2">
         <item>[look] Moje stanice: Kuća i Posao su uvek tu, i pre nego što ih sačuvate (dodirnite da ih podesite)</item>
     </string-array>

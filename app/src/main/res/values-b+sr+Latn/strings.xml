@@ -485,4 +485,8 @@
     <string name="pitch_live">Spremna za položaje autobusa uživo čim podaci uživo budu dostupni.</string>
     <string name="pitch_share">Podeli aplikaciju</string>
     <string name="pitch_share_text">Nis Redvoznje: red vožnje autobusa u Nišu na telefonu. Preuzimanje: %1$s</string>
+    <string name="pitch_share_link">Podeli link</string>
+    <string name="pitch_qr">QR kod</string>
+    <string name="pitch_qr_title">Skenirajte da preuzmete Nis Redvoznje</string>
+    <string name="pitch_qr_hint">Usmerite kameru telefona na kod da otvorite stranicu za preuzimanje.</string>
 </resources>

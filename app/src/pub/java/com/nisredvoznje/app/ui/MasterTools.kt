@@ -11,3 +11,6 @@ fun MasterTools() = Unit
 /** Only Master can pretend a date or a location, so there is nothing to remind about. */
 @Composable
 fun TestModeBanner() = Unit
+
+/** Only Beta keeps a GitHub token. */
+fun githubToken(context: android.content.Context): String? = null

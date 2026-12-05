@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_52_1">
+        <item>[master] Beta: GitHub requests use your saved token, so download counts and release checks work on mobile data too; the last counts stay visible if GitHub doesn\'t answer</item>
+    </string-array>
     <string-array name="changelog_3_52_0">
         <item>[master] Beta: Advanced has two tabs, Settings (the same as the public app) and Beta tools, shown as tiles with their state; purple tiles need you</item>
     </string-array>

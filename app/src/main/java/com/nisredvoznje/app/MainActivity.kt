@@ -93,6 +93,8 @@ class MainActivity : AppCompatActivity() {
         com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(this) // widgets: next buses (only while a widget is placed)
         // Master: count stutter per screen (Settings → Advanced → Testing → Smoothness)
         if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) {
+            // Beta: GitHub calls use the saved token (own limit instead of the shared one on mobile data)
+            com.nisredvoznje.app.update.Updater.tokenProvider = { com.nisredvoznje.app.ui.githubToken(app) }
             com.nisredvoznje.app.data.FrameMeter.start(this)
             // Master: warn when jgpnis.rs can't be read any more (checks every 6 hours)
             com.nisredvoznje.app.data.SourceHealth.schedule(this)

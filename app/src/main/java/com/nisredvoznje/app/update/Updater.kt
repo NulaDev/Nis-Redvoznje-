@@ -118,12 +118,29 @@ object Updater {
     /** When the app last asked GitHub for a new version (0 = never). */
     fun lastCheck(context: Context): Long = prefs(context).getLong(KEY_LAST, 0)
 
+    /**
+     * Beta: the saved GitHub token, so GitHub's limit is the owner's own 5000 an hour instead of
+     * 60 an hour shared by everyone on the same mobile network. Null in the public app.
+     */
+    @Volatile var tokenProvider: (() -> String?)? = null
+
     private suspend fun get(url: String): String? = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(url).header("Accept", "application/vnd.github+json").build()
-        Http.client.newCall(request).execute().use { r ->
-            if (r.code == 404) return@use null
-            check(r.isSuccessful) { "HTTP ${r.code}" }
-            r.body?.string()
+        fun call(token: String?): okhttp3.Response {
+            val b = Request.Builder().url(url).header("Accept", "application/vnd.github+json")
+            if (token != null) b.header("Authorization", "Bearer $token")
+            return Http.client.newCall(b.build()).execute()
+        }
+        val token = runCatching { tokenProvider?.invoke() }.getOrNull()
+        var r = call(token)
+        // A token that stopped working must not stop updates: ask again without it
+        if (token != null && r.code == 401) { r.close(); r = call(null) }
+        r.use {
+            if (it.code == 404) return@use null
+            if (!it.isSuccessful) {
+                val limit = it.code == 403 || it.code == 429
+                error(if (limit && it.header("x-ratelimit-remaining") == "0") "GitHub limit reached, try again later" else "HTTP ${it.code}")
+            }
+            it.body?.string()
         }
     }
 

@@ -51,6 +51,25 @@ import java.time.ZoneOffset
 
 const val HAS_MASTER_TOOLS = true
 
+/** The GitHub token saved for approving releases (also used to read GitHub with the owner's own limit). */
+fun githubToken(context: android.content.Context): String? = ApprovalKey.read(context)
+
+/** Last download counts that came through, so a failed check still shows numbers (with their age). */
+private object DownloadsCache {
+    private const val FILE = "downloads_cache"
+    fun save(context: android.content.Context, list: List<Pair<String, Int>>) {
+        context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).edit()
+            .putString("list", list.joinToString(";") { "${it.first}=${it.second}" })
+            .putLong("at", System.currentTimeMillis()).apply()
+    }
+    fun read(context: android.content.Context): Pair<List<Pair<String, Int>>, Long>? {
+        val p = context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE)
+        val raw = p.getString("list", null) ?: return null
+        val list = raw.split(';').mapNotNull { e -> e.split('=').takeIf { it.size == 2 }?.let { it[0] to (it[1].toIntOrNull() ?: 0) } }
+        return list to p.getLong("at", 0)
+    }
+}
+
 @Composable
 private fun Small(text: String) =
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -108,23 +127,32 @@ fun MasterTools() {
         if (s.ok) stringResource(R.string.mt_site_ok, s.lines, ago(s.at)) else stringResource(R.string.mt_site_problem, s.problem ?: "?", ago(s.at))
     } ?: stringResource(R.string.mt_site_never)
 
-    // Public app downloads, asked from GitHub once when the tab opens
-    var downloads by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
-    var downloadsFailed by remember { mutableStateOf(false) }
+    // Public app downloads, asked from GitHub once when the tab opens; the last good numbers stay if it fails
+    val cached = remember { DownloadsCache.read(context) }
+    var downloads by remember { mutableStateOf(cached?.first) }
+    var downloadsError by remember { mutableStateOf<String?>(null) }
+    var downloadsFresh by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         try {
-            downloads = Updater.publicDownloads()
+            val d = Updater.publicDownloads()
+            downloads = d
+            downloadsFresh = true
+            DownloadsCache.save(context, d)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            downloadsFailed = true
+            downloadsError = e.message ?: e.javaClass.simpleName
         }
     }
-    val downloadsStatus = when {
-        downloadsFailed -> stringResource(R.string.mt_downloads_failed)
-        downloads == null -> stringResource(R.string.mt_downloads_loading)
-        else -> downloads!!.let { d ->
-            stringResource(R.string.mt_downloads_summary, d.sumOf { it.second }, d.firstOrNull()?.first ?: "—", d.firstOrNull()?.second ?: 0)
+    val downloadsStatus = run {
+        val d = downloads
+        val counts = d?.let { stringResource(R.string.mt_downloads_summary, it.sumOf { p -> p.second }, it.firstOrNull()?.first ?: "—", it.firstOrNull()?.second ?: 0) }
+        when {
+            d != null && downloadsFresh -> counts!!
+            d != null && downloadsError != null -> stringResource(R.string.mt_downloads_old, counts!!, ago(cached?.second ?: 0))
+            downloadsError != null -> stringResource(R.string.mt_downloads_failed_why, downloadsError!!)
+            d != null -> counts!! // shown at once from last time while GitHub answers
+            else -> stringResource(R.string.mt_downloads_loading)
         }
     }
     val smoothStatus = remember(opened) { smoothSummary(context) }

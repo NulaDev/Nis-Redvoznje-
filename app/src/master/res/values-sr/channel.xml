@@ -83,4 +83,6 @@
     <string name="path_update_first">%1$s je na GitHub-u: ažurirajte ovaj telefon da je testirate, pa je objavite.</string>
     <string name="path_token_saved">GitHub token je sačuvan</string>
     <string name="path_token_remove_text">Bez tokena ne možete objavljivati verzije sa ovog telefona dok ga ponovo ne dodate.</string>
+    <string name="mt_downloads_old">%1$s · od %2$s (GitHub nije odgovorio)</string>
+    <string name="mt_downloads_failed_why">GitHub nije dostupan: %1$s</string>
 </resources>

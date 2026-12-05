@@ -84,4 +84,6 @@
     <string name="path_update_first">%1$s is on GitHub: update this phone to test it, then make it public.</string>
     <string name="path_token_saved">GitHub token saved</string>
     <string name="path_token_remove_text">Without the token you can\'t make versions public from this phone until you add it again.</string>
+    <string name="mt_downloads_old">%1$s · from %2$s (GitHub didn\'t answer)</string>
+    <string name="mt_downloads_failed_why">Couldn\'t reach GitHub: %1$s</string>
 </resources>

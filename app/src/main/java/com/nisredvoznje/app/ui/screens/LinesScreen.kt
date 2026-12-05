@@ -360,6 +360,8 @@ fun LinesScreen(
                                     },
                                     onSet = { openTrip?.invoke() },
                                     onlySaved = true,
+                                    // Home and Work always (tap to set them up); School only once it's saved
+                                    always = setOf("home", "work"),
                                     showName = false,
                                     // Adding a stop sits next to Kuća / Posao (no header with a big gap above the stops)
                                     extra = { AddTile(stringResource(R.string.add_stop_tile)) { showPicker = true } },

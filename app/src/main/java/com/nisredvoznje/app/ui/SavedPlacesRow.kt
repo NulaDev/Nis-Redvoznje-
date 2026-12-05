@@ -36,6 +36,8 @@ fun SavedPlacesRow(
     onGo: (SavedPlace) -> Unit,
     onSet: (String) -> Unit,
     onlySaved: Boolean = false,
+    /** Shown even when not saved yet, so people find them (My stops: Home and Work). */
+    always: Set<String> = emptySet(),
     /** Under the label: the place's own name ("Kuća" → "Bulevar Nemanjića 5"). Off on My stops, where it only repeated the label. */
     showName: Boolean = true,
     /** One more tile at the end of the row (My stops: "+ Stanica"). */
@@ -44,7 +46,7 @@ fun SavedPlacesRow(
     val ctx = LocalContext.current
     val version by SavedPlaces.version.collectAsStateWithLifecycle()
     val places = remember(version) { SavedPlaces.all(ctx) }
-    val kinds = SavedPlaces.KINDS.filter { !onlySaved || it in places }
+    val kinds = SavedPlaces.KINDS.filter { !onlySaved || it in places || it in always }
     if (kinds.isEmpty() && extra == null) return
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         kinds.forEach { kind ->

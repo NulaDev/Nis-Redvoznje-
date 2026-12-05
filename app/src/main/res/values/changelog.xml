@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_49_2">
+        <item>[look] My stops: Home and Work are always there, also before you save them (tap to set them up)</item>
+    </string-array>
     <string-array name="changelog_3_49_1">
         <item>[fix] My stops: buses that already left no longer flash as "Now" when the app comes back after a while</item>
         <item>[fix] Strong walk alert vibration no longer plays twice at once</item>

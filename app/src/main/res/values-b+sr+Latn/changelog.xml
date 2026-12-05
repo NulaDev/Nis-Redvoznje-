@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_49_2">
+        <item>[look] Moje stanice: Kuća i Posao su uvek tu, i pre nego što ih sačuvate (dodirnite da ih podesite)</item>
+    </string-array>
     <string-array name="changelog_3_49_1">
         <item>[fix] Moje stanice: autobusi koji su već otišli više ne bljesnu kao „Sada“ kad se vratite u aplikaciju posle nekog vremena</item>
         <item>[fix] Jaka vibracija podsetnika se više ne pušta dvaput istovremeno</item>

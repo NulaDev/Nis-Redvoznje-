@@ -491,4 +491,6 @@
     <string name="pitch_qr_hint">Usmerite kameru telefona na kod da otvorite stranicu za preuzimanje.</string>
     <string name="adv_tab_settings">Podešavanja</string>
     <string name="adv_tab_beta">Beta alati</string>
+    <string name="update_secs_short">%1$d s</string>
+    <string name="update_mins_short">%1$d min</string>
 </resources>

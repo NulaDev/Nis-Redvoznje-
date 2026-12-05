@@ -1,5 +1,7 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.foundation.layout.*
@@ -111,6 +113,30 @@ fun UpdateBar(modifier: Modifier = Modifier, fromTop: Boolean = false) {
     }
 }
 
+/** About how many seconds the download still needs, from its speed so far (null until there's enough to go on). */
+@Composable
+private fun rememberSecondsLeft(p: Float): Int? {
+    val startTime = remember { android.os.SystemClock.elapsedRealtime() }
+    val startP = remember { p.coerceIn(0f, 1f) }
+    if (p == Updater.INSTALLING) return null
+    val elapsed = android.os.SystemClock.elapsedRealtime() - startTime
+    val done = p.coerceIn(0f, 1f) - startP
+    return if (elapsed > 1500 && done > 0.03f) ((elapsed / 1000f) * (1f - p) / done).toInt() else null
+}
+
+/** One short line for the pill: "45% · 8.1/18 MB · 12 s", or "Installing…". */
+@Composable
+private fun progressLine(p: Float, size: Long): String {
+    val context = LocalContext.current
+    if (p == Updater.INSTALLING) return stringResource(R.string.update_installing)
+    val left = rememberSecondsLeft(p)?.let {
+        if (it < 60) stringResource(R.string.update_secs_short, it.coerceAtLeast(1)) else stringResource(R.string.update_mins_short, (it + 59) / 60)
+    }
+    val mb = if (size > 0) android.text.format.Formatter.formatShortFileSize(context, (size * p).toLong()) + "/" +
+        android.text.format.Formatter.formatShortFileSize(context, size) else null
+    return listOfNotNull("${(p * 100).toInt()}%", mb, left).joinToString(" · ")
+}
+
 /**
  * Download progress, the smart way: a wavy bar that moves smoothly, the percent, how many MB of how many,
  * and about how long is left. While Android installs: a moving wave and "Installing…".
@@ -123,12 +149,7 @@ private fun UpdateProgress(p: Float, size: Long, modifier: Modifier = Modifier) 
     val shown by androidx.compose.animation.core.animateFloatAsState(
         p.coerceIn(0f, 1f), androidx.compose.animation.core.tween(350), label = "updateProgress",
     )
-    // Time left from the speed so far (shown once there is enough to go on)
-    val startTime = remember { android.os.SystemClock.elapsedRealtime() }
-    val startP = remember { p.coerceIn(0f, 1f) }
-    val elapsed = android.os.SystemClock.elapsedRealtime() - startTime
-    val done = p.coerceIn(0f, 1f) - startP
-    val secondsLeft = if (!installing && elapsed > 1500 && done > 0.03f) ((elapsed / 1000f) * (1f - p) / done).toInt() else null
+    val secondsLeft = rememberSecondsLeft(p)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (installing) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
         else LinearWavyProgressIndicator(progress = { shown }, modifier = Modifier.fillMaxWidth())
@@ -223,16 +244,20 @@ fun UpdateCheckPill(showInstalled: Boolean = true) {
     )
     val shape = androidx.compose.foundation.shape.CircleShape
     val p = progress
-    if (p != null) {
-        Column(
-            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(cs.surfaceContainerHigh)
-                .border(1.dp, cs.primary, MaterialTheme.shapes.extraLarge).padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            offer?.let { Text(stringResource(R.string.update_to, it.version), style = MaterialTheme.typography.labelLarge, color = cs.primary) }
-            UpdateProgress(p, offer?.let { Updater.downloadSize(it) } ?: 0L)
-        }
-    } else Box(
+    val size = offer?.let { Updater.downloadSize(it) } ?: 0L
+    // While downloading the pill itself fills up; the fill eases, and pulses while Android installs
+    val fill by androidx.compose.animation.core.animateFloatAsState(
+        (p ?: 0f).coerceIn(0f, 1f), androidx.compose.animation.core.tween(350), label = "updateFill",
+    )
+    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "installPulse").animateFloat(
+        0.55f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "installAlpha",
+    )
+    // One pill, the same size in every state: check → checking → update to X → 45% … → installing
+    Box(
         // Exact height, so the download fill inside can use all of it: 48 dp, more only for bigger text
         Modifier.fillMaxWidth().height(
             48.dp + (with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.labelLarge.lineHeight.toDp() } - 20.dp)
@@ -253,14 +278,26 @@ fun UpdateCheckPill(showInstalled: Boolean = true) {
             },
         contentAlignment = Alignment.Center,
     ) {
+        if (p != null) Box(
+            Modifier.align(Alignment.CenterStart).fillMaxHeight()
+                .fillMaxWidth(if (p == Updater.INSTALLING) 1f else fill)
+                .graphicsLayer { alpha = if (p == Updater.INSTALLING) pulse else 1f }
+                .background(cs.primaryContainer),
+        )
         Text(
             when {
+                p != null -> progressLine(p, size)
                 busy -> stringResource(R.string.update_checking)
-                offer != null -> stringResource(R.string.update_to, offer!!.version)
+                // Before downloading: the size too (handy on mobile data)
+                offer != null -> stringResource(R.string.update_to, offer!!.version) +
+                    (if (size > 0) " · " + android.text.format.Formatter.formatShortFileSize(context, size) else "")
                 else -> stringResource(R.string.update_check)
             },
             style = MaterialTheme.typography.labelLarge,
             color = fg,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
     }
     // Under the pill: which version is installed, and the new one if there is one

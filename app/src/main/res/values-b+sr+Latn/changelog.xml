@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_52_2">
+        <item>[look] Podešavanja → Ažuriranja: jedno dugme koje zadržava veličinu; puni se dok se preuzima i u jednom redu pokazuje %, MB i preostalo vreme</item>
+    </string-array>
     <string-array name="changelog_3_52_1">
         <item>[master] Beta: zahtevi ka GitHub-u koriste vaš sačuvani token, pa broj preuzimanja i provera verzija rade i na mobilnom internetu; poslednji brojevi ostaju vidljivi ako GitHub ne odgovori</item>
     </string-array>

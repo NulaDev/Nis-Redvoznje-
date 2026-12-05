@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_52_2">
+        <item>[look] Settings → Updates: one button that keeps its size; it fills up while downloading and shows %, MB and time left in one line</item>
+    </string-array>
     <string-array name="changelog_3_52_1">
         <item>[master] Beta: GitHub requests use your saved token, so download counts and release checks work on mobile data too; the last counts stay visible if GitHub doesn\'t answer</item>
     </string-array>

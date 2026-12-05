@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_45_0">
+        <item>[new] Settings → Appearance → Style: Material, Soft (big titles, like One UI), Glass (like HyperOS) or Clear (like MagicOS). Each one works with every color theme</item>
+    </string-array>
     <string-array name="changelog_3_44_0">
         <item>[new] 7 more color themes: Kanagawa, Ayu, Night Owl, GitHub, Horizon, Ocean and Synthwave</item>
         <item>[fix] Switching light / dark or a theme: the top bar changes color together with the rest of the screen</item>

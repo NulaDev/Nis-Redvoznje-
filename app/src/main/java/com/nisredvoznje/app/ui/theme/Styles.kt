@@ -99,7 +99,7 @@ internal fun contrast(a: Color, b: Color): Float {
     return if (x > y) x / y else y / x
 }
 
-private fun mix(a: Color, b: Color, t: Float) =
+internal fun mix(a: Color, b: Color, t: Float) =
     Color(a.red + (b.red - a.red) * t, a.green + (b.green - a.green) * t, a.blue + (b.blue - a.blue) * t)
 
 /** [color] moved toward white / black only as far as needed to be readable on [on]. */

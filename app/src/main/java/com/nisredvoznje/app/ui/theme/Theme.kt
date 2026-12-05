@@ -76,15 +76,6 @@ internal val DarkColors = darkColorScheme(
     outlineVariant = Color(0xFF44474E),
 )
 
-// Expressive = bigger, rounder corners.
-private val ExpressiveShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(36.dp),
-)
-
 /** The colors of a look (also for its small preview in Settings). */
 fun appColorScheme(
     context: android.content.Context,
@@ -120,17 +111,21 @@ fun NisRedvoznjeTheme(
     dynamicColor: Boolean,
     amoled: Boolean = false,
     style: com.nisredvoznje.app.data.AppStyle = com.nisredvoznje.app.data.AppStyle.MATERIAL,
+    uiStyle: com.nisredvoznje.app.data.UiStyle = com.nisredvoznje.app.data.UiStyle.MATERIAL,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val finalColors = appColorScheme(context, darkTheme, dynamicColor, amoled, style)
-    MaterialExpressiveTheme(
-        colorScheme = finalColors.animated(),
-        motionScheme = MotionScheme.expressive(),
-        shapes = ExpressiveShapes,
-        typography = Typography(),
-        content = content,
-    )
+    // Colors from the color theme, then arranged by the style (shapes, how cards stand out)
+    val finalColors = appColorScheme(context, darkTheme, dynamicColor, amoled, style).styled(uiStyle, darkTheme)
+    androidx.compose.runtime.CompositionLocalProvider(LocalUiStyle provides uiStyle) {
+        MaterialExpressiveTheme(
+            colorScheme = finalColors.animated(),
+            motionScheme = MotionScheme.expressive(),
+            shapes = shapesFor(uiStyle),
+            typography = Typography(),
+            content = content,
+        )
+    }
 }
 
 /** Fades every color to the new theme instead of switching at once (no flash). */

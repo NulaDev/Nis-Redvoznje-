@@ -108,7 +108,7 @@ private fun NewsCard(news: NewsItem, onClick: () -> Unit, modifier: Modifier = M
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = com.nisredvoznje.app.ui.theme.cardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

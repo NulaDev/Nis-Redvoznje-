@@ -299,6 +299,8 @@ fun AppTopBar(
     onBack: (() -> Unit)? = null,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
 ) {
+    val uiStyle = com.nisredvoznje.app.ui.theme.LocalUiStyle.current
+    val soft = uiStyle == com.nisredvoznje.app.data.UiStyle.SOFT
     // See-through: the screen's background shows, so it changes color together with the theme
     // (the bar's own color fade made it trail behind when switching light / dark / looks).
     androidx.compose.material3.TopAppBar(
@@ -306,14 +308,21 @@ fun AppTopBar(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
         ),
+        // Soft style: a tall bar with a big title, like One UI
+        expandedHeight = if (soft) 120.dp else androidx.compose.material3.TopAppBarDefaults.TopAppBarExpandedHeight,
         title = {
             // Shrinks until it fits next to the buttons
-            var size by remember(title) { mutableIntStateOf(28) }
+            val start = if (soft) 36 else 28
+            var size by remember(title, start) { mutableIntStateOf(start) }
             Text(
                 title,
                 style = MaterialTheme.typography.headlineMedium,
                 fontSize = androidx.compose.ui.unit.TextUnit(size.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp),
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = when (uiStyle) {
+                    com.nisredvoznje.app.data.UiStyle.CLEAR -> FontWeight.Medium // light and airy
+                    com.nisredvoznje.app.data.UiStyle.GLASS -> FontWeight.Bold
+                    else -> FontWeight.ExtraBold
+                },
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,

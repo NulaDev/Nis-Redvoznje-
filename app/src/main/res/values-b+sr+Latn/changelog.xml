@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_45_0">
+        <item>[new] Podešavanja → Izgled → Stil: Material, Meko (veliki naslovi, kao One UI), Staklo (kao HyperOS) ili Providno (kao MagicOS). Svaki radi sa svakom temom boja</item>
+    </string-array>
     <string-array name="changelog_3_44_0">
         <item>[new] Još 7 tema boja: Kanagawa, Ayu, Night Owl, GitHub, Horizon, Ocean i Synthwave</item>
         <item>[fix] Promena svetle / tamne teme ili izgleda: gornja traka menja boju zajedno sa ostatkom ekrana</item>

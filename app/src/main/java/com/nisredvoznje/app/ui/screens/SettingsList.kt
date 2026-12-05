@@ -37,6 +37,8 @@ import com.nisredvoznje.app.BuildConfig
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.AppSettings
 import com.nisredvoznje.app.data.AppStyle
+import com.nisredvoznje.app.data.UiStyle
+import com.nisredvoznje.app.ui.theme.styled
 import com.nisredvoznje.app.data.searchKey
 import com.nisredvoznje.app.ui.AppTopBar
 import com.nisredvoznje.app.ui.MainViewModel
@@ -135,13 +137,72 @@ fun ThemeCards(vm: MainViewModel, settings: AppSettings) {
     }
 }
 
+/** Styles side by side, each drawn in the colors of the theme you use now; tap one to use it. */
 @Composable
-private fun ThemeCard(label: String, c: ColorScheme, selected: Boolean, onClick: () -> Unit) {
+fun StyleCards(vm: MainViewModel, settings: AppSettings) {
+    val context = LocalContext.current
+    val dark = isSystemInDarkThemeFor(settings)
+    val base = remember(dark, settings.dynamicColor, settings.amoled, settings.style) {
+        appColorScheme(context, dark, settings.dynamicColor, settings.amoled, settings.style)
+    }
+    val labels = mapOf(
+        UiStyle.MATERIAL to R.string.ui_style_material,
+        UiStyle.SOFT to R.string.ui_style_soft,
+        UiStyle.GLASS to R.string.ui_style_glass,
+        UiStyle.CLEAR to R.string.ui_style_clear,
+    )
+    val corners = mapOf(UiStyle.MATERIAL to 18, UiStyle.SOFT to 20, UiStyle.GLASS to 16, UiStyle.CLEAR to 26)
+    LazyRow(
+        state = rememberLazyListState(initialFirstVisibleItemIndex = (UiStyle.entries.indexOf(settings.uiStyle) - 1).coerceAtLeast(0)),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(UiStyle.entries) { st ->
+            val colors = remember(base, st, dark) { base.styled(st, dark) }
+            ThemeCard(
+                stringResource(labels.getValue(st)),
+                colors,
+                settings.uiStyle == st,
+                corner = corners.getValue(st).dp,
+                bigTitle = st == UiStyle.SOFT,
+            ) { vm.setUiStyle(st) }
+        }
+    }
+    Text(
+        stringResource(
+            when (settings.uiStyle) {
+                UiStyle.MATERIAL -> R.string.ui_style_material_desc
+                UiStyle.SOFT -> R.string.ui_style_soft_desc
+                UiStyle.GLASS -> R.string.ui_style_glass_desc
+                UiStyle.CLEAR -> R.string.ui_style_clear_desc
+            },
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Dark or light right now, the same way the app decides it. */
+@Composable
+private fun isSystemInDarkThemeFor(settings: AppSettings): Boolean = when (settings.themeMode) {
+    com.nisredvoznje.app.data.ThemeMode.LIGHT -> false
+    com.nisredvoznje.app.data.ThemeMode.DARK -> true
+    com.nisredvoznje.app.data.ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
+}
+
+@Composable
+private fun ThemeCard(
+    label: String,
+    c: ColorScheme,
+    selected: Boolean,
+    corner: androidx.compose.ui.unit.Dp = 18.dp,
+    bigTitle: Boolean = false,
+    onClick: () -> Unit,
+) {
     Column(
         Modifier.width(112.dp).selectable(selected, role = Role.RadioButton, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val shape = RoundedCornerShape(18.dp)
+        val shape = RoundedCornerShape(corner)
         Column(
             Modifier
                 .fillMaxWidth()
@@ -152,8 +213,9 @@ private fun ThemeCard(label: String, c: ColorScheme, selected: Boolean, onClick:
         ) {
             // A tiny Lines screen: title + buttons, search, City / Suburban / All, two lines
             Column(Modifier.padding(horizontal = 10.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                if (bigTitle) Spacer(Modifier.height(10.dp)) // Soft: tall title area
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Bar(c.onBackground, Modifier.width(34.dp).height(11.dp))
+                    Bar(c.onBackground, Modifier.width(if (bigTitle) 50.dp else 34.dp).height(if (bigTitle) 15.dp else 11.dp))
                     Spacer(Modifier.weight(1f))
                     if (selected) Icon(Icons.Rounded.CheckCircle, null, tint = c.primary, modifier = Modifier.size(18.dp))
                     else repeat(3) {
@@ -179,7 +241,7 @@ private fun ThemeCard(label: String, c: ColorScheme, selected: Boolean, onClick:
                 }
                 listOf("1", "2").forEach { n ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(c.surfaceContainerLow).padding(6.dp),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(corner * 0.6f)).background(c.surfaceContainerHigh).padding(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(

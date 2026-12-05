@@ -113,4 +113,11 @@
         <item>Your data: Save makes a backup file</item>
         <item>Restore brings it back on a new phone</item>
     </string-array>
+    <string name="guide_style_title">Style</string>
+    <string name="guide_style_what">Change the shape of the app: big titles, glass or see-through cards. Your colors stay the same.</string>
+    <string-array name="guide_style_steps">
+        <item>Open Settings, then Appearance.</item>
+        <item>Under Style, tap Material, Soft, Glass or Clear.</item>
+        <item>Pick any color theme above: the style keeps its colors.</item>
+    </string-array>
 </resources>

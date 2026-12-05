@@ -190,7 +190,7 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                 val nextDay = a.copy(on = true).next(LocalDateTime.now())?.second ?: LocalDate.now()
                 Card(
                     onClick = { editing = a },
-                    shape = RoundedCornerShape(24.dp),
+                    shape = com.nisredvoznje.app.ui.theme.cardShape(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

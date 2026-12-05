@@ -56,7 +56,7 @@ fun AlertsCard(onOpen: () -> Unit) {
     }
     Card(
         onClick = onOpen,
-        shape = RoundedCornerShape(24.dp),
+        shape = com.nisredvoznje.app.ui.theme.cardShape(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

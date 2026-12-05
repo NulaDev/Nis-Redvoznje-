@@ -72,13 +72,26 @@ jobs:
           V="${{ steps.version.outputs.name }}"
           A=app/build/outputs/apk
           if [[ "$GITHUB_REF" == refs/heads/preview/* && "$GITHUB_EVENT_NAME" == push ]]; then
-            ./gradlew assemblePreviewRelease -Ppreview=1 --stacktrace
+            set -o pipefail
+            ./gradlew assemblePreviewRelease -Ppreview=1 --stacktrace 2>&1 | tee build.log
             cp $A/preview/release/app-preview-arm64-v8a-release.apk "out/NisRedvoznje-Preview-$V.apk"
           else
             ./gradlew testPubReleaseUnitTest assembleRelease --stacktrace
             cp $A/pub/release/app-pub-arm64-v8a-release.apk "out/NisRedvoznje-$V.apk"
             cp $A/master/release/app-master-arm64-v8a-release.apk "out/NisRedvoznje-Master-$V.apk"
           fi
+
+      # preview/* only: when the build fails, the compiler errors go to the ci-log branch (readable without logging in)
+      - name: Share build errors
+        if: failure() && startsWith(github.ref, 'refs/heads/preview/')
+        run: |
+          grep -E "^e: |error:|What went wrong|FAILED" -A4 build.log | head -200 > /tmp/errors.txt || true
+          git checkout -q --orphan ci-log
+          git rm -rfq . || true
+          cp /tmp/errors.txt errors.txt
+          git add errors.txt
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Build errors for $GITHUB_SHA"
+          git push -qf origin HEAD:refs/heads/ci-log
 
       - uses: actions/upload-artifact@v4
         with:

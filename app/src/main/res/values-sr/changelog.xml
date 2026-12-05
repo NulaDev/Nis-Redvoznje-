@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_41_0">
+        <item>[look] Podsetnici: kartica kaže koliko ih imate i koji je sledeći; spisak je po stanicama, dodirnite stanicu da vidite samo njene podsetnike i dodate novi</item>
+    </string-array>
     <string-array name="changelog_3_40_0">
         <item>[look] Gradske / Prigradske / Sve, Radni dan / Subota / Nedelja i prekidači u Podešavanjima su klizne pilule koje dodirnete ili prevučete</item>
         <item>[look] Brojevi linija u jakim punim bojama (gradske i prigradske u različitim bojama)</item>

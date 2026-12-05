@@ -427,4 +427,16 @@
     <string name="spot_choose">Izaberi ovo mesto</string>
     <string name="spot_on_map">Izaberi na mapi</string>
     <string name="spot_name">Mesto na mapi</string>
+    <plurals name="alerts_count">
+        <item quantity="one">%d podsetnik</item>
+        <item quantity="few">%d podsetnika</item>
+        <item quantity="other">%d podsetnika</item>
+    </plurals>
+    <plurals name="alerts_for_stop">
+        <item quantity="one">%d podsetnik za ovu stanicu</item>
+        <item quantity="few">%d podsetnika za ovu stanicu</item>
+        <item quantity="other">%d podsetnika za ovu stanicu</item>
+    </plurals>
+    <string name="alert_card_next">Sledeći: %1$s · %2$s, krenite u %3$s</string>
+    <string name="alert_add_here">Novi podsetnik za ovu stanicu</string>
 </resources>

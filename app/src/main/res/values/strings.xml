@@ -427,4 +427,14 @@
     <string name="spot_choose">Choose this spot</string>
     <string name="spot_on_map">Choose on the map</string>
     <string name="spot_name">Spot on the map</string>
+    <plurals name="alerts_count">
+        <item quantity="one">%d walk alert</item>
+        <item quantity="other">%d walk alerts</item>
+    </plurals>
+    <plurals name="alerts_for_stop">
+        <item quantity="one">%d alert for this stop</item>
+        <item quantity="other">%d alerts for this stop</item>
+    </plurals>
+    <string name="alert_card_next">Next: %1$s · %2$s, leave at %3$s</string>
+    <string name="alert_add_here">New alert for this stop</string>
 </resources>

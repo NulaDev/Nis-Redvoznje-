@@ -1,5 +1,8 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -82,6 +85,12 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
     val alerts = remember(version) { WalkAlerts.all(ctx).sortedBy { it.arriveBy } }
     var editing by remember { mutableStateOf<WalkAlert?>(null) }
     var picking by remember { mutableStateOf(false) }
+    // One stop's alerts (tap a stop's name in the list); null = all, grouped by stop
+    var stopKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    fun keyOf(x: WalkAlert) = "%s|%.4f|%.4f".format(java.util.Locale.ROOT, x.stop, x.lat, x.lon)
+    val groups = remember(alerts) { alerts.groupBy { keyOf(it) } }
+    val openGroup = stopKey?.let { groups[it] }
+    androidx.activity.compose.BackHandler(enabled = stopKey != null && editing == null) { stopKey = null }
     var startedNew by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // Opened from a stop's bell (straight into the editor): closing it goes back there, not to this list
     val direct = newAt != null
@@ -112,7 +121,10 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
     }
     Scaffold(
         topBar = {
-            AppTopBar(title = stringResource(R.string.alerts_title), onBack = onBack)
+            AppTopBar(
+                title = openGroup?.first()?.stop ?: stringResource(R.string.alerts_title),
+                onBack = { if (stopKey != null) stopKey = null else onBack() },
+            )
         },
         // Big + always at the bottom center
         floatingActionButton = { AddButton { picking = true } },
@@ -144,7 +156,33 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                     EmptyState(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.alerts_empty))
                 }
             }
-            items(alerts, key = { it.id }) { a ->
+            val shown = if (openGroup != null) listOf(stopKey!! to openGroup) else groups.toList()
+            if (openGroup != null) item(key = "stop-count") {
+                Text(
+                    pluralStringResource(R.plurals.alerts_for_stop, openGroup.size, openGroup.size),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            shown.forEach { (gk, list) ->
+            // The stop's name: tap it to see only this stop's alerts
+            if (openGroup == null) item(key = "head-$gk") {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { stopKey = gk }
+                        .padding(horizontal = 6.dp, vertical = 8.dp).animateItem(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.Place, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(8.dp))
+                    Text(list.first().stop, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Text(list.size.toString(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
+                    }
+                    Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            items(list, key = { it.id }) { a ->
                 val expired = a.lastDay != null && a.next(LocalDateTime.now()) == null && a.on
                 val nextDay = a.copy(on = true).next(LocalDateTime.now())?.second ?: LocalDate.now()
                 Card(
@@ -154,13 +192,14 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(a.stop, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(
                                 stringResource(
                                     R.string.alert_summary,
                                     TimeUtils.format((a.arriveOn(nextDay) - a.walkMinutes + 1440) % 1440),
                                     TimeUtils.format((a.arriveOn(nextDay) + 1440) % 1440),
                                 ),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 a.days.sorted().map { dayName(it) }.joinToString(", ") +
@@ -172,6 +211,27 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                         Switch(checked = a.on, onCheckedChange = { on ->
                             WalkAlerts.save(ctx, a.switched(on, LocalDate.now()))
                         })
+                    }
+                }
+            }
+            }
+            // One stop open: add another alert for it
+            if (openGroup != null) item(key = "add-here") {
+                val first = openGroup.first()
+                Surface(
+                    onClick = {
+                        vm.allStops.minByOrNull { TripPlanner.metres(it.lat, it.lon, first.lat, first.lon) }?.let { new(it) }
+                    },
+                    shape = RoundedCornerShape(24.dp),
+                    color = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Add, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.alert_add_here), fontWeight = FontWeight.Bold)
                     }
                 }
             }

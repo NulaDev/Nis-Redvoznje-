@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_41_0">
+        <item>[look] Walk alerts: the card says how many you have and which is next; the list is grouped by stop, tap a stop to see only its alerts and add another</item>
+    </string-array>
     <string-array name="changelog_3_40_0">
         <item>[look] City / Suburban / All, Weekday / Saturday / Sunday and the switches in Settings are sliding pills you can tap or drag</item>
         <item>[look] Line numbers in strong filled colors (city and suburban in different colors)</item>

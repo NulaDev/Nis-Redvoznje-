@@ -50,8 +50,9 @@ fun AlertsCard(onOpen: () -> Unit) {
     val ctx = LocalContext.current
     val version by WalkAlerts.version.collectAsStateWithLifecycle()
     val now by rememberNowMinutes()
+    val all = remember(version) { WalkAlerts.all(ctx) }
     val next = remember(version, now) {
-        WalkAlerts.all(ctx).mapNotNull { a -> a.next(LocalDateTime.now())?.let { a to it.first } }.minByOrNull { it.second }
+        all.mapNotNull { a -> a.next(LocalDateTime.now())?.let { a to it.first } }.minByOrNull { it.second }
     }
     Card(
         onClick = onOpen,
@@ -66,11 +67,18 @@ fun AlertsCard(onOpen: () -> Unit) {
             Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, Modifier.size(28.dp))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.alerts_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                // "3 walk alerts", then the one that rings next
+                Text(
+                    if (all.isEmpty()) stringResource(R.string.alerts_title)
+                    else androidx.compose.ui.res.pluralStringResource(R.plurals.alerts_count, all.size, all.size),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
                 Text(
                     if (next == null) stringResource(R.string.alert_card_hint)
-                    else next.first.stop + "\n" + stringResource(
-                        R.string.alert_next,
+                    else stringResource(
+                        R.string.alert_card_next,
+                        next.first.stop,
                         dayName(next.second.dayOfWeek.value),
                         com.nisredvoznje.app.data.TimeUtils.format(next.second.hour * 60 + next.second.minute),
                     ),

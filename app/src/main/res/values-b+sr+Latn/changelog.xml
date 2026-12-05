@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_46_1">
+        <item>[look] Moje stanice: bez pretrage na vrhu (stanice dodajte dugmetom Stanica; pretraga je na Linijama)</item>
+    </string-array>
     <string-array name="changelog_3_46_0">
         <item>[fix] Glatkije Moje stanice i U blizini: vremena autobusa se osvežavaju u pozadini svakog minuta, bez zastoja dok skrolujete</item>
         <item>[fix] Glatkije prevlačenje linija i stanica pri promeni redosleda</item>

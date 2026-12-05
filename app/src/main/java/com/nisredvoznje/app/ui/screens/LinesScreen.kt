@@ -266,7 +266,8 @@ fun LinesScreen(
         when (val s = state) {
             UiState.Loading -> LoadingBox(Modifier.padding(inner))
             is UiState.Ready -> {
-                val key = query.searchKey()
+                // My stops has no search bar (stops are added with the Stop button), so no search there
+                val key = if (favoritesOnly) "" else query.searchKey()
                 // Typing in the search bar also finds stations (☆ to add to favorites)
                 val stopHits = remember(key) {
                     if (key.length < 2) emptyList()
@@ -292,8 +293,8 @@ fun LinesScreen(
                 Column(Modifier.fillMaxSize().padding(inner)) {
                 // A new version: a bar above the search (pushes the screen down, covers nothing)
                 com.nisredvoznje.app.ui.UpdateBar()
-                // Search stays at the top while the list scrolls under it.
-                SearchBarField(
+                // Search stays at the top while the list scrolls under it (Lines only).
+                if (!favoritesOnly) SearchBarField(
                     query = query,
                     onQueryChange = { query = it },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),

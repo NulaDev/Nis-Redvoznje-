@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_46_1">
+        <item>[look] My stops: no search bar at the top (add stops with the Stop button; search is on Lines)</item>
+    </string-array>
     <string-array name="changelog_3_46_0">
         <item>[fix] Smoother My stops and Nearby: bus times refresh in the background each minute, without a hitch while you scroll</item>
         <item>[fix] Dragging pinned lines and stops to reorder is smoother</item>

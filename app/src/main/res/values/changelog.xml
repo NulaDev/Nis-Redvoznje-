@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_50_1">
+        <item>[master] Master: Updates shows the path GitHub → this phone → everyone; the step waiting on you is purple with one Make public button. Sharing moved to About</item>
+    </string-array>
     <string-array name="changelog_3_50_0">
         <item>[new] About: share the app with a link or a QR code (round dots in a scalloped shape, in your theme colors) for a friend to scan</item>
     </string-array>

@@ -1,7 +1,13 @@
 package com.nisredvoznje.app.ui
 
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -42,7 +48,11 @@ internal suspend fun startApproval(token: String, tag: String, workflow: String 
     Http.client.newCall(request).execute().use { it.code }
 }
 
-/** Master: approve the version you're running, so the public app offers it to everyone. */
+/**
+ * Master: where each version is, as a path: built on GitHub → on this phone (you test it) → everyone.
+ * When the version you tested is newer than the public one, the step to everyone turns purple with one
+ * button to make it public. Sharing the app lives in Settings → About now.
+ */
 @Composable
 fun ChannelPanel(checkButton: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -53,6 +63,7 @@ fun ChannelPanel(checkButton: @Composable () -> Unit) {
     var newest by remember { mutableStateOf<Release?>(null) }
     var busy by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
+    var removeToken by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val mine = BuildConfig.VERSION_NAME
 
@@ -68,45 +79,32 @@ fun ChannelPanel(checkButton: @Composable () -> Unit) {
     }
     LaunchedEffect(Unit) { reload() }
 
-    // One card with all three versions
-    val waiting = newest?.let { n -> n.prerelease && n.version != public?.version } == true
-    Column(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        VersionRow(stringResource(R.string.approve_row_mine), mine)
-        VersionRow(stringResource(R.string.approve_row_public), public?.version ?: "…")
-        VersionRow(stringResource(R.string.approve_row_newest), newest?.version ?: "…", waiting)
+    val p = public
+    val n = newest
+    // The version tested here can go to everyone: it's the newest, still waiting, and newer than the public one
+    val can = p != null && n != null && n.version == mine && n.prerelease && Updater.compare(mine, p.version) > 0
+    // Something newer than the public one exists at all (purple step)
+    val waiting = p != null && n != null && Updater.compare(n.version, p.version) > 0
+    val cs = MaterialTheme.colorScheme
+
+    // The path: GitHub → this phone → everyone
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        PathStep(Icons.Rounded.CloudDone, stringResource(R.string.path_github), n?.version ?: "…", Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        PathStep(Icons.Rounded.PhoneAndroid, stringResource(R.string.path_phone), mine, Modifier.weight(1f), current = true)
+        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = if (waiting) cs.tertiary else cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        PathStep(Icons.Rounded.Groups, stringResource(R.string.path_public), p?.version ?: "…", Modifier.weight(1f), waiting = waiting)
     }
 
-    // Share the public app with friends: a direct download link of the public version
-    public?.version?.let { v ->
-        val link = "https://github.com/NulaDev/Nis-Redvoznje-/releases/download/v$v/NisRedvoznje-$v.apk"
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(
-                onClick = {
-                    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Nis Redvoznje", link))
-                    android.widget.Toast.makeText(context, R.string.share_link_copied, android.widget.Toast.LENGTH_SHORT).show()
-                },
-                modifier = Modifier.weight(1f),
-            ) {
-                Icon(Icons.Rounded.ContentCopy, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.share_link_copy), maxLines = 1)
-            }
-            OutlinedButton(onClick = {
-                val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(android.content.Intent.EXTRA_TEXT, context.getString(R.string.share_link_text, v, link))
-                context.startActivity(android.content.Intent.createChooser(send, null))
-            }) {
-                Icon(Icons.Rounded.Share, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.share_link_share), maxLines = 1)
-            }
-        }
+    // One line saying where things stand
+    val status = when {
+        message != null -> message
+        p == null || n == null -> null
+        !waiting -> context.getString(R.string.path_all_same, p.version)
+        !can -> context.getString(R.string.path_update_first, n.version)
+        else -> null
     }
+    status?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }
 
     if (!hasToken) {
         Text(stringResource(R.string.approve_token_help), style = MaterialTheme.typography.bodySmall)
@@ -127,32 +125,43 @@ fun ChannelPanel(checkButton: @Composable () -> Unit) {
                 hasToken = ApprovalKey.read(context) != null
             },
         ) { Text(stringResource(R.string.save)) }
-    } else {
-        // Only the version installed here (the one you tried), and only if it's newer than the public one
-        val p = public
-        val n = newest
-        val can = p != null && n != null && n.version == mine && n.prerelease && Updater.compare(mine, p.version) > 0
+    } else if (can) {
+        // Only when there is something to approve (no grey button the rest of the time)
         Button(
-            enabled = can && !busy,
-            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy,
             onClick = { confirm = true },
-        ) { Text(stringResource(R.string.approve_button, mine)) }
-        if (p != null && n != null && !can) Text(
-            stringResource(if (p.version == mine) R.string.approve_done_already else R.string.approve_not_now),
-            style = MaterialTheme.typography.bodySmall,
-        )
+            colors = ButtonDefaults.buttonColors(containerColor = cs.tertiaryContainer, contentColor = cs.onTertiaryContainer),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        ) {
+            Icon(Icons.Rounded.RocketLaunch, null, Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.approve_make_public, mine), style = MaterialTheme.typography.titleSmall)
+        }
     }
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-    message?.let { Text(it) }
     checkButton()
-    if (hasToken) TextButton(
-        onClick = { ApprovalKey.clear(context); hasToken = false },
-        modifier = Modifier.fillMaxWidth(),
-    ) { Text(stringResource(R.string.approve_remove_token), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    if (hasToken) Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.Key, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.path_token_saved), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+        TextButton(onClick = { removeToken = true }) { Text(stringResource(R.string.approve_remove_token)) }
+    }
+
+    if (removeToken) AlertDialog(
+        onDismissRequest = { removeToken = false },
+        title = { Text(stringResource(R.string.approve_remove_token)) },
+        text = { Text(stringResource(R.string.path_token_remove_text)) },
+        confirmButton = {
+            TextButton(onClick = { ApprovalKey.clear(context); hasToken = false; removeToken = false }) {
+                Text(stringResource(R.string.approve_remove_token), color = cs.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = { removeToken = false }) { Text(stringResource(R.string.cancel)) } },
+    )
 
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
-        title = { Text(stringResource(R.string.approve_button, mine)) },
+        title = { Text(stringResource(R.string.approve_make_public, mine)) },
         text = { Text(stringResource(R.string.approve_confirm)) },
         confirmButton = {
             Button(onClick = {
@@ -168,7 +177,7 @@ fun ChannelPanel(checkButton: @Composable () -> Unit) {
                             for (i in 0 until 18) {
                                 delay(5_000)
                                 if (runCatching { Updater.latestPublic() }.getOrNull()?.version == mine) {
-                                    message = context.getString(R.string.approve_done, mine)
+                                    message = null // the path itself now shows everyone on it
                                     break
                                 }
                             }
@@ -187,18 +196,28 @@ fun ChannelPanel(checkButton: @Composable () -> Unit) {
     )
 }
 
-/** "Label ........ 3.28.0", with a small "waiting" tag when that version still needs approval. */
+/** One step of the path: icon, where, which version. [current] = this phone; [waiting] = the step waiting on you. */
 @Composable
-private fun VersionRow(label: String, value: String, waiting: Boolean = false) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (waiting) Text(
-            stringResource(R.string.approve_waiting),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
-            modifier = Modifier.padding(end = 8.dp).clip(MaterialTheme.shapes.small)
-                .background(MaterialTheme.colorScheme.tertiaryContainer).padding(horizontal = 8.dp, vertical = 2.dp),
-        )
-        Text(value, style = MaterialTheme.typography.titleSmall)
+private fun PathStep(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    version: String,
+    modifier: Modifier = Modifier,
+    current: Boolean = false,
+    waiting: Boolean = false,
+) {
+    val cs = MaterialTheme.colorScheme
+    val bg = if (waiting) cs.tertiaryContainer else cs.surfaceContainerHigh
+    val fg = if (waiting) cs.onTertiaryContainer else cs.onSurface
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier.clip(shape).background(bg)
+            .then(if (current) Modifier.border(2.dp, cs.primary, shape) else Modifier)
+            .padding(horizontal = 6.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, null, tint = if (waiting) cs.onTertiaryContainer else cs.primary, modifier = Modifier.size(20.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = fg.copy(alpha = 0.8f), maxLines = 1)
+        Text(version, style = MaterialTheme.typography.titleSmall, color = fg, maxLines = 1)
     }
 }

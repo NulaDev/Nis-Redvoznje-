@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_50_1">
+        <item>[master] Master: Ažuriranja pokazuju put GitHub → ovaj telefon → svi; korak koji čeka na vas je ljubičast, sa jednim dugmetom Objavi svima. Deljenje je premešteno u O aplikaciji</item>
+    </string-array>
     <string-array name="changelog_3_50_0">
         <item>[new] O aplikaciji: podelite aplikaciju linkom ili QR kodom (okrugle tačke u zaobljenom obliku, u bojama vaše teme) koji prijatelj skenira</item>
     </string-array>

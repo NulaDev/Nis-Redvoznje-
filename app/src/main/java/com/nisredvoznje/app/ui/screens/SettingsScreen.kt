@@ -255,9 +255,9 @@ fun SettingsScreen(
             if (page == "updates") {
             SettingsCard(stringResource(R.string.update_settings)) {
                 if (com.nisredvoznje.app.ui.HAS_CHANNEL_PANEL) {
-                    // Master: switch, version card, Approve, then the check pill, token link last
-                    com.nisredvoznje.app.ui.UpdateAutoSwitch()
+                    // Master: the path GitHub → this phone → everyone, Make public, check, token; the switch last
                     com.nisredvoznje.app.ui.ChannelPanel { com.nisredvoznje.app.ui.UpdateCheckPill(showInstalled = false) }
+                    com.nisredvoznje.app.ui.UpdateAutoSwitch()
                 } else com.nisredvoznje.app.ui.UpdateSettings()
             }
 

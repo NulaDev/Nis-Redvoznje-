@@ -76,4 +76,12 @@
     <string name="mt_site_problem">Problem: %1$s · %2$s</string>
     <string name="mt_site_network">No internet: try again</string>
     <string name="mt_site_desc">Reads the lines page and one city line, like the app does. A notification comes if their website changes and can\'t be read (checked every 6 hours). No internet is not counted as a problem.</string>
+    <string name="path_github">GitHub</string>
+    <string name="path_phone">This phone</string>
+    <string name="path_public">Everyone</string>
+    <string name="approve_make_public">Make %1$s public</string>
+    <string name="path_all_same">Everyone has %1$s: nothing waiting.</string>
+    <string name="path_update_first">%1$s is on GitHub: update this phone to test it, then make it public.</string>
+    <string name="path_token_saved">GitHub token saved</string>
+    <string name="path_token_remove_text">Without the token you can\'t make versions public from this phone until you add it again.</string>
 </resources>

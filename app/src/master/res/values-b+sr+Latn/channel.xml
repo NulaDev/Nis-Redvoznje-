@@ -75,4 +75,12 @@
     <string name="mt_site_problem">Problem: %1$s · %2$s</string>
     <string name="mt_site_network">Nema interneta: pokušajte ponovo</string>
     <string name="mt_site_desc">Čita stranicu sa linijama i jednu gradsku liniju, kao aplikacija. Stiže obaveštenje ako se njihov sajt promeni i ne može da se pročita (proverava se na 6 sati). Bez interneta se ne računa kao problem.</string>
+    <string name="path_github">GitHub</string>
+    <string name="path_phone">Ovaj telefon</string>
+    <string name="path_public">Svi</string>
+    <string name="approve_make_public">Objavi %1$s svima</string>
+    <string name="path_all_same">Svi imaju %1$s: ništa ne čeka.</string>
+    <string name="path_update_first">%1$s je na GitHub-u: ažurirajte ovaj telefon da je testirate, pa je objavite.</string>
+    <string name="path_token_saved">GitHub token je sačuvan</string>
+    <string name="path_token_remove_text">Bez tokena ne možete objavljivati verzije sa ovog telefona dok ga ponovo ne dodate.</string>
 </resources>

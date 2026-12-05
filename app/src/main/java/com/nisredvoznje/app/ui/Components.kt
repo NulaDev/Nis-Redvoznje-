@@ -1,5 +1,6 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -477,7 +478,7 @@ fun PillToggle(
             ) {}
             Row(
                 Modifier.pointerInput(options.size, wPx) {
-                    androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                    detectHorizontalDragGestures(
                         onDragEnd = {
                             val to = (x.value / wPx).let { kotlin.math.round(it).toInt() }.coerceIn(0, options.lastIndex)
                             scope.launch { x.animateTo(to * wPx, spring) }

@@ -85,12 +85,12 @@ fun TripScreen(
 
     val locatingText = stringResource(R.string.my_location)
     var locateFor by rememberSaveable { mutableStateOf(true) }
-    fun locate(isFrom: Boolean) {
+    fun locate(isFrom: Boolean, quiet: Boolean = false) {
         scope.launch {
             locating = true
             val here = Locator.current(ctx)
             locating = false
-            if (here == null) Toast.makeText(ctx, R.string.trip_no_location, Toast.LENGTH_SHORT).show()
+            if (here == null) { if (!quiet) Toast.makeText(ctx, R.string.trip_no_location, Toast.LENGTH_SHORT).show() }
             else {
                 val me = TripPlace(locatingText, here.latitude, here.longitude, isMe = true)
                 if (isFrom) vm.tripFrom.value = me else vm.tripTo.value = me
@@ -121,7 +121,7 @@ fun TripScreen(
     LaunchedEffect(Unit) {
         val allowed = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
             .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
-        if (vm.tripFrom.value == null && allowed) locate(true)
+        if (vm.tripFrom.value == null && allowed) locate(true, quiet = true)
     }
     val fromHere by vm.tripFromHere.collectAsStateWithLifecycle()
     LaunchedEffect(fromHere) {

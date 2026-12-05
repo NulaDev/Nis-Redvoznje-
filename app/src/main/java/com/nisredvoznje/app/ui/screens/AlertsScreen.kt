@@ -91,6 +91,7 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
     val groups = remember(alerts) { alerts.groupBy { keyOf(it) } }
     val openGroup = stopKey?.let { groups[it] }
     androidx.activity.compose.BackHandler(enabled = stopKey != null && editing == null) { stopKey = null }
+    LaunchedEffect(groups) { if (stopKey != null && stopKey !in groups) stopKey = null }
     var startedNew by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // Opened from a stop's bell (straight into the editor): closing it goes back there, not to this list
     val direct = newAt != null
@@ -447,6 +448,7 @@ private fun AlertEditor(
                     list = dayBuses[type.first].orEmpty(),
                     mine = mine,
                     loading = linesState !is UiState.Ready,
+                    dayKey = type.first,
                     onPick = { b ->
                         val p = PickedBus(b.minutes, lineKey(b))
                         val keep = touched + type.first
@@ -813,7 +815,7 @@ private fun SectionHeader(icon: androidx.compose.ui.graphics.vector.ImageVector,
  * Opens on the hour of your bus; the row scrolls so it is in view.
  */
 @Composable
-private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, onPick: (StopBus) -> Unit) {
+private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, dayKey: Any? = null, onPick: (StopBus) -> Unit) {
     fun isMine(b: StopBus) = mine != null && b.minutes == mine.minutes && "${b.lineId}|${b.dirIndex}" == mine.line
     when {
         list.isEmpty() && loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -823,7 +825,7 @@ private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, onP
             val hours = byHour.keys.toList()
             val mineHour = list.firstOrNull { isMine(it) }?.let { (it.minutes % 1440) / 60 }
             // Stays on the same hour when the list changes (e.g. ticking a line), unless that hour has no buses left
-            var hour by remember { mutableIntStateOf(mineHour ?: hours.first()) }
+            var hour by remember(dayKey) { mutableIntStateOf(mineHour ?: hours.first()) }
             if (hour !in byHour) hour = mineHour ?: hours.minByOrNull { kotlin.math.abs(it - hour) } ?: hours.first()
             val strip = androidx.compose.foundation.lazy.rememberLazyListState()
             LaunchedEffect(hour, hours) { strip.animateScrollToItem(maxOf(0, hours.indexOf(hour) - 2)) }

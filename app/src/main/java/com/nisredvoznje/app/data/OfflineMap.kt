@@ -70,31 +70,49 @@ object OfflineMap {
     fun download(context: Context) {
         failed.value = false
         progress.value = 0f
-        val density = context.resources.displayMetrics.density
         val parts = FloatArray(STYLES.size)
-        STYLES.forEachIndexed { i, style ->
-            val def = OfflineTilePyramidRegionDefinition(style, BOUNDS, MIN_ZOOM, MAX_ZOOM, density)
-            manager(context).createOfflineRegion(def, "nis".toByteArray(), object : OfflineManager.CreateOfflineRegionCallback {
-                override fun onCreate(offlineRegion: OfflineRegion) {
-                    offlineRegion.setObserver(object : OfflineRegion.OfflineRegionObserver {
-                        override fun onStatusChanged(status: OfflineRegionStatus) {
-                            parts[i] = if (status.requiredResourceCount > 0)
-                                status.completedResourceCount.toFloat() / status.requiredResourceCount else 0f
-                            if (status.isComplete) {
-                                parts[i] = 1f
-                                offlineRegion.setDownloadState(OfflineRegion.STATE_INACTIVE)
-                            }
-                            progress.value = parts.average().toFloat()
-                            if (parts.all { it >= 1f }) refresh(context)
-                        }
-                        override fun onError(error: OfflineRegionError) { failed.value = true }
-                        override fun mapboxTileCountLimitExceeded(limit: Long) { failed.value = true }
-                    })
-                    offlineRegion.setDownloadState(OfflineRegion.STATE_ACTIVE)
+        // Already started before (stopped half way, or tapped twice): carry on with those, don't make new copies
+        manager(context).listOfflineRegions(object : OfflineManager.ListOfflineRegionsCallback {
+            override fun onList(offlineRegions: Array<OfflineRegion>?) {
+                val have = offlineRegions.orEmpty()
+                if (have.size >= STYLES.size) {
+                    have.take(STYLES.size).forEachIndexed { i, r -> follow(context, r, i, parts) }
+                    return
                 }
-                override fun onError(error: String) { failed.value = true; progress.value = null }
-            })
-        }
+                have.forEach { it.delete(object : OfflineRegion.OfflineRegionDeleteCallback {
+                    override fun onDelete() {}
+                    override fun onError(error: String) {}
+                }) }
+                val density = context.resources.displayMetrics.density
+                STYLES.forEachIndexed { i, style ->
+                    val def = OfflineTilePyramidRegionDefinition(style, BOUNDS, MIN_ZOOM, MAX_ZOOM, density)
+                    manager(context).createOfflineRegion(def, "nis".toByteArray(), object : OfflineManager.CreateOfflineRegionCallback {
+                        override fun onCreate(offlineRegion: OfflineRegion) = follow(context, offlineRegion, i, parts)
+                        override fun onError(error: String) { failed.value = true; progress.value = null }
+                    })
+                }
+            }
+            override fun onError(error: String) { failed.value = true; progress.value = null }
+        })
+    }
+
+    /** Downloads one region (light or dark) and reports how far all of them are. */
+    private fun follow(context: Context, region: OfflineRegion, i: Int, parts: FloatArray) {
+        region.setObserver(object : OfflineRegion.OfflineRegionObserver {
+            override fun onStatusChanged(status: OfflineRegionStatus) {
+                parts[i] = if (status.requiredResourceCount > 0)
+                    status.completedResourceCount.toFloat() / status.requiredResourceCount else 0f
+                if (status.isComplete) {
+                    parts[i] = 1f
+                    region.setDownloadState(OfflineRegion.STATE_INACTIVE)
+                }
+                progress.value = parts.average().toFloat()
+                if (parts.all { it >= 1f }) refresh(context)
+            }
+            override fun onError(error: OfflineRegionError) { failed.value = true }
+            override fun mapboxTileCountLimitExceeded(limit: Long) { failed.value = true }
+        })
+        region.setDownloadState(OfflineRegion.STATE_ACTIVE)
     }
 
     fun delete(context: Context) {

@@ -131,6 +131,7 @@ fun NisRedvoznjeApp(
     }
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
+    androidx.compose.runtime.SideEffect { com.nisredvoznje.app.data.FrameMeter.screen = route.orEmpty() } // Master: smoothness per screen
 
     val tabs = remember {
         listOf(

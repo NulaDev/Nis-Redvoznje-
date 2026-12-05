@@ -47,6 +47,11 @@ class MainActivity : AppCompatActivity() {
         systemDark.value = readSystemDark()
     }
 
+    override fun onDestroy() {
+        com.nisredvoznje.app.data.FrameMeter.stop(this)
+        super.onDestroy()
+    }
+
     override fun onResume() {
         super.onResume()
         systemDark.value = readSystemDark() // changed while the app was in the background
@@ -84,6 +89,8 @@ class MainActivity : AppCompatActivity() {
         ChangeCheckWorker.schedule(this) // weekly check for timetable changes of pinned lines
         com.nisredvoznje.app.update.UpdateCheckWorker.schedule(this) // notification when a new version is out
         com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(this) // widgets: next buses (only while a widget is placed)
+        // Master: count stutter per screen (Settings → Advanced → Testing → Smoothness)
+        if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) com.nisredvoznje.app.data.FrameMeter.start(this)
 
         systemDark.value = readSystemDark()
         if (savedInstanceState == null) {

@@ -59,4 +59,9 @@
     <string name="mt_history_summary">Approve a waiting version or take one back</string>
     <string name="mt_active">Testing is on</string>
     <string name="mt_all_off">Turn off</string>
+    <string name="mt_smooth">Smoothness</string>
+    <string name="mt_smooth_desc" formatted="false">Stutter per screen since the app opened: a frame that takes more than twice its time is a stutter. Under 1% feels smooth. Tell Claude which screen is red.</string>
+    <string name="mt_smooth_none">No data yet: use the app a bit, then look again</string>
+    <string name="mt_smooth_summary">%1$.1f%% of frames stuttered · %2$d frames</string>
+    <string name="mt_smooth_row">%1$.1f%% · %2$d frames · worst %3$d ms</string>
 </resources>

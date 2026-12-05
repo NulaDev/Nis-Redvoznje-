@@ -58,4 +58,9 @@
     <string name="mt_history_summary">Odobrite verziju koja čeka ili povucite neku</string>
     <string name="mt_active">Testiranje je uključeno</string>
     <string name="mt_all_off">Isključi</string>
+    <string name="mt_smooth">Glatkoća</string>
+    <string name="mt_smooth_desc" formatted="false">Seckanje po ekranu od otvaranja aplikacije: sličica koja traje duže od dvostrukog vremena je seckanje. Ispod 1% deluje glatko. Recite Claude-u koji ekran je crven.</string>
+    <string name="mt_smooth_none">Još nema podataka: koristite aplikaciju malo, pa pogledajte ponovo</string>
+    <string name="mt_smooth_summary">%1$.1f%% sličica je seckalo · %2$d sličica</string>
+    <string name="mt_smooth_row">%1$.1f%% · %2$d sličica · najgora %3$d ms</string>
 </resources>

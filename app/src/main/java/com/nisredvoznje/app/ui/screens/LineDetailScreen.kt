@@ -1,5 +1,6 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.ui.draw.alpha
@@ -389,7 +390,7 @@ private fun DirectionHeader(
                     Icon(
                         Icons.Rounded.SwapHoriz,
                         stringResource(R.string.swap_direction),
-                        modifier = Modifier.rotate(rotation),
+                        modifier = Modifier.graphicsLayer { rotationZ = rotation },
                     )
                 }
             }

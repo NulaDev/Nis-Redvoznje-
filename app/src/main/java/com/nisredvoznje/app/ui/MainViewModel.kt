@@ -216,8 +216,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun scheduledArrivals(stop: FavoriteStop, now: Int): List<Arrival> {
         val lines = (_lines.value as? UiState.Ready)?.data ?: return emptyList()
-        return stopArrivals.arrivals(stop, lines, now)
+        return stopArrivals.arrivals(stop, lines, now).also { lastArrivals[stop.key] = it }
     }
+
+    /** The last bus times worked out for each stop: shown at once while new ones are worked out. */
+    private val lastArrivals = java.util.concurrent.ConcurrentHashMap<String, List<Arrival>>()
+
+    fun lastArrivals(stop: FavoriteStop): List<Arrival>? = lastArrivals[stop.key]
+
+    /** Same as [scheduledArrivals], but worked out off the main thread (no hitch while scrolling). */
+    suspend fun arrivalsInBackground(stop: FavoriteStop, now: Int): List<Arrival> =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { scheduledArrivals(stop, now) }
 
     fun alertLines(stop: FavoriteStop): List<com.nisredvoznje.app.data.StopBus> =
         (_lines.value as? UiState.Ready)?.data?.let { stopArrivals.linesAt(stop, it) }.orEmpty()

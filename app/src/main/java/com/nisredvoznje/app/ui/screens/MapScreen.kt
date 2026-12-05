@@ -1,5 +1,6 @@
 package com.nisredvoznje.app.ui.screens
 
+import com.nisredvoznje.app.ui.rememberArrivals
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.lifecycle.repeatOnLifecycle
@@ -778,10 +779,10 @@ fun MapScreen(
                                 }
                                 // When the next buses of this direction pass this stop (terminus time + offset).
                                 val now by rememberNowMinutes()
-                                val atStop = remember(stop, dir, choice, now) {
-                                    if (stop.lat == null || stop.lon == null) null
-                                    else vm.scheduledArrivals(FavoriteStop(stop.name, stop.lat, stop.lon), now)
-                                        .filter { it.lineId == lineId && it.dirIndex == dirIndex && (choice == null || it.way == choice.way.from + "|" + choice.way.to) }.map { it.minutes }
+                                val stopArr = if (stop.lat == null || stop.lon == null) null
+                                    else rememberArrivals(vm, FavoriteStop(stop.name, stop.lat, stop.lon), now, dir)
+                                val atStop = remember(stopArr, choice) {
+                                    stopArr?.filter { it.lineId == lineId && it.dirIndex == dirIndex && (choice == null || it.way == choice.way.from + "|" + choice.way.to) }?.map { it.minutes }
                                 }
                                 // (bus times for every line are in "Next here" below)
                                 // "Leave now": walk time + the first bus you can still catch here

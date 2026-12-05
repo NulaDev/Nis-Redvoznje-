@@ -1,5 +1,7 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.ui.graphics.graphicsLayer
+import com.nisredvoznje.app.ui.rememberArrivals
 import com.nisredvoznje.app.data.upcomingAt
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -403,12 +405,12 @@ fun LinesScreen(
                             val shown = (dragStops ?: stopOrder).mapNotNull { byKey[it] }
                             items(shown, key = { "fav-" + it.key }) { stop ->
                                 ReorderableItem(reorderState, key = "fav-" + stop.key, enabled = editMode) { isDragging ->
-                                    val lift by animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "stopLift")
-                                    Box(Modifier.shadow(lift, RoundedCornerShape(24.dp))) {
+                                    val lift = animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "stopLift") // read only while drawing: the card itself doesn't redraw
+                                    Box(Modifier.graphicsLayer { shadowElevation = lift.value.toPx(); shape = RoundedCornerShape(24.dp) }) {
                                         FavoriteStopCard(
                                             stop = stop,
                                             towards = sideSubtitle(remember(stop.key) { vm.choiceOf(stop) }),
-                                            arrivals = remember(stop, now, s.data) { vm.scheduledArrivals(stop, now) },
+                                            arrivals = rememberArrivals(vm, stop, now, s.data),
                                             now = now,
                                             lineColors = lineColors,
                                             onOpenArrival = { a -> onOpenLineAt(a.lineId, a.dirIndex, stop.name, a.offset) },
@@ -490,8 +492,8 @@ fun LinesScreen(
                         items(others, key = { if (it.id in pinned) "pin-" + it.id else it.id }) { line ->
                             val isPinned = line.id in pinned
                             ReorderableItem(reorderState, key = if (isPinned) "pin-" + line.id else line.id, enabled = editMode && isPinned) { isDragging ->
-                            val lift by animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "lineLift")
-                            Box(Modifier.shadow(lift, RoundedCornerShape(24.dp))) {
+                            val lift = animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "lineLift") // read only while drawing: the card itself doesn't redraw
+                            Box(Modifier.graphicsLayer { shadowElevation = lift.value.toPx(); shape = RoundedCornerShape(24.dp) }) {
                             LineCard(
                                 line = line,
                                 isFavorite = isPinned,
@@ -956,7 +958,9 @@ fun NearbyScreen(
         loading = true
         val here = Locator.current(ctx, fresh = tick > 0)
         herePos = here?.let { it.latitude to it.longitude }
-        nearby = here?.let { vm.nearbyStops(it.latitude, it.longitude, count = 12) } ?: emptyList()
+        nearby = here?.let { h ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { vm.nearbyStops(h.latitude, h.longitude, count = 12) }
+        } ?: emptyList()
         loading = false
     }
     // Both sides of the street under one stop name
@@ -1273,7 +1277,7 @@ private fun NearbyGroupCard(
                         )
                     }
                 }
-                val arrivals = remember(c.key, stateKey) { arrivalsFor(c) }
+                val arrivals = rememberArrivals(c.key, stateKey) { arrivalsFor(c) }
                 ArrivalRows(arrivals, now, lineColors, { a -> onOpenArrival(a, c) }, MaterialTheme.colorScheme.onSurface, maxRows = 3)
             }
         }
@@ -1326,7 +1330,7 @@ fun StationMapScreen(
         if (here == null) walkLoading = false
     }
     val asFav = FavoriteStop(choice.name, choice.lat, choice.lon)
-    val arrivals = remember(key, now, state) { vm.scheduledArrivals(asFav, now) }
+    val arrivals = rememberArrivals(vm, asFav, now, state)
 
     Box(Modifier.fillMaxSize()) {
         NearbyMap(

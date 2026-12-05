@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_46_0">
+        <item>[fix] Glatkije Moje stanice i U blizini: vremena autobusa se osvežavaju u pozadini svakog minuta, bez zastoja dok skrolujete</item>
+        <item>[fix] Glatkije prevlačenje linija i stanica pri promeni redosleda</item>
+        <item>[master] Master: Podešavanja → Napredno → Testiranje → Glatkoća pokazuje koliko svaki ekran secka</item>
+    </string-array>
     <string-array name="changelog_3_45_2">
         <item>[fix] Glatkije: aplikacija se priprema za vaš telefon pri instalaciji, pa prvo pokretanje i skrolovanje posle ažuriranja ne seckaju</item>
         <item>[fix] Glatkije liste u planeru putovanja i podsetnicima</item>

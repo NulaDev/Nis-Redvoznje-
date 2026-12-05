@@ -23,6 +23,7 @@ import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.AppClock
 import com.nisredvoznje.app.data.CrashLog
 import com.nisredvoznje.app.data.FakeLocation
+import com.nisredvoznje.app.data.FrameMeter
 import com.nisredvoznje.app.data.Http
 import com.nisredvoznje.app.data.LINES_CACHE_FILE
 import com.nisredvoznje.app.update.Release
@@ -93,6 +94,8 @@ fun MasterTools() {
         }
     }
 
+    val smoothStatus = remember(opened) { smoothSummary(context) }
+    Tool("smooth", R.string.mt_smooth, smoothStatus) { Smoothness() }
     Tool("date", R.string.mt_pretend_date, dateStatus) { PretendDate() }
     Tool("place", R.string.mt_fake_location, placeStatus) { FakePosition() }
     Tool("log", R.string.mt_send_log, logStatus) { SendLog() }
@@ -135,6 +138,51 @@ fun TestModeBanner() {
             }) { Text(stringResource(R.string.mt_all_off)) }
         }
     }
+}
+
+/** All screens together: how many frames stuttered. */
+private fun smoothSummary(context: android.content.Context): String {
+    val all = FrameMeter.byScreen.values
+    val frames = all.sumOf { it.frames.get() }
+    if (frames < 60) return context.getString(R.string.mt_smooth_none)
+    val janky = all.sumOf { it.janky.get() }
+    return context.getString(R.string.mt_smooth_summary, janky * 100f / frames, frames)
+}
+
+/** Stutter per screen, worst first; updates every second while open. */
+@Composable
+private fun Smoothness() {
+    val context = LocalContext.current
+    var rows by remember { mutableStateOf(emptyList<Pair<String, FrameMeter.Counts>>()) }
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(tick) {
+        while (true) {
+            rows = FrameMeter.byScreen.entries
+                .filter { it.value.frames.get() >= 30 }
+                .map { (route, c) -> route.substringBefore('?').substringBefore("/{") to c }
+                .sortedByDescending { it.second.jankPercent }
+            kotlinx.coroutines.delay(1_000)
+        }
+    }
+    Small(stringResource(R.string.mt_smooth_desc))
+    if (rows.isEmpty()) Small(stringResource(R.string.mt_smooth_none))
+    rows.forEach { (name, c) ->
+        val p = c.jankPercent
+        val color = when {
+            p < 1f -> MaterialTheme.colorScheme.primary
+            p < 5f -> MaterialTheme.colorScheme.tertiary
+            else -> MaterialTheme.colorScheme.error
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.mt_smooth_row, p, c.frames.get(), c.worstMs),
+                style = MaterialTheme.typography.bodySmall,
+                color = color,
+            )
+        }
+    }
+    OutlinedButton(onClick = { FrameMeter.reset(); rows = emptyList(); tick++ }) { Text(stringResource(R.string.reset)) }
 }
 
 /** When data was saved, is jgpnis.rs answering, cache size, last update check. */

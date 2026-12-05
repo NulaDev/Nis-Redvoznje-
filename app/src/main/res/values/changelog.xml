@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_39_2">
+        <item>[fix] Walk alert editor is smoother (no lag when moving the slider or tapping)</item>
+        <item>[look] Hours keep one color, an outline marks the chosen one, no numbers; the top shows all lines you picked under Only lines</item>
+    </string-array>
     <string-array name="changelog_3_39_1">
         <item>[look] Walk alert editor: the switches slide, the days bounce, pick your bus by hour first</item>
         <item>[new] Remind me before: any minute from 1 to 30, with quick 5 / 10 / 15 / 20 min choices</item>

@@ -287,7 +287,11 @@ private fun AlertEditor(
         }
     }
     // What will happen next time (bottom bar)
-    val next = remember(a) { a.copy(on = true).next(LocalDateTime.now()) }
+    // Worked out off the main thread and only when it can change (not on every tap or slider move): no lag
+    val next by produceState<Pair<LocalDateTime, LocalDate>?>(null, a.days, a.lastDay, a.buses, a.walkMinutes, a.lines, a.stop) {
+        val x = a.copy(on = true)
+        value = withContext(Dispatchers.Default) { x.next(LocalDateTime.now()) }
+    }
     Scaffold(
         topBar = {
             AppTopBar(
@@ -311,11 +315,9 @@ private fun AlertEditor(
                         Text(stringResource(R.string.alert_next_label), style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
-                            if (next == null) "—" else stringResource(
-                                R.string.alert_next_short,
-                                dayName(next.first.dayOfWeek.value),
-                                TimeUtils.format(next.first.hour * 60 + next.first.minute),
-                            ),
+                            next?.first?.let { t ->
+                                stringResource(R.string.alert_next_short, dayName(t.dayOfWeek.value), TimeUtils.format(t.hour * 60 + t.minute))
+                            } ?: "—",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
@@ -372,8 +374,9 @@ private fun AlertEditor(
                 val mineBus = type?.let { t -> dayBuses[t.first].orEmpty().firstOrNull { mine != null && it.minutes == mine.minutes && lineKey(it) == mine.line } }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SectionTitle("1 · " + stringResource(R.string.alert_pick_bus), Modifier.weight(1f))
-                    mineBus?.let {
-                        Text("${it.badge} ${it.towards}", style = MaterialTheme.typography.bodyMedium,
+                    val chosen = lines.filter { "${it.lineId}|${it.dirIndex}" in a.lines }
+                    (if (chosen.isNotEmpty()) chosen.joinToString(" · ") { it.badge } else mineBus?.let { "${it.badge} ${it.towards}" })?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             modifier = Modifier.padding(start = 8.dp).weight(1f, fill = false))
@@ -439,7 +442,10 @@ private fun AlertEditor(
                         )
                         // A quick bounce: bigger when turned on, smaller when turned off
                         val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+                        var seen by remember { mutableStateOf(on) }
                         LaunchedEffect(on) {
+                            if (seen == on) return@LaunchedEffect // first time: no bounce
+                            seen = on
                             pop.animateTo(if (on) 1.12f else 0.9f, androidx.compose.animation.core.tween(90))
                             pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f))
                         }
@@ -535,14 +541,16 @@ private fun AlertEditor(
             }
 
             // 4 · Remind me before it's time to go
+            var headsDrag by remember { mutableStateOf<Float?>(null) }
             Section {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.NotificationsNone, null, Modifier.size(26.dp))
                     Spacer(Modifier.width(10.dp))
                     SectionTitle("4 · " + stringResource(R.string.alert_heads_section), Modifier.weight(1f))
+                    val shownHeads = headsDrag?.roundToInt() ?: a.heads
                     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                         Text(
-                            if (a.heads == 0) stringResource(R.string.off) else stringResource(R.string.min_short, a.heads),
+                            if (shownHeads == 0) stringResource(R.string.off) else stringResource(R.string.min_short, shownHeads),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -555,11 +563,10 @@ private fun AlertEditor(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 // Any minute from 1 to 30 (0 = off); the knob glides, the number follows your finger
-                var drag by remember { mutableStateOf<Float?>(null) }
                 Slider(
-                    value = drag ?: a.heads.toFloat(),
-                    onValueChange = { drag = it; a = a.copy(heads = it.roundToInt()) },
-                    onValueChangeFinished = { drag = null },
+                    value = headsDrag ?: a.heads.toFloat(),
+                    onValueChange = { headsDrag = it },
+                    onValueChangeFinished = { headsDrag?.let { a = a.copy(heads = it.roundToInt()) }; headsDrag = null },
                     valueRange = 0f..30f,
                 )
                 Row(Modifier.fillMaxWidth()) {
@@ -662,18 +669,19 @@ private fun BusGrid(list: List<StopBus>, mine: PickedBus?, loading: Boolean, onP
             ) {
                 items(hours) { h ->
                     val on = h == hour
-                    val bg by androidx.compose.animation.animateColorAsState(
-                        if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, label = "hourBg",
+                    val edge by androidx.compose.animation.animateColorAsState(
+                        if (on) MaterialTheme.colorScheme.primary else Color.Transparent, label = "hourEdge",
                     )
-                    Surface(onClick = { hour = h }, shape = RoundedCornerShape(16.dp), color = bg) {
+                    Surface(
+                        onClick = { hour = h },
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = androidx.compose.foundation.BorderStroke(2.dp, edge),
+                    ) {
                         Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("%02d".format(h), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            // How many buses that hour; a dot marks the hour of your bus
-                            Text(
-                                if (h == mineHour) "●" else byHour[h].orEmpty().size.toString(),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (h == mineHour) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            // A dot on the hour of your bus (the same height everywhere, so the chips line up)
+                            Text(if (h == mineHour) "●" else " ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }

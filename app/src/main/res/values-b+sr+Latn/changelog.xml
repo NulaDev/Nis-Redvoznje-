@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Master</string>
+    <string-array name="changelog_3_39_2">
+        <item>[fix] Uređivanje podsetnika je glatkije (bez kašnjenja kod klizača i dodira)</item>
+        <item>[look] Sati imaju istu boju, okvir označava izabrani, bez brojeva; gore piše sve linije izabrane pod Samo linije</item>
+    </string-array>
     <string-array name="changelog_3_39_1">
         <item>[look] Uređivanje podsetnika: prekidači klize, dani poskoče, autobus birate prvo po satu</item>
         <item>[new] Podseti me pre: bilo koji minut od 1 do 30, uz brze izbore 5 / 10 / 15 / 20 min</item>

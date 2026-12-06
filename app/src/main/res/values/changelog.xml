@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_73_1">
+        <item>[look] Beta: the new app icons have a red B badge, so Beta never looks like the public app on the home screen</item>
+    </string-array>
     <string-array name="changelog_3_73_0">
         <item>[new] App icon: pick a new home screen icon in Settings → Appearance: Original, Glow, Big, Pastel or Neon, each in blue, teal, orange or purple</item>
     </string-array>

@@ -1,7 +1,7 @@
 import os, sys
 root = sys.argv[1]
 res = os.path.join(root, "app/src/main/res")
-dr = os.path.join(res, "drawable"); mm = os.path.join(res, "mipmap-anydpi-v26")
+dr = os.path.join(res, "drawable"); bdr = os.path.join(root, "app/src/master/res/drawable"); mm = os.path.join(res, "mipmap-anydpi-v26")
 C = {
  "blue":   dict(light="#4F80E8", dark="#1B3A80", mid="#2F5BC0", tint="#DCE6FA", neon="#7FB0FF", deep="#1B3A80", lamp="#FFC83D"),
  "teal":   dict(light="#2CC2AD", dark="#0B5E55", mid="#13897A", tint="#D3F1EC", neon="#5FE3CF", deep="#0B5E55", lamp="#FFC83D"),
@@ -22,12 +22,24 @@ def stroke(d, c, w, alpha=None, cap="round"):
     a = f' android:strokeAlpha="{alpha}"' if alpha else ""
     return (f'        <path android:strokeColor="{c}" android:strokeWidth="{w}"{a} android:strokeLineCap="{cap}" '
             f'android:strokeLineJoin="round" android:pathData="{d}" />\n')
-def fg(body):
+# Beta (master flavor) gets the same icons with a red "B" badge, so it never looks like the public app.
+# They go to app/src/master/res with the same names: Beta's build uses them instead of the main ones.
+BETA_BADGE = (
+    '        <path android:fillColor="#8B1E3F" android:strokeColor="#FFFFFF" android:strokeWidth="2.5" '
+    f'android:pathData="{circ(76,76,13)}" />\n'
+    '        <group android:pivotX="53.75" android:pivotY="48" android:scaleX="0.6" android:scaleY="0.6" '
+    'android:translateX="22.25" android:translateY="28">\n'
+    '            <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M45.5,37H55.5A5.6,5.2 0 0 1 59.8,46A6,6.5 0 0 1 56,59H45.5ZM50,41V45.6H55A2.3,2.3 0 0 0 55,41ZM50,49.4V55H55.8A2.8,2.8 0 0 0 55.8,49.4Z" />\n'
+    '        </group>\n')
+def fg(body, beta=False):
     # Same drawing as the design mockups (108 frame); shrunk so it sits in the launcher's visible area
     return (HEAD.format(extra="") + '    <group android:scaleX="0.6667" android:scaleY="0.6667" android:pivotX="54" android:pivotY="54">\n'
-            + body + '    </group>\n</vector>\n')
+            + body + (BETA_BADGE if beta else "") + '    </group>\n</vector>\n')
 def write(path, s):
     with open(path, "w") as f: f.write(s)
+def write2(style, name, body):
+    write(f"{dr}/ic_alt_fg_{style}_{name}.xml", fg(body))
+    write(f"{bdr}/ic_alt_fg_{style}_{name}.xml", fg(body, beta=True))
 for name, c in C.items():
     # backgrounds
     write(f"{dr}/ic_alt_bg_grad_{name}.xml", HEAD.format(extra='\n    xmlns:aapt="http://schemas.android.com/aapt"') +
@@ -38,16 +50,16 @@ for name, c in C.items():
           '            </gradient>\n        </aapt:attr>\n    </path>\n</vector>\n')
     write(f"{dr}/ic_alt_bg_pastel_{name}.xml", HEAD.format(extra="") + fill("M0,0h108v108h-108z", c["tint"]) + "</vector>\n")
     # foregrounds
-    write(f"{dr}/ic_alt_fg_glow_{name}.xml", fg(
+    write2("glow", name, (
         fill(rr(36,32,40,46,11), "#000000", "0.2") + fill(rr(34,28,40,46,11), "#FFFFFF") + fill(rr(39,34,30,17,5), c["dark"]) +
         fill(circ(43,63,4) + circ(65,63,4), c["lamp"])))
-    write(f"{dr}/ic_alt_fg_big_{name}.xml", fg(
+    write2("big", name, (
         fill(rr(22,32,64,90,16), "#FFFFFF") + fill(rr(30,42,48,26,7), c["dark"]) +
         fill(circ(37,82,5) + circ(71,82,5), c["lamp"]) + fill(rr(46,80,16,4,2), "#C9D0E0")))
-    write(f"{dr}/ic_alt_fg_pastel_{name}.xml", fg(
+    write2("pastel", name, (
         fill(rr(34,28,40,46,11), c["mid"]) + fill(rr(39,34,30,17,5), c["tint"]) + fill(circ(43,63,4) + circ(65,63,4), c["tint"]) +
         fill(rr(38,72,7,8,2) + rr(63,72,7,8,2), c["deep"])))
-    write(f"{dr}/ic_alt_fg_neon_{name}.xml", fg(
+    write2("neon", name, (
         stroke(rr(34,28,40,46,11), c["neon"], 9, "0.25") + stroke(rr(34,28,40,46,11), c["neon"], 4.5) +
         stroke("M35,51h38", c["neon"], 4.5, cap="butt") + fill(circ(44,62,3.5) + circ(64,62,3.5), c["neon"]) +
         stroke("M41,74v6M67,74v6", c["neon"], 4.5)))

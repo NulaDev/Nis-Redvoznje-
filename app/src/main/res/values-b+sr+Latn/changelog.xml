@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_73_1">
+        <item>[look] Beta: nove ikonice imaju crvenu oznaku B, pa Beta na početnom ekranu nikad ne izgleda kao javna aplikacija</item>
+    </string-array>
     <string-array name="changelog_3_73_0">
         <item>[new] Ikonica aplikacije: izaberite novu ikonicu za početni ekran u Podešavanja → Izgled: Originalna, Sjaj, Velika, Pastel ili Neon, svaka u plavoj, tirkiznoj, narandžastoj ili ljubičastoj boji</item>
     </string-array>

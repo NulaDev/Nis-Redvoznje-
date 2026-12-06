@@ -79,6 +79,7 @@ private object Routes {
     const val NEWS = "news"
     const val TRIP = "trip"
     const val GUIDE = "guide"
+    const val WELCOME = "welcome"
     const val ALERTS = "alerts?lat={lat}&lon={lon}&pick={pick}"
     const val SETTINGS = "settings"
     const val SETTINGS_PAGE = "settings/{page}?focus={focus}"
@@ -126,7 +127,11 @@ fun NisRedvoznjeApp(
     }
     // Not when a widget or notification opened a certain screen
     val plainStart = androidx.compose.runtime.saveable.rememberSaveable { openRoute == null && openLineId == null }
-    if (plainStart) WhatsNew(onTry = openFeature)
+    // A new install: the first-start steps (language, location, notifications, places, lines, look)
+    val ctxWelcome = androidx.compose.ui.platform.LocalContext.current
+    val showWelcome = androidx.compose.runtime.saveable.rememberSaveable { plainStart && Welcome.shouldShow(ctxWelcome) }
+    LaunchedEffect(Unit) { if (showWelcome && nav.currentDestination?.route != Routes.WELCOME) runCatching { nav.navigate(Routes.WELCOME) } }
+    if (plainStart && !showWelcome) WhatsNew(onTry = openFeature)
     // Public app: closed because of an error last time? Offer to send a report (only on a tap)
     if (plainStart) CrashReportOffer()
     // From the widget: a station on the map, or a line with times at a stop
@@ -198,7 +203,7 @@ fun NisRedvoznjeApp(
         LocalOpenRoute provides { r: String -> nav.navigate(r) { launchSingleTop = true } },
     ) {
     val showTabs = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS && route != Routes.SETTINGS_PAGE &&
-        route != Routes.NEWS && route != Routes.TRIP && route != Routes.GUIDE && route != Routes.ALERTS && route != Routes.NEWS_ITEM
+        route != Routes.NEWS && route != Routes.TRIP && route != Routes.GUIDE && route != Routes.WELCOME && route != Routes.ALERTS && route != Routes.NEWS_ITEM
     // Room the tab pill takes at the bottom, so lists can scroll their last row above it
     val bottomSpace = androidx.compose.foundation.layout.WindowInsets.navigationBars
         .asPaddingValues().calculateBottomPadding() + pillHeight() + 16.dp
@@ -340,6 +345,8 @@ fun NisRedvoznjeApp(
                     vm,
                     onBack = { nav.popBackStack() },
                     onOpenPage = { nav.navigate("settings/$it") { launchSingleTop = true } },
+                    // "Start tour again": the first-start steps, for people who skipped them or had the app before
+                    onOpenWelcome = { nav.navigate(Routes.WELCOME) { launchSingleTop = true } },
                     // The "How to use the app" row on the main Settings list
                     onOpenGuide = { openFeature(Routes.GUIDE) },
                 )
@@ -360,6 +367,7 @@ fun NisRedvoznjeApp(
                     onOpenFeature = { r -> if (r.startsWith("settings/")) nav.navigate(r) else openFeature(r) },
                 )
             }
+            composable(Routes.WELCOME) { WelcomeScreen(vm, onDone = { nav.popBackStack() }) }
             composable(Routes.GUIDE) { GuideScreen(onBack = { nav.popBackStack() }, onTry = openFeature) }
             composable(
                 Routes.LINE,

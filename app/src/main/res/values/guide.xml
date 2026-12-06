@@ -196,6 +196,13 @@
         <item>Tap a change with an arrow ›.</item>
         <item>The setting opens and flashes, so you see it right away.</item>
     </string-array>
+    <string name="guide_welcome_title">Tour of the app</string>
+    <string name="guide_welcome_what">A short tour: language, location, notifications, your places, pinned lines and the look.</string>
+    <string-array name="guide_welcome_steps">
+        <item>Open Settings.</item>
+        <item>Under Help and updates, tap Start tour again.</item>
+        <item>Go through the steps, or tap Skip any time.</item>
+    </string-array>
     <string name="guide_report_title">Report a problem</string>
     <string name="guide_report_what">Something wrong in the app? Save a ready report and share it by email, Viber or any app.</string>
     <string-array name="guide_report_steps">

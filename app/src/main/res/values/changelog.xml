@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_79_0">
+        <item>[new@welcome] First start: new users get a short tour (language, location, notifications, your places, pinned lines, look); anyone can open it again in Settings, Start tour again</item>
+    </string-array>
     <string-array name="changelog_3_78_0">
         <item>[look@trip] Plan a trip, new look: From and Leave now on top, a Where to? search, your saved places with the next bus, and your recent places with how far they are; after you pick a place, From / To with a bigger swap button, Leave now / Schedule and the soonest bus marked</item>
     </string-array>

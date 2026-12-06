@@ -127,11 +127,14 @@ fun SettingsScreen(
     onBack: () -> Unit = {},
     onOpenPage: (String) -> Unit = {},
     onOpenGuide: () -> Unit = {},
+    onOpenWelcome: () -> Unit = {},
     /** Opens any screen by route (What's new: tap a change). */
     onOpenFeature: (String) -> Unit = {},
 ) {
     if (page.isEmpty()) {
-        SettingsList(onBack) { id -> if (id == "guide") onOpenGuide() else onOpenPage(id) }
+        SettingsList(onBack) { id ->
+            when (id) { "guide" -> onOpenGuide(); "welcome" -> onOpenWelcome(); else -> onOpenPage(id) }
+        }
         return
     }
     val settings by vm.settings.collectAsStateWithLifecycle()

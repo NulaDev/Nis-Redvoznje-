@@ -196,6 +196,13 @@
         <item>Dodirnite izmenu sa strelicom ›.</item>
         <item>Podešavanje se otvori i zatreperi, da ga odmah vidite.</item>
     </string-array>
+    <string name="guide_welcome_title">Upoznavanje aplikacije</string>
+    <string name="guide_welcome_what">Kratko upoznavanje: jezik, lokacija, obaveštenja, vaša mesta, zakačene linije i izgled.</string>
+    <string-array name="guide_welcome_steps">
+        <item>Otvorite Podešavanja.</item>
+        <item>Pod Pomoć i ažuriranja dodirnite Ponovi upoznavanje.</item>
+        <item>Prođite kroz korake ili bilo kad dodirnite Preskoči.</item>
+    </string-array>
     <string name="guide_report_title">Prijavi problem</string>
     <string name="guide_report_what">Nešto ne radi kako treba? Sačuvajte spreman izveštaj i podelite ga imejlom, preko Vibera ili bilo koje aplikacije.</string>
     <string-array name="guide_report_steps">

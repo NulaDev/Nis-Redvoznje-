@@ -642,7 +642,7 @@ private fun WalkText(minutes: Int) = Text(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlacePicker(
+internal fun PlacePicker(
     places: List<TripPlace>,
     title: String,
     /** Shown before searching: your saved places and recent ones. */

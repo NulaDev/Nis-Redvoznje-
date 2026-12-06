@@ -51,6 +51,7 @@ val settingsPages = listOf(
     SettingsPage("timetable", Icons.Outlined.CalendarMonth, R.string.set_timetable, R.string.set_timetable_desc, R.string.set_group_app),
     SettingsPage("appearance", Icons.Outlined.Palette, R.string.set_appearance, R.string.set_appearance_desc, R.string.set_group_app),
     SettingsPage("guide", Icons.AutoMirrored.Outlined.HelpOutline, R.string.guide_open, R.string.set_guide_desc, R.string.set_group_info),
+    SettingsPage("welcome", Icons.Outlined.WavingHand, R.string.welcome_again, R.string.set_welcome_desc, R.string.set_group_info),
     SettingsPage("news", Icons.Outlined.Lightbulb, R.string.changelog_title, R.string.set_news_desc, R.string.set_group_info),
     SettingsPage("updates", Icons.Outlined.SystemUpdate, R.string.update_settings, R.string.set_updates_desc, R.string.set_group_info),
     SettingsPage("advanced", Icons.Outlined.Code, R.string.advanced, R.string.set_advanced_desc, R.string.set_group_data),

@@ -694,7 +694,7 @@
     <string name="welcome_allow_notify">Allow notifications</string>
     <string name="welcome_allowed">Allowed</string>
     <string name="welcome_notify_title">Never miss the bus</string>
-    <string name="welcome_notify_text">Get a reminder before your bus leaves and when it's time to walk to the stop.</string>
+    <string name="welcome_notify_text">Get a reminder before your bus leaves and when it\'s time to walk to the stop.</string>
     <string name="welcome_notify_sample_title">Your bus leaves in 5 min</string>
     <string name="welcome_notify_sample_text">Walk to the stop now: 2 min</string>
     <string name="welcome_notify_quiet">At night they can stay silent: Settings, General, Quiet hours.</string>

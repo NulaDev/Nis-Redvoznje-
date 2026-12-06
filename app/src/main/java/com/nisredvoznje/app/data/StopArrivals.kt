@@ -435,22 +435,34 @@ class StopArrivals(private val context: Context) {
 
         internal fun patternsOf(
             line: BusLine, i: Int, dir: Direction, route: OsmRoute, info: DirectionInfo, today: java.time.LocalDate,
-        ): List<TripPattern> = (-1..1).flatMap { d ->
-            val date = today.plusDays(d.toLong())
-            dir.departures(DayType.today(date), SchoolCalendar.isSchoolFree(date)).map { it to d }
-        }.groupBy { (t, _) -> TripSpans.key(route, t) }.values
-            .mapNotNull { times -> TripSpans.ofTime(route, dir, times[0].first)?.let { it to times } }
-            .groupBy { (span, _) -> Triple(System.identityHashCode(span.route), span.first, span.last) }.values
-            .mapNotNull { same ->
-            val span = same[0].first
-            val times = same.flatMap { it.second }
-            val base = span.route.stops[span.first].offset ?: return@mapNotNull null
-            TripPattern(
-                line.id, line.number, i, info.badge, if (WayNames.isLoop(route)) info.text else WayNames.destination(dir, route, span),
-                span.route.stops.subList(span.first, span.last + 1).map { it.copy(name = nice(it.name), offset = it.offset?.minus(base)) },
-                times.mapNotNull { (t, d) -> TimeUtils.toMinutes(t)?.plus(d * 1440) }.distinct().sorted(),
-                base,
-            )
+        ): List<TripPattern> {
+            class Dep(val time: String, val day: Int, val services: List<String>)
+            fun own(span: TripSpan, d: Dep): List<Int?>? =
+                if (span.first != 0) null else TimeUtils.toMinutes(d.time)?.let { TripTimes.profile(span.route, it, d.services) }
+            return (-1..1).flatMap { d ->
+                val date = today.plusDays(d.toLong())
+                val services = TripTimes.services(date)
+                dir.departures(DayType.today(date), SchoolCalendar.isSchoolFree(date)).map { Dep(it, d, services) }
+            }.groupBy { TripSpans.key(route, it.time) }.values
+                .flatMap { same -> TripSpans.ofTime(route, dir, same[0].time)?.let { span -> same.map { span to it } }.orEmpty() }
+                // The same way, and the same minutes between stops (the city's schedule differs bus to bus)
+                .groupBy { (span, d) ->
+                    listOf(System.identityHashCode(span.route), span.first, span.last, own(span, d)?.let { System.identityHashCode(it) } ?: 0)
+                }.values
+                .mapNotNull { same ->
+                    val span = same[0].first
+                    val minutes = own(span, same[0].second)
+                    val offs = span.route.stops.indices.map { k -> minutes?.getOrNull(k) ?: span.route.stops[k].offset }
+                    val start = offs[span.first] ?: return@mapNotNull null
+                    val base = span.route.stops[span.first].offset ?: return@mapNotNull null
+                    TripPattern(
+                        line.id, line.number, i, info.badge, if (WayNames.isLoop(route)) info.text else WayNames.destination(dir, route, span),
+                        span.route.stops.subList(span.first, span.last + 1)
+                            .mapIndexed { k, s -> s.copy(name = nice(s.name), offset = offs[span.first + k]?.minus(start)) },
+                        same.mapNotNull { (_, d) -> TimeUtils.toMinutes(d.time)?.plus(d.day * 1440) }.distinct().sorted(),
+                        base,
+                    )
+                }
         }
 
         /** Between the destination and "from …" in a bus's text. */

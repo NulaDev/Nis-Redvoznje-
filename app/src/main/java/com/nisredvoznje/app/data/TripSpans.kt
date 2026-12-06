@@ -140,11 +140,15 @@ object TripSpans {
             ?: hits.filter { PlaceNames.words(r.stops[it].name).size == PlaceNames.words(name).size }.singleOrNull()
     }
 
-    /** Minutes a trip leaving at [t] with [span] needs to be at stop [index] of its way; null = doesn't come there. */
-    private fun timeAt(span: TripSpan, t: Int, index: Int?): Int? {
+    /**
+     * When a trip leaving at [t] with [span] is at stop [index] of its way; null = doesn't come there.
+     * Uses that trip's own minutes from the city's schedule when known ([TripTimes]), else the usual ones.
+     */
+    private fun timeAt(span: TripSpan, t: Int, index: Int?, services: List<String>? = null): Int? {
         if (index == null || index !in span.first..span.last) return null
-        val here = span.route.stops[index].offset ?: return null
-        val start = span.route.stops[span.first].offset ?: return null
+        val own = if (span.first == 0) TripTimes.profile(span.route, t, services) else null
+        val here = own?.getOrNull(index) ?: span.route.stops[index].offset ?: return null
+        val start = own?.getOrNull(span.first) ?: span.route.stops[span.first].offset ?: return null
         return t + here - start
     }
 
@@ -161,11 +165,12 @@ object TripSpans {
         /** Footnote → way, kept by the caller so it's worked out once. */
         known: MutableMap<String, TripSpan?> = HashMap(),
     ): List<Pair<Int, TripSpan>> {
+        val services = TripTimes.services(date)
         return dir.departures(DayType.today(date), SchoolCalendar.isSchoolFree(date)).mapNotNull { time ->
             val t = TimeUtils.toMinutes(time) ?: return@mapNotNull null
             val mark = key(route, time)
             val span = (if (mark in known) known[mark] else ofTime(route, dir, time).also { known[mark] = it }) ?: return@mapNotNull null
-            timeAt(span, t, index(span.route))?.let { it to span }
+            timeAt(span, t, index(span.route), services)?.let { it to span }
         }
     }
 
@@ -176,5 +181,38 @@ object TripSpans {
             timesOn(route, dir, index, date.minusDays(1), known).map { (t, s) -> t - 1440 to s }.filter { it.first >= now }
         } else emptyList()
         return (today + night).distinctBy { (t, s) -> t to System.identityHashCode(s) }.sortedBy { it.first }
+    }
+}
+
+/**
+ * The city's schedule gives every departure its own minutes between stops: slower at rush hour,
+ * different late in the evening or on Sundays. Without them a line 3 bus at 22:10 on Sunday was
+ * 4 minutes "faster" than it really is (one sample trip's minutes were used for every bus).
+ */
+object TripTimes {
+    /** The city's service names for [date], best first (Friday and school breaks have their own). */
+    fun services(date: java.time.LocalDate): List<String> = when (DayType.today(date)) {
+        DayType.SUNDAY -> listOf("sun", "ss")
+        DayType.SATURDAY -> listOf("sat", "ss", "fs")
+        DayType.WEEKDAY -> buildList {
+            val free = SchoolCalendar.isSchoolFree(date)
+            if (date.dayOfWeek == java.time.DayOfWeek.FRIDAY) addAll(if (free) listOf("f_summer", "f", "fs") else listOf("f", "fs"))
+            addAll(if (free) listOf("mtwtf_summer", "mtwtf") else listOf("mtwtf"))
+        }
+    }
+
+    /**
+     * Minutes from [way]'s first stop for the trip leaving it at [t] (its exact time, else a minute either side);
+     * null = use the usual minutes. [services] null = any day.
+     */
+    fun profile(way: OsmRoute, t: Int, services: List<String>?): List<Int?>? {
+        if (way.profiles.isEmpty()) return null
+        val order = services.orEmpty().filter { it in way.timing } + way.timing.keys.filter { it !in services.orEmpty() }
+        for (shift in intArrayOf(0, -1, 1)) {
+            val key = TimeUtils.format(((t + shift) % 1440 + 1440) % 1440)
+            val i = order.firstNotNullOfOrNull { way.timing[it]?.get(key) } ?: continue
+            return way.profiles.getOrNull(i)?.takeIf { it.size == way.stops.size }
+        }
+        return null
     }
 }

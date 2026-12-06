@@ -22,8 +22,8 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 227
-        versionName = "3.79.0"
+        versionCode = 228
+        versionName = "3.80.0"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -154,5 +154,3 @@ dependencies {
     // Vector map (MapLibre) with free OpenFreeMap tiles — no API key needed
     implementation("org.maplibre.gl:android-sdk:13.6.1")
 }
-
-tasks.withType<Test>().configureEach { testLogging { showStandardStreams = true } }

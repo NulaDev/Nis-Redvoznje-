@@ -48,7 +48,7 @@ object TripPlanner {
     private const val FAR_ACCESS_M = 2000.0
     private const val TRANSFER_M = 300.0
     /** Times are estimates: spare minutes to catch the next bus. */
-    private const val TRANSFER_SPARE = 2
+    private const val TRANSFER_SPARE = 4
     private const val WALK_M_PER_MIN = 75.0
     /** Streets aren't straight lines. */
     private const val DETOUR = 1.3

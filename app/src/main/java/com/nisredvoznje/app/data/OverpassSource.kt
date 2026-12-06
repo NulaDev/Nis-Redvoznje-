@@ -41,6 +41,10 @@ data class OsmRoute(
     val variants: List<OsmRoute> = emptyList(),
     /** First departures ("HH:mm") that run this way, when the data says so (suburban lines). */
     val byTime: Set<String> = emptySet(),
+    /** City data: minutes from the first stop for trips that take other minutes than [stops] (rush hour, evenings…). */
+    val profiles: List<List<Int?>> = emptyList(),
+    /** City data: service ("mtwtf", "sat", "sun", …) → first-stop time "HH:mm" → which of [profiles] that trip has. */
+    val timing: Map<String, Map<String, Int>> = emptyMap(),
 ) {
     val ways: List<OsmRoute> get() = listOf(this) + variants
 }

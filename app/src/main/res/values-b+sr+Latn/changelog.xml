@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_80_0">
+        <item>[fix] Vremena između stanica sada prate gradski red vožnje za svaki polazak (u špicu, uveče i nedeljom autobusi idu sporije): vremena dolaska, red vožnje na stanici i Planer puta su tačniji. Linija 7 je bila i do 10 min prerana, linija 3 uveče 4 min</item>
+        <item>[fix] Planer puta ostavlja 4 minuta za presedanje umesto 2</item>
+        <item>[look] Gradske linije ažurirane prema najnovijim podacima Grada</item>
+    </string-array>
     <string-array name="changelog_3_79_0">
         <item>[new@welcome] Prvo pokretanje: novi korisnici dobijaju kratko upoznavanje (jezik, lokacija, obaveštenja, vaša mesta, zakačene linije, izgled); svako može da ga otvori ponovo u Podešavanja, Ponovi upoznavanje</item>
     </string-array>

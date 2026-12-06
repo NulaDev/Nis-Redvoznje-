@@ -81,7 +81,7 @@ private object Routes {
     const val GUIDE = "guide"
     const val ALERTS = "alerts?lat={lat}&lon={lon}&pick={pick}"
     const val SETTINGS = "settings"
-    const val SETTINGS_PAGE = "settings/{page}"
+    const val SETTINGS_PAGE = "settings/{page}?focus={focus}"
     const val LINE = "line/{id}?dir={dir}&stop={stop}&offset={offset}"
     const val MAP = "map/{id}/{dir}?lat={lat}&lon={lon}"
     const val STATION = "station?lat={lat}&lon={lon}"
@@ -344,14 +344,20 @@ fun NisRedvoznjeApp(
                     onOpenGuide = { openFeature(Routes.GUIDE) },
                 )
             }
-            composable(Routes.SETTINGS_PAGE) { e ->
+            composable(
+                Routes.SETTINGS_PAGE,
+                // focus = one setting to scroll to and flash (from What's new)
+                arguments = listOf(navArgument("focus") { type = NavType.StringType; defaultValue = "" }),
+            ) { e ->
                 SettingsScreen(
                     vm,
                     page = e.arguments?.getString("page").orEmpty(),
+                    focus = e.arguments?.getString("focus").orEmpty(),
                     onBack = { nav.popBackStack() },
                     onOpenGuide = { openFeature(Routes.GUIDE) },
                     // What's new: a tapped change opens its settings page or screen
-                    onOpenFeature = openFeature,
+                    // (a settings page opens on top, so Back returns to What's new)
+                    onOpenFeature = { r -> if (r.startsWith("settings/")) nav.navigate(r) else openFeature(r) },
                 )
             }
             composable(Routes.GUIDE) { GuideScreen(onBack = { nav.popBackStack() }, onTry = openFeature) }

@@ -74,6 +74,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -120,6 +122,8 @@ fun SettingsScreen(
     vm: MainViewModel,
     /** "" = the list of categories, otherwise one of [settingsPages]. */
     page: String = "",
+    /** One setting to scroll to and flash ("" = none), see [settingFocus]. */
+    focus: String = "",
     onBack: () -> Unit = {},
     onOpenPage: (String) -> Unit = {},
     onOpenGuide: () -> Unit = {},
@@ -139,6 +143,7 @@ fun SettingsScreen(
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.0"
     }
 
+    androidx.compose.runtime.CompositionLocalProvider(LocalSettingFocus provides focus) {
     Scaffold(
         topBar = {
             AppTopBar(title = stringResource(settingsPages.firstOrNull { it.id == page }?.title ?: R.string.settings_title), onBack = onBack)
@@ -284,6 +289,7 @@ fun SettingsScreen(
                     icon = Icons.Rounded.Bedtime,
                     subtitle = stringResource(R.string.quiet_hours_desc),
                     checked = settings.quietHours,
+                    focusKey = "quiet",
                     onChange = vm::setQuietHours,
                 )
                 if (settings.quietHours) {
@@ -375,6 +381,7 @@ fun SettingsScreen(
                     icon = Icons.Rounded.Bedtime,
                     subtitle = stringResource(R.string.tt_hide_night_desc),
                     checked = settings.hideNight,
+                    focusKey = "hide_night",
                     onChange = vm::setHideNight,
                 )
                 SwitchRow(
@@ -382,6 +389,7 @@ fun SettingsScreen(
                     icon = Icons.Rounded.History,
                     subtitle = stringResource(R.string.tt_show_missed_desc),
                     checked = settings.showMissed,
+                    focusKey = "show_missed",
                     onChange = vm::setShowMissed,
                 )
             }
@@ -556,7 +564,7 @@ fun SettingsScreen(
 
             // Public app: send a ready bug report to GitHub (Beta has its own Send log on the Beta tab)
             if (!com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) {
-                SettingsCard(stringResource(R.string.report_title), Icons.Rounded.BugReport) {
+                SettingsCard(stringResource(R.string.report_title), Icons.Rounded.BugReport, focusKey = "report") {
                     val crashed = remember { com.nisredvoznje.app.data.CrashLog.read(ctx) != null }
                     Text(
                         stringResource(if (crashed) R.string.report_desc_crash else R.string.report_desc),
@@ -660,6 +668,7 @@ fun SettingsScreen(
             }
         }
     }
+    } // LocalSettingFocus
 }
 
 /** The first city lines exactly as on Lines (live next buses), so text size and contrast can be seen at once. */
@@ -713,9 +722,9 @@ private fun AboutLink(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
 
 /** A section: small colored title, then its settings as rounded tiles stuck together. */
 @Composable
-private fun SettingsCard(title: String, icon: ImageVector? = null, content: @Composable () -> Unit) {
+private fun SettingsCard(title: String, icon: ImageVector? = null, focusKey: String? = null, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().settingFocus(focusKey).padding(top = 4.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -784,8 +793,13 @@ internal fun TileGroup(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun SwitchRow(title: String, subtitle: String, checked: Boolean, icon: ImageVector? = null, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun SwitchRow(
+    title: String, subtitle: String, checked: Boolean, icon: ImageVector? = null,
+    /** Name for What's new links ("settings/timetable?focus=hide_night"). */
+    focusKey: String? = null,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(Modifier.settingFocus(focusKey), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
             Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(16.dp))
@@ -802,3 +816,39 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, icon: I
     }
 }
 
+
+/** The setting a What's new link points to ("" = none). */
+internal val LocalSettingFocus = androidx.compose.runtime.staticCompositionLocalOf { "" }
+
+/**
+ * If [key] is the setting a What's new link asked for: scroll it into view and flash it three times
+ * so it is easy to find. Does nothing otherwise.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun Modifier.settingFocus(key: String?): Modifier {
+    val hit = key != null && LocalSettingFocus.current == key
+    val requester = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    val flash = remember { androidx.compose.animation.core.Animatable(0f) }
+    var done by rememberSaveable { mutableStateOf(false) } // not again after turning the phone
+    LaunchedEffect(hit) {
+        if (!hit || done) return@LaunchedEffect
+        done = true
+        kotlinx.coroutines.delay(350) // let the page lay out first
+        requester.bringIntoView()
+        repeat(3) {
+            flash.animateTo(1f, androidx.compose.animation.core.tween(220))
+            flash.animateTo(0f, androidx.compose.animation.core.tween(380))
+        }
+    }
+    if (!hit) return this
+    val color = MaterialTheme.colorScheme.primary
+    return this
+        .bringIntoViewRequester(requester)
+        .drawBehind {
+            drawRoundRect(
+                color.copy(alpha = 0.28f * flash.value),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx()),
+            )
+        }
+}

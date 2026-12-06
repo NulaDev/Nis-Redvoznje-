@@ -172,7 +172,7 @@ private enum class ChangeKind(val label: Int) { NEW(R.string.changelog_tag_new),
 private data class Change(val kind: ChangeKind, val text: String, val route: String?)
 
 private fun parseChange(raw: String): Change {
-    val m = Regex("""^\[(\w+)(?:@([\w/]+))?]\s*""").find(raw) ?: return Change(ChangeKind.NEW, raw, null)
+    val m = Regex("""^\[(\w+)(?:@([\w/?=]+))?]\s*""").find(raw) ?: return Change(ChangeKind.NEW, raw, null)
     val kind = when (m.groupValues[1]) { "look" -> ChangeKind.LOOK; "fix" -> ChangeKind.FIX; "master" -> ChangeKind.MASTER; else -> ChangeKind.NEW }
     return Change(kind, raw.substring(m.range.last + 1), m.groupValues[2].ifEmpty { null })
 }

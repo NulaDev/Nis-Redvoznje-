@@ -189,6 +189,13 @@
         <item>Open Settings, then Timetable, for Hide night buses and Show missed buses.</item>
         <item>Walk alerts still ring during quiet hours.</item>
     </string-array>
+    <string name="guide_news_links_title">Jump to new settings</string>
+    <string name="guide_news_links_what">In What\'s new, a change from the 5 newest versions takes you straight to its setting.</string>
+    <string-array name="guide_news_links_steps">
+        <item>Open Settings, then What\'s new.</item>
+        <item>Tap a change with an arrow ›.</item>
+        <item>The setting opens and flashes, so you see it right away.</item>
+    </string-array>
     <string name="guide_report_title">Report a problem</string>
     <string name="guide_report_what">Something wrong in the app? Send a ready report to GitHub in one tap.</string>
     <string-array name="guide_report_steps">

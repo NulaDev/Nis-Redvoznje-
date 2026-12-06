@@ -10,7 +10,7 @@
     <string name="changelog_tag_master">Beta</string>
     <string-array name="changelog_3_59_0">
         <item>[look] Red vožnje: veliko odbrojavanje do sledeće promene Zimski / Letnji, tri velika dugmeta, a svi periodi su skupljeni u jedan red</item>
-        <item>[look] Šta je novo: filter Novo, Izgled ili Ispravke, a svaka promena je svoja pločica sa malim simbolom</item>
+        <item>[look] Šta je novo: filter Novo, Izgled ili Popravka, a svaka promena je svoja pločica sa malim simbolom</item>
         <item>[look] Kako koristiti aplikaciju je sada svoj red u Podešavanjima, pod Ažuriranja i info</item>
     </string-array>
     <string-array name="changelog_3_58_0">

@@ -262,8 +262,7 @@ private fun ChangeRow(kind: ChangeKind, text: String) {
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.foundation.layout.Box(
-            Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(bg)
-
+            Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(bg),
             contentAlignment = Alignment.Center,
         ) { androidx.compose.material3.Icon(icon, stringResource(kind.label), Modifier.size(20.dp), tint = fg) }
         Spacer(Modifier.width(14.dp))

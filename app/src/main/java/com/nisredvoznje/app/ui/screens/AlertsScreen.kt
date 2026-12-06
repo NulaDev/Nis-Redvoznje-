@@ -1011,8 +1011,8 @@ private fun NextAlertCard(a: WalkAlert, leave: LocalDateTime, day: LocalDate, no
             Text(stringResource(R.string.next_alert_label, dayLabel), style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold, color = cs.onPrimary.copy(alpha = 0.8f))
             Text(
-                if (left <= 0) stringResource(R.string.leave_now)
-                else stringResource(R.string.leave_in, com.nisredvoznje.app.ui.durationText(left)),
+                if (left <= 0) stringResource(R.string.next_leave_now)
+                else stringResource(R.string.next_leave_in, com.nisredvoznje.app.ui.durationText(left)),
                 style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold,
             )
             Text(

@@ -571,8 +571,8 @@
     <string name="next_alert_label">NEXT ALERT · %1$s</string>
     <string name="next_alert_today">Today</string>
     <string name="next_alert_tomorrow">Tomorrow</string>
-    <string name="leave_in">Leave in %1$s</string>
-    <string name="leave_now">Leave now</string>
+    <string name="next_leave_in">Leave in %1$s</string>
+    <string name="next_leave_now">Leave now</string>
     <string name="next_alert_walk_start">Start walking %1$s → </string>
     <string name="next_alert_bus_pre">bus </string>
     <string name="next_alert_bus_post"> at %1$s</string>

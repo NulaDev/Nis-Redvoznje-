@@ -575,8 +575,8 @@
     <string name="next_alert_label">SLEDEĆI ALARM · %1$s</string>
     <string name="next_alert_today">Danas</string>
     <string name="next_alert_tomorrow">Sutra</string>
-    <string name="leave_in">Kreni za %1$s</string>
-    <string name="leave_now">Kreni sada</string>
+    <string name="next_leave_in">Kreni za %1$s</string>
+    <string name="next_leave_now">Kreni sada</string>
     <string name="next_alert_walk_start">Kreni peške u %1$s → </string>
     <string name="next_alert_bus_pre">autobus </string>
     <string name="next_alert_bus_post"> u %1$s</string>

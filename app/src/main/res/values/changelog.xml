@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_78_0">
+        <item>[look@trip] Plan a trip, new look: From and Leave now on top, a Where to? search, your saved places with the next bus, and your recent places with how far they are; after you pick a place, From / To with a bigger swap button, Leave now / Schedule and the soonest bus marked</item>
+    </string-array>
     <string-array name="changelog_3_77_1">
         <item>[look@settings] Settings in a clearer order: App (General, Timetable, Appearance), Help and updates, then More (Advanced, Data sources, About)</item>
     </string-array>

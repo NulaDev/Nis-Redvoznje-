@@ -620,6 +620,16 @@
     <string name="trip_hero_working">Finding your bus…</string>
     <string name="trip_hero_arrive">arrive about %1$s · tap for the route</string>
     <string name="trip_card_bus">%1$s at %2$s</string>
+    <!-- Plan a trip: new layout (3.78.0) -->
+    <string name="trip_where_to">Where to?</string>
+    <string name="trip_saved_places">Saved places</string>
+    <string name="trip_recent_places">Recent</string>
+    <string name="trip_leave_now">Leave now</string>
+    <string name="trip_schedule">Schedule</string>
+    <string name="trip_pick_time">Choose a time</string>
+    <string name="trip_buses">Buses</string>
+    <string name="trip_hero_arrive_in">Arrive %1$s · %2$s</string>
+    <string name="trip_from_short">From:</string>
     <string name="setup_edit">Change your places</string>
     <string name="setup_card_title">Set up your places</string>
     <string name="setup_card_text">Save Home and Work once, then a trip is one tap.</string>

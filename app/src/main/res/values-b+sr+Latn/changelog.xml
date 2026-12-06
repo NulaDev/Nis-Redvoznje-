@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_78_0">
+        <item>[look@trip] Planiranje puta, novi izgled: Od i Krenite sada na vrhu, pretraga Kuda idete?, vaša sačuvana mesta sa sledećim autobusom i skorašnja mesta sa udaljenošću; kad izaberete mesto, Od / Do sa većim dugmetom za zamenu, Krenite sada / Kasnije i označen prvi autobus</item>
+    </string-array>
     <string-array name="changelog_3_77_1">
         <item>[look@settings] Podešavanja u jasnijem redosledu: Aplikacija (Opšte, Red vožnje, Izgled), Pomoć i ažuriranja, pa Više (Napredno, Izvori podataka, O aplikaciji)</item>
     </string-array>

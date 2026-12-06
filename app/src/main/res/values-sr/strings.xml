@@ -624,6 +624,16 @@
     <string name="trip_hero_working">Tražim vaš autobus…</string>
     <string name="trip_hero_arrive">stižete oko %1$s · dodirnite za put</string>
     <string name="trip_card_bus">%1$s u %2$s</string>
+    <!-- Plan a trip: new layout (3.78.0) -->
+    <string name="trip_where_to">Kuda idete?</string>
+    <string name="trip_saved_places">Sačuvana mesta</string>
+    <string name="trip_recent_places">Skorašnje</string>
+    <string name="trip_leave_now">Krenite sada</string>
+    <string name="trip_schedule">Kasnije</string>
+    <string name="trip_pick_time">Izaberite vreme</string>
+    <string name="trip_buses">Autobusi</string>
+    <string name="trip_hero_arrive_in">Stižete u %1$s · %2$s</string>
+    <string name="trip_from_short">Od:</string>
     <string name="setup_edit">Promenite svoja mesta</string>
     <string name="setup_card_title">Podesite svoja mesta</string>
     <string name="setup_card_text">Sačuvajte Kuću i Posao jednom, pa vam je put jedan dodir.</string>

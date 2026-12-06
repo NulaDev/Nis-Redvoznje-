@@ -10,6 +10,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
@@ -171,10 +173,10 @@ fun TripScreen(
     }
     // The next bus to each saved place, from where you are (worked out again every few minutes)
     var nextTo by remember { mutableStateOf<Map<String, Trip?>>(emptyMap()) }
-    LaunchedEffect(order, from, lines, now / 3, fields, setupStep) {
+    LaunchedEffect(order, from, lines, now / 3, chosen, fields, setupStep) {
         val a = from
         if (a == null || lines == null || fields || setupStep != null) return@LaunchedEffect
-        nextTo = order.associate { (k, p) -> k to vm.planTrip(a, TripPlace(p.name, p.lat, p.lon), now, lines).firstOrNull() }
+        nextTo = order.associate { (k, p) -> k to vm.planTrip(a, TripPlace(p.name, p.lat, p.lon), start, lines).firstOrNull() }
     }
 
     Scaffold(topBar = {
@@ -246,45 +248,104 @@ fun TripScreen(
                         }
                     }
                 }
-                // ③ Set up: the place you most likely want now on top, with its next bus; the others under it
+                // ③ Set up: From + when on top, "Where to?", your places (the likeliest one big), then recent places
                 !fields && order.isNotEmpty() -> {
+                    item(key = "from-when") {
+                        FromWhenCard(
+                            from = from?.name ?: stringResource(R.string.my_location),
+                            time = chosen?.let { TimeUtils.format(it) },
+                            onChange = { picking = true },
+                            onNow = { vm.tripTime.value = null },
+                            onPickTime = { pickTime = true },
+                        )
+                    }
+                    item(key = "where-to") {
+                        Surface(
+                            onClick = { picking = false },
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.width(14.dp))
+                                Text(stringResource(R.string.trip_where_to), style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                    item(key = "saved-head") {
+                        SectionHead(stringResource(R.string.trip_saved_places)) {
+                            TextButton(onClick = { setupStep = 1 }) {
+                                Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.edit))
+                            }
+                        }
+                    }
                     order.forEachIndexed { i, (k, p) ->
                         val t = nextTo[k]
+                        val name = if (k == "other") p.name else com.nisredvoznje.app.ui.placeKindName(k)
                         if (i == 0) item(key = "hero-$k") {
-                            val name = if (k == "other") p.name else com.nisredvoznje.app.ui.placeKindName(k)
                             Surface(onClick = { go(p) }, shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(stringResource(R.string.trip_hero_label, name), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(placeKindIcon(k), null, Modifier.size(24.dp))
+                                        Spacer(Modifier.width(12.dp))
+                                        Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                                            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                        Icon(Icons.Rounded.ChevronRight, null)
+                                    }
+                                    Spacer(Modifier.height(4.dp))
                                     Text(
                                         t?.let { stringResource(R.string.trip_hero_leave, TimeUtils.format(it.leave), it.rides.first().pattern.badge, TimeUtils.format(it.rides.first().board)) }
                                             ?: stringResource(R.string.trip_hero_working),
                                         style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold,
                                     )
-                                    Text(
-                                        t?.let { stringResource(R.string.trip_hero_arrive, TimeUtils.format(it.arrive)) } ?: "",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                    )
+                                    t?.let {
+                                        Text(
+                                            stringResource(R.string.trip_hero_arrive_in, TimeUtils.format(it.arrive), com.nisredvoznje.app.ui.durationText(it.arrive - it.leave)),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                        )
+                                    }
                                 }
                             }
                         } else item(key = "place-$k") {
-                            val name = if (k == "other") p.name else com.nisredvoznje.app.ui.placeKindName(k)
                             PlaceCard(placeKindIcon(k), name,
                                 t?.let { stringResource(R.string.trip_card_bus, it.rides.first().pattern.badge, TimeUtils.format(it.rides.first().board)) }) { go(p) }
                         }
                     }
-                    item(key = "elsewhere") {
-                        PlaceCard(Icons.Rounded.Search, stringResource(R.string.trip_elsewhere), null, tinted = true) {
-                            vm.tripTo.value = null
-                            fields = true
-                        }
-                    }
-                    item(key = "from-line") { FromLine(from?.name ?: stringResource(R.string.my_location)) { picking = true } }
-                    item(key = "edit-places") {
-                        TextButton(onClick = { setupStep = 1 }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.setup_edit))
+                    // Places you looked up before (not your saved ones), with how far they are from you
+                    val savedNames = order.map { it.second.name }.toSet()
+                    val recentPlaces = recent.map { it.to }.filter { !it.isMe && it.name !in savedNames }.distinctBy { it.name }.take(3)
+                    if (recentPlaces.isNotEmpty()) {
+                        item(key = "recent-head") { SectionHead(stringResource(R.string.trip_recent_places)) {} }
+                        item(key = "recent") {
+                            Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                                Column {
+                                    recentPlaces.forEachIndexed { i, rp ->
+                                        if (i > 0) HorizontalDivider(Modifier.padding(start = 58.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                                        val far = from?.let { f -> distanceText(TripPlanner.metres(f.lat, f.lon, rp.lat, rp.lon)) }
+                                        Row(
+                                            Modifier.fillMaxWidth().clickable {
+                                                vm.tripTo.value = TripPlace(rp.name, rp.lat, rp.lon)
+                                                if (vm.tripFrom.value == null) useLocation(true)
+                                                fields = true
+                                            }.padding(horizontal = 18.dp, vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Icon(Icons.Rounded.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Spacer(Modifier.width(16.dp))
+                                            Column {
+                                                Text(rp.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                                far?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -314,17 +375,21 @@ fun TripScreen(
                                     BigField(MaterialTheme.colorScheme.error, stringResource(R.string.trip_to_label), to?.name,
                                         stringResource(R.string.trip_pick_hint)) { picking = false }
                                 }
-                                IconButton(onClick = {
-                                    val x = vm.tripFrom.value
-                                    vm.tripFrom.value = vm.tripTo.value
-                                    vm.tripTo.value = x
-                                }) { Icon(Icons.Rounded.SwapVert, stringResource(R.string.trip_swap)) }
+                                FilledIconButton(
+                                    onClick = {
+                                        val x = vm.tripFrom.value
+                                        vm.tripFrom.value = vm.tripTo.value
+                                        vm.tripTo.value = x
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.padding(end = 6.dp).size(48.dp),
+                                ) { Icon(Icons.Rounded.SwapVert, stringResource(R.string.trip_swap)) }
                             }
                         }
                     }
                     item(key = "when-pill") {
                         PillToggle(
-                            options = listOf(stringResource(R.string.trip_now_big), chosen?.let { TimeUtils.format(it) } ?: stringResource(R.string.trip_later_short)),
+                            options = listOf(stringResource(R.string.trip_leave_now), chosen?.let { TimeUtils.format(it) } ?: stringResource(R.string.trip_schedule)),
                             selected = if (chosen == null) 0 else 1,
                             onSelect = { if (it == 0) vm.tripTime.value = null else pickTime = true },
                         )
@@ -350,7 +415,8 @@ fun TripScreen(
                             if (list.isEmpty()) item {
                                 EmptyState(Icons.Rounded.Route, stringResource(if (hasTimes) R.string.trip_none else R.string.trip_no_data))
                             }
-                            items(list, contentType = { "trip" }) { TripCard(it, onOpenLineAt) }
+                            if (list.isNotEmpty()) item(key = "buses-head") { SectionHead(stringResource(R.string.trip_buses)) {} }
+                            itemsIndexed(list, contentType = { _, _ -> "trip" }) { i, t -> TripCard(t, onOpenLineAt, best = i == 0) }
                             item {
                                 Text(
                                     stringResource(R.string.trip_note),
@@ -435,7 +501,11 @@ fun TripScreen(
             onPick = { p ->
                 picking = null
                 if (isFrom) vm.tripFrom.value = p else vm.tripTo.value = p
-                fields = true
+                // Changing only From on the start view keeps you there; a destination shows the buses
+                if (!isFrom) {
+                    fields = true
+                    if (vm.tripFrom.value == null) useLocation(true)
+                }
             },
             onDismiss = { picking = null },
         )
@@ -504,10 +574,12 @@ private fun PlaceField(label: String, name: String?, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TripCard(trip: Trip, onOpenLineAt: (String, Int, String, Int) -> Unit) {
+private fun TripCard(trip: Trip, onOpenLineAt: (String, Int, String, Int) -> Unit, best: Boolean = false) {
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        // The first (soonest) trip stands out: a lighter card with a colored edge
+        colors = CardDefaults.cardColors(containerColor = if (best) MaterialTheme.colorScheme.surfaceContainerLowest else MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = if (best) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -837,3 +909,54 @@ private fun PlaceCard(
         }
     }
 }
+
+/** Top of the set-up planner: "From: My location · Change", and a chip for when you leave (now / a time). */
+@Composable
+private fun FromWhenCard(from: String, time: String?, onChange: () -> Unit, onNow: () -> Unit, onPickTime: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(22.dp), color = cs.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Place, null, Modifier.size(20.dp), tint = cs.onSurfaceVariant)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    androidx.compose.ui.text.buildAnnotatedString {
+                        append(stringResource(R.string.trip_from_short) + " ")
+                        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(from); pop()
+                    },
+                    style = MaterialTheme.typography.bodyLarge, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onChange) { Text(stringResource(R.string.trip_change), fontWeight = FontWeight.Bold) }
+            }
+            var menu by remember { mutableStateOf(false) }
+            Box {
+                Surface(onClick = { menu = true }, shape = RoundedCornerShape(50), color = cs.secondaryContainer, contentColor = cs.onSecondaryContainer) {
+                    Row(Modifier.padding(start = 14.dp, end = 10.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (time == null) stringResource(R.string.trip_leave_now) else stringResource(R.string.trip_leave_at, time),
+                            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Rounded.ExpandMore, null, Modifier.size(20.dp))
+                    }
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.trip_leave_now)) }, onClick = { menu = false; onNow() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.trip_pick_time)) }, onClick = { menu = false; onPickTime() })
+                }
+            }
+        }
+    }
+}
+
+/** A section title with something on the right (like Edit). */
+@Composable
+private fun SectionHead(title: String, end: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        end()
+    }
+}
+
+/** "650 m" / "1,2 km" (the phone's own decimal sign). */
+private fun distanceText(metres: Double): String =
+    if (metres < 1000) "${(metres / 50).toInt().coerceAtLeast(1) * 50} m"
+    else String.format(java.util.Locale.getDefault(), "%.1f km", metres / 1000)

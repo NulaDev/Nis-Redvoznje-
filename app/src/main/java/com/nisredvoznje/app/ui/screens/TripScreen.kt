@@ -285,8 +285,8 @@ fun TripScreen(
                     }
                     order.forEachIndexed { i, (k, p) ->
                         val t = nextTo[k]
-                        val name = if (k == "other") p.name else com.nisredvoznje.app.ui.placeKindName(k)
                         if (i == 0) item(key = "hero-$k") {
+                            val name = if (k == "other") p.name else com.nisredvoznje.app.ui.placeKindName(k)
                             Surface(onClick = { go(p) }, shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -312,6 +312,7 @@ fun TripScreen(
                                 }
                             }
                         } else item(key = "place-$k") {
+                            val name = if (k == "other") p.name else com.nisredvoznje.app.ui.placeKindName(k)
                             PlaceCard(placeKindIcon(k), name,
                                 t?.let { stringResource(R.string.trip_card_bus, it.rides.first().pattern.badge, TimeUtils.format(it.rides.first().board)) }) { go(p) }
                         }

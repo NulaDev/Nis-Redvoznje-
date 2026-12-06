@@ -24,6 +24,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +46,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nisredvoznje.app.MainActivity
 import com.nisredvoznje.app.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Home screen icon choice (Settings → Appearance → App icon).
@@ -136,16 +141,20 @@ object AppIcons {
     fun current(context: Context): Choice =
         runCatching { all.firstOrNull { isOn(context, it) } }.getOrNull() ?: ORIGINAL
 
-    /** Turns the chosen icon on first, then the rest off, so there is never no icon at all. */
+    /**
+     * Turns the chosen icon on first, then the one(s) that were on off, so there is never no icon at all.
+     * Talks to Android once per icon: call it off the main thread (it made Settings stutter).
+     */
+    @Synchronized
     fun set(context: Context, choice: Choice) {
         val pm = context.packageManager
         runCatching {
-            pm.setComponentEnabledSetting(
+            if (!isOn(context, choice)) pm.setComponentEnabledSetting(
                 component(context, choice),
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                 PackageManager.DONT_KILL_APP,
             )
-            all.filter { it != choice }.forEach {
+            all.filter { it != choice && isOn(context, it) }.forEach {
                 pm.setComponentEnabledSetting(
                     component(context, it),
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
@@ -159,15 +168,24 @@ object AppIcons {
 /** Style row (small icons), then the color dots (not for the normal icon). Changes the icon at once. */
 @Composable
 fun AppIconPicker(onChanged: () -> Unit) {
-    val context = LocalContext.current
-    var chosen by remember { mutableStateOf(AppIcons.current(context)) }
-    var lastTint by remember { mutableStateOf(chosen.tint) }
+    val app = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    // Asking Android which icon is on takes a moment: do it in the background, show the row at once
+    var chosen by remember { mutableStateOf(AppIcons.ORIGINAL) }
+    var lastTint by remember { mutableStateOf(AppIcons.Tint.BLUE) }
+    LaunchedEffect(Unit) {
+        val now = withContext(Dispatchers.IO) { AppIcons.current(app) }
+        chosen = now
+        if (now.style != AppIcons.Style.ORIGINAL) lastTint = now.tint
+    }
     fun pick(c: AppIcons.Choice) {
         if (c == chosen) return
-        AppIcons.set(context, c)
-        chosen = c
+        chosen = c // the picker answers right away; the home screen follows
         if (c.style != AppIcons.Style.ORIGINAL) lastTint = c.tint
-        onChanged()
+        scope.launch {
+            withContext(Dispatchers.IO) { AppIcons.set(app, c) }
+            onChanged()
+        }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.icon_style), style = MaterialTheme.typography.titleSmall)

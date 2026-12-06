@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_73_2">
+        <item>[fix] Podešavanja → Izgled više ne zastaju na trenutak: odeljak Ikonica aplikacije sada radi sa Androidom u pozadini</item>
+    </string-array>
     <string-array name="changelog_3_73_1">
         <item>[look] Beta: nove ikonice imaju crvenu oznaku B, pa Beta na početnom ekranu nikad ne izgleda kao javna aplikacija</item>
     </string-array>

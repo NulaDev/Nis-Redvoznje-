@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_73_2">
+        <item>[fix] Settings → Appearance no longer stutters for a moment: the App icon section now talks to Android in the background</item>
+    </string-array>
     <string-array name="changelog_3_73_1">
         <item>[look] Beta: the new app icons have a red B badge, so Beta never looks like the public app on the home screen</item>
     </string-array>

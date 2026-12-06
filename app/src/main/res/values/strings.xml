@@ -629,7 +629,7 @@
     <string name="trip_to_label">To</string>
     <string name="trip_pick_hint">tap to choose</string>
     <string name="trip_your_places">Your places</string>
-    <string name="plan_put">Put</string>
+    <string name="plan_put">Trip</string>
     <string name="plan_trip_button">Plan a trip</string>
     <string name="update_failed_title">Update didn\'t work</string>
     <string name="update_try_again">Try again</string>

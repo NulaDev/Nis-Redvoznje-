@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_74_1">
+        <item>[fix] English: the trip planner button on Lines and My stops says Trip instead of the Serbian word Put</item>
+    </string-array>
     <string-array name="changelog_3_74_0">
         <item>[new] Settings → Timetable: Hide night buses (leaves out buses after midnight in line timetables)</item>
         <item>[new] Settings → Timetable: Show missed buses (on as before; turn it off to leave out buses that already left today)</item>

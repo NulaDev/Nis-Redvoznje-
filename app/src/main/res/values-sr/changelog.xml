@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_74_1">
+        <item>[fix] Engleski: dugme za planiranje puta na Linijama i Mojim stanicama piše Trip umesto srpske reči Put</item>
+    </string-array>
     <string-array name="changelog_3_74_0">
         <item>[new] Podešavanja → Red vožnje: Sakrij noćne autobuse (izostavlja autobuse posle ponoći u redu vožnje linije)</item>
         <item>[new] Podešavanja → Red vožnje: Prikaži propuštene autobuse (uključeno kao i do sada; isključite da se ne prikazuju autobusi koji su danas već otišli)</item>

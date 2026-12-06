@@ -397,7 +397,7 @@
     <string name="off">Isključeno</string>
     <string name="alert_card_hint">Saznajte kada da krenete na autobus. Dodirnite da podesite.</string>
     <string name="set_appearance">Izgled</string>
-    <string name="set_appearance_desc">Tema, boje, ikonica, jezik, veličina teksta, visok kontrast</string>
+    <string name="set_appearance_desc">Tema, boje, jezik, veličina teksta, visok kontrast</string>
     <string name="set_timetable">Red vožnje</string>
     <string name="set_timetable_desc">Zimski i letnji red vožnje</string>
     <string name="set_updates_desc">Nove verzije aplikacije</string>
@@ -647,20 +647,6 @@
     <string name="update_newest">Imate najnoviju verziju</string>
     <string name="update_check_title">Ažuriranja</string>
     <string name="update_check_again">Proveri ponovo</string>
-    <!-- Settings → Appearance → App icon -->
-    <string name="app_icon">Ikonica aplikacije</string>
-    <string name="icon_style">Stil</string>
-    <string name="icon_color">Boja</string>
-    <string name="icon_style_original">Originalna</string>
-    <string name="icon_style_glow">Sjaj</string>
-    <string name="icon_style_big">Velika</string>
-    <string name="icon_style_pastel">Pastel</string>
-    <string name="icon_style_neon">Neon</string>
-    <string name="icon_color_blue">Plava</string>
-    <string name="icon_color_teal">Tirkizna</string>
-    <string name="icon_color_orange">Narandžasta</string>
-    <string name="icon_color_purple">Ljubičasta</string>
-    <string name="icon_note">Ikonica na početnom ekranu se promeni za nekoliko sekundi. Aplikacija se može jednom zatvoriti pri promeni.</string>
     <!-- Settings → Timetable → Timetable view; Settings → General → Quiet hours -->
     <string name="tt_view">Prikaz reda vožnje</string>
     <string name="tt_hide_night">Sakrij noćne autobuse</string>
@@ -678,4 +664,9 @@
     <string name="quiet_from">Od</string>
     <string name="quiet_until">Do</string>
     <string name="quiet_walk_note">Podsetnici za polazak na stanicu i dalje zvone: njih sami podesite za određeno vreme.</string>
+    <!-- Settings → Advanced → Report a problem (public app) -->
+    <string name="report_title">Prijavi problem</string>
+    <string name="report_desc">Otvara spremnu prijavu greške na GitHub-u: verzija aplikacije, model telefona i nedavne greške, ništa lično. Pročitate je pre nego što se bilo šta pošalje.</string>
+    <string name="report_desc_crash">Aplikacija se nedavno srušila: to ide u prijavu. Pročitate je na GitHub-u pre nego što se bilo šta pošalje.</string>
+    <string name="report_button">Pošalji prijavu na GitHub</string>
 </resources>

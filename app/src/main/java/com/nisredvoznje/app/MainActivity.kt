@@ -86,7 +86,6 @@ class MainActivity : AppCompatActivity() {
         // Faster first screen: start reading the bundled routes now, alongside the window being drawn
         kotlin.concurrent.thread(priority = Thread.NORM_PRIORITY) { runCatching { com.nisredvoznje.app.data.GtfsData.get(app) } }
         kotlin.concurrent.thread { runCatching { com.nisredvoznje.app.reminder.WalkAlerts.scheduleAll(app) } }
-        kotlin.concurrent.thread { runCatching { com.nisredvoznje.app.ui.AppIcons.repair(app) } } // finish an icon switch cut short
         ChangeCheckWorker.scheduleForAlerts(this)
         ChangeCheckWorker.schedule(this) // weekly check for timetable changes of pinned lines
         com.nisredvoznje.app.update.UpdateCheckWorker.schedule(this) // notification when a new version is out

@@ -397,7 +397,7 @@
     <string name="off">Off</string>
     <string name="alert_card_hint">Know when to leave for your bus. Tap to set it up.</string>
     <string name="set_appearance">Appearance</string>
-    <string name="set_appearance_desc">Theme, colors, app icon, language, text size, high contrast</string>
+    <string name="set_appearance_desc">Theme, colors, language, text size, high contrast</string>
     <string name="set_timetable">Timetable</string>
     <string name="set_timetable_desc">Winter and summer timetable</string>
     <string name="set_updates_desc">New versions of the app</string>
@@ -643,20 +643,6 @@
     <string name="update_newest">You have the newest version</string>
     <string name="update_check_title">Updates</string>
     <string name="update_check_again">Check again</string>
-    <!-- Settings → Appearance → App icon -->
-    <string name="app_icon">App icon</string>
-    <string name="icon_style">Style</string>
-    <string name="icon_color">Color</string>
-    <string name="icon_style_original">Original</string>
-    <string name="icon_style_glow">Glow</string>
-    <string name="icon_style_big">Big</string>
-    <string name="icon_style_pastel">Pastel</string>
-    <string name="icon_style_neon">Neon</string>
-    <string name="icon_color_blue">Blue</string>
-    <string name="icon_color_teal">Teal</string>
-    <string name="icon_color_orange">Orange</string>
-    <string name="icon_color_purple">Purple</string>
-    <string name="icon_note">Your home screen updates in a few seconds. The app may close once when you switch.</string>
     <!-- Settings → Timetable → Timetable view; Settings → General → Quiet hours -->
     <string name="tt_view">Timetable view</string>
     <string name="tt_hide_night">Hide night buses</string>
@@ -673,4 +659,9 @@
     <string name="quiet_from">From</string>
     <string name="quiet_until">Until</string>
     <string name="quiet_walk_note">Walk alerts still ring: you set those yourself for a time.</string>
+    <!-- Settings → Advanced → Report a problem (public app) -->
+    <string name="report_title">Report a problem</string>
+    <string name="report_desc">Opens a ready bug report on GitHub: app version, phone model and recent errors, nothing personal. You read it before anything is sent.</string>
+    <string name="report_desc_crash">The app crashed recently: the crash goes into the report. You read it on GitHub before anything is sent.</string>
+    <string name="report_button">Send report to GitHub</string>
 </resources>

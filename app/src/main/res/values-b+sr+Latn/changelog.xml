@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_75_0">
+        <item>[new] Podešavanja → Napredno: Prijavi problem otvara spremnu prijavu greške na GitHub-u (verzija, telefon, poslednje rušenje i nedavne greške; pročitate je pre slanja)</item>
+        <item>[fix] Posle rušenja, Ne sada više ne briše podatke o rušenju: ostaju za Prijavi problem</item>
+        <item>[look] Izbor ikonice je uklonjen: aplikacija ponovo ima svoju običnu ikonicu</item>
+    </string-array>
     <string-array name="changelog_3_74_1">
         <item>[fix] Engleski: dugme za planiranje puta na Linijama i Mojim stanicama piše Trip umesto srpske reči Put</item>
     </string-array>

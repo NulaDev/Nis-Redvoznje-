@@ -45,7 +45,6 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -70,6 +69,8 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.Button
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -177,11 +178,6 @@ fun SettingsScreen(
             }
 
 
-
-            // Home screen icon: style, then color
-            SettingsCard(stringResource(R.string.app_icon), Icons.Rounded.Apps) {
-                com.nisredvoznje.app.ui.AppIconPicker(onChanged = vm::iconChanged)
-            }
 
             // Language
             SettingsCard(stringResource(R.string.language), Icons.Rounded.Language) {
@@ -556,6 +552,23 @@ fun SettingsScreen(
                 }
             }
 
+            // Public app: send a ready bug report to GitHub (Beta has its own Send log on the Beta tab)
+            if (!com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) {
+                SettingsCard(stringResource(R.string.report_title), Icons.Rounded.BugReport) {
+                    val crashed = remember { com.nisredvoznje.app.data.CrashLog.read(ctx) != null }
+                    Text(
+                        stringResource(if (crashed) R.string.report_desc_crash else R.string.report_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (crashed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val scope = rememberCoroutineScope()
+                    Button(onClick = { scope.launch { com.nisredvoznje.app.ui.sendProblemReport(ctx) } }) {
+                        Icon(Icons.Rounded.BugReport, null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.report_button))
+                    }
+                }
+            }
             } // end of the Settings tab
 
             }

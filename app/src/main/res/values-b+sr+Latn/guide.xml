@@ -182,18 +182,18 @@
         <item>Dodirnite Podesi i izaberite svako mesto (ili preskočite).</item>
         <item>Sledeći put dodirnite mesto: autobusi se odmah prikažu.</item>
     </string-array>
-    <string name="guide_app_icon_title">Vaša ikonica</string>
-    <string name="guide_app_icon_what">Promenite ikonicu na početnom ekranu: 4 nova stila u 4 boje.</string>
-    <string-array name="guide_app_icon_steps">
-        <item>Otvorite Podešavanja, pa Izgled.</item>
-        <item>Pod Ikonica aplikacije dodirnite stil.</item>
-        <item>Dodirnite boju: ikonica na početnom ekranu se promeni za nekoliko sekundi.</item>
-    </string-array>
     <string name="guide_quiet_title">Tihe noći, jednostavniji red vožnje</string>
     <string name="guide_quiet_what">Tihi sati drže obaveštenja bez zvuka noću; red vožnje može da sakrije noćne autobuse i one koji su već otišli.</string>
     <string-array name="guide_quiet_steps">
         <item>Otvorite Podešavanja, pa Opšte, i uključite Tihi sati. Dodirnite Od / Do da promenite vreme.</item>
         <item>Otvorite Podešavanja, pa Red vožnje, za Sakrij noćne autobuse i Prikaži propuštene autobuse.</item>
         <item>Podsetnici za polazak na stanicu i dalje zvone tokom tihih sati.</item>
+    </string-array>
+    <string name="guide_report_title">Prijavi problem</string>
+    <string name="guide_report_what">Nešto ne radi kako treba? Pošaljite spremnu prijavu na GitHub jednim dodirom.</string>
+    <string-array name="guide_report_steps">
+        <item>Otvorite Podešavanja, pa Napredno.</item>
+        <item>Na dnu dodirnite Pošalji prijavu na GitHub.</item>
+        <item>Napišite šta se desilo i pošaljite je na GitHub-u.</item>
     </string-array>
 </resources>

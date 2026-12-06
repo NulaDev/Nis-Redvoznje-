@@ -45,16 +45,17 @@ import com.nisredvoznje.app.ui.theme.appColorScheme
 
 class SettingsPage(val id: String, val icon: ImageVector, val title: Int, val desc: Int, val group: Int)
 
+// Order: what you change most first (App), then help and updates, then rarely needed things (More)
 val settingsPages = listOf(
     SettingsPage("general", Icons.Outlined.Tune, R.string.set_general, R.string.set_general_desc, R.string.set_group_app),
-    SettingsPage("appearance", Icons.Outlined.Palette, R.string.set_appearance, R.string.set_appearance_desc, R.string.set_group_app),
     SettingsPage("timetable", Icons.Outlined.CalendarMonth, R.string.set_timetable, R.string.set_timetable_desc, R.string.set_group_app),
-    SettingsPage("sources", Icons.Outlined.Storage, R.string.sources_title, R.string.set_sources_desc, R.string.set_group_data),
-    SettingsPage("advanced", Icons.Outlined.Code, R.string.advanced, R.string.set_advanced_desc, R.string.set_group_data),
-    SettingsPage("updates", Icons.Outlined.SystemUpdate, R.string.update_settings, R.string.set_updates_desc, R.string.set_group_info),
-    SettingsPage("news", Icons.Outlined.Lightbulb, R.string.changelog_title, R.string.set_news_desc, R.string.set_group_info),
+    SettingsPage("appearance", Icons.Outlined.Palette, R.string.set_appearance, R.string.set_appearance_desc, R.string.set_group_app),
     SettingsPage("guide", Icons.AutoMirrored.Outlined.HelpOutline, R.string.guide_open, R.string.set_guide_desc, R.string.set_group_info),
-    SettingsPage("about", Icons.Outlined.Info, R.string.about, R.string.set_about_desc, R.string.set_group_info),
+    SettingsPage("news", Icons.Outlined.Lightbulb, R.string.changelog_title, R.string.set_news_desc, R.string.set_group_info),
+    SettingsPage("updates", Icons.Outlined.SystemUpdate, R.string.update_settings, R.string.set_updates_desc, R.string.set_group_info),
+    SettingsPage("advanced", Icons.Outlined.Code, R.string.advanced, R.string.set_advanced_desc, R.string.set_group_data),
+    SettingsPage("sources", Icons.Outlined.Storage, R.string.sources_title, R.string.set_sources_desc, R.string.set_group_data),
+    SettingsPage("about", Icons.Outlined.Info, R.string.about, R.string.set_about_desc, R.string.set_group_data),
 )
 
 /** Settings: one row per category, with search. */

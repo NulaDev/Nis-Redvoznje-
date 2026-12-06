@@ -399,11 +399,11 @@
     <string name="set_appearance">Appearance</string>
     <string name="set_appearance_desc">Theme, colors, language, text size, high contrast</string>
     <string name="set_timetable">Timetable</string>
-    <string name="set_timetable_desc">Winter and summer timetable</string>
+    <string name="set_timetable_desc">Winter and summer, night buses, missed buses</string>
     <string name="set_updates_desc">New versions of the app</string>
     <string name="set_news_desc">Every change, newest first</string>
     <string name="set_sources_desc">Where the timetables and maps come from</string>
-    <string name="set_advanced_desc">Battery, offline map, backup, data source</string>
+    <string name="set_advanced_desc">Report a problem, battery, offline map, backup, data source</string>
     <string name="set_about_desc">What the app does, version, data sources</string>
     <string name="set_search">Search settings</string>
     <string name="look_default">Default</string>
@@ -487,7 +487,7 @@
     <string name="update_secs_short">%1$d s</string>
     <string name="update_mins_short">%1$d min</string>
     <string name="set_general">General</string>
-    <string name="set_general_desc">Start screen, suburban lines, vibration, search history</string>
+    <string name="set_general_desc">Start screen, suburban lines, quiet hours, vibration, search history</string>
     <string name="gen_start">Start screen</string>
     <string name="gen_start_desc">What opens when you start the app. Auto: My stops when you have saved stops or lines, otherwise Lines. Last used: the tab you were on last time.</string>
     <string name="gen_start_auto">Auto</string>
@@ -527,8 +527,8 @@
     <string name="alert_only_lines_desc">None picked: any bus at this stop</string>
     <string name="gen_start_last">Last used</string>
     <string name="set_group_app">App</string>
-    <string name="set_group_data">Data</string>
-    <string name="set_group_info">Updates and info</string>
+    <string name="set_group_data">More</string>
+    <string name="set_group_info">Help and updates</string>
     <string name="tt_summer_in">Summer timetable starts in</string>
     <string name="tt_winter_in">Winter timetable starts in</string>
     <string name="tt_from_until">%1$s · until %2$s</string>

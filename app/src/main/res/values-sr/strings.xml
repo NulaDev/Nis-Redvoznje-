@@ -399,11 +399,11 @@
     <string name="set_appearance">Izgled</string>
     <string name="set_appearance_desc">Tema, boje, jezik, veličina teksta, visok kontrast</string>
     <string name="set_timetable">Red vožnje</string>
-    <string name="set_timetable_desc">Zimski i letnji red vožnje</string>
+    <string name="set_timetable_desc">Zimski i letnji, noćni autobusi, propušteni autobusi</string>
     <string name="set_updates_desc">Nove verzije aplikacije</string>
     <string name="set_news_desc">Sve promene, najnovije prve</string>
     <string name="set_sources_desc">Odakle su redovi vožnje i mape</string>
-    <string name="set_advanced_desc">Baterija, mapa bez interneta, rezervna kopija, izvor podataka</string>
+    <string name="set_advanced_desc">Prijavi problem, baterija, mapa bez interneta, rezervna kopija, izvor podataka</string>
     <string name="set_about_desc">Šta aplikacija radi, verzija, izvori podataka</string>
     <string name="set_search">Pretraži podešavanja</string>
     <string name="look_default">Osnovna</string>
@@ -489,7 +489,7 @@
     <string name="update_secs_short">%1$d s</string>
     <string name="update_mins_short">%1$d min</string>
     <string name="set_general">Opšte</string>
-    <string name="set_general_desc">Početni ekran, prigradske linije, vibracija, istorija pretrage</string>
+    <string name="set_general_desc">Početni ekran, prigradske linije, tihi sati, vibracija, istorija pretrage</string>
     <string name="gen_start">Početni ekran</string>
     <string name="gen_start_desc">Šta se otvara kada pokrenete aplikaciju. Auto: Moje stanice ako imate sačuvane stanice ili linije, inače Linije. Poslednji: kartica na kojoj ste bili prošli put.</string>
     <string name="gen_start_auto">Auto</string>
@@ -530,8 +530,8 @@
     <string name="alert_only_lines_desc">Ništa izabrano: bilo koji autobus na ovoj stanici</string>
     <string name="gen_start_last">Poslednji</string>
     <string name="set_group_app">Aplikacija</string>
-    <string name="set_group_data">Podaci</string>
-    <string name="set_group_info">Ažuriranja i info</string>
+    <string name="set_group_data">Više</string>
+    <string name="set_group_info">Pomoć i ažuriranja</string>
     <string name="tt_summer_in">Letnji red vožnje počinje za</string>
     <string name="tt_winter_in">Zimski red vožnje počinje za</string>
     <string name="tt_from_until">%1$s · do %2$s</string>

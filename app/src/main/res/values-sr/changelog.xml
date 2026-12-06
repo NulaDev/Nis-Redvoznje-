@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_77_1">
+        <item>[look@settings] Podešavanja u jasnijem redosledu: Aplikacija (Opšte, Red vožnje, Izgled), Pomoć i ažuriranja, pa Više (Napredno, Izvori podataka, O aplikaciji)</item>
+    </string-array>
     <string-array name="changelog_3_77_0">
         <item>[new@settings/advanced?focus=report] Prijavi problem više ne traži GitHub nalog: čuva izveštaj u Preuzimanjima i otvara meni za deljenje (imejl, Viber ili bilo koja aplikacija)</item>
     </string-array>

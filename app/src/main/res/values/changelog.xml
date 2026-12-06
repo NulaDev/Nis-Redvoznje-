@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_77_1">
+        <item>[look@settings] Settings in a clearer order: App (General, Timetable, Appearance), Help and updates, then More (Advanced, Data sources, About)</item>
+    </string-array>
     <string-array name="changelog_3_77_0">
         <item>[new@settings/advanced?focus=report] Report a problem no longer needs a GitHub account: it saves the report in Downloads and opens the share menu (email, Viber or any app)</item>
     </string-array>

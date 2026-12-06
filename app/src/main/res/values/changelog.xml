@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_61_1">
+        <item>[fix] My stops crashed when opening (the swipe cards); fixed</item>
+        <item>[fix] Walk alert widget: times fit on a smaller widget, and the bus shows its number (34B) instead of an inside code</item>
+    </string-array>
     <string-array name="changelog_3_61_0">
         <item>[look] My stops: one card per walk alert, soonest first; swipe to see the others (dots show where you are), and the last card adds a new one</item>
         <item>[look] Walk alert widget: two tones; the stop and day on top, when to leave and when the bus comes below (place it as 4×2)</item>

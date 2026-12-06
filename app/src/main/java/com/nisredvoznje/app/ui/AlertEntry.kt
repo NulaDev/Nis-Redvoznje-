@@ -75,7 +75,8 @@ fun AlertsCard(onOpen: () -> Unit) {
             contentPadding = PaddingValues(end = 56.dp),
             pageSpacing = 10.dp,
             verticalAlignment = Alignment.Top,
-            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            // No intrinsic height here (a pager can't be asked for it: that crashed in 3.61.0); every card has the same minimum height
+            modifier = Modifier.fillMaxWidth(),
         ) { i ->
             when {
                 // No alert yet: a short hint, then the + card
@@ -128,9 +129,9 @@ private fun AlertPage(onOpen: () -> Unit, content: @Composable ColumnScope.() ->
         onClick = onOpen,
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = pageMinHeight()),
     ) {
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().heightIn(min = pageMinHeight())) {
             Icon(
                 Icons.AutoMirrored.Rounded.DirectionsWalk, null,
                 Modifier.align(Alignment.BottomEnd).padding(14.dp).size(44.dp),
@@ -149,10 +150,10 @@ private fun NewAlertPage(onClick: () -> Unit) {
         shape = RoundedCornerShape(28.dp),
         color = androidx.compose.ui.graphics.Color.Transparent,
         border = androidx.compose.foundation.BorderStroke(2.dp, cs.outline),
-        modifier = Modifier.fillMaxSize().heightIn(min = 120.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = pageMinHeight()),
     ) {
         Column(
-            Modifier.fillMaxSize().padding(16.dp),
+            Modifier.fillMaxWidth().heightIn(min = pageMinHeight()).padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -166,3 +167,8 @@ private fun NewAlertPage(onClick: () -> Unit) {
         }
     }
 }
+
+/** Same height for every card in the row (grows with the phone's text size). */
+@Composable
+private fun pageMinHeight(): androidx.compose.ui.unit.Dp =
+    140.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 2f)

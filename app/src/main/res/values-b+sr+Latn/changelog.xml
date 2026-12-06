@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_61_1">
+        <item>[fix] Moje stanice su se rušile pri otvaranju (kartice za prevlačenje); popravljeno</item>
+        <item>[fix] Vidžet za polazak: vremena staju i na manji vidžet, a autobus pokazuje broj (34B) umesto internog koda</item>
+    </string-array>
     <string-array name="changelog_3_61_0">
         <item>[look] Moje stanice: jedna kartica za svaki podsetnik, najbliži prvi; prevucite da vidite ostale (tačkice pokazuju gde ste), a poslednja kartica dodaje novi</item>
         <item>[look] Vidžet za polazak: dva tona; stanica i dan gore, kada da krenete i kada dolazi autobus dole (postavite ga kao 4×2)</item>

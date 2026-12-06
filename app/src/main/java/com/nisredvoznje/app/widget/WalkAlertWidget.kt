@@ -72,6 +72,9 @@ import java.time.format.TextStyle as DayStyle
  */
 class WalkAlertWidget : GlanceAppWidget() {
 
+    // Real size, so the text can shrink on a small widget instead of being cut
+    override val sizeMode = androidx.glance.appwidget.SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val widgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val chosen = chosenAlert(context, widgetId)
@@ -97,7 +100,13 @@ class WalkAlertWidget : GlanceAppWidget() {
         // When the bus comes (the one picked for that day; else the time to be at the stop)
         val bus = next?.let { (_, d) -> alert.busOn(d) }
         val busAt = next?.let { (_, d) -> TimeUtils.format(bus?.minutes ?: alert.arriveBy) }
-        val busLabel = if (bus != null && bus.line.isNotBlank()) context.getString(R.string.walk_widget_bus, bus.line)
+        // "c-34|1" (line id | direction) → "34B"; only 34 has A/B (loop line)
+        val badge = bus?.line?.takeIf { it.isNotBlank() }?.let { key ->
+            val num = key.substringBefore('|').substringAfterLast('-')
+            val dir = key.substringAfter('|', "").toIntOrNull()
+            if (num == "34" && dir != null) num + (if (dir == 0) "A" else "B") else num
+        }?.takeIf { it.length in 1..4 }
+        val busLabel = if (badge != null) context.getString(R.string.walk_widget_bus, badge)
         else context.getString(R.string.walk_widget_bus_plain)
         // Android 12+: always the phone's own Material You colors (from the wallpaper), like the other home screen widgets
         val dynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -127,6 +136,10 @@ class WalkAlertWidget : GlanceAppWidget() {
     @Composable
     private fun Content(title: String, sub: String, leaveLabel: String, leaveAt: String?, busLabel: String, busAt: String?, open: Intent) {
         val colors = GlanceTheme.colors
+        val h = androidx.glance.LocalSize.current.height
+        // Small widget (2 rows on some launchers are ~100 dp): tighter bars, smaller numbers
+        val tight = h < 120.dp
+        val timeSize = if (h < 95.dp) 20.sp else if (tight) 24.sp else 30.sp
         val toneA = colors.widgetBackground
         val toneB = colors.primaryContainer
         Column(
@@ -135,7 +148,7 @@ class WalkAlertWidget : GlanceAppWidget() {
             // Top bar: walking icon, stop, day
             Row(
                 modifier = GlanceModifier.fillMaxWidth().then(if (leaveAt == null) GlanceModifier.defaultWeight() else GlanceModifier)
-                    .background(toneA).cornerRadius(6.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                    .background(toneA).cornerRadius(6.dp).padding(horizontal = 16.dp, vertical = if (tight) 6.dp else 10.dp),
                 verticalAlignment = androidx.glance.layout.Alignment.CenterVertically,
             ) {
                 Image(
@@ -152,9 +165,9 @@ class WalkAlertWidget : GlanceAppWidget() {
             if (leaveAt != null) {
                 Spacer(GlanceModifier.height(3.dp))
                 Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
-                    Half(leaveLabel, leaveAt, toneB, colors.onPrimaryContainer, colors.onPrimaryContainer)
+                    Half(leaveLabel, leaveAt, toneB, colors.onPrimaryContainer, colors.onPrimaryContainer, timeSize, tight)
                     Spacer(GlanceModifier.width(3.dp))
-                    Half(busLabel, busAt ?: "–", toneA, colors.onSurfaceVariant, colors.primary)
+                    Half(busLabel, busAt ?: "–", toneA, colors.onSurfaceVariant, colors.primary, timeSize, tight)
                 }
             }
         }
@@ -164,13 +177,15 @@ class WalkAlertWidget : GlanceAppWidget() {
     private fun androidx.glance.layout.RowScope.Half(
         label: String, time: String,
         bg: androidx.glance.unit.ColorProvider, labelColor: androidx.glance.unit.ColorProvider, timeColor: androidx.glance.unit.ColorProvider,
+        timeSize: androidx.compose.ui.unit.TextUnit, tight: Boolean,
     ) {
         Column(
-            GlanceModifier.defaultWeight().fillMaxHeight().background(bg).cornerRadius(6.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+            GlanceModifier.defaultWeight().fillMaxHeight().background(bg).cornerRadius(6.dp)
+                .padding(horizontal = 14.dp, vertical = if (tight) 2.dp else 8.dp),
             verticalAlignment = androidx.glance.layout.Alignment.CenterVertically,
         ) {
-            Text(label, maxLines = 1, style = TextStyle(color = labelColor, fontSize = 12.sp))
-            Text(time, maxLines = 1, style = TextStyle(color = timeColor, fontSize = 28.sp, fontWeight = androidx.glance.text.FontWeight.Bold))
+            Text(label, maxLines = 1, style = TextStyle(color = labelColor, fontSize = if (tight) 11.sp else 12.sp))
+            Text(time, maxLines = 1, style = TextStyle(color = timeColor, fontSize = timeSize, fontWeight = androidx.glance.text.FontWeight.Bold))
         }
     }
 

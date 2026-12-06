@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material3.ModalBottomSheet

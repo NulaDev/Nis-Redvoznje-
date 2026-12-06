@@ -85,4 +85,9 @@
     <string name="path_token_remove_text">Bez tokena ne možete objavljivati verzije sa ovog telefona dok ga ponovo ne dodate.</string>
     <string name="mt_downloads_old">%1$s · od %2$s (GitHub nije odgovorio)</string>
     <string name="mt_downloads_failed_why">GitHub nije dostupan: %1$s</string>
+    <string name="mt_group_health">Kako aplikacija radi</string>
+    <string name="mt_group_testing">Testiranje</string>
+    <string name="mt_group_releases">Izdanja</string>
+    <string name="mt_crash_title">Aplikacija se srušila prošli put</string>
+    <string name="mt_crash_send_desc">Pošaljite log da bi pad mogao da se popravi</string>
 </resources>

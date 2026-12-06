@@ -88,9 +88,8 @@ class WalkAlertWidget : GlanceAppWidget() {
             }
         }
         val leaveAt = next?.first?.let { TimeUtils.format(it.hour * 60 + it.minute) }
-        val dynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            PinStore.prefs(context).getBoolean("dynamic_color", false) &&
-            com.nisredvoznje.app.data.AppStyle.read(PinStore.prefs(context)) == com.nisredvoznje.app.data.AppStyle.MATERIAL
+        // Android 12+: always the phone's own Material You colors (from the wallpaper), like the other home screen widgets
+        val dynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         val styleColors = com.nisredvoznje.app.ui.theme.widgetColorsFor(context)
         // Tap: the walk alerts in the app; with no alerts at all: the picker (it offers to make one)
         val open = if (alert == null) configIntent(context, widgetId)

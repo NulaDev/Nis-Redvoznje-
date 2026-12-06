@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_59_1">
+        <item>[master] Beta tools: grouped rounded tiles like the rest of Settings, and a crash shows as a card on top</item>
+        <item>[look] Walk alert widget: always uses your phone\'s own Material You colors (from the wallpaper)</item>
+        <item>[fix] How to use the app in Settings now opens</item>
+    </string-array>
     <string-array name="changelog_3_59_0">
         <item>[look] Timetable: a big countdown to the next Winter / Summer change, three big buttons, and all periods folded under one row</item>
         <item>[look] What\'s new: filter by New, Look or Fixes, and every change is its own tile with a small symbol</item>

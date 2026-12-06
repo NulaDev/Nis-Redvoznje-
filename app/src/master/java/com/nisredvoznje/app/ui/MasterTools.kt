@@ -9,6 +9,8 @@ import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import android.content.Intent
@@ -173,11 +175,32 @@ fun MasterTools() {
         BetaTool("debug", Icons.Rounded.Storage, R.string.mt_debug, debugStatus, false) { DebugInfo() },
     )
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        tools.chunked(2).forEach { pair ->
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                pair.forEach { t -> ToolTile(t, Modifier.weight(1f).fillMaxHeight()) { opened = t.id } }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+    // Grouped tiles, like the rest of Settings; a crash shows as a card on top until you close it
+    val prefs = remember { com.nisredvoznje.app.data.PinStore.prefs(context) }
+    val crashKey = remember(opened) { CrashLog.read(context)?.hashCode() ?: 0 }
+    var hiddenCrash by remember { mutableStateOf(prefs.getInt("beta_crash_hidden", 0)) }
+    val byId = tools.associateBy { it.id }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (crashed && crashKey != hiddenCrash) CrashCard(
+            onSend = { opened = "log" },
+            onClose = { hiddenCrash = crashKey; prefs.edit().putInt("beta_crash_hidden", crashKey).apply() },
+        )
+        listOf(
+            R.string.mt_group_health to listOf("smooth", "site", "debug", "log"),
+            R.string.mt_group_testing to listOf("date", "place"),
+            R.string.mt_group_releases to listOf("downloads", "releases"),
+        ).forEach { (group, ids) ->
+            Text(
+                stringResource(group),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                color = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                ids.mapNotNull { byId[it] }.let { list ->
+                    list.forEachIndexed { i, t -> ToolRow(t, first = i == 0, last = i == list.lastIndex) { opened = t.id } }
+                }
             }
         }
     }
@@ -201,25 +224,60 @@ fun MasterTools() {
 }
 
 @Composable
-private fun ToolTile(t: BetaTool, modifier: Modifier, onClick: () -> Unit) {
+private fun ToolRow(t: BetaTool, first: Boolean, last: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
+    val big = 24.dp
+    val small = 6.dp
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        color = if (t.warn) cs.tertiaryContainer else cs.surfaceContainerHigh,
-        contentColor = if (t.warn) cs.onTertiaryContainer else cs.onSurface,
-        modifier = modifier,
+        shape = RoundedCornerShape(
+            topStart = if (first) big else small, topEnd = if (first) big else small,
+            bottomStart = if (last) big else small, bottomEnd = if (last) big else small,
+        ),
+        color = cs.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(t.icon, null, tint = if (t.warn) cs.onTertiaryContainer else cs.primary, modifier = Modifier.size(24.dp))
-            Text(stringResource(t.title), style = MaterialTheme.typography.titleSmall, maxLines = 2)
-            Text(
-                t.status,
-                style = MaterialTheme.typography.bodySmall,
-                color = LocalContentColor.current.copy(alpha = 0.8f),
-                maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            )
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Tinted when it wants your attention (a problem, or a test setting still on)
+            Icon(t.icon, null, tint = if (t.warn) cs.tertiary else cs.onSurfaceVariant, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(20.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(t.title), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Text(
+                    t.status,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (t.warn) cs.tertiary else cs.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
+            Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = cs.onSurfaceVariant)
+        }
+    }
+}
+
+/** The app crashed last time: a card on top with one button to send the log. */
+@Composable
+private fun CrashCard(onSend: () -> Unit, onClose: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(24.dp), color = cs.errorContainer, contentColor = cs.onErrorContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.BugReport, null, Modifier.size(26.dp))
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f).padding(top = 8.dp)) {
+                    Text(stringResource(R.string.mt_crash_title), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    Text(stringResource(R.string.mt_crash_send_desc), style = MaterialTheme.typography.bodyMedium)
+                }
+                androidx.compose.material3.IconButton(onClick = onClose) {
+                    Icon(androidx.compose.material.icons.Icons.Rounded.Close, stringResource(R.string.close))
+                }
+            }
+            androidx.compose.material3.Button(
+                onClick = onSend,
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = cs.error, contentColor = cs.onError),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp, end = 12.dp).heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.mt_send_log)) }
         }
     }
 }

@@ -86,4 +86,9 @@
     <string name="path_token_remove_text">Without the token you can\'t make versions public from this phone until you add it again.</string>
     <string name="mt_downloads_old">%1$s · from %2$s (GitHub didn\'t answer)</string>
     <string name="mt_downloads_failed_why">Couldn\'t reach GitHub: %1$s</string>
+    <string name="mt_group_health">How the app is doing</string>
+    <string name="mt_group_testing">Testing</string>
+    <string name="mt_group_releases">Releases</string>
+    <string name="mt_crash_title">The app crashed last time</string>
+    <string name="mt_crash_send_desc">Send the log so the crash can be fixed</string>
 </resources>

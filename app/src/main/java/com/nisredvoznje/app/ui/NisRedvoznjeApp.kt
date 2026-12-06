@@ -306,6 +306,8 @@ fun NisRedvoznjeApp(
                     vm,
                     onBack = { nav.popBackStack() },
                     onOpenPage = { nav.navigate("settings/$it") { launchSingleTop = true } },
+                    // The "How to use the app" row on the main Settings list
+                    onOpenGuide = { openFeature(Routes.GUIDE) },
                 )
             }
             composable(Routes.SETTINGS_PAGE) { e ->

@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_59_1">
+        <item>[master] Beta alati: zaobljene pločice u grupama kao ostatak Podešavanja, a pad aplikacije se vidi kao kartica na vrhu</item>
+        <item>[look] Vidžet za polazak: uvek koristi Material You boje vašeg telefona (iz pozadine)</item>
+        <item>[fix] Kako koristiti aplikaciju u Podešavanjima se sada otvara</item>
+    </string-array>
     <string-array name="changelog_3_59_0">
         <item>[look] Red vožnje: veliko odbrojavanje do sledeće promene Zimski / Letnji, tri velika dugmeta, a svi periodi su skupljeni u jedan red</item>
         <item>[look] Šta je novo: filter Novo, Izgled ili Popravka, a svaka promena je svoja pločica sa malim simbolom</item>

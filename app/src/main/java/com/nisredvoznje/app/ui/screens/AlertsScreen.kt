@@ -1105,10 +1105,11 @@ private fun daysText(days: Set<Int>): String {
     val d = days.sorted()
     if (d.size == 7) return stringResource(R.string.days_every)
     if (d == listOf(1, 2, 3, 4, 5)) return stringResource(R.string.days_weekdays)
+    val name = (1..7).associateWith { dayName(it) }
     val runs = mutableListOf<MutableList<Int>>()
     d.forEach { x -> if (runs.isNotEmpty() && runs.last().last() == x - 1) runs.last().add(x) else runs.add(mutableListOf(x)) }
     return runs.joinToString(", ") { r ->
-        if (r.size >= 3) dayName(r.first()) + " – " + dayName(r.last()) else r.joinToString(", ") { dayName(it) }
+        if (r.size >= 3) name.getValue(r.first()) + " – " + name.getValue(r.last()) else r.joinToString(", ") { name.getValue(it) }
     }
 }
 

@@ -350,6 +350,8 @@ fun NisRedvoznjeApp(
                     page = e.arguments?.getString("page").orEmpty(),
                     onBack = { nav.popBackStack() },
                     onOpenGuide = { openFeature(Routes.GUIDE) },
+                    // What's new: a tapped change opens its settings page or screen
+                    onOpenFeature = openFeature,
                 )
             }
             composable(Routes.GUIDE) { GuideScreen(onBack = { nav.popBackStack() }, onTry = openFeature) }

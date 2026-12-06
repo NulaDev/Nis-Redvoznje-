@@ -1,6 +1,7 @@
 package com.nisredvoznje.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import com.nisredvoznje.app.R
  * Older entries cover several versions: they come from comparing the saved copies of the code.
  */
 val changelog: List<Pair<String, Int>> = listOf(
+    "3.76.0" to R.array.changelog_3_76_0,
     "3.75.0" to R.array.changelog_3_75_0,
     "3.74.1" to R.array.changelog_3_74_1,
     "3.74.0" to R.array.changelog_3_74_0,
@@ -165,18 +167,24 @@ val changelog: List<Pair<String, Int>> = listOf(
 /** One change: its kind (from the "[new] " etc. tag at the start of the text) and the text. */
 private enum class ChangeKind(val label: Int) { NEW(R.string.changelog_tag_new), LOOK(R.string.changelog_tag_look), FIX(R.string.changelog_tag_fix), MASTER(R.string.changelog_tag_master) }
 
-private fun parseChange(raw: String): Pair<ChangeKind, String> {
-    val m = Regex("""^\[(\w+)]\s*""").find(raw) ?: return ChangeKind.NEW to raw
+/** [route] = the screen a tap opens ("[new@settings/general] …"), or null. */
+private data class Change(val kind: ChangeKind, val text: String, val route: String?)
+
+private fun parseChange(raw: String): Change {
+    val m = Regex("""^\[(\w+)(?:@([\w/]+))?]\s*""").find(raw) ?: return Change(ChangeKind.NEW, raw, null)
     val kind = when (m.groupValues[1]) { "look" -> ChangeKind.LOOK; "fix" -> ChangeKind.FIX; "master" -> ChangeKind.MASTER; else -> ChangeKind.NEW }
-    return kind to raw.substring(m.range.last + 1)
+    return Change(kind, raw.substring(m.range.last + 1), m.groupValues[2].ifEmpty { null })
 }
+
+/** Only changes in this many newest versions can be tapped (older ones may point to screens that changed). */
+private const val LINKED_VERSIONS = 5
 
 /** What's new as a timeline: a line down the left, each version, each change with a small colored tag. */
 @Composable
 fun ChangelogTimeline(all: Boolean) {
     // The public app has no Master, so its notes are left out there; a version left empty is skipped
     val versions = changelog.map { (name, res) ->
-        name to stringArrayResource(res).map(::parseChange).filter { HAS_CHANNEL_PANEL || it.first != ChangeKind.MASTER }
+        name to stringArrayResource(res).map(::parseChange).filter { HAS_CHANNEL_PANEL || it.kind != ChangeKind.MASTER }
     }.filter { it.second.isNotEmpty() }.let { if (all) it else it.take(1) }
     val line = MaterialTheme.colorScheme.outlineVariant
     Column(
@@ -224,15 +232,19 @@ private fun ChangeTag(kind: ChangeKind) {
  * and each change as its own rounded tile with a symbol for its kind. More versions load at the end.
  */
 @Composable
-fun ChangelogFeed() {
+fun ChangelogFeed(onOpen: (String) -> Unit = {}) {
+    // Links only in the newest versions: older ones are shown as plain text
+    val linked = changelog.take(LINKED_VERSIONS).map { it.first }.toSet()
     val all = changelog.map { (name, res) ->
-        name to stringArrayResource(res).map(::parseChange).filter { HAS_CHANNEL_PANEL || it.first != ChangeKind.MASTER }
+        name to stringArrayResource(res).map(::parseChange)
+            .filter { HAS_CHANNEL_PANEL || it.kind != ChangeKind.MASTER }
+            .map { if (name in linked) it else it.copy(route = null) }
     }
     var filter by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     var count by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(8) }
     val kinds = listOf(null, ChangeKind.NEW, ChangeKind.LOOK, ChangeKind.FIX)
     val want = kinds[filter]
-    val versions = all.map { (n, c) -> n to c.filter { want == null || it.first == want } }.filter { it.second.isNotEmpty() }
+    val versions = all.map { (n, c) -> n to c.filter { want == null || it.kind == want } }.filter { it.second.isNotEmpty() }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         com.nisredvoznje.app.ui.screens.TileGroup {
             PillToggle(
@@ -261,7 +273,7 @@ fun ChangelogFeed() {
                 }
             }
             com.nisredvoznje.app.ui.screens.TileGroup {
-                changes.forEach { (kind, text) -> ChangeRow(kind, text) }
+                changes.forEach { c -> ChangeRow(c.kind, c.text, c.route?.let { r -> { onOpen(r) } }) }
             }
         }
         if (versions.size > count) {
@@ -274,7 +286,7 @@ fun ChangelogFeed() {
 }
 
 @Composable
-private fun ChangeRow(kind: ChangeKind, text: String) {
+private fun ChangeRow(kind: ChangeKind, text: String, onClick: (() -> Unit)? = null) {
     val cs = MaterialTheme.colorScheme
     val (bg, fg, icon) = when (kind) {
         ChangeKind.NEW -> Triple(cs.primaryContainer, cs.onPrimaryContainer, androidx.compose.material.icons.Icons.Rounded.AutoAwesome)
@@ -282,12 +294,23 @@ private fun ChangeRow(kind: ChangeKind, text: String) {
         ChangeKind.FIX -> Triple(cs.tertiaryContainer, cs.onTertiaryContainer, androidx.compose.material.icons.Icons.Rounded.Build)
         ChangeKind.MASTER -> Triple(cs.surfaceContainerHighest, cs.onSurfaceVariant, androidx.compose.material.icons.Icons.Rounded.Science)
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        // A tile with a link: the whole row can be tapped, with an arrow at the end
+        if (onClick != null) Modifier.clip(MaterialTheme.shapes.medium).clickable(onClick = onClick) else Modifier,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         androidx.compose.foundation.layout.Box(
             Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(bg),
             contentAlignment = Alignment.Center,
         ) { androidx.compose.material3.Icon(icon, stringResource(kind.label), Modifier.size(20.dp), tint = fg) }
         Spacer(Modifier.width(14.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        if (onClick != null) {
+            Spacer(Modifier.width(8.dp))
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight, null,
+                Modifier.size(24.dp), tint = cs.onSurfaceVariant,
+            )
+        }
     }
 }

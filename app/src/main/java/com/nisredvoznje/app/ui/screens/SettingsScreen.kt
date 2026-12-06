@@ -123,6 +123,8 @@ fun SettingsScreen(
     onBack: () -> Unit = {},
     onOpenPage: (String) -> Unit = {},
     onOpenGuide: () -> Unit = {},
+    /** Opens any screen by route (What's new: tap a change). */
+    onOpenFeature: (String) -> Unit = {},
 ) {
     if (page.isEmpty()) {
         SettingsList(onBack) { id -> if (id == "guide") onOpenGuide() else onOpenPage(id) }
@@ -397,7 +399,7 @@ fun SettingsScreen(
             }
             if (page == "news") {
             // What's new: a filter, then every version's changes as tiles (the guide is its own row in Settings)
-            com.nisredvoznje.app.ui.ChangelogFeed()
+            com.nisredvoznje.app.ui.ChangelogFeed(onOpen = onOpenFeature)
 
             }
             if (page == "sources") {

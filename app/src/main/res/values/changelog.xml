@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Newest first. A new version: add an array here, in the other two languages, and in Changelog.kt.
-     Every item starts with a tag: [new], [look], [fix], or [master] (shown only in the Master app). Same tags in all languages. -->
+     Every item starts with a tag: [new], [look], [fix], or [master] (shown only in the Master app).
+     Add @route to open a screen on tap, e.g. [new@settings/general] (only works in the 5 newest versions). Same tags in all languages. -->
 <resources>
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_all">Show all versions</string>
@@ -8,18 +9,21 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_76_0">
+        <item>[new] What\'s new: changes in the 5 newest versions open their place in the app when you tap them (they have an arrow)</item>
+    </string-array>
     <string-array name="changelog_3_75_0">
-        <item>[new] Settings → Advanced: Report a problem opens a ready bug report on GitHub (version, phone, the last crash and recent errors; you read it before sending)</item>
-        <item>[fix] After a crash, Not now no longer throws the crash away: it stays for Report a problem</item>
+        <item>[new@settings/advanced] Settings → Advanced: Report a problem opens a ready bug report on GitHub (version, phone, the last crash and recent errors; you read it before sending)</item>
+        <item>[fix@settings/advanced] After a crash, Not now no longer throws the crash away: it stays for Report a problem</item>
         <item>[look] The app icon choice is gone: the app has its normal icon again</item>
     </string-array>
     <string-array name="changelog_3_74_1">
-        <item>[fix] English: the trip planner button on Lines and My stops says Trip instead of the Serbian word Put</item>
+        <item>[fix@lines] English: the trip planner button on Lines and My stops says Trip instead of the Serbian word Put</item>
     </string-array>
     <string-array name="changelog_3_74_0">
-        <item>[new] Settings → Timetable: Hide night buses (leaves out buses after midnight in line timetables)</item>
-        <item>[new] Settings → Timetable: Show missed buses (on as before; turn it off to leave out buses that already left today)</item>
-        <item>[new] Settings → General: Quiet hours (23:00–06:00 or your own times): notifications come without sound or vibration at night; walk alerts still ring</item>
+        <item>[new@settings/timetable] Settings → Timetable: Hide night buses (leaves out buses after midnight in line timetables)</item>
+        <item>[new@settings/timetable] Settings → Timetable: Show missed buses (on as before; turn it off to leave out buses that already left today)</item>
+        <item>[new@settings/general] Settings → General: Quiet hours (23:00–06:00 or your own times): notifications come without sound or vibration at night; walk alerts still ring</item>
     </string-array>
     <string-array name="changelog_3_73_3">
         <item>[fix] App icon: if Android closes the app while switching icons, the next start finishes the switch (no two icons on the home screen), and Settings no longer marks the wrong icon for a moment</item>

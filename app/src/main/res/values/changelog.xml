@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_63_0">
+        <item>[look] Walk alerts: change the order by dragging the ⠿ handle on a card (the others slide out of the way); the ⇅ button is gone</item>
+        <item>[new] My stops: hold a walk alert card, it wiggles and gets a red ✕ to delete it; Undo shows for a few seconds</item>
+    </string-array>
     <string-array name="changelog_3_62_0">
         <item>[fix] Walk alerts follow the real timetable of each day: weekdays (Zimski / Letnji), Saturday and Sunday each keep their own bus, and it moves to the nearest bus of the same line when the timetable changes; the widget shows the same</item>
         <item>[new] Walk alerts: change their order with the ⇅ button at the top (arrows up / down, then Done)</item>

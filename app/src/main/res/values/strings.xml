@@ -558,4 +558,6 @@
     <string name="walk_widget_bus_plain">Bus at</string>
     <string name="alert_reorder">Change the order</string>
     <string name="alert_times_for">Times for %1$s (%2$s)</string>
+    <string name="alert_deleted">Walk alert deleted</string>
+    <string name="undo">Undo</string>
 </resources>

@@ -165,7 +165,7 @@
     <string name="guide_alert_order_what">Stavite podsetnike koje najviše koristite na vrh liste.</string>
     <string-array name="guide_alert_order_steps">
         <item>Otvorite podsetnike za polazak.</item>
-        <item>Dodirnite ⇅ na vrhu.</item>
-        <item>Strelicama pomerite podsetnik gore ili dole, pa dodirnite Gotovo.</item>
+        <item>Držite ručku ⠿ desno na podsetniku.</item>
+        <item>Prevucite ga gore ili dole i pustite: redosled je sačuvan.</item>
     </string-array>
 </resources>

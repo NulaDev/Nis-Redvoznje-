@@ -33,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DragIndicator
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.SwapVert
@@ -88,9 +89,12 @@ internal fun dayName(day: Int): String {
 fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> Unit, pickFirst: Boolean = false) {
     val ctx = LocalContext.current
     val version by WalkAlerts.version.collectAsStateWithLifecycle()
-    // In your order (✎ at the top to move them)
-    val alerts = remember(version) { WalkAlerts.all(ctx) }
-    var ordering by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // In your order: drag an alert by its ⠿ handle (saved when you let go)
+    val stored = remember(version) { WalkAlerts.all(ctx) }
+    var dragIds by remember { mutableStateOf<List<Int>?>(null) }
+    val alerts = dragIds?.let { ids -> stored.sortedBy { a -> ids.indexOf(a.id).let { if (it < 0) Int.MAX_VALUE else it } } } ?: stored
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     var editing by remember { mutableStateOf<WalkAlert?>(null) }
     // "+ New" on the My stops card: start with picking the stop
     var picking by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(pickFirst) }
@@ -98,6 +102,19 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
     var stopKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     fun keyOf(x: WalkAlert) = "%s|%.4f|%.4f".format(java.util.Locale.ROOT, x.stop, x.lat, x.lon)
     val groups = remember(alerts) { alerts.groupBy { keyOf(it) } }
+    // Dragging: only next to alerts of the same stop (they're grouped by stop)
+    val reorder = sh.calvin.reorderable.rememberReorderableLazyListState(listState) { from, to ->
+        val fromId = (from.key as? String)?.removePrefix("alert-")?.toIntOrNull() ?: return@rememberReorderableLazyListState
+        val toId = (to.key as? String)?.removePrefix("alert-")?.toIntOrNull() ?: return@rememberReorderableLazyListState
+        val byId = alerts.associateBy { it.id }
+        if (keyOf(byId[fromId] ?: return@rememberReorderableLazyListState) != keyOf(byId[toId] ?: return@rememberReorderableLazyListState)) return@rememberReorderableLazyListState
+        val ids = alerts.map { it.id }.toMutableList()
+        val fi = ids.indexOf(fromId)
+        val ti = ids.indexOf(toId)
+        ids.add(ti, ids.removeAt(fi))
+        dragIds = ids
+        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+    }
     // Fixed copies: the list builds its rows later, after back may have cleared stopKey
     val openKey = stopKey
     val openGroup = openKey?.let { groups[it] }
@@ -136,18 +153,6 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
             AppTopBar(
                 title = openGroup?.first()?.stop ?: stringResource(R.string.alerts_title),
                 onBack = { if (stopKey != null) stopKey = null else onBack() },
-                actions = {
-                    // Move alerts up / down (Done when finished)
-                    if (alerts.size > 1) {
-                        if (ordering) FilledTonalButton(onClick = { ordering = false }, modifier = Modifier.padding(end = 8.dp)) {
-                            Icon(Icons.Rounded.Check, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.done))
-                        } else IconButton(onClick = { ordering = true }) {
-                            Icon(Icons.Rounded.SwapVert, stringResource(R.string.alert_reorder))
-                        }
-                    }
-                },
             )
         },
         // Big + always at the bottom center
@@ -155,7 +160,8 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
         floatingActionButtonPosition = FabPosition.Center,
     ) { inner ->
         LazyColumn(
-            Modifier.fillMaxSize().padding(inner),
+            state = listState,
+            modifier = Modifier.fillMaxSize().padding(inner),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 136.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -206,12 +212,19 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                     Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            items(list, key = { it.id }) { a ->
+            items(list, key = { "alert-" + it.id }) { a ->
+                sh.calvin.reorderable.ReorderableItem(reorder, key = "alert-" + a.id, enabled = list.size > 1) { isDragging ->
+                val lift by androidx.compose.animation.core.animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "alertLift")
+                val grow by androidx.compose.animation.core.animateFloatAsState(if (isDragging) 1.03f else 1f, label = "alertGrow")
                 val expired = a.lastDay != null && a.next(LocalDateTime.now()) == null && a.on
                 val nextDay = a.copy(on = true).next(LocalDateTime.now())?.second ?: LocalDate.now()
                 Card(
-                    onClick = { if (!ordering) editing = a },
+                    onClick = { editing = a },
                     shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.graphicsLayer {
+                        shadowElevation = lift.toPx(); shape = RoundedCornerShape(24.dp); clip = false
+                        scaleX = grow; scaleY = grow
+                    },
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -232,19 +245,25 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        if (ordering) {
-                            val ids = list.map { it.id }
-                            val i = ids.indexOf(a.id)
-                            IconButton(enabled = i > 0, onClick = { WalkAlerts.move(ctx, a.id, up = true, shown = ids) }) {
-                                Icon(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.move_up))
-                            }
-                            IconButton(enabled = i < ids.lastIndex, onClick = { WalkAlerts.move(ctx, a.id, up = false, shown = ids) }) {
-                                Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.move_down))
-                            }
-                        } else Switch(checked = a.on, onCheckedChange = { on ->
+                        Switch(checked = a.on, onCheckedChange = { on ->
                             WalkAlerts.save(ctx, a.switched(on, LocalDate.now()))
                         })
+                        // ⠿ Drag to change the order
+                        if (list.size > 1) IconButton(
+                            onClick = {},
+                            modifier = Modifier.draggableHandle(
+                                onDragStarted = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress) },
+                                onDragStopped = {
+                                    dragIds?.let { WalkAlerts.setOrder(ctx, it) }
+                                    dragIds = null
+                                },
+                            ),
+                        ) {
+                            Icon(Icons.Rounded.DragIndicator, stringResource(R.string.drag_to_reorder),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
+                }
                 }
             }
             }

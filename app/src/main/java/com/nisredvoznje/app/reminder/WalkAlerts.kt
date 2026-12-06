@@ -99,18 +99,16 @@ object WalkAlerts {
         ChangeCheckWorker.scheduleForAlerts(context)
     }
 
-    /** Your order (✎ on the walk alerts screen): swaps [id] with the alert next to it among [shown], up or down. */
+    /** Your order (drag ⠿ on the walk alerts screen): alerts in [ids] order, any others after them. */
     @Synchronized
-    fun move(context: Context, id: Int, up: Boolean, shown: List<Int>) {
-        val i = shown.indexOf(id)
-        val other = shown.getOrNull(if (up) i - 1 else i + 1) ?: return
-        val list = all(context).toMutableList()
-        val a = list.indexOfFirst { it.id == id }
-        val b = list.indexOfFirst { it.id == other }
-        if (a < 0 || b < 0) return
-        list[a] = list[b].also { list[b] = list[a] }
-        store(context, list)
+    fun setOrder(context: Context, ids: List<Int>) {
+        val list = all(context)
+        val sorted = list.sortedBy { a -> ids.indexOf(a.id).let { if (it < 0) Int.MAX_VALUE else it } }
+        if (sorted != list) store(context, sorted)
     }
+
+    /** Deleted from the My stops card: put it back ("Undo"), alarm included. */
+    fun restore(context: Context, alert: WalkAlert) = save(context, alert)
 
     /**
      * The timetable changed (Zimski ↔ Letnji, a new timetable on jgpnis.rs, a different day type):

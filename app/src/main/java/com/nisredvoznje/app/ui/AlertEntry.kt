@@ -8,6 +8,10 @@ import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
@@ -65,6 +69,11 @@ fun AlertsCard(onOpen: () -> Unit) {
     val upcoming = remember(version, now) {
         WalkAlerts.all(ctx).mapNotNull { a -> a.next(LocalDateTime.now())?.let { a to it.first } }.sortedBy { it.second }
     }
+    // Hold a card: it wiggles with a red ✕ (tap ✕ to delete, tap the card to stop); "Undo" for a few seconds after
+    var deletingId by remember { mutableStateOf<Int?>(null) }
+    var undo by remember { mutableStateOf<com.nisredvoznje.app.reminder.WalkAlert?>(null) }
+    LaunchedEffect(undo) { if (undo != null) { kotlinx.coroutines.delay(5000); undo = null } }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val pages = upcoming.size + 1 + (if (upcoming.isEmpty()) 1 else 0)
     val pager = rememberPagerState { pages }
     val cs = MaterialTheme.colorScheme
@@ -80,13 +89,25 @@ fun AlertsCard(onOpen: () -> Unit) {
         ) { i ->
             when {
                 // No alert yet: a short hint, then the + card
-                upcoming.isEmpty() && i == 0 -> AlertPage(onOpen) {
+                upcoming.isEmpty() && i == 0 -> AlertPage(onOpen = onOpen) {
                     Text(stringResource(R.string.alerts_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(stringResource(R.string.alert_card_hint), style = MaterialTheme.typography.bodyMedium)
                 }
                 i < upcoming.size -> {
                     val (a, at) = upcoming[i]
-                    AlertPage(onOpen) {
+                    AlertPage(
+                        onOpen = { if (deletingId != null) deletingId = null else onOpen() },
+                        onLongPress = {
+                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                            deletingId = a.id
+                        },
+                        deleting = deletingId == a.id,
+                        onDelete = {
+                            deletingId = null
+                            undo = a
+                            WalkAlerts.delete(ctx, a.id)
+                        },
+                    ) {
                         Text(
                             stringResource(if (i == 0) R.string.alert_card_leave_label else R.string.alert_card_after),
                             style = MaterialTheme.typography.bodyMedium,
@@ -107,6 +128,21 @@ fun AlertsCard(onOpen: () -> Unit) {
                 else -> NewAlertPage { openRoute?.invoke("alerts?pick=1") ?: onOpen() }
             }
         }
+        // Just deleted: "Undo" in place of the dots for a few seconds
+        val gone = undo
+        if (gone != null) Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = cs.inverseSurface,
+            contentColor = cs.inverseOnSurface,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.alert_deleted), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                TextButton(onClick = { WalkAlerts.restore(ctx, gone); undo = null }) {
+                    Text(stringResource(R.string.undo), color = cs.inversePrimary, fontWeight = FontWeight.Bold)
+                }
+            }
+        } else
         // Dots: which card you're on (the wide one)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             repeat(pages) { i ->
@@ -122,22 +158,57 @@ fun AlertsCard(onOpen: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AlertPage(onOpen: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+private fun AlertPage(
+    onOpen: () -> Unit,
+    onLongPress: (() -> Unit)? = null,
+    deleting: Boolean = false,
+    onDelete: () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val cs = MaterialTheme.colorScheme
-    Card(
-        onClick = onOpen,
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer),
-        modifier = Modifier.fillMaxWidth().heightIn(min = pageMinHeight()),
-    ) {
-        Box(Modifier.fillMaxWidth().heightIn(min = pageMinHeight())) {
-            Icon(
-                Icons.AutoMirrored.Rounded.DirectionsWalk, null,
-                Modifier.align(Alignment.BottomEnd).padding(14.dp).size(44.dp),
-                tint = cs.onPrimaryContainer.copy(alpha = 0.45f),
-            )
-            Column(Modifier.padding(start = 20.dp, end = 56.dp, top = 16.dp, bottom = 16.dp), content = content)
+    // A small wiggle while it can be deleted
+    val wiggle = if (deleting) {
+        val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "wiggle")
+        t.animateFloat(
+            -1.2f, 1.2f,
+            androidx.compose.animation.core.infiniteRepeatable(
+                androidx.compose.animation.core.tween(120), androidx.compose.animation.core.RepeatMode.Reverse,
+            ),
+            label = "wiggleAngle",
+        )
+    } else null
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp, end = 8.dp)) {
+        Card(
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer),
+            modifier = Modifier.fillMaxWidth().heightIn(min = pageMinHeight())
+                .graphicsLayer { rotationZ = wiggle?.value ?: 0f }
+                .clip(RoundedCornerShape(28.dp))
+                .combinedClickable(onClick = onOpen, onLongClick = onLongPress),
+        ) {
+            Box(Modifier.fillMaxWidth().heightIn(min = pageMinHeight())) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.DirectionsWalk, null,
+                    Modifier.align(Alignment.BottomEnd).padding(14.dp).size(44.dp),
+                    tint = cs.onPrimaryContainer.copy(alpha = 0.45f),
+                )
+                Column(Modifier.padding(start = 20.dp, end = 56.dp, top = 16.dp, bottom = 16.dp), content = content)
+            }
+        }
+        // Red ✕ on the corner: delete
+        androidx.compose.animation.AnimatedVisibility(
+            deleting,
+            enter = androidx.compose.animation.scaleIn() + androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.scaleOut() + androidx.compose.animation.fadeOut(),
+            modifier = Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp),
+        ) {
+            FilledIconButton(
+                onClick = onDelete,
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = cs.error, contentColor = cs.onError),
+                modifier = Modifier.size(36.dp),
+            ) { Icon(Icons.Rounded.Close, stringResource(R.string.alert_delete), Modifier.size(20.dp)) }
         }
     }
 }
@@ -150,7 +221,7 @@ private fun NewAlertPage(onClick: () -> Unit) {
         shape = RoundedCornerShape(28.dp),
         color = androidx.compose.ui.graphics.Color.Transparent,
         border = androidx.compose.foundation.BorderStroke(2.dp, cs.outline),
-        modifier = Modifier.fillMaxWidth().heightIn(min = pageMinHeight()),
+        modifier = Modifier.padding(top = 8.dp, end = 8.dp).fillMaxWidth().heightIn(min = pageMinHeight()),
     ) {
         Column(
             Modifier.fillMaxWidth().heightIn(min = pageMinHeight()).padding(16.dp),

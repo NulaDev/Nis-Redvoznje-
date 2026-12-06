@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_63_0">
+        <item>[look] Podsetnici: redosled menjate prevlačenjem ručke ⠿ na kartici (ostale se pomeraju); dugme ⇅ je uklonjeno</item>
+        <item>[new] Moje stanice: držite karticu podsetnika, zatrese se i dobije crveni ✕ za brisanje; Vrati se vidi nekoliko sekundi</item>
+    </string-array>
     <string-array name="changelog_3_62_0">
         <item>[fix] Podsetnici prate pravi red vožnje svakog dana: radni dani (Zimski / Letnji), subota i nedelja imaju svoj autobus, koji se pomera na najbliži autobus iste linije kada se red vožnje promeni; vidžet pokazuje isto</item>
         <item>[new] Podsetnici: promenite redosled dugmetom ⇅ na vrhu (strelice gore / dole, pa Gotovo)</item>

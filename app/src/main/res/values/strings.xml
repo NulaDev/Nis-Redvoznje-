@@ -462,7 +462,7 @@
     <string name="source_problem_text">%1$s. Their website may have changed: riders could soon see old or wrong times.</string>
     <string name="origin_cache_from">Offline: data from %1$s</string>
     <string name="crash_title">The app closed unexpectedly</string>
-    <string name="crash_text">Last time Nis Redvoznje stopped because of an error. You can send a short report (version, phone model and the error, nothing personal) so it gets fixed. You see it before anything is sent.</string>
+    <string name="crash_text">Last time Nis Redvoznje stopped because of an error. You can share a short report (version, phone model and the error, nothing personal) so it gets fixed: by email, Viber or any app. A copy is saved in Downloads.</string>
     <string name="crash_send">Send report</string>
     <string name="crash_copy">Copy</string>
     <string name="crash_not_now">Not now</string>
@@ -661,7 +661,8 @@
     <string name="quiet_walk_note">Walk alerts still ring: you set those yourself for a time.</string>
     <!-- Settings → Advanced → Report a problem (public app) -->
     <string name="report_title">Report a problem</string>
-    <string name="report_desc">Opens a ready bug report on GitHub: app version, phone model and recent errors, nothing personal. You read it before anything is sent.</string>
-    <string name="report_desc_crash">The app crashed recently: the crash goes into the report. You read it on GitHub before anything is sent.</string>
-    <string name="report_button">Send report to GitHub</string>
+    <string name="report_desc">Saves a report (app version, phone model and recent errors, nothing personal) as a file in Downloads and lets you share it: email, Viber, WhatsApp or any app. No account needed.</string>
+    <string name="report_desc_crash">The app crashed recently: the crash goes into the report. It is saved in Downloads and you pick the app to share it with.</string>
+    <string name="report_saved">Report saved in Downloads</string>
+    <string name="report_button">Save and share report</string>
 </resources>

@@ -464,7 +464,7 @@
     <string name="source_problem_text">%1$s. Njihov sajt se možda promenio: putnici uskoro mogu videti stara ili pogrešna vremena.</string>
     <string name="origin_cache_from">Bez interneta: podaci od %1$s</string>
     <string name="crash_title">Aplikacija se neočekivano zatvorila</string>
-    <string name="crash_text">Prošli put se Nis Redvoznje zaustavila zbog greške. Možete poslati kratak izveštaj (verzija, model telefona i greška, ništa lično) da se popravi. Vidite ga pre nego što se išta pošalje.</string>
+    <string name="crash_text">Prošli put se Nis Redvoznje zaustavila zbog greške. Možete podeliti kratak izveštaj (verzija, model telefona i greška, ništa lično) da se popravi: imejlom, preko Vibera ili bilo koje aplikacije. Kopija se čuva u Preuzimanjima.</string>
     <string name="crash_send">Pošalji izveštaj</string>
     <string name="crash_copy">Kopiraj</string>
     <string name="crash_not_now">Ne sada</string>
@@ -666,7 +666,8 @@
     <string name="quiet_walk_note">Podsetnici za polazak na stanicu i dalje zvone: njih sami podesite za određeno vreme.</string>
     <!-- Settings → Advanced → Report a problem (public app) -->
     <string name="report_title">Prijavi problem</string>
-    <string name="report_desc">Otvara spremnu prijavu greške na GitHub-u: verzija aplikacije, model telefona i nedavne greške, ništa lično. Pročitate je pre nego što se bilo šta pošalje.</string>
-    <string name="report_desc_crash">Aplikacija se nedavno srušila: to ide u prijavu. Pročitate je na GitHub-u pre nego što se bilo šta pošalje.</string>
-    <string name="report_button">Pošalji prijavu na GitHub</string>
+    <string name="report_desc">Čuva izveštaj (verzija aplikacije, model telefona i nedavne greške, ništa lično) kao fajl u Preuzimanjima i daje vam da ga podelite: imejl, Viber, WhatsApp ili bilo koja aplikacija. Nalog nije potreban.</string>
+    <string name="report_desc_crash">Aplikacija se nedavno srušila: to ide u izveštaj. Sačuvan je u Preuzimanjima, a vi birate aplikaciju preko koje ga delite.</string>
+    <string name="report_saved">Izveštaj je sačuvan u Preuzimanjima</string>
+    <string name="report_button">Sačuvaj i podeli izveštaj</string>
 </resources>

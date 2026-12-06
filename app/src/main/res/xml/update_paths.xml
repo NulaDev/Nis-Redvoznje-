@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="updates" path="updates/" />
+    <!-- Settings → Advanced → Report a problem: the saved report, handed to the share menu -->
+    <cache-path name="reports" path="reports/" />
 </paths>

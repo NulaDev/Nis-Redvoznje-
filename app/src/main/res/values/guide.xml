@@ -197,10 +197,10 @@
         <item>The setting opens and flashes, so you see it right away.</item>
     </string-array>
     <string name="guide_report_title">Report a problem</string>
-    <string name="guide_report_what">Something wrong in the app? Send a ready report to GitHub in one tap.</string>
+    <string name="guide_report_what">Something wrong in the app? Save a ready report and share it by email, Viber or any app.</string>
     <string-array name="guide_report_steps">
         <item>Open Settings, then Advanced.</item>
-        <item>At the bottom, tap Send report to GitHub.</item>
-        <item>Write what happened, then submit it on GitHub.</item>
+        <item>At the bottom, tap Save and share report.</item>
+        <item>Pick an app (email, Viber …), write what happened and send it. A copy stays in Downloads.</item>
     </string-array>
 </resources>

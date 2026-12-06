@@ -18,10 +18,11 @@ import androidx.compose.ui.res.stringResource
 import com.nisredvoznje.app.BuildConfig
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.CrashLog
+import kotlinx.coroutines.launch
 
 /**
  * Public app: if it closed because of an error last time, ask once whether to send a report.
- * Nothing is sent without a tap: "Send report" opens a ready GitHub report the person can read first;
+ * Nothing is sent without a tap: "Send report" saves the report and opens the share menu (any app);
  * "Copy" puts it on the clipboard (to send any other way). Either way the saved crash is then forgotten.
  * (Master has its own "Send log" in Settings → Advanced → Testing.)
  */
@@ -30,6 +31,8 @@ fun CrashReportOffer() {
     if (HAS_MASTER_TOOLS) return
     val context = LocalContext.current
     var crash by remember { mutableStateOf(CrashLog.read(context)?.takeIf { !CrashLog.offered(context) }) }
+    // Outside the popup, so sharing goes on after the popup closes
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val c = crash ?: return
     fun done() { CrashLog.clear(context); crash = null }
     // "Not now": the popup doesn't come back, but the crash stays for Settings → Advanced → Report a problem
@@ -44,11 +47,8 @@ fun CrashReportOffer() {
         text = { Text(stringResource(R.string.crash_text)) },
         confirmButton = {
             Button(onClick = {
-                val url = Uri.parse("https://github.com/NulaDev/Nis-Redvoznje-/issues/new").buildUpon()
-                    .appendQueryParameter("title", "Crash in ${BuildConfig.VERSION_NAME}")
-                    .appendQueryParameter("body", report)
-                    .build()
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                // Saves the report and opens the share menu (email, Viber …): no GitHub account needed
+                scope.launch { shareProblemReport(context, c) }
                 done()
             }) { Text(stringResource(R.string.crash_send)) }
         },
@@ -65,25 +65,56 @@ fun CrashReportOffer() {
     )
 }
 
-/**
- * Public app, Settings → Advanced → Report a problem: opens a ready GitHub bug report with the version,
- * phone model, the last crash (if any) and the app's recent warnings. Nothing is sent until the person
- * submits it on GitHub, where they can read and change it first. The saved crash is then forgotten.
- */
-suspend fun sendProblemReport(context: android.content.Context) {
-    val crash = CrashLog.read(context)
+/** The report as plain text: version, phone, the last crash (if any) and the app's recent warnings. */
+private suspend fun buildProblemReport(context: android.content.Context, crash: String?): String {
     val log = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CrashLog.recentLog() }
-    val body = buildString {
-        append("Version ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n\n")
-        append("**What happened?**\n\n\n")
-        crash?.let { append("**Last crash**\n```\n${it.take(2500)}\n```\n") }
-        if (log.isNotBlank()) append("**Recent warnings**\n```\n${log.takeLast(2000)}\n```\n")
+    return buildString {
+        append("Nis Redvoznje ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n")
+        append(java.time.LocalDateTime.now().withNano(0).toString().replace('T', ' ')).append("\n\n")
+        append("What happened?\n\n\n")
+        crash?.let { append("--- Last crash ---\n${it.take(6000)}\n\n") }
+        if (log.isNotBlank()) append("--- Recent warnings ---\n${log.takeLast(6000)}\n")
     }
-    val url = Uri.parse("https://github.com/NulaDev/Nis-Redvoznje-/issues/new").buildUpon()
-        .appendQueryParameter("title", (if (crash != null) "Crash in " else "Problem in ") + BuildConfig.VERSION_NAME + ": ")
-        .appendQueryParameter("labels", "bug")
-        .appendQueryParameter("body", body)
-        .build()
-    val opened = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+}
+
+/**
+ * Saves the report as a .txt file: in the app (for sharing) and a copy in Downloads (Android 10+),
+ * then opens Android's share menu (email, Viber, WhatsApp, Drive …) with the file and its text.
+ * No account needed; nothing is sent until the person picks an app and sends it there.
+ */
+suspend fun shareProblemReport(context: android.content.Context, crash: String? = CrashLog.read(context)) {
+    val text = buildProblemReport(context, crash)
+    val name = "NisRedvoznje-report-${BuildConfig.VERSION_NAME}-" +
+        java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")) + ".txt"
+    val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        // In the app's own folder: what the share menu hands to the other app
+        val dir = java.io.File(context.cacheDir, "reports").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() } // only the newest one is kept
+        val file = java.io.File(dir, name).apply { writeText(text) }
+        // A copy in Downloads, so it can be found later in Files (older Android: only the shared copy)
+        val inDownloads = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && runCatching {
+            val values = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+                put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+            }
+            val r = context.contentResolver
+            val uri = r.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)!!
+            r.openOutputStream(uri)!!.use { it.write(text.toByteArray()) }
+        }.isSuccess
+        file to inDownloads
+    }
+    val (file, inDownloads) = saved
+    if (inDownloads) android.widget.Toast.makeText(context, R.string.report_saved, android.widget.Toast.LENGTH_SHORT).show()
+    val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".updates", file)
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+        .putExtra(Intent.EXTRA_SUBJECT, (if (crash != null) "Crash in " else "Problem in ") + "Nis Redvoznje " + BuildConfig.VERSION_NAME)
+        .putExtra(Intent.EXTRA_TEXT, text)
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    send.clipData = ClipData.newRawUri(name, uri)
+    val opened = runCatching {
+        context.startActivity(Intent.createChooser(send, context.getString(R.string.report_title)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }.isSuccess
     if (opened && crash != null) CrashLog.clear(context)
 }

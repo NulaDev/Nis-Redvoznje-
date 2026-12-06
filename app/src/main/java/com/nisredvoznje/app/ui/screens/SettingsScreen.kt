@@ -572,8 +572,8 @@ fun SettingsScreen(
                         color = if (crashed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     val scope = rememberCoroutineScope()
-                    Button(onClick = { scope.launch { com.nisredvoznje.app.ui.sendProblemReport(ctx) } }) {
-                        Icon(Icons.Rounded.BugReport, null, Modifier.size(20.dp))
+                    Button(onClick = { scope.launch { com.nisredvoznje.app.ui.shareProblemReport(ctx) } }) {
+                        Icon(Icons.Rounded.Share, null, Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.report_button))
                     }

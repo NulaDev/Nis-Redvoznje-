@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_56_0">
+        <item>[look] Podešavanja: Pristupačnost (veličina teksta, visok kontrast, jednostavan prikaz, jaka vibracija) je sada na strani Izgled</item>
+        <item>[look] Podsetnik za polazak: Samo ove linije i Podseti me pre su skupljeni pod Više opcija (otvore se sami ako ih koristite)</item>
+        <item>[look] Podsetnici za polazak: sa 4 ili manje podsetnika prikazuju se kao jedna obična lista, svaki sa imenom stanice</item>
+    </string-array>
     <string-array name="changelog_3_55_1">
         <item>[look] Podsetnik za polazak: sopstveno vreme podsetnika sada ide do 60 minuta</item>
         <item>[look] Prekidač „Obavesti i 3 min pre autobusa“ je uklonjen, i to dodatno obaveštenje više ne stiže</item>

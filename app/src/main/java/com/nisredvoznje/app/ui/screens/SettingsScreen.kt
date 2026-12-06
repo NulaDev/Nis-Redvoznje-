@@ -222,7 +222,8 @@ fun SettingsScreen(
                 }
             }
             }
-            if (page == "accessibility") {
+            // Accessibility now lives on the Appearance page (its own page is gone)
+            if (page == "appearance" || page == "accessibility") {
             // Everything here is off until you turn it on
             SettingsCard(stringResource(R.string.set_a11y)) {
                 Text(stringResource(R.string.a11y_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

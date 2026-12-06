@@ -34,6 +34,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
@@ -501,24 +503,6 @@ private fun AlertEditor(
                         a = filled(a.copy(buses = a.buses + (type.first to p)), like = p, keep = keep)
                     },
                 )
-                if (lines.size > 1) {
-                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                    // None picked = any bus at the stop
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.alert_only_lines), style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 10.dp))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            lines.forEach { l ->
-                                val key = "${l.lineId}|${l.dirIndex}"
-                                FilterChip(
-                                    selected = key in a.lines,
-                                    onClick = { a = a.copy(lines = if (key in a.lines) a.lines - key else a.lines + key) },
-                                    label = { Text("${l.badge} ${l.towards}", maxLines = 1) },
-                                    shape = RoundedCornerShape(14.dp),
-                                )
-                            }
-                        }
-                    }
                 }
             }
 
@@ -600,43 +584,86 @@ private fun AlertEditor(
                 }
             }
 
-            // Remind me before it's time to go: Off / 5 / 10 / 15 / 20 / your own (1–60)
-            var customOpen by remember { mutableStateOf(false) }
-            Section {
-                SectionHeader(Icons.Rounded.NotificationsNone, stringResource(R.string.alert_heads_section), MaterialTheme.colorScheme.errorContainer,
-                    MaterialTheme.colorScheme.onErrorContainer)
-                Text(
-                    if (a.heads == 0) stringResource(R.string.alert_heads_off) else stringResource(R.string.alert_heads_desc, a.heads),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                val presets = listOf(0, 5, 10, 15, 20)
-                val custom = a.heads !in presets
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-                ) {
-                    presets.forEachIndexed { i, m ->
-                        BouncyToggle(
-                            checked = a.heads == m,
-                            onCheckedChange = { a = a.copy(heads = m) },
-                            shapes = if (i == 0) ButtonGroupDefaults.connectedLeadingButtonShapes() else ButtonGroupDefaults.connectedMiddleButtonShapes(),
-                            modifier = Modifier.weight(1f),
-                        ) { Text(if (m == 0) stringResource(R.string.off_short) else m.toString(), maxLines = 1) }
+            // Rarely used choices, folded away (open by themselves when one is in use)
+            var more by remember(start.id) { mutableStateOf(start.lines.isNotEmpty() || start.heads > 0) }
+            val turn by androidx.compose.animation.core.animateFloatAsState(if (more) 180f else 0f, label = "moreTurn")
+            Surface(
+                onClick = { more = !more },
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Tune, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.alert_more_options), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.alert_more_options_desc), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    BouncyToggle(
-                        checked = custom,
-                        onCheckedChange = { customOpen = true },
-                        shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                        modifier = Modifier.weight(1.2f),
-                    ) {
-                        if (custom) Text(a.heads.toString(), maxLines = 1)
-                        else Icon(Icons.Rounded.Edit, stringResource(R.string.alert_heads_custom), Modifier.size(18.dp))
+                    Icon(Icons.Rounded.ExpandMore, null, Modifier.graphicsLayer { rotationZ = turn })
+                }
+            }
+            var customOpen by remember { mutableStateOf(false) }
+            androidx.compose.animation.AnimatedVisibility(more, enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
+                exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Only these lines (none picked = any bus at the stop)
+            if (lines.size > 1) Section {
+                SectionHeader(Icons.Rounded.DirectionsBus, stringResource(R.string.alert_only_lines_title), MaterialTheme.colorScheme.tertiaryContainer,
+                    MaterialTheme.colorScheme.onTertiaryContainer)
+                Text(stringResource(R.string.alert_only_lines_desc), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    lines.forEach { l ->
+                        val key = "${l.lineId}|${l.dirIndex}"
+                        FilterChip(
+                            selected = key in a.lines,
+                            onClick = { a = a.copy(lines = if (key in a.lines) a.lines - key else a.lines + key) },
+                            label = { Text("${l.badge} ${l.towards}", maxLines = 1) },
+                            shape = RoundedCornerShape(14.dp),
+                        )
                     }
                 }
-                Text(stringResource(R.string.alert_heads_unit), style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+            // Remind me before it's time to go: Off / 5 / 10 / 15 / 20 / your own (1–60)
+                Section {
+                    SectionHeader(Icons.Rounded.NotificationsNone, stringResource(R.string.alert_heads_section), MaterialTheme.colorScheme.errorContainer,
+                        MaterialTheme.colorScheme.onErrorContainer)
+                    Text(
+                        if (a.heads == 0) stringResource(R.string.alert_heads_off) else stringResource(R.string.alert_heads_desc, a.heads),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val presets = listOf(0, 5, 10, 15, 20)
+                    val custom = a.heads !in presets
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                    ) {
+                        presets.forEachIndexed { i, m ->
+                            BouncyToggle(
+                                checked = a.heads == m,
+                                onCheckedChange = { a = a.copy(heads = m) },
+                                shapes = if (i == 0) ButtonGroupDefaults.connectedLeadingButtonShapes() else ButtonGroupDefaults.connectedMiddleButtonShapes(),
+                                modifier = Modifier.weight(1f),
+                            ) { Text(if (m == 0) stringResource(R.string.off_short) else m.toString(), maxLines = 1) }
+                        }
+                        BouncyToggle(
+                            checked = custom,
+                            onCheckedChange = { customOpen = true },
+                            shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                            modifier = Modifier.weight(1.2f),
+                        ) {
+                            if (custom) Text(a.heads.toString(), maxLines = 1)
+                            else Icon(Icons.Rounded.Edit, stringResource(R.string.alert_heads_custom), Modifier.size(18.dp))
+                        }
+                    }
+                    Text(stringResource(R.string.alert_heads_unit), style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
             }
             if (customOpen) {
                 var v by remember { mutableIntStateOf(a.heads.coerceIn(1, 60)) }

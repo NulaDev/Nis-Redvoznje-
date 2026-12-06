@@ -130,7 +130,7 @@
     <string name="guide_a11y_title">Pristupačnost</string>
     <string name="guide_a11y_what">Veći tekst, visok kontrast, jednostavne Moje stanice i jaka vibracija podsetnika. Sve je isključeno dok ga ne uključite.</string>
     <string-array name="guide_a11y_steps">
-        <item>Otvorite Podešavanja, pa Pristupačnost.</item>
+        <item>Otvorite Podešavanja, pa Izgled, i spustite se do Pristupačnost.</item>
         <item>Izaberite veličinu teksta ili uključite Visok kontrast ili Jednostavan prikaz.</item>
         <item>Uključite Jaku vibraciju podsetnika i dodirnite Probaj.</item>
     </string-array>

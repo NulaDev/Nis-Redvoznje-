@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_56_0">
+        <item>[look] Settings: Accessibility (text size, high contrast, simple view, strong vibration) is now on the Appearance page</item>
+        <item>[look] Walk alert: Only these lines and Remind me before are folded under More options (they open by themselves if you use them)</item>
+        <item>[look] Walk alerts: with 4 alerts or fewer they show as one plain list, each with its stop name</item>
+    </string-array>
     <string-array name="changelog_3_55_1">
         <item>[look] Walk alert: your own reminder time now goes up to 60 minutes</item>
         <item>[look] The "Also notify 3 min before the bus" switch is gone, and that extra notification no longer comes</item>

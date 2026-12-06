@@ -397,7 +397,7 @@
     <string name="off">Off</string>
     <string name="alert_card_hint">Know when to leave for your bus. Tap to set it up.</string>
     <string name="set_appearance">Appearance</string>
-    <string name="set_appearance_desc">Theme, colors, language</string>
+    <string name="set_appearance_desc">Theme, colors, language, text size, high contrast</string>
     <string name="set_timetable">Timetable</string>
     <string name="set_timetable_desc">Winter and summer timetable</string>
     <string name="set_updates_desc">New versions of the app</string>
@@ -523,4 +523,8 @@
     <string name="alert_min_walk">min walk</string>
     <string name="alert_adapt_short">Moves the alert if you\'re closer or farther</string>
     <string name="alert_adapt_info">More about this</string>
+    <string name="alert_more_options">More options</string>
+    <string name="alert_more_options_desc">Only some lines, a reminder before you leave</string>
+    <string name="alert_only_lines_title">Only these lines</string>
+    <string name="alert_only_lines_desc">None picked: any bus at this stop</string>
 </resources>

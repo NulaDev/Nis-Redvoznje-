@@ -33,7 +33,7 @@ class GuideItem(val id: String, val version: String, val route: String, val titl
 val guide: List<GuideItem> = listOf(
     GuideItem("walk_widget", "3.54.0", "", R.string.guide_walk_widget_title, R.string.guide_walk_widget_what, R.array.guide_walk_widget_steps),
     GuideItem("general", "3.53.0", "settings/general", R.string.guide_general_title, R.string.guide_general_what, R.array.guide_general_steps),
-    GuideItem("a11y", "3.48.0", "settings/accessibility", R.string.guide_a11y_title, R.string.guide_a11y_what, R.array.guide_a11y_steps),
+    GuideItem("a11y", "3.48.0", "settings/appearance", R.string.guide_a11y_title, R.string.guide_a11y_what, R.array.guide_a11y_steps),
     GuideItem("smart_shortcuts", "3.47.0", "", R.string.guide_smart_shortcuts_title, R.string.guide_smart_shortcuts_what, R.array.guide_smart_shortcuts_steps),
     GuideItem("smart_search", "3.47.0", "lines", R.string.guide_smart_search_title, R.string.guide_smart_search_what, R.array.guide_smart_search_steps),
     GuideItem("offline", "3.32.0", "settings/advanced", R.string.guide_offline_title, R.string.guide_offline_what, R.array.guide_offline_steps),

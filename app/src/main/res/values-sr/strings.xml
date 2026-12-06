@@ -397,7 +397,7 @@
     <string name="off">Isključeno</string>
     <string name="alert_card_hint">Saznajte kada da krenete na autobus. Dodirnite da podesite.</string>
     <string name="set_appearance">Izgled</string>
-    <string name="set_appearance_desc">Tema, boje, jezik</string>
+    <string name="set_appearance_desc">Tema, boje, jezik, veličina teksta, visok kontrast</string>
     <string name="set_timetable">Red vožnje</string>
     <string name="set_timetable_desc">Zimski i letnji red vožnje</string>
     <string name="set_updates_desc">Nove verzije aplikacije</string>
@@ -526,4 +526,8 @@
     <string name="alert_min_walk">min hoda</string>
     <string name="alert_adapt_short">Pomera podsetnik ako ste bliže ili dalje</string>
     <string name="alert_adapt_info">Više o ovome</string>
+    <string name="alert_more_options">Više opcija</string>
+    <string name="alert_more_options_desc">Samo neke linije, podsetnik pre polaska</string>
+    <string name="alert_only_lines_title">Samo ove linije</string>
+    <string name="alert_only_lines_desc">Ništa izabrano: bilo koji autobus na ovoj stanici</string>
 </resources>

@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_80_1">
+        <item>[fix@trip] Plan a trip no longer suggests a bus when you\'re already there (start and destination under 300 m apart): it shows You\'re already here</item>
+        <item>[fix@trip] Buses that are not at least 5 min faster than walking, or that make you walk away and back, are hidden; if walking wins it says so</item>
+    </string-array>
     <string-array name="changelog_3_80_0">
         <item>[fix] Bus times between stops now follow the city\'s schedule for each departure (rush hour, evenings and Sundays are slower): arrival times, timetables at a stop and Plan a trip are more exact. Line 7 was up to 10 min too early, line 3 in the evening 4 min</item>
         <item>[fix] Plan a trip leaves 4 minutes to change buses instead of 2</item>

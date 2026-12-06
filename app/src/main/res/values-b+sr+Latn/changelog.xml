@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_80_1">
+        <item>[fix@trip] Planiranje puta više ne predlaže autobus kada ste već na odredištu (na manje od 300 m): piše Već ste ovde</item>
+        <item>[fix@trip] Autobusi koji nisu bar 5 min brži od pešačenja, ili vas teraju da odete pa se vratite pešice, su sakriveni; ako je pešice brže, to i piše</item>
+    </string-array>
     <string-array name="changelog_3_80_0">
         <item>[fix] Vremena između stanica sada prate gradski red vožnje za svaki polazak (u špicu, uveče i nedeljom autobusi idu sporije): vremena dolaska, red vožnje na stanici i Planer puta su tačniji. Linija 7 je bila i do 10 min prerana, linija 3 uveče 4 min</item>
         <item>[fix] Planer puta ostavlja 4 minuta za presedanje umesto 2</item>

@@ -309,6 +309,9 @@
     <string name="trip_start">Choose where you are going from and to.</string>
     <string name="trip_walk">Walk %1$d min</string>
     <string name="trip_walk_only">On foot: about %1$d min</string>
+    <string name="trip_here">You\'re already here</string>
+    <string name="trip_here_text">Start and destination are less than 300 m apart, so no bus is needed.</string>
+    <string name="trip_walk_better">Walking is faster than any bus for this trip.</string>
     <string name="trip_ride">%1$s at %2$s</string>
     <string name="trip_stops">Stops: %1$d</string>
     <string name="trip_direct">Direct</string>

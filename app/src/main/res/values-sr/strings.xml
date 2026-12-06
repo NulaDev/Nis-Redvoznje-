@@ -309,6 +309,9 @@
     <string name="trip_start">Izaberite polazak i odredište.</string>
     <string name="trip_walk">Pešice %1$d min</string>
     <string name="trip_walk_only">Pešice: oko %1$d min</string>
+    <string name="trip_here">Već ste ovde</string>
+    <string name="trip_here_text">Polazak i odredište su na manje od 300 m, autobus vam ne treba.</string>
+    <string name="trip_walk_better">Pešice stižete brže nego bilo kojim autobusom.</string>
     <string name="trip_ride">%1$s u %2$s</string>
     <string name="trip_stops">Broj stanica: %1$d</string>
     <string name="trip_direct">Bez presedanja</string>

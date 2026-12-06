@@ -54,6 +54,10 @@ object TripPlanner {
     private const val DETOUR = 1.3
     private const val HORIZON = 24 * 60
     private const val MAX_TRIPS = 6
+    /** Closer than this, start and destination count as the same place: no buses. */
+    const val SAME_PLACE_M = 300.0
+    /** A bus has to save at least this many minutes over walking the whole way. */
+    private const val MIN_SAVING = 5
 
     private class Node(val lat: Double, val lon: Double, val name: String)
 
@@ -74,7 +78,27 @@ object TripPlanner {
     /** Minutes on foot; a place's own stops (both sides of the street) count as being there. */
     fun walkMinutes(m: Double): Int = if (m <= 60) 0 else ceil(m * DETOUR / WALK_M_PER_MIN).toInt()
 
+    fun samePlace(from: TripPlace, to: TripPlace): Boolean =
+        metres(from.lat, from.lon, to.lat, to.lon) <= SAME_PLACE_M
+
+    /** Minutes to walk the whole way (at least 1). */
+    fun walkAll(from: TripPlace, to: TripPlace): Int =
+        walkMinutes(metres(from.lat, from.lon, to.lat, to.lon)).coerceAtLeast(1)
+
+    /**
+     * A trip worth showing: clearly faster than walking the whole way, neither walk is as long as
+     * just walking there, and no bus is boarded and left at the same station.
+     */
+    private fun useful(trip: Trip, walk: Int): Boolean =
+        trip.arrive - trip.leave <= walk - MIN_SAVING &&
+            trip.rides.first().walkBefore < walk &&
+            trip.walkAfter < walk &&
+            trip.rides.none { it.from == it.to }
+
     fun plan(from: TripPlace, to: TripPlace, patterns: List<TripPattern>, start: Int): List<Trip> {
+        // Already there: nothing to ride
+        if (samePlace(from, to)) return emptyList()
+        val walk = walkAll(from, to)
         // Every stop position is one node
         val ids = HashMap<String, Int>()
         val nodes = ArrayList<Node>()
@@ -112,7 +136,7 @@ object TripPlanner {
             val trips = search(patterns, routes, nodes, access, egress, footpaths, t)
                 .filter { it.leave - start <= HORIZON }
             if (trips.isEmpty()) break
-            found += trips
+            found += trips.filter { useful(it, walk) }
             t = trips.minOf { it.leave } + 1
             if (best(found).size >= MAX_TRIPS) break
         }

@@ -298,9 +298,15 @@ fun TripScreen(
                                         Icon(Icons.Rounded.ChevronRight, null)
                                     }
                                     Spacer(Modifier.height(4.dp))
+                                    // Worked out but no bus worth taking: you're there, or walking wins
+                                    val here = from?.let { f -> TripPlace(p.name, p.lat, p.lon).let { TripPlanner.samePlace(f, it) } } == true
+                                    val walkWins = t == null && nextTo.containsKey(k)
                                     Text(
                                         t?.let { stringResource(R.string.trip_hero_leave, TimeUtils.format(it.leave), it.rides.first().pattern.badge, TimeUtils.format(it.rides.first().board)) }
-                                            ?: stringResource(R.string.trip_hero_working),
+                                            ?: if (here) stringResource(R.string.trip_here)
+                                            else if (walkWins) from?.let { f -> stringResource(R.string.trip_walk_only, TripPlanner.walkAll(f, TripPlace(p.name, p.lat, p.lon))) }
+                                                ?: stringResource(R.string.trip_hero_working)
+                                            else stringResource(R.string.trip_hero_working),
                                         style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold,
                                     )
                                     t?.let {
@@ -404,17 +410,33 @@ fun TripScreen(
                             if (recent.isEmpty()) item { EmptyState(Icons.Rounded.Route, stringResource(R.string.trip_start)) }
                         }
                         lines == null || list == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp)) }
+                        // Start and destination are the same place: no buses, no walk
+                        TripPlanner.samePlace(a, b) -> item(key = "here") {
+                            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                                modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(stringResource(R.string.trip_here), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.trip_here_text), style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+                        }
                         else -> {
                             val metres = TripPlanner.metres(a.lat, a.lon, b.lat, b.lon)
-                            if (metres <= 1200) item {
+                            val walk = TripPlanner.walkAll(a, b)
+                            // Buses are hidden when walking is about as fast, so say how long the walk is
+                            if (metres <= 1200 || (list.isEmpty() && hasTimes)) item {
                                 Text(
-                                    stringResource(R.string.trip_walk_only, TripPlanner.walkMinutes(metres).coerceAtLeast(1)),
+                                    stringResource(R.string.trip_walk_only, walk),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(8.dp),
                                 )
                             }
                             if (list.isEmpty()) item {
-                                EmptyState(Icons.Rounded.Route, stringResource(if (hasTimes) R.string.trip_none else R.string.trip_no_data))
+                                EmptyState(Icons.Rounded.Route, stringResource(when {
+                                    !hasTimes -> R.string.trip_no_data
+                                    walk <= 45 -> R.string.trip_walk_better
+                                    else -> R.string.trip_none
+                                }))
                             }
                             if (list.isNotEmpty()) item(key = "buses-head") { SectionHead(stringResource(R.string.trip_buses)) {} }
                             itemsIndexed(list, contentType = { _, _ -> "trip" }) { i, t -> TripCard(t, onOpenLineAt, best = i == 0) }

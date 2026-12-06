@@ -503,7 +503,6 @@ private fun AlertEditor(
                         a = filled(a.copy(buses = a.buses + (type.first to p)), like = p, keep = keep)
                     },
                 )
-                }
             }
 
             // 3 · The walk to the stop

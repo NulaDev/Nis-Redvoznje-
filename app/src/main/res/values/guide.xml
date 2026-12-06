@@ -147,4 +147,11 @@
         <item>Find Nis Redvoznje and drag Walk alert onto the screen.</item>
         <item>Pick the walk alert it should show. Long-press the widget later to pick another.</item>
     </string-array>
+    <string name="guide_start_last_title">Open where you left off</string>
+    <string name="guide_start_last_what">The app can start on the tab you used last time: Lines, My stops or Nearby.</string>
+    <string-array name="guide_start_last_steps">
+        <item>Open Settings, then General.</item>
+        <item>Under Start screen, tap Last used.</item>
+        <item>Next time the app opens on the tab you were on.</item>
+    </string-array>
 </resources>

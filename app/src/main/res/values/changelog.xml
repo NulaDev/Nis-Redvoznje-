@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_57_0">
+        <item>[new] Settings → General → Start screen: new choice Last used, opens the tab you were on last time</item>
+        <item>[look] Settings: small symbols next to every section and switch, and the start screen choices as chips with icons</item>
+    </string-array>
     <string-array name="changelog_3_56_0">
         <item>[look] Settings: Accessibility (text size, high contrast, simple view, strong vibration) is now on the Appearance page</item>
         <item>[look] Walk alert: Only these lines and Remind me before are folded under More options (they open by themselves if you use them)</item>

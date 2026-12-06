@@ -34,6 +34,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.LocationCity
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.BugReport
@@ -121,7 +144,7 @@ fun SettingsScreen(
         ) {
             if (page == "appearance") {
             // Light / dark, then one card per look (a small picture of the app in its colors), applied at once
-            SettingsCard(stringResource(R.string.theme)) {
+            SettingsCard(stringResource(R.string.theme), Icons.Rounded.Palette) {
                 val modes = ThemeMode.entries
                 val labels = listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark)
                 com.nisredvoznje.app.ui.PillToggle(
@@ -132,12 +155,14 @@ fun SettingsScreen(
                 ThemeCards(vm, settings)
                 SwitchRow(
                     title = stringResource(R.string.amoled),
+                    icon = Icons.Rounded.DarkMode,
                     subtitle = stringResource(R.string.amoled_desc),
                     checked = settings.amoled,
                     onChange = vm::setAmoled,
                 )
                 SwitchRow(
                     title = stringResource(R.string.animations),
+                    icon = Icons.Rounded.Animation,
                     subtitle = stringResource(R.string.animations_desc),
                     checked = settings.animations,
                     onChange = vm::setAnimations,
@@ -147,7 +172,7 @@ fun SettingsScreen(
 
 
             // Language
-            SettingsCard(stringResource(R.string.language)) {
+            SettingsCard(stringResource(R.string.language), Icons.Rounded.Language) {
                 val tags = listOf("", "en", "sr")
                 val labels = listOf(R.string.lang_system, R.string.lang_english, R.string.lang_serbian)
                 // Re-read when the language changes in place (no screen reload any more).
@@ -174,24 +199,17 @@ fun SettingsScreen(
 
             }
             if (page == "general") {
-            SettingsCard(stringResource(R.string.set_general)) {
+            SettingsCard(stringResource(R.string.set_general), Icons.Rounded.Tune) {
                 // 2. Which tab opens first
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.gen_start), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.gen_start_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val starts = listOf("auto", "lines", "favorites", "nearby")
-                    val labels = listOf(R.string.gen_start_auto, R.string.tab_lines, R.string.tab_favorites, R.string.tab_nearby)
-                    com.nisredvoznje.app.ui.PillToggle(
-                        options = labels.map { stringResource(it) },
-                        selected = starts.indexOf(settings.startScreen).coerceAtLeast(0),
-                        onSelect = { vm.setStartScreen(starts[it]) },
-                        pill = MaterialTheme.colorScheme.secondary,
-                        onPill = MaterialTheme.colorScheme.onSecondary,
-                    )
+                    StartChips(settings.startScreen, vm::setStartScreen)
                 }
                 // 3. City lines only
                 SwitchRow(
                     title = stringResource(R.string.gen_hide_suburban),
+                    icon = Icons.Rounded.LocationCity,
                     subtitle = stringResource(R.string.gen_hide_suburban_desc),
                     checked = settings.hideSuburban,
                     onChange = vm::setHideSuburban,
@@ -199,6 +217,7 @@ fun SettingsScreen(
                 // 7. Vibration on taps
                 SwitchRow(
                     title = stringResource(R.string.gen_haptics),
+                    icon = Icons.Rounded.Vibration,
                     subtitle = stringResource(R.string.gen_haptics_desc),
                     checked = settings.haptics,
                     onChange = vm::setHaptics,
@@ -206,6 +225,8 @@ fun SettingsScreen(
                 // 8. Forget recent searches
                 var searches by remember { mutableIntStateOf(com.nisredvoznje.app.data.RecentSearches.count(context)) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.History, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(stringResource(R.string.gen_search_history), style = MaterialTheme.typography.titleSmall)
                         Text(
@@ -225,7 +246,7 @@ fun SettingsScreen(
             // Accessibility now lives on the Appearance page (its own page is gone)
             if (page == "appearance" || page == "accessibility") {
             // Everything here is off until you turn it on
-            SettingsCard(stringResource(R.string.set_a11y)) {
+            SettingsCard(stringResource(R.string.set_a11y), Icons.Rounded.Accessibility) {
                 Text(stringResource(R.string.a11y_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // Live preview: a stop like on My stops, drawn with the choices below (changes as you tap)
                 A11yPreview(vm)
@@ -245,6 +266,7 @@ fun SettingsScreen(
                 // 2. High contrast
                 SwitchRow(
                     title = stringResource(R.string.a11y_contrast),
+                    icon = Icons.Rounded.Contrast,
                     subtitle = stringResource(R.string.a11y_contrast_desc),
                     checked = settings.highContrast,
                     onChange = vm::setHighContrast,
@@ -252,6 +274,7 @@ fun SettingsScreen(
                 // 6. Simple view
                 SwitchRow(
                     title = stringResource(R.string.a11y_simple),
+                    icon = Icons.Rounded.ViewAgenda,
                     subtitle = stringResource(R.string.a11y_simple_desc),
                     checked = settings.simpleView,
                     onChange = vm::setSimpleView,
@@ -259,6 +282,7 @@ fun SettingsScreen(
                 // 4. Stronger walk-alert vibration, with a button to feel it
                 SwitchRow(
                     title = stringResource(R.string.a11y_vibration),
+                    icon = Icons.Rounded.Vibration,
                     subtitle = stringResource(R.string.a11y_vibration_desc),
                     checked = settings.strongVibration,
                     onChange = vm::setStrongVibration,
@@ -270,7 +294,7 @@ fun SettingsScreen(
             }
             if (page == "timetable") {
             // Weekday timetable: school days (full) or school break (reduced); automatic by the school calendar
-            SettingsCard(stringResource(R.string.weekday_timetable)) {
+            SettingsCard(stringResource(R.string.weekday_timetable), Icons.Rounded.CalendarMonth) {
                 val ctx = androidx.compose.ui.platform.LocalContext.current
                 var mode by remember { mutableStateOf(com.nisredvoznje.app.data.SchoolCalendar.mode) }
                 val modes = com.nisredvoznje.app.data.SchoolCalendar.Mode.entries
@@ -305,7 +329,7 @@ fun SettingsScreen(
 
             }
             if (page == "updates") {
-            SettingsCard(stringResource(R.string.update_settings)) {
+            SettingsCard(stringResource(R.string.update_settings), Icons.Rounded.SystemUpdate) {
                 if (com.nisredvoznje.app.ui.HAS_CHANNEL_PANEL) {
                     // Master: the path GitHub → this phone → everyone, Make public, check, token; the switch last
                     com.nisredvoznje.app.ui.ChannelPanel { com.nisredvoznje.app.ui.UpdateCheckPill(showInstalled = false) }
@@ -316,7 +340,7 @@ fun SettingsScreen(
             }
             if (page == "news") {
             // What's new: the newest version, the rest behind a button
-            SettingsCard(stringResource(R.string.changelog_title)) {
+            SettingsCard(stringResource(R.string.changelog_title), Icons.Rounded.Lightbulb) {
                 Button(onClick = onOpenGuide, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.guide_open)) }
                 var all by rememberSaveable { mutableStateOf(false) }
                 com.nisredvoznje.app.ui.ChangelogTimeline(all)
@@ -330,7 +354,7 @@ fun SettingsScreen(
             }
             if (page == "sources") {
             // Where every piece of data comes from (tap to open)
-            SettingsCard(stringResource(R.string.sources_title)) {
+            SettingsCard(stringResource(R.string.sources_title), Icons.Rounded.Storage) {
                 listOf(
                     Triple(R.string.src_timetable, R.string.src_timetable_desc, "https://jgpnis.rs/red-voznje/"),
                     Triple(R.string.src_gtfs, R.string.src_gtfs_desc, "https://data.gov.rs/sr/datasets/gtfs-nish/"),
@@ -386,11 +410,12 @@ fun SettingsScreen(
             } else {
             com.nisredvoznje.app.ui.BatteryAlertCard() // Android may delay walk alerts
 
-            SettingsCard(stringResource(R.string.adv_battery_location)) {
+            SettingsCard(stringResource(R.string.adv_battery_location), Icons.Rounded.BatteryChargingFull) {
                 // Precise location on maps
                 var precise by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.preciseLocation(ctx)) }
                 SwitchRow(
                     title = stringResource(R.string.precise_location),
+                    icon = Icons.Rounded.MyLocation,
                     subtitle = stringResource(if (precise) R.string.precise_location_on else R.string.precise_location_off),
                     checked = precise,
                     onChange = {
@@ -426,7 +451,7 @@ fun SettingsScreen(
                 com.nisredvoznje.app.ui.BatteryCheckRow() // a quiet ✓ when all is fine
             }
 
-            SettingsCard(stringResource(R.string.adv_offline)) {
+            SettingsCard(stringResource(R.string.adv_offline), Icons.Rounded.CloudOff) {
                 com.nisredvoznje.app.ui.DataSaverAndOfflineMap()
                 // Clear cache, with how much is saved; says so after clearing
                 var cleared by remember { mutableIntStateOf(0) }
@@ -441,12 +466,12 @@ fun SettingsScreen(
                 ) { vm.clearCacheAndRefresh(); cleared++ }
             }
 
-            SettingsCard(stringResource(R.string.your_data)) {
+            SettingsCard(stringResource(R.string.your_data), Icons.Rounded.Folder) {
                 com.nisredvoznje.app.ui.YourDataTools()
             }
 
             // For experts: folded rows, one open at a time
-            SettingsCard(stringResource(R.string.adv_connections)) {
+            SettingsCard(stringResource(R.string.adv_connections), Icons.Rounded.Link) {
                 var opened by rememberSaveable { mutableStateOf("") }
                 fun toggle(id: String) { opened = if (opened == id) "" else id }
                 // (Live bus data: no key field until it's decided how live data will work; LiveBus.kt stays ready)
@@ -484,7 +509,7 @@ fun SettingsScreen(
             }
             if (page == "about") {
             // About this app: what it does, in a few lines (also for showing it to the city's bus company)
-            SettingsCard(stringResource(R.string.pitch_title)) {
+            SettingsCard(stringResource(R.string.pitch_title), Icons.Rounded.DirectionsBus) {
                 Text(stringResource(R.string.pitch_intro), style = MaterialTheme.typography.bodyLarge)
                 listOf(
                     Icons.Rounded.DirectionsBus to R.string.pitch_lines,
@@ -528,7 +553,7 @@ fun SettingsScreen(
                 if (showQr) com.nisredvoznje.app.ui.ShareQrSheet(PUBLIC_DOWNLOAD) { showQr = false }
             }
             // About
-            SettingsCard(stringResource(R.string.about)) {
+            SettingsCard(stringResource(R.string.about), Icons.Rounded.Info) {
                 Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
                 Text(
                     stringResource(R.string.version, version),
@@ -542,7 +567,7 @@ fun SettingsScreen(
                 }
             }
             // Who makes the app, and where to send ideas and problems (hidden for now: SHOW_AUTHOR)
-            if (SHOW_AUTHOR) SettingsCard(stringResource(R.string.about_developer)) {
+            if (SHOW_AUTHOR) SettingsCard(stringResource(R.string.about_developer), Icons.Rounded.Person) {
                 Text(stringResource(R.string.about_made_by), style = MaterialTheme.typography.bodyMedium)
                 val report = remember(version) {
                     android.net.Uri.parse("$GITHUB_REPO/issues/new").buildUpon()
@@ -621,25 +646,35 @@ private fun AboutLink(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
 
 /** A section: small colored title, then its settings (no box around it). */
 @Composable
-private fun SettingsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsCard(title: String, icon: ImageVector? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.tertiary,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.tertiary)
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
         content()
     }
 }
 
 @Composable
-private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(title: String, subtitle: String, checked: Boolean, icon: ImageVector? = null, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(16.dp))
+        }
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
             Text(
                 subtitle,
@@ -648,5 +683,38 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
             )
         }
         Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** Settings → General → Start screen: one chip per choice, each with its symbol. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun StartChips(current: String, onPick: (String) -> Unit) {
+    val choices = listOf(
+        Triple("auto", R.string.gen_start_auto, Icons.Rounded.AutoAwesome),
+        Triple("lines", R.string.tab_lines, Icons.Rounded.DirectionsBus),
+        Triple("favorites", R.string.tab_favorites, Icons.Rounded.Star),
+        Triple("nearby", R.string.tab_nearby, Icons.Rounded.Place),
+        Triple("last", R.string.gen_start_last, Icons.Rounded.History),
+    )
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        choices.forEach { (id, label, icon) ->
+            val on = current == id
+            androidx.compose.material3.FilterChip(
+                selected = on,
+                onClick = { onPick(id) },
+                label = { Text(stringResource(label)) },
+                leadingIcon = { Icon(if (on) Icons.Rounded.Check else icon, null, Modifier.size(18.dp)) },
+                shape = RoundedCornerShape(14.dp),
+                colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondary,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondary,
+                ),
+            )
+        }
     }
 }

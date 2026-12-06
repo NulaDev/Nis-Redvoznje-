@@ -152,19 +152,26 @@ fun NisRedvoznjeApp(
             Tab(Routes.NEARBY, R.string.tab_nearby, Icons.Outlined.Place, Icons.Filled.Place),
         )
     }
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     // Settings → General → Start screen; "auto": My stops when something is saved there, otherwise Lines.
     val startRoute = remember {
         when (vm.settings.value.startScreen) {
             "lines" -> Routes.LINES
             "favorites" -> Routes.FAVORITES
             "nearby" -> Routes.NEARBY
+            // "Last used": the tab you were on last time (Lines the very first time)
+            "last" -> appContext.getSharedPreferences("start", android.content.Context.MODE_PRIVATE)
+                .getString("last_tab", null)?.takeIf { it == Routes.LINES || it == Routes.FAVORITES || it == Routes.NEARBY } ?: Routes.LINES
             else -> if (vm.favorites.value.isNotEmpty() || vm.favoriteStops.value.isNotEmpty()) Routes.FAVORITES else Routes.LINES
         }
     }
     // Which tab a timetable/map was opened from, so it stays highlighted.
     var lastTab by remember { mutableStateOf(startRoute) }
     LaunchedEffect(route) {
-        if (route == Routes.FAVORITES || route == Routes.LINES || route == Routes.NEARBY) lastTab = route
+        if (route == Routes.FAVORITES || route == Routes.LINES || route == Routes.NEARBY) {
+            lastTab = route
+            appContext.getSharedPreferences("start", android.content.Context.MODE_PRIVATE).edit().putString("last_tab", route).apply()
+        }
     }
     val openSettings: () -> Unit = { nav.navigate(Routes.SETTINGS) { launchSingleTop = true } }
     // From a station (Moje stanice): a map of that station with every bus through it — not tied to one line

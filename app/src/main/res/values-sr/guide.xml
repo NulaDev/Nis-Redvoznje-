@@ -147,4 +147,11 @@
         <item>Pronađite Nis Redvoznje i prevucite Podsetnik za polazak na ekran.</item>
         <item>Izaberite podsetnik koji pokazuje. Kasnije dugo pritisnite vidžet da izaberete drugi.</item>
     </string-array>
+    <string name="guide_start_last_title">Otvori gde ste stali</string>
+    <string name="guide_start_last_what">Aplikacija može da se otvori na kartici koju ste poslednju koristili: Linije, Moje stanice ili U blizini.</string>
+    <string-array name="guide_start_last_steps">
+        <item>Otvorite Podešavanja, pa Opšte.</item>
+        <item>Pod Početni ekran dodirnite Poslednji.</item>
+        <item>Sledeći put aplikacija se otvara na kartici na kojoj ste bili.</item>
+    </string-array>
 </resources>

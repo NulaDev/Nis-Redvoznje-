@@ -493,7 +493,7 @@
     <string name="set_general">Opšte</string>
     <string name="set_general_desc">Početni ekran, prigradske linije, vibracija, istorija pretrage</string>
     <string name="gen_start">Početni ekran</string>
-    <string name="gen_start_desc">Šta se otvara kada pokrenete aplikaciju. Auto: Moje stanice ako imate sačuvane stanice ili linije, inače Linije.</string>
+    <string name="gen_start_desc">Šta se otvara kada pokrenete aplikaciju. Auto: Moje stanice ako imate sačuvane stanice ili linije, inače Linije. Poslednji: kartica na kojoj ste bili prošli put.</string>
     <string name="gen_start_auto">Auto</string>
     <string name="gen_hide_suburban">Samo gradske linije</string>
     <string name="gen_hide_suburban_desc">Sakrij prigradske linije na Linijama (vaše stanice i mapa i dalje pokazuju sve autobuse)</string>
@@ -530,4 +530,5 @@
     <string name="alert_more_options_desc">Samo neke linije, podsetnik pre polaska</string>
     <string name="alert_only_lines_title">Samo ove linije</string>
     <string name="alert_only_lines_desc">Ništa izabrano: bilo koji autobus na ovoj stanici</string>
+    <string name="gen_start_last">Poslednji</string>
 </resources>

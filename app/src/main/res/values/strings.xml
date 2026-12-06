@@ -491,7 +491,7 @@
     <string name="set_general">General</string>
     <string name="set_general_desc">Start screen, suburban lines, vibration, search history</string>
     <string name="gen_start">Start screen</string>
-    <string name="gen_start_desc">What opens when you start the app. Auto: My stops when you have saved stops or lines, otherwise Lines.</string>
+    <string name="gen_start_desc">What opens when you start the app. Auto: My stops when you have saved stops or lines, otherwise Lines. Last used: the tab you were on last time.</string>
     <string name="gen_start_auto">Auto</string>
     <string name="gen_hide_suburban">City lines only</string>
     <string name="gen_hide_suburban_desc">Hide suburban lines on Lines (your stops and the map still show every bus)</string>
@@ -527,4 +527,5 @@
     <string name="alert_more_options_desc">Only some lines, a reminder before you leave</string>
     <string name="alert_only_lines_title">Only these lines</string>
     <string name="alert_only_lines_desc">None picked: any bus at this stop</string>
+    <string name="gen_start_last">Last used</string>
 </resources>

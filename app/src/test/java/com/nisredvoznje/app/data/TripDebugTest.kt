@@ -60,6 +60,6 @@ class TripDebugTest {
                 }
             }
         }
-        throw AssertionError("\n" + out.toString().take(60_000))
+        out.lines().forEach { System.out.println("DBG " + it) }
     }
 }

@@ -635,4 +635,16 @@
     <string name="trip_your_places">Vaša mesta</string>
     <string name="plan_put">Put</string>
     <string name="plan_trip_button">Planiraj put</string>
+    <string name="update_failed_title">Ažuriranje nije uspelo</string>
+    <string name="update_try_again">Pokušaj ponovo</string>
+    <string name="update_installing_v">Instaliram %1$s…</string>
+    <string name="update_verifying_v">Proveravam %1$s…</string>
+    <string name="update_downloading_v">Preuzimam %1$s</string>
+    <string name="update_cancel">Otkaži</string>
+    <string name="update_step_download">Preuzimanje</string>
+    <string name="update_step_check">Provera</string>
+    <string name="update_step_install">Instalacija</string>
+    <string name="update_newest">Imate najnoviju verziju</string>
+    <string name="update_check_title">Ažuriranja</string>
+    <string name="update_check_again">Proveri ponovo</string>
 </resources>

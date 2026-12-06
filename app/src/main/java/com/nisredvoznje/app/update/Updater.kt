@@ -12,6 +12,8 @@ import com.nisredvoznje.app.BuildConfig
 import com.nisredvoznje.app.data.Http
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -174,11 +176,16 @@ object Updater {
     }
 
     /** Downloads the update and checks it's this app, newer, and signed with the same key. */
-    suspend fun download(context: Context, r: Release, onProgress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
+    suspend fun download(context: Context, r: Release, onVerify: () -> Unit = {}, onProgress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
         val asset = checkNotNull(assetFor(r))
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         val file = File(dir, asset.name)
-        if (file.exists() && file.length() == asset.size && trusted(context, file)) return@withContext file
+        // Downloaded before: full bar, then the check (the card shows every step, no jump to "installing")
+        if (file.exists() && file.length() == asset.size) {
+            onProgress(1f)
+            withContext(Dispatchers.Main) { onVerify() }
+            if (trusted(context, file)) return@withContext file
+        }
         dir.listFiles()?.forEach { it.delete() }
         val part = File(dir, asset.name + ".part")
         Http.client.newCall(Request.Builder().url(asset.url).build()).execute().use { resp ->
@@ -190,6 +197,7 @@ object Updater {
                     val buf = ByteArray(64 * 1024)
                     var done = 0L
                     while (true) {
+                        ensureActive() // Cancel
                         val n = input.read(buf)
                         if (n < 0) break
                         out.write(buf, 0, n)
@@ -200,6 +208,7 @@ object Updater {
             }
         }
         check(part.length() == asset.size) { "Incomplete download" }
+        withContext(Dispatchers.Main) { onVerify() }
         check(trusted(context, part)) { "Not signed with this app's key" }
         check(part.renameTo(file))
         file
@@ -231,9 +240,29 @@ object Updater {
     /** The one-tap install failed (shown in the update window). */
     val installFailed = MutableStateFlow(false)
 
-    /** While updating: 0..1 = downloading, [INSTALLING] = handed to Android. Null = not updating. */
+    /** While updating: 0..1 = downloading, [VERIFYING] = checking the file, [INSTALLING] = handed to Android. Null = not updating. */
     val progress = MutableStateFlow<Float?>(null)
     const val INSTALLING = 2f
+    const val VERIFYING = 3f
+
+    /** What went wrong last time (shown red in the update card, with "Try again"); null = nothing. */
+    val error = MutableStateFlow<Int?>(null)
+
+    // The download runs here, not on a screen: it goes on when you leave the screen, and Cancel stops it
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
+    private var job: kotlinx.coroutines.Job? = null
+
+    /** Start updating to [r] (from the card's Update / Try again button). */
+    fun start(context: Context, r: Release) {
+        if (job?.isActive == true) return
+        error.value = null
+        job = scope.launch { update(context.applicationContext, r)?.let { error.value = it } }
+    }
+
+    /** Stop the download (Cancel). Checking and installing can't be stopped. */
+    fun cancel() {
+        if (progress.value.let { it != null && it <= 1f }) job?.cancel()
+    }
 
     /**
      * Downloads and installs [r], keeping [progress] up to date for the update bar and Settings.
@@ -249,7 +278,7 @@ object Updater {
         return try {
             // Once per percent, not every 64 KB (that redrew the bar hundreds of times a second)
             var lastPct = -1
-            val apk = download(context, r) { f ->
+            val apk = download(context, r, onVerify = { progress.value = VERIFYING }) { f ->
                 val pct = (f * 100).toInt()
                 if (pct != lastPct) { lastPct = pct; progress.value = f }
             }
@@ -258,6 +287,7 @@ object Updater {
             null
         } catch (e: kotlinx.coroutines.CancellationException) {
             progress.value = null
+            runCatching { File(context.cacheDir, "updates").listFiles()?.filter { it.name.endsWith(".part") }?.forEach { it.delete() } }
             throw e
         } catch (e: Exception) {
             progress.value = null

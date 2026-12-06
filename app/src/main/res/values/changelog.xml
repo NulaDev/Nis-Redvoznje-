@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_72_0">
+        <item>[look] Updates: a new card at the top of Lines and in Settings (the same in the public app and Beta): a thick bar with a big %, MB and time left, and the steps Download · Check · Install</item>
+        <item>[new] Updates: Cancel while downloading; the download goes on when you leave the screen; if it fails the card turns red with Try again</item>
+        <item>[fix] Updates: an update downloaded before no longer jumps straight to installing, and checking / installing no longer looks stuck at 100%</item>
+    </string-array>
     <string-array name="changelog_3_71_0">
         <item>[look] Plan a trip moved out of the top bar: a "Put" button in the Lines search bar, and a "Put" tile next to Home / Work on My stops. The top bar has only 🔔 and ⚙</item>
     </string-array>

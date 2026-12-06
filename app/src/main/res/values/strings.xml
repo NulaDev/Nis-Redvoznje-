@@ -631,4 +631,16 @@
     <string name="trip_your_places">Your places</string>
     <string name="plan_put">Put</string>
     <string name="plan_trip_button">Plan a trip</string>
+    <string name="update_failed_title">Update didn\'t work</string>
+    <string name="update_try_again">Try again</string>
+    <string name="update_installing_v">Installing %1$s…</string>
+    <string name="update_verifying_v">Checking %1$s…</string>
+    <string name="update_downloading_v">Downloading %1$s</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_step_download">Download</string>
+    <string name="update_step_check">Check</string>
+    <string name="update_step_install">Install</string>
+    <string name="update_newest">You have the newest version</string>
+    <string name="update_check_title">Updates</string>
+    <string name="update_check_again">Check again</string>
 </resources>

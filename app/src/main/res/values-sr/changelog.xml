@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_72_0">
+        <item>[look] Ažuriranja: nova kartica na vrhu Linija i u Podešavanjima (ista u javnoj aplikaciji i Beti): debela traka sa velikim %, MB i preostalim vremenom, i koraci Preuzimanje · Provera · Instalacija</item>
+        <item>[new] Ažuriranja: Otkaži tokom preuzimanja; preuzimanje se nastavlja kada odete sa ekrana; ako ne uspe, kartica postane crvena sa Pokušaj ponovo</item>
+        <item>[fix] Ažuriranja: ranije preuzeta verzija više ne skače odmah na instalaciju, a provera / instalacija više ne izgleda zaglavljeno na 100%</item>
+    </string-array>
     <string-array name="changelog_3_71_0">
         <item>[look] Planiranje puta više nije ikona na vrhu: dugme „Put“ u pretrazi na Linijama i pločica „Put“ pored Kuća / Posao na Mojim stanicama. Na vrhu su samo 🔔 i ⚙</item>
     </string-array>

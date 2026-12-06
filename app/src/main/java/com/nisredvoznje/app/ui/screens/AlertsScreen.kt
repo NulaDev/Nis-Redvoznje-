@@ -600,7 +600,7 @@ private fun AlertEditor(
                 }
             }
 
-            // Remind me before it's time to go: Off / 5 / 10 / 15 / 20 / your own (1–20)
+            // Remind me before it's time to go: Off / 5 / 10 / 15 / 20 / your own (1–60)
             var customOpen by remember { mutableStateOf(false) }
             Section {
                 SectionHeader(Icons.Rounded.NotificationsNone, stringResource(R.string.alert_heads_section), MaterialTheme.colorScheme.errorContainer,
@@ -637,21 +637,16 @@ private fun AlertEditor(
                 Text(stringResource(R.string.alert_heads_unit), style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.alert_bus_switch, WalkAlerts.BUS_BEFORE), Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = a.busAlert, onCheckedChange = { a = a.copy(busAlert = it) })
-                }
             }
             if (customOpen) {
-                var v by remember { mutableIntStateOf(a.heads.coerceIn(1, 20)) }
+                var v by remember { mutableIntStateOf(a.heads.coerceIn(1, 60)) }
                 AlertDialog(
                     onDismissRequest = { customOpen = false },
                     title = { Text(stringResource(R.string.alert_heads_custom)) },
                     text = {
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             WheelPicker(
-                                range = 1..20,
+                                range = 1..60,
                                 value = v,
                                 onValue = { v = it },
                                 label = { stringResource(R.string.min_short, it) },

@@ -260,16 +260,7 @@ object WalkAlerts {
             context.getString(R.string.alert_walk_title, alert.stop),
             walk + "\n" + (busText ?: context.getString(R.string.alert_no_bus)),
         )
-        if (!alert.busAlert || bus == null || busText == null) return
-        synchronized(this) {
-            // Changed, turned off or deleted meanwhile
-            if (all(context).none { it == alert }) return
-            waiting(context).edit(commit = true) {
-                putLong(busKey(id), millis(day.atStartOfDay().plusMinutes(bus.minutes.toLong())))
-                putString(busTextKey(id), busText)
-            }
-        }
-        ringBus(context, id)
+        // The extra "bus soon" alert (3 min before the bus) was removed in 3.55.1
     }
 
     /** "Bus soon": sets the alarm, or rings when it's time; not after the bus has gone. */

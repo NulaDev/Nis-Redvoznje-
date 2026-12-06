@@ -360,7 +360,6 @@
     <string name="alert_measure">Measure from where I am now</string>
     <string name="alert_lines">Buses</string>
     <string name="alert_any_line">Any bus</string>
-    <string name="alert_bus_switch">Also notify %1$d min before the bus</string>
     <string name="alert_next">Next: %1$s, start walking at %2$s</string>
     <string name="alert_delete">Delete</string>
     <string name="alert_walk_title">Start walking to %1$s</string>

@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_55_1">
+        <item>[look] Podsetnik za polazak: sopstveno vreme podsetnika sada ide do 60 minuta</item>
+        <item>[look] Prekidač „Obavesti i 3 min pre autobusa“ je uklonjen, i to dodatno obaveštenje više ne stiže</item>
+    </string-array>
     <string-array name="changelog_3_55_0">
         <item>[look] Podsetnik za polazak: Kojim danima je sada na vrhu, a izbor Svake nedelje / Samo narednih 7 dana je uklonjen (podsetnici se ponavljaju svake nedelje)</item>
         <item>[look] Put do stanice: veliko vreme hoda sa dugmićima − i +, pravo dugme Izmeri od moje lokacije i kraći tekst za Prilagodi (dodirnite ⓘ za detalje)</item>

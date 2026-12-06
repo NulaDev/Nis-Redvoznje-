@@ -360,7 +360,6 @@
     <string name="alert_measure">Izmeri odavde gde sam sada</string>
     <string name="alert_lines">Autobusi</string>
     <string name="alert_any_line">Bilo koji</string>
-    <string name="alert_bus_switch">Obavesti i %1$d min pre autobusa</string>
     <string name="alert_next">Sledeće: %1$s, krenite u %2$s</string>
     <string name="alert_delete">Obriši</string>
     <string name="alert_walk_title">Krenite na stanicu %1$s</string>

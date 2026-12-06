@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_55_1">
+        <item>[look] Walk alert: your own reminder time now goes up to 60 minutes</item>
+        <item>[look] The "Also notify 3 min before the bus" switch is gone, and that extra notification no longer comes</item>
+    </string-array>
     <string-array name="changelog_3_55_0">
         <item>[look] Walk alert: Which days is now at the top, and the Every week / Next 7 days choice is gone (alerts repeat every week)</item>
         <item>[look] Getting to the stop: a big walk time with − and + buttons, a real Measure from my location button, and a shorter Adapt text (tap ⓘ for details)</item>

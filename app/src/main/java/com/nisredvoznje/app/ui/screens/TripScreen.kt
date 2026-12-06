@@ -167,8 +167,64 @@ fun TripScreen(
                     }
                 }
             }
-            when (step) {
-                1 -> {
+            // Set up (Home or Work saved): big tiles, one tap straight to the buses; Now / Later on top
+            val setUp = saved["home"] != null || saved["work"] != null
+            when {
+                step == 1 && setUp -> {
+                    item(key = "when-pill") {
+                        PillToggle(
+                            options = listOf(
+                                stringResource(R.string.trip_now_big),
+                                chosen?.let { TimeUtils.format(it) } ?: stringResource(R.string.trip_later_short),
+                            ),
+                            selected = if (chosen == null) 0 else 1,
+                            onSelect = { if (it == 0) vm.tripTime.value = null else pickTime = true },
+                        )
+                    }
+                    item(key = "tiles") {
+                        val again = recent.map { it.to }.filter { !it.isMe && saved.values.none { s -> s.name == it.name } }.firstOrNull()
+                        val tiles = buildList<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>> {
+                            SavedPlaces.KINDS.forEach { kind ->
+                                val p = saved[kind]
+                                if (p == null && kind == "school") return@forEach
+                                add(Triple(
+                                    when (kind) { "home" -> Icons.Rounded.Home; "work" -> Icons.Rounded.Work; else -> Icons.Rounded.School },
+                                    (if (p == null) "+ " else "") + com.nisredvoznje.app.ui.placeKindName(kind),
+                                ) {
+                                    if (p == null) setting = kind
+                                    else {
+                                        vm.tripTo.value = TripPlace(p.name, p.lat, p.lon)
+                                        if (vm.tripFrom.value == null) useLocation(true)
+                                        step = 3
+                                    }
+                                })
+                            }
+                            again?.let { r ->
+                                add(Triple(Icons.Rounded.History, stringResource(R.string.trip_again, r.name)) {
+                                    vm.tripTo.value = TripPlace(r.name, r.lat, r.lon)
+                                    if (vm.tripFrom.value == null) useLocation(true)
+                                    step = 3
+                                })
+                            }
+                        }
+                        val other = stringResource(R.string.trip_elsewhere)
+                        val all = tiles + Triple(Icons.Rounded.Search, other) { picking = false }
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            all.chunked(2).forEach { row ->
+                                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    row.forEach { (icon, label, go) ->
+                                        PlaceTile(icon, label, main = label == other, modifier = Modifier.weight(1f).fillMaxHeight(), onClick = go)
+                                    }
+                                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                    item(key = "from-line") {
+                        FromLine(from?.name ?: stringResource(R.string.my_location)) { picking = true }
+                    }
+                }
+                step == 1 -> {
                     item(key = "q1") { StepQuestion(stringResource(R.string.trip_q_where)) }
                     // Home / Work / School: tap to go there; not saved yet: save it once (on the map)
                     SavedPlaces.KINDS.forEach { kind ->
@@ -197,7 +253,7 @@ fun TripScreen(
                         FromLine(from?.name ?: stringResource(R.string.my_location)) { picking = true }
                     }
                 }
-                2 -> {
+                step == 2 -> {
                     item(key = "q2") { StepQuestion(stringResource(R.string.trip_q_when)) }
                     item(key = "now") {
                         BigChoice(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.trip_now_big), null, main = true) {
@@ -613,5 +669,36 @@ private fun FromLine(name: String, onChange: () -> Unit) {
         Spacer(Modifier.width(6.dp))
         Text(stringResource(R.string.trip_change), style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+    }
+}
+
+/** A big square-ish place tile (set up planner): icon on top, the name under it. */
+@Composable
+private fun PlaceTile(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    main: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(24.dp),
+        color = if (main) cs.primary else cs.surfaceContainerHigh,
+        contentColor = if (main) cs.onPrimary else cs.onSurface,
+        modifier = modifier.heightIn(min = 112.dp),
+    ) {
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(icon, null, Modifier.size(36.dp), tint = if (main) cs.onPrimary else cs.primary)
+            Spacer(Modifier.height(8.dp))
+            Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
     }
 }

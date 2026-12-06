@@ -605,4 +605,6 @@
     <string name="trip_later">Kasnije… (izaberite vreme)</string>
     <string name="trip_summary_to">Do: %1$s</string>
     <string name="trip_summary_from">od: %1$s</string>
+    <string name="trip_later_short">Kasnije…</string>
+    <string name="trip_elsewhere">Negde drugo</string>
 </resources>

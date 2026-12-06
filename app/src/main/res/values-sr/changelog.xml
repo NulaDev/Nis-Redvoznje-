@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_69_0">
+        <item>[look] Planiranje puta, kada su Kuća ili Posao sačuvani: velike pločice (Kući, Posao, Škola, Ponovo: …, Negde drugo) sa Sada / Kasnije na vrhu; jedan dodir pokazuje autobuse. Negde drugo i dalje ide korak po korak</item>
+    </string-array>
     <string-array name="changelog_3_68_0">
         <item>[look] Planiranje puta korak po korak: 1. Kuda idete? (velika dugmad: Kući, Posao, poslednja mesta, Upišite mesto), 2. Kada? (Sada ili Kasnije), 3. Vaš autobus. Nazad vraća jedan korak</item>
     </string-array>

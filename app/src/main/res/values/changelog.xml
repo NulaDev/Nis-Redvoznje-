@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_69_0">
+        <item>[look] Plan a trip, once Home or Work is saved: big tiles (Home, Work, School, Again: …, Somewhere else) with Now / Later on top; one tap shows the buses. Somewhere else still goes step by step</item>
+    </string-array>
     <string-array name="changelog_3_68_0">
         <item>[look] Plan a trip, step by step: 1. Where are you going? (big buttons: Home, Work, the last places, Type a place), 2. When? (Now or Later), 3. Your bus. Back goes one step back</item>
     </string-array>

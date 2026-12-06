@@ -601,4 +601,6 @@
     <string name="trip_later">Later… (pick a time)</string>
     <string name="trip_summary_to">To %1$s</string>
     <string name="trip_summary_from">from %1$s</string>
+    <string name="trip_later_short">Later…</string>
+    <string name="trip_elsewhere">Somewhere else</string>
 </resources>

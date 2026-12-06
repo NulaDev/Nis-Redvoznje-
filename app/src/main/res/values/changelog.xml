@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_70_0">
+        <item>[look] Plan a trip, new: From and To as two big fields (tap one: a list with your places, recent ones, my location, search and the map), Now / Later, then the buses</item>
+        <item>[new] Plan a trip: "Set up your places" (Home, Work or school, one more place with your own name), three short steps that can be skipped</item>
+        <item>[new] Once set up, the planner adapts: the place you most likely want now on top with its next bus (mornings work, later home), your other places with their next bus, and Somewhere else</item>
+    </string-array>
     <string-array name="changelog_3_69_0">
         <item>[look] Plan a trip, once Home or Work is saved: big tiles (Home, Work, School, Again: …, Somewhere else) with Now / Later on top; one tap shows the buses. Somewhere else still goes step by step</item>
     </string-array>

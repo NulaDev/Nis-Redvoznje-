@@ -5,6 +5,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.AddLocationAlt
 import androidx.compose.material.icons.rounded.School
@@ -26,7 +27,7 @@ import com.nisredvoznje.app.data.SavedPlaces
 
 @Composable
 fun placeKindName(kind: String) = stringResource(
-    when (kind) { "home" -> R.string.place_home; "work" -> R.string.place_work; else -> R.string.place_school },
+    when (kind) { "home" -> R.string.place_home; "work" -> R.string.place_work; "school" -> R.string.place_school; else -> R.string.place_other },
 )
 
 /** Home / Work / School side by side. Tap: go there. Not set yet, or press and hold: set or change it. */
@@ -63,10 +64,10 @@ fun SavedPlacesRow(
             ) {
                 Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(
-                        when (kind) { "home" -> Icons.Rounded.Home; "work" -> Icons.Rounded.Work; else -> Icons.Rounded.School },
+                        when (kind) { "home" -> Icons.Rounded.Home; "work" -> Icons.Rounded.Work; "school" -> Icons.Rounded.School; else -> Icons.Rounded.Star },
                         null,
                     )
-                    Text(placeKindName(kind), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(if (kind == "other") place?.name ?: placeKindName(kind) else placeKindName(kind), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
                     if (showName || place == null) Text(
                         place?.name ?: stringResource(R.string.place_set),
                         style = MaterialTheme.typography.labelSmall,
@@ -133,13 +134,13 @@ fun SavedPlacesChips(onGo: (SavedPlace) -> Unit, onSet: (String) -> Unit) {
                 ) {
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            when (kind) { "home" -> Icons.Rounded.Home; "work" -> Icons.Rounded.Work; else -> Icons.Rounded.School },
+                            when (kind) { "home" -> Icons.Rounded.Home; "work" -> Icons.Rounded.Work; "school" -> Icons.Rounded.School; else -> Icons.Rounded.Star },
                             null,
                             Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            (if (place == null) "+ " else "") + placeKindName(kind),
+                            (if (place == null) "+ " else "") + (if (kind == "other") place?.name ?: placeKindName(kind) else placeKindName(kind)),
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1,
                         )

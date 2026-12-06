@@ -28,6 +28,9 @@ import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material.icons.rounded.Search
@@ -135,166 +138,204 @@ fun TripScreen(
         }
     }
 
-    // Step by step (for anyone): 1. where to, 2. when, 3. your bus. Opened with a place already set: straight to the bus.
-    var step by rememberSaveable { mutableIntStateOf(if (vm.tripTo.value != null) 3 else 1) }
-    var afterTime by rememberSaveable { mutableStateOf(false) } // the time wheel was opened from step 2
-    androidx.activity.compose.BackHandler(enabled = step > 1) { step-- }
-    fun chooseTo(p: TripPlace) {
-        vm.tripTo.value = p
-        if (vm.tripFrom.value == null) useLocation(true)
-        step = 2
+    // Saved places (Kuća, Posao, Škola, one more of your own) and the setup that saves them
+    val placesVersion by SavedPlaces.version.collectAsStateWithLifecycle()
+    val saved = remember(placesVersion) { SavedPlaces.all(ctx) }
+    val setupPrefs = remember { ctx.getSharedPreferences("trip_setup", android.content.Context.MODE_PRIVATE) }
+    var setupHidden by rememberSaveable { mutableStateOf(setupPrefs.getBoolean("hidden", false)) }
+    var setupStep by rememberSaveable { mutableStateOf<Int?>(null) } // 1 Kuća, 2 Posao / škola, 3 one more place
+    var savingKind by rememberSaveable { mutableStateOf<String?>(null) } // choosing a place to save (list / map)
+    var otherName by rememberSaveable { mutableStateOf("") }
+    // Od / Do with the list (P2); with saved places it opens from "Negde drugo" or a place card
+    var fields by rememberSaveable { mutableStateOf(vm.tripTo.value != null || saved.isEmpty()) }
+    LaunchedEffect(saved.isEmpty()) { if (saved.isEmpty()) fields = true }
+    androidx.activity.compose.BackHandler(enabled = setupStep != null) { setupStep = setupStep!!.let { if (it > 1) it - 1 else null } }
+    androidx.activity.compose.BackHandler(enabled = setupStep == null && fields && saved.isNotEmpty()) {
+        fields = false
+        vm.tripTo.value = null
     }
-    val places by SavedPlaces.version.collectAsStateWithLifecycle()
-    val saved = remember(places) { SavedPlaces.all(ctx) }
+    fun save(kind: String, p: TripPlace) {
+        val name = if (kind == "other") otherName.trim().ifEmpty { p.name } else p.name
+        SavedPlaces.set(ctx, kind, SavedPlace(name, p.lat, p.lon))
+    }
+    fun go(p: SavedPlace) {
+        vm.tripTo.value = TripPlace(p.name, p.lat, p.lon)
+        if (vm.tripFrom.value == null) useLocation(true)
+        fields = true
+    }
+    // Adaptive order: mornings (until 11) work / school first, later home first
+    val order = remember(saved, now / 60) {
+        val morning = now % 1440 in 5 * 60 until 11 * 60
+        val first = if (morning) listOf("work", "school", "home", "other") else listOf("home", "work", "school", "other")
+        first.mapNotNull { k -> saved[k]?.let { k to it } }
+    }
+    // The next bus to each saved place, from where you are (worked out again every few minutes)
+    var nextTo by remember { mutableStateOf<Map<String, Trip?>>(emptyMap()) }
+    LaunchedEffect(order, from, lines, now / 3) {
+        val a = from
+        if (a == null || lines == null || fields || setupStep != null) return@LaunchedEffect
+        nextTo = order.associate { (k, p) -> k to vm.planTrip(a, TripPlace(p.name, p.lat, p.lon), now, lines).firstOrNull() }
+    }
 
     Scaffold(topBar = {
-        AppTopBar(title = stringResource(R.string.trip_title), onBack = { if (step > 1) step-- else onBack() })
+        AppTopBar(
+            title = stringResource(if (setupStep != null) R.string.trip_setup_title else R.string.trip_title),
+            onBack = {
+                when {
+                    setupStep != null -> setupStep = setupStep!!.let { if (it > 1) it - 1 else null }
+                    fields && saved.isNotEmpty() -> { fields = false; vm.tripTo.value = null }
+                    else -> onBack()
+                }
+            },
+        )
     }) { inner ->
         LazyColumn(
             Modifier.fillMaxSize().padding(inner),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // Which step: three short bars
-            item(key = "steps") {
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    (1..3).forEach { i ->
-                        Box(
-                            Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50)).background(
-                                if (i <= step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-                            ),
+            val step = setupStep
+            when {
+                // ② Setup: three short steps, each can be skipped
+                step != null -> {
+                    item(key = "setup-bar") {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            (1..3).forEach { i ->
+                                Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50)).background(
+                                    if (i <= step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+                                ))
+                            }
+                        }
+                    }
+                    val kind = when (step) { 1 -> "home"; 2 -> "work"; else -> "other" }
+                    item(key = "setup-q$step") {
+                        StepQuestion(stringResource(when (step) { 1 -> R.string.setup_q_home; 2 -> R.string.setup_q_work; else -> R.string.setup_q_other }))
+                    }
+                    if (step == 3) item(key = "setup-name") {
+                        OutlinedTextField(
+                            value = otherName,
+                            onValueChange = { otherName = it.take(30) },
+                            label = { Text(stringResource(R.string.setup_other_name)) },
+                            placeholder = { Text(stringResource(R.string.setup_other_hint)) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(20.dp),
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
+                    item(key = "setup-place-$kind") {
+                        val p = saved[kind]
+                        BigChoice(
+                            icon = placeKindIcon(kind),
+                            title = if (kind == "other") (p?.name ?: stringResource(R.string.place_other)) else com.nisredvoznje.app.ui.placeKindName(kind),
+                            sub = p?.let { stringResource(R.string.setup_saved) } ?: stringResource(R.string.setup_choose),
+                            main = p == null,
+                        ) { savingKind = kind }
+                    }
+                    item(key = "setup-next") {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { setupStep = if (step < 3) step + 1 else null }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                                Text(stringResource(R.string.setup_skip))
+                            }
+                            Button(
+                                onClick = {
+                                    if (step < 3) setupStep = step + 1
+                                    else { setupStep = null; fields = saved.isEmpty() }
+                                },
+                                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                            ) { Text(stringResource(if (step < 3) R.string.setup_next else R.string.setup_done)) }
+                        }
+                    }
                 }
-            }
-            // Set up (Home or Work saved): big tiles, one tap straight to the buses; Now / Later on top
-            val setUp = saved["home"] != null || saved["work"] != null
-            when {
-                step == 1 && setUp -> {
+                // ③ Set up: the place you most likely want now on top, with its next bus; the others under it
+                !fields && order.isNotEmpty() -> {
+                    order.forEachIndexed { i, (k, p) ->
+                        val t = nextTo[k]
+                        val name = if (k == "other") p.name else com.nisredvoznje.app.ui.placeKindName(k)
+                        if (i == 0) item(key = "hero-$k") {
+                            Surface(onClick = { go(p) }, shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(stringResource(R.string.trip_hero_label, name), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        t?.let { stringResource(R.string.trip_hero_leave, TimeUtils.format(it.leave), it.rides.first().pattern.badge, TimeUtils.format(it.rides.first().board)) }
+                                            ?: stringResource(R.string.trip_hero_working),
+                                        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold,
+                                    )
+                                    Text(
+                                        t?.let { stringResource(R.string.trip_hero_arrive, TimeUtils.format(it.arrive)) } ?: "",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                }
+                            }
+                        } else item(key = "place-$k") {
+                            PlaceCard(placeKindIcon(k), name,
+                                t?.let { stringResource(R.string.trip_card_bus, it.rides.first().pattern.badge, TimeUtils.format(it.rides.first().board)) }) { go(p) }
+                        }
+                    }
+                    item(key = "elsewhere") {
+                        PlaceCard(Icons.Rounded.Search, stringResource(R.string.trip_elsewhere), null, tinted = true) {
+                            vm.tripTo.value = null
+                            fields = true
+                        }
+                    }
+                    item(key = "from-line") { FromLine(from?.name ?: stringResource(R.string.my_location)) { picking = true } }
+                    item(key = "edit-places") {
+                        TextButton(onClick = { setupStep = 1 }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.setup_edit))
+                        }
+                    }
+                }
+                // ① / Negde drugo: Od and Do (tap one: a big list), when, then the buses
+                else -> {
+                    if (saved.isEmpty() && !setupHidden) item(key = "setup-card") {
+                        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(18.dp)) {
+                                Text(stringResource(R.string.setup_card_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.setup_card_text), style = MaterialTheme.typography.bodyMedium)
+                                Button(onClick = { setupStep = 1 }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp)) {
+                                    Text(stringResource(R.string.setup_card_go))
+                                }
+                                TextButton(onClick = { setupHidden = true; setupPrefs.edit().putBoolean("hidden", true).apply() },
+                                    modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.setup_card_later)) }
+                            }
+                        }
+                    }
+                    item(key = "od-do") {
+                        Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                            modifier = Modifier.fillMaxWidth()) {
+                            Row(Modifier.padding(start = 6.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    BigField(MaterialTheme.colorScheme.tertiary, stringResource(R.string.trip_from_label), from?.name,
+                                        stringResource(R.string.trip_pick_hint)) { picking = true }
+                                    BigField(MaterialTheme.colorScheme.error, stringResource(R.string.trip_to_label), to?.name,
+                                        stringResource(R.string.trip_pick_hint)) { picking = false }
+                                }
+                                IconButton(onClick = {
+                                    val x = vm.tripFrom.value
+                                    vm.tripFrom.value = vm.tripTo.value
+                                    vm.tripTo.value = x
+                                }) { Icon(Icons.Rounded.SwapVert, stringResource(R.string.trip_swap)) }
+                            }
+                        }
+                    }
                     item(key = "when-pill") {
                         PillToggle(
-                            options = listOf(
-                                stringResource(R.string.trip_now_big),
-                                chosen?.let { TimeUtils.format(it) } ?: stringResource(R.string.trip_later_short),
-                            ),
+                            options = listOf(stringResource(R.string.trip_now_big), chosen?.let { TimeUtils.format(it) } ?: stringResource(R.string.trip_later_short)),
                             selected = if (chosen == null) 0 else 1,
                             onSelect = { if (it == 0) vm.tripTime.value = null else pickTime = true },
                         )
                     }
-                    item(key = "tiles") {
-                        val again = recent.map { it.to }.filter { !it.isMe && saved.values.none { s -> s.name == it.name } }.firstOrNull()
-                        val tiles = buildList<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>> {
-                            SavedPlaces.KINDS.forEach { kind ->
-                                val p = saved[kind]
-                                if (p == null && kind == "school") return@forEach
-                                add(Triple(
-                                    when (kind) { "home" -> Icons.Rounded.Home; "work" -> Icons.Rounded.Work; else -> Icons.Rounded.School },
-                                    (if (p == null) "+ " else "") + com.nisredvoznje.app.ui.placeKindName(kind),
-                                ) {
-                                    if (p == null) setting = kind
-                                    else {
-                                        vm.tripTo.value = TripPlace(p.name, p.lat, p.lon)
-                                        if (vm.tripFrom.value == null) useLocation(true)
-                                        step = 3
-                                    }
-                                })
-                            }
-                            again?.let { r ->
-                                add(Triple(Icons.Rounded.History, stringResource(R.string.trip_again, r.name)) {
-                                    vm.tripTo.value = TripPlace(r.name, r.lat, r.lon)
-                                    if (vm.tripFrom.value == null) useLocation(true)
-                                    step = 3
-                                })
-                            }
-                        }
-                        val other = stringResource(R.string.trip_elsewhere)
-                        val all = tiles + Triple(Icons.Rounded.Search, other) { picking = false }
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            all.chunked(2).forEach { row ->
-                                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    row.forEach { (icon, label, go) ->
-                                        PlaceTile(icon, label, main = label == other, modifier = Modifier.weight(1f).fillMaxHeight(), onClick = go)
-                                    }
-                                    if (row.size == 1) Spacer(Modifier.weight(1f))
-                                }
-                            }
-                        }
-                    }
-                    item(key = "from-line") {
-                        FromLine(from?.name ?: stringResource(R.string.my_location)) { picking = true }
-                    }
-                }
-                step == 1 -> {
-                    item(key = "q1") { StepQuestion(stringResource(R.string.trip_q_where)) }
-                    // Home / Work / School: tap to go there; not saved yet: save it once (on the map)
-                    SavedPlaces.KINDS.forEach { kind ->
-                        val p = saved[kind]
-                        if (p != null || kind != "school") item(key = "kind-$kind") {
-                            BigChoice(
-                                icon = when (kind) { "home" -> Icons.Rounded.Home; "work" -> Icons.Rounded.Work; else -> Icons.Rounded.School },
-                                title = com.nisredvoznje.app.ui.placeKindName(kind),
-                                sub = if (p == null) stringResource(R.string.trip_save_once) else null,
-                            ) { if (p != null) chooseTo(TripPlace(p.name, p.lat, p.lon)) else setting = kind }
-                        }
-                    }
-                    // The last two other places you went to
-                    recent.map { it.to }.filter { !it.isMe && saved.values.none { s -> s.name == it.name } }
-                        .distinctBy { it.name }.take(2).forEach { r ->
-                            item(key = "again-" + r.name) {
-                                BigChoice(Icons.Rounded.History, stringResource(R.string.trip_again, r.name), null) {
-                                    chooseTo(TripPlace(r.name, r.lat, r.lon))
-                                }
-                            }
-                        }
-                    item(key = "type") {
-                        BigChoice(Icons.Rounded.Search, stringResource(R.string.trip_type_place), null, main = true) { picking = false }
-                    }
-                    item(key = "from-line") {
-                        FromLine(from?.name ?: stringResource(R.string.my_location)) { picking = true }
-                    }
-                }
-                step == 2 -> {
-                    item(key = "q2") { StepQuestion(stringResource(R.string.trip_q_when)) }
-                    item(key = "now") {
-                        BigChoice(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.trip_now_big), null, main = true) {
-                            vm.tripTime.value = null
-                            step = 3
-                        }
-                    }
-                    item(key = "later") {
-                        BigChoice(Icons.Rounded.Schedule, stringResource(R.string.trip_later), null) {
-                            afterTime = true
-                            pickTime = true
-                        }
-                    }
-                }
-                else -> {
-                    // Where and when in one line, "Change" goes back to the start
-                    item(key = "summary") {
-                        Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-                            Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.trip_summary_to, to?.name ?: "…"), style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                    Text(
-                                        stringResource(R.string.trip_summary_from, from?.name ?: "…") + " · " +
-                                            (chosen?.let { stringResource(R.string.trip_leave_at, TimeUtils.format(it)) } ?: stringResource(R.string.trip_now)),
-                                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                    )
-                                }
-                                TextButton(onClick = { step = 1 }) { Text(stringResource(R.string.trip_change)) }
-                            }
-                        }
-                    }
-                    item(key = "q3") { StepQuestion(stringResource(R.string.trip_q_bus)) }
                     val a = from
                     val b = to
                     val list = trips
                     when {
                         locating -> item { Text(stringResource(R.string.trip_locating), Modifier.padding(8.dp)) }
-                        a == null || b == null -> item { EmptyState(Icons.Rounded.Route, stringResource(R.string.trip_start)) }
+                        a == null || b == null -> {
+                            if (recent.isEmpty()) item { EmptyState(Icons.Rounded.Route, stringResource(R.string.trip_start)) }
+                        }
                         lines == null || list == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp)) }
                         else -> {
                             val metres = TripPlanner.metres(a.lat, a.lon, b.lat, b.lon)
@@ -306,10 +347,7 @@ fun TripScreen(
                                 )
                             }
                             if (list.isEmpty()) item {
-                                EmptyState(
-                                    Icons.Rounded.Route,
-                                    stringResource(if (hasTimes) R.string.trip_none else R.string.trip_no_data),
-                                )
+                                EmptyState(Icons.Rounded.Route, stringResource(if (hasTimes) R.string.trip_none else R.string.trip_no_data))
                             }
                             items(list, contentType = { "trip" }) { TripCard(it, onOpenLineAt) }
                             item {
@@ -347,20 +385,56 @@ fun TripScreen(
             onPick = { lat, lon ->
                 val p = TripPlace(name, lat, lon)
                 spotFor = null
-                if (isFrom) vm.tripFrom.value = p else chooseTo(p)
+                if (isFrom) vm.tripFrom.value = p else vm.tripTo.value = p
             },
             onDismiss = { spotFor = null },
+        )
+    }
+    // Saving a place in the setup: the same list (search, my location, map)
+    var savingOnMap by rememberSaveable { mutableStateOf<String?>(null) }
+    savingKind?.let { kind ->
+        PlacePicker(
+            places = vm.tripPlaces,
+            title = if (kind == "other") otherName.ifBlank { stringResource(R.string.place_other) } else placeKindName(kind),
+            saved = emptyList(),
+            onMe = {
+                savingKind = null
+                scope.launch {
+                    val here = Locator.current(ctx)
+                    if (here == null) Toast.makeText(ctx, R.string.trip_no_location, Toast.LENGTH_SHORT).show()
+                    else save(kind, TripPlace(locatingText, here.latitude, here.longitude))
+                }
+            },
+            onMap = { savingKind = null; savingOnMap = kind },
+            onPick = { p -> savingKind = null; save(kind, p) },
+            onDismiss = { savingKind = null },
+        )
+    }
+    savingOnMap?.let { kind ->
+        SpotPicker(
+            title = if (kind == "other") otherName.ifBlank { stringResource(R.string.place_other) } else placeKindName(kind),
+            start = saved[kind]?.let { it.lat to it.lon },
+            onPick = { lat, lon ->
+                savingOnMap = null
+                save(kind, TripPlace(if (kind == "other") otherName.ifBlank { "•" } else ctx.getString(R.string.spot_name), lat, lon))
+            },
+            onDismiss = { savingOnMap = null },
         )
     }
     picking?.let { isFrom ->
         PlacePicker(
             places = vm.tripPlaces,
             title = stringResource(if (isFrom) R.string.trip_from else R.string.trip_to),
-            onMe = { picking = null; useLocation(isFrom); if (!isFrom) step = 2 },
+            // Your saved places and recent ones first, before searching
+            saved = order.map { (k, p) -> placeKindIcon(k) to TripPlace(if (k == "other") p.name else placeKindName(k), p.lat, p.lon) } +
+                recent.map { it.to }.filter { !it.isMe }.distinctBy { it.name }.take(3)
+                    .map { Icons.Rounded.History to TripPlace(it.name, it.lat, it.lon) },
+            onMe = { picking = null; useLocation(isFrom) },
             onMap = { picking = null; spotFor = isFrom },
             onPick = { p ->
                 picking = null
-                if (isFrom) vm.tripFrom.value = p else chooseTo(p)
+                if (isFrom) vm.tripFrom.value = p else vm.tripTo.value = p
+                fields = true
             },
             onDismiss = { picking = null },
         )
@@ -371,9 +445,8 @@ fun TripScreen(
             onPick = {
                 vm.tripTime.value = it
                 pickTime = false
-                if (afterTime) { afterTime = false; step = 3 }
             },
-            onDismiss = { pickTime = false; afterTime = false },
+            onDismiss = { pickTime = false },
         )
     }
 }
@@ -498,6 +571,8 @@ private fun WalkText(minutes: Int) = Text(
 private fun PlacePicker(
     places: List<TripPlace>,
     title: String,
+    /** Shown before searching: your saved places and recent ones. */
+    saved: List<Pair<androidx.compose.ui.graphics.vector.ImageVector, TripPlace>> = emptyList(),
     onMe: () -> Unit,
     onMap: () -> Unit,
     onPick: (TripPlace) -> Unit,
@@ -556,6 +631,10 @@ private fun PlacePicker(
                     Spacer(Modifier.width(12.dp))
                     Text(stringResource(R.string.spot_on_map), fontWeight = FontWeight.Bold)
                 }
+            }
+            if (key.isBlank() && saved.isNotEmpty()) {
+                item { PickerHeader(stringResource(R.string.trip_your_places)) }
+                items(saved, contentType = { "pick" }) { (icon, p) -> PickRow(icon, p.name, "") { onPick(p) } }
             }
             if (popular.isNotEmpty()) {
                 item { PickerHeader(stringResource(R.string.trip_popular)) }
@@ -699,6 +778,61 @@ private fun PlaceTile(
             Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun placeKindIcon(kind: String) = when (kind) {
+    "home" -> Icons.Rounded.Home
+    "work" -> Icons.Rounded.Work
+    "school" -> Icons.Rounded.School
+    else -> Icons.Rounded.Star
+}
+
+/** One of the big Od / Do lines: dot, small label, the place in big letters (or a hint). Tap: the list. */
+@Composable
+private fun BigField(dot: androidx.compose.ui.graphics.Color, label: String, name: String?, hint: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).heightIn(min = 64.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(12.dp).clip(androidx.compose.foundation.shape.CircleShape).background(dot))
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                name ?: hint,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = if (name != null) FontWeight.Bold else null,
+                color = if (name != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** A saved place under the top card: icon, name, its next bus. */
+@Composable
+private fun PlaceCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    name: String,
+    next: String?,
+    tinted: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Surface(onClick = onClick, shape = RoundedCornerShape(22.dp), color = if (tinted) cs.secondaryContainer else cs.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, Modifier.size(28.dp), tint = cs.primary)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                next?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }
+            }
+            Icon(Icons.Rounded.ChevronRight, null, tint = cs.onSurfaceVariant)
         }
     }
 }

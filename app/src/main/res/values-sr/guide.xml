@@ -175,4 +175,11 @@
         <item>Uključite Lagani režim za starije telefone.</item>
         <item>Na starijim telefonima je već uključen.</item>
     </string-array>
+    <string name="guide_places_title">Vaša mesta</string>
+    <string name="guide_places_what">Sačuvajte Kuću, Posao i još jedno mesto jednom; planer onda na vrhu pokazuje sledeći autobus do tamo.</string>
+    <string-array name="guide_places_steps">
+        <item>Otvorite Planiranje puta.</item>
+        <item>Dodirnite Podesi i izaberite svako mesto (ili preskočite).</item>
+        <item>Sledeći put dodirnite mesto: autobusi se odmah prikažu.</item>
+    </string-array>
 </resources>

@@ -11,9 +11,9 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class SavedPlace(val name: String, val lat: Double, val lon: Double)
 
-/** Home, Work and School for the trip planner (kept in the phone backup with the favorites). */
+/** Home, Work, School and one place of your own ("other", with its own name) for the trip planner (kept in the backup). */
 object SavedPlaces {
-    val KINDS = listOf("home", "work", "school")
+    val KINDS = listOf("home", "work", "school", "other")
     private const val KEY = "saved_places"
     private val json = Json { ignoreUnknownKeys = true }
     private val serializer = MapSerializer(String.serializer(), SavedPlace.serializer())

@@ -175,4 +175,11 @@
         <item>Turn on Light mode for older phones.</item>
         <item>On older phones it is already on.</item>
     </string-array>
+    <string name="guide_places_title">Your places</string>
+    <string name="guide_places_what">Save Home, Work and one more place once; then the planner shows the next bus there at the top.</string>
+    <string-array name="guide_places_steps">
+        <item>Open Plan a trip.</item>
+        <item>Tap Set up and choose each place (or skip it).</item>
+        <item>Next time, tap a place: the buses show at once.</item>
+    </string-array>
 </resources>

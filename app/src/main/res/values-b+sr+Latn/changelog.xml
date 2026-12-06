@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_70_0">
+        <item>[look] Planiranje puta, novo: Od i Do kao dva velika polja (dodirnite jedno: lista sa vašim mestima, skorašnjim, mojom lokacijom, pretragom i mapom), Sada / Kasnije, pa autobusi</item>
+        <item>[new] Planiranje puta: „Podesite svoja mesta“ (Kuća, Posao ili škola, još jedno mesto sa vašim nazivom), tri kratka koraka koja se mogu preskočiti</item>
+        <item>[new] Kada je podešen, planer se prilagođava: mesto koje vam verovatno sada treba na vrhu sa sledećim autobusom (ujutru posao, kasnije kuća), ostala mesta sa svojim autobusom i Negde drugo</item>
+    </string-array>
     <string-array name="changelog_3_69_0">
         <item>[look] Planiranje puta, kada su Kuća ili Posao sačuvani: velike pločice (Kući, Posao, Škola, Ponovo: …, Negde drugo) sa Sada / Kasnije na vrhu; jedan dodir pokazuje autobuse. Negde drugo i dalje ide korak po korak</item>
     </string-array>

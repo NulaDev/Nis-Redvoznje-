@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Language
@@ -232,6 +233,14 @@ fun SettingsScreen(
                     checked = settings.haptics,
                     onChange = vm::setHaptics,
                 )
+                // Back on Lines: "Exit the app?" (turned off by "Don't show this again" in that dialog)
+                SwitchRow(
+                    title = stringResource(R.string.gen_confirm_exit),
+                    icon = Icons.AutoMirrored.Rounded.Logout,
+                    subtitle = stringResource(R.string.gen_confirm_exit_desc),
+                    checked = settings.confirmExit,
+                    onChange = vm::setConfirmExit,
+                )
                 // 8. Forget recent searches
                 var searches by remember { mutableIntStateOf(com.nisredvoznje.app.data.RecentSearches.count(context)) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -281,13 +290,13 @@ fun SettingsScreen(
                     checked = settings.highContrast,
                     onChange = vm::setHighContrast,
                 )
-                // 6. Simple view
+                // 6. Detailed view (off: My stops shows only the next bus of each line, big)
                 SwitchRow(
-                    title = stringResource(R.string.a11y_simple),
+                    title = stringResource(R.string.a11y_detailed),
                     icon = Icons.Rounded.ViewAgenda,
-                    subtitle = stringResource(R.string.a11y_simple_desc),
-                    checked = settings.simpleView,
-                    onChange = vm::setSimpleView,
+                    subtitle = stringResource(R.string.a11y_detailed_desc),
+                    checked = settings.detailedView,
+                    onChange = vm::setDetailedView,
                 )
                 // 4. Stronger walk-alert vibration, with a button to feel it
                 SwitchRow(

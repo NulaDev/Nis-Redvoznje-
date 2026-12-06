@@ -443,14 +443,12 @@
     <string name="recent_searches">Recent searches</string>
     <string name="recent_remove">Remove %1$s</string>
     <string name="set_a11y">Accessibility</string>
-    <string name="set_a11y_desc">Text size, high contrast, simple view, strong vibration</string>
+    <string name="set_a11y_desc">Text size, high contrast, detailed view, strong vibration</string>
     <string name="a11y_intro">All of these are off until you turn them on.</string>
     <string name="a11y_text_size">Text size in the app</string>
     <string name="a11y_text_size_desc">On top of your phone\'s text size. Bus times and stop names get bigger.</string>
     <string name="a11y_contrast">High contrast</string>
     <string name="a11y_contrast_desc">Darker text and stronger outlines, nothing faded. Easier to read in sunlight.</string>
-    <string name="a11y_simple">Simple view</string>
-    <string name="a11y_simple_desc">My stops shows only the next bus of each line, big, with fewer extras</string>
     <string name="a11y_vibration">Strong walk alert vibration</string>
     <string name="a11y_vibration_desc">A long, strong vibration for walk alerts, so you feel it in a pocket</string>
     <string name="a11y_vibration_try">Feel it</string>
@@ -476,7 +474,7 @@
     <string name="pitch_alerts">Walk alerts: a notification when it\'s time to walk to the stop for your bus.</string>
     <string name="pitch_trip">Trip planner: from where you are to where you\'re going, with changes between lines.</string>
     <string name="pitch_offline">Works without internet: saved timetables and an offline map. Free, no ads, no account.</string>
-    <string name="pitch_access">In Serbian and English, with bigger text, high contrast and a simple view for anyone who needs them.</string>
+    <string name="pitch_access">In Serbian and English, with bigger text, high contrast and a short or detailed view of your stops.</string>
     <string name="pitch_live">Ready for live bus positions as soon as live data is available.</string>
     <string name="pitch_share">Share the app</string>
     <string name="pitch_share_text">Nis Redvoznje: bus timetables for Niš on your phone. Download: %1$s</string>
@@ -560,4 +558,12 @@
     <string name="alert_times_for">Times for %1$s (%2$s)</string>
     <string name="alert_deleted">Walk alert deleted</string>
     <string name="undo">Undo</string>
+    <string name="a11y_detailed">Detailed view</string>
+    <string name="a11y_detailed_desc">My stops shows more departures and extra info for each line</string>
+    <string name="gen_confirm_exit">Confirm before exiting</string>
+    <string name="gen_confirm_exit_desc">Ask before closing the app with back on Lines</string>
+    <string name="exit_title">Exit the app?</string>
+    <string name="exit_yes">Exit</string>
+    <string name="exit_cancel">Cancel</string>
+    <string name="exit_dont_ask">Don\'t show this again</string>
 </resources>

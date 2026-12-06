@@ -40,6 +40,8 @@ object GeneralPrefs {
     const val START = "start_screen"
     const val HIDE_SUBURBAN = "hide_suburban"
     const val HAPTICS = "haptics"
+    /** Ask "Exit the app?" when back is pressed on Lines. */
+    const val CONFIRM_EXIT = "confirm_exit"
 }
 
 /** Accessibility setting keys; also read outside the screens (walk alerts). */
@@ -47,7 +49,10 @@ object A11yPrefs {
     const val TEXT_SCALE = "a11y_text_scale"
     const val HIGH_CONTRAST = "a11y_high_contrast"
     const val STRONG_VIBRATION = "a11y_strong_vibration"
+    /** Old "Simple view" switch (before 3.64.0); only read once to set [DETAILED_VIEW]. */
     const val SIMPLE_VIEW = "a11y_simple_view"
+    /** "Detailed view" (3.64.0+): off = My stops shows only the next bus of each line, big. */
+    const val DETAILED_VIEW = "a11y_detailed_view"
 
     /** Text size choices: normal, bigger, large, largest. */
     val textScales = listOf(1f, 1.15f, 1.3f, 1.5f)
@@ -84,8 +89,8 @@ data class AppSettings(
     val highContrast: Boolean = false,
     /** A long, strong vibration for walk alerts ("leave now"). */
     val strongVibration: Boolean = false,
-    /** My stops: only the next bus of each line, big; fewer extras. */
-    val simpleView: Boolean = false,
+    /** My stops: more departures and extra info for each line (off: only the next bus of each line, big). */
+    val detailedView: Boolean = false,
     // General (Settings → General)
     /** Which tab opens first: "auto" (My stops when something is saved there), "lines", "favorites", "nearby". */
     val startScreen: String = "auto",
@@ -93,7 +98,12 @@ data class AppSettings(
     val hideSuburban: Boolean = false,
     /** Small vibrations on taps, the time wheel and drag and drop. */
     val haptics: Boolean = true,
-)
+    /** Back on Lines asks "Exit the app?" first. */
+    val confirmExit: Boolean = true,
+) {
+    /** My stops in the short form (the opposite of [detailedView]). */
+    val simpleView: Boolean get() = !detailedView
+}
 
 class Prefs(context: Context) {
     private val appContext = context.applicationContext
@@ -142,11 +152,30 @@ class Prefs(context: Context) {
         textScale = sp.getFloat(A11yPrefs.TEXT_SCALE, 1f),
         highContrast = sp.getBoolean(A11yPrefs.HIGH_CONTRAST, false),
         strongVibration = sp.getBoolean(A11yPrefs.STRONG_VIBRATION, false),
-        simpleView = sp.getBoolean(A11yPrefs.SIMPLE_VIEW, false),
+        detailedView = detailedView(),
         startScreen = sp.getString(GeneralPrefs.START, "auto") ?: "auto",
         hideSuburban = sp.getBoolean(GeneralPrefs.HIDE_SUBURBAN, false),
         haptics = sp.getBoolean(GeneralPrefs.HAPTICS, true),
+        confirmExit = sp.getBoolean(GeneralPrefs.CONFIRM_EXIT, true),
     )
+
+    /**
+     * "Detailed view" replaced "Simple view" (3.64.0) and is off by default. People who already used the app
+     * keep the screen they had: Simple view off (or never touched) → Detailed view on. Worked out once, then saved.
+     */
+    private fun detailedView(): Boolean {
+        if (sp.contains(A11yPrefs.DETAILED_VIEW)) return sp.getBoolean(A11yPrefs.DETAILED_VIEW, false)
+        val updated = runCatching {
+            val info = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
+            info.lastUpdateTime > info.firstInstallTime
+        }.getOrDefault(false)
+        val on = when {
+            sp.contains(A11yPrefs.SIMPLE_VIEW) -> !sp.getBoolean(A11yPrefs.SIMPLE_VIEW, false)
+            else -> updated // an update: they had the full view; a new install: the short one
+        }
+        sp.edit { putBoolean(A11yPrefs.DETAILED_VIEW, on) }
+        return on
+    }
 
     fun setStartScreen(v: String) {
         sp.edit { putString(GeneralPrefs.START, v) }
@@ -179,9 +208,14 @@ class Prefs(context: Context) {
         _settings.value = _settings.value.copy(strongVibration = on)
     }
 
-    fun setSimpleView(on: Boolean) {
-        sp.edit { putBoolean(A11yPrefs.SIMPLE_VIEW, on) }
-        _settings.value = _settings.value.copy(simpleView = on)
+    fun setDetailedView(on: Boolean) {
+        sp.edit { putBoolean(A11yPrefs.DETAILED_VIEW, on) }
+        _settings.value = _settings.value.copy(detailedView = on)
+    }
+
+    fun setConfirmExit(on: Boolean) {
+        sp.edit { putBoolean(GeneralPrefs.CONFIRM_EXIT, on) }
+        _settings.value = _settings.value.copy(confirmExit = on)
     }
 
     fun setAnimations(enabled: Boolean) {

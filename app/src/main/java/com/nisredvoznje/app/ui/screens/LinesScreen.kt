@@ -205,6 +205,10 @@ fun LinesScreen(
     var query by rememberSaveable { mutableStateOf("") }
     val ctxRecent = LocalContext.current
     var groupFilter by rememberSaveable { mutableStateOf(LineGroup.CITY.name) }
+    // Back: first leave edit mode / clear the search, only then the app's own back (to Lines, or exit)
+    androidx.activity.compose.BackHandler(enabled = editMode || query.isNotEmpty()) {
+        if (editMode) editMode = false else query = ""
+    }
 
     Scaffold(
         topBar = {

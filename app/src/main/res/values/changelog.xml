@@ -8,6 +8,12 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_64_0">
+        <item>[look] Accessibility: Simple view is now Detailed view (off by default: My stops shows the next bus of each line, big). If you used the full view, it stays on for you</item>
+        <item>[fix] The view switch changes My stops right away</item>
+        <item>[new] Back: from My stops or Nearby it goes to Lines first; on Lines it asks "Exit the app?" (with "Don\'t show this again"; Settings → General → Confirm before exiting)</item>
+        <item>[fix] Back on Lines first clears the search and leaves edit mode</item>
+    </string-array>
     <string-array name="changelog_3_63_0">
         <item>[look] Walk alerts: change the order by dragging the ⠿ handle on a card (the others slide out of the way); the ⇅ button is gone</item>
         <item>[new] My stops: hold a walk alert card, it wiggles and gets a red ✕ to delete it; Undo shows for a few seconds</item>

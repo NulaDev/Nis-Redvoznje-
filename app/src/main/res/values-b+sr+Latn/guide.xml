@@ -128,10 +128,10 @@
         <item>Kucajte kako vam odgovara: cair, Čair ili чаир nalaze Čair.</item>
     </string-array>
     <string name="guide_a11y_title">Pristupačnost</string>
-    <string name="guide_a11y_what">Veći tekst, visok kontrast, jednostavne Moje stanice i jaka vibracija podsetnika. Sve je isključeno dok ga ne uključite.</string>
+    <string name="guide_a11y_what">Veći tekst, visok kontrast, kratke ili detaljne Moje stanice i jaka vibracija podsetnika.</string>
     <string-array name="guide_a11y_steps">
         <item>Otvorite Podešavanja, pa Izgled, i spustite se do Pristupačnost.</item>
-        <item>Izaberite veličinu teksta ili uključite Visok kontrast ili Jednostavan prikaz.</item>
+        <item>Izaberite veličinu teksta ili uključite Visok kontrast ili Detaljan prikaz.</item>
         <item>Uključite Jaku vibraciju podsetnika i dodirnite Probaj.</item>
     </string-array>
     <string name="guide_general_title">Opšta podešavanja</string>

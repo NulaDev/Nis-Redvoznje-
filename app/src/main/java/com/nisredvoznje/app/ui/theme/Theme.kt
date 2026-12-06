@@ -147,7 +147,8 @@ fun NisRedvoznjeTheme(
 /** Accessibility choices the screens need to know about (Settings → Accessibility). */
 data class A11y(val textScale: Float = 1f, val highContrast: Boolean = false, val simpleView: Boolean = false)
 
-val LocalA11y = androidx.compose.runtime.staticCompositionLocalOf { A11y() }
+// A normal (not static) local: rows that read it, also inside lazy lists, redraw as soon as a switch changes
+val LocalA11y = androidx.compose.runtime.compositionLocalOf { A11y() }
 
 /**
  * High contrast: the same theme colors, but grey text becomes full text color, outlines get much stronger

@@ -31,6 +31,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.Star
@@ -50,6 +51,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -114,8 +116,8 @@ fun NisRedvoznjeApp(
     val openFeature: (String) -> Unit = { r ->
         if (r == Routes.LINES || r == Routes.FAVORITES || r == Routes.NEARBY) {
             // A bottom tab: same as tapping it
-            if (!nav.popBackStack(r, inclusive = false)) nav.navigate(r) {
-                popUpTo(nav.graph.findStartDestination().id)
+            if (nav.currentDestination?.route != r) nav.navigate(r) {
+                popUpTo(nav.graph.id) { inclusive = true }
                 launchSingleTop = true
             }
         } else nav.navigate(r) { launchSingleTop = true }
@@ -203,6 +205,29 @@ fun NisRedvoznjeApp(
     ) { padding ->
         Box(Modifier.fillMaxSize()) {
         androidx.compose.runtime.CompositionLocalProvider(LocalBottomBarSpace provides if (showTabs) bottomSpace else 0.dp) {
+        // Back on a tab (set up before the screens, so a screen's own back — closing search, a sheet — goes first):
+        // My stops / Nearby → Lines; Lines → "Exit the app?" (or straight out). Works with the predictive back gesture.
+        val onTab = route == Routes.LINES || route == Routes.FAVORITES || route == Routes.NEARBY
+        var askExit by remember { mutableStateOf(false) }
+        val activity = androidx.activity.compose.LocalActivity.current
+        val confirmExit = vm.settings.collectAsStateWithLifecycle().value.confirmExit
+        androidx.activity.compose.BackHandler(enabled = onTab) {
+            if (route != Routes.LINES) {
+                nav.navigate(Routes.LINES) {
+                    popUpTo(nav.graph.id) { inclusive = true }
+                    launchSingleTop = true
+                }
+            } else if (confirmExit) askExit = true
+            else activity?.finish()
+        }
+        if (askExit) ExitDialog(
+            onExit = { dontAsk ->
+                askExit = false
+                if (dontAsk) vm.setConfirmExit(false)
+                activity?.finish()
+            },
+            onCancel = { askExit = false },
+        )
         NavHost(
             navController = nav,
             startDestination = startRoute,
@@ -415,11 +440,10 @@ fun NisRedvoznjeApp(
                                         if (!nav.popBackStack()) break
                                     }
                                     // 2) Then switch to the tapped tab if it isn't the one showing.
-                                    if (nav.currentDestination?.route != tab.route &&
-                                        !nav.popBackStack(tab.route, inclusive = false)
-                                    ) {
+                                    // (Only the tab itself stays under it: back on a tab goes to Lines, back on Lines exits)
+                                    if (nav.currentDestination?.route != tab.route) {
                                         nav.navigate(tab.route) {
-                                            popUpTo(nav.graph.findStartDestination().id)
+                                            popUpTo(nav.graph.id) { inclusive = true }
                                             launchSingleTop = true
                                         }
                                     }
@@ -521,3 +545,36 @@ private fun pillHeight(): androidx.compose.ui.unit.Dp {
 private object NoHaptics : androidx.compose.ui.hapticfeedback.HapticFeedback {
     override fun performHapticFeedback(hapticFeedbackType: androidx.compose.ui.hapticfeedback.HapticFeedbackType) = Unit
 }
+
+/** Back on Lines: "Exit the app?", with "Don't show this again" (Settings → General → Confirm before exiting turns it back on). */
+@Composable
+private fun ExitDialog(onExit: (dontAsk: Boolean) -> Unit, onCancel: () -> Unit) {
+    var dontAsk by remember { mutableStateOf(false) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onCancel,
+        title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.exit_title)) },
+        text = {
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                    .toggleable(value = dontAsk, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = { dontAsk = it })
+                    .padding(vertical = 8.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.Checkbox(checked = dontAsk, onCheckedChange = null)
+                androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.exit_dont_ask))
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { onExit(dontAsk) }) {
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.exit_yes))
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onCancel) {
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.exit_cancel))
+            }
+        },
+    )
+}
+

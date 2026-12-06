@@ -128,10 +128,10 @@
         <item>Type the way you like: cair, Čair or чаир all find Čair.</item>
     </string-array>
     <string name="guide_a11y_title">Accessibility</string>
-    <string name="guide_a11y_what">Bigger text, high contrast, a simple My stops and a strong vibration for walk alerts. All off until you turn them on.</string>
+    <string name="guide_a11y_what">Bigger text, high contrast, a short or detailed My stops and a strong vibration for walk alerts.</string>
     <string-array name="guide_a11y_steps">
         <item>Open Settings, then Appearance, and scroll down to Accessibility.</item>
-        <item>Pick a text size, or turn on High contrast or Simple view.</item>
+        <item>Pick a text size, or turn on High contrast or Detailed view.</item>
         <item>Turn on Strong walk alert vibration and tap Feel it to try it.</item>
     </string-array>
     <string name="guide_general_title">General settings</string>

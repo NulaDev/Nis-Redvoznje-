@@ -445,14 +445,12 @@
     <string name="recent_searches">Nedavne pretrage</string>
     <string name="recent_remove">Ukloni %1$s</string>
     <string name="set_a11y">Pristupačnost</string>
-    <string name="set_a11y_desc">Veličina teksta, visok kontrast, jednostavan prikaz, jaka vibracija</string>
+    <string name="set_a11y_desc">Veličina teksta, visok kontrast, detaljan prikaz, jaka vibracija</string>
     <string name="a11y_intro">Sve ovo je isključeno dok ga ne uključite.</string>
     <string name="a11y_text_size">Veličina teksta u aplikaciji</string>
     <string name="a11y_text_size_desc">Povrh veličine teksta u telefonu. Vremena autobusa i imena stanica postaju veća.</string>
     <string name="a11y_contrast">Visok kontrast</string>
     <string name="a11y_contrast_desc">Tamniji tekst i jače ivice, ništa izbledelo. Lakše se čita na suncu.</string>
-    <string name="a11y_simple">Jednostavan prikaz</string>
-    <string name="a11y_simple_desc">Moje stanice pokazuju samo sledeći autobus svake linije, krupno, sa manje dodataka</string>
     <string name="a11y_vibration">Jaka vibracija podsetnika</string>
     <string name="a11y_vibration_desc">Duga, jaka vibracija za podsetnike za polazak, da je osetite u džepu</string>
     <string name="a11y_vibration_try">Probaj</string>
@@ -478,7 +476,7 @@
     <string name="pitch_alerts">Podsetnici za polazak: obaveštenje kada je vreme da krenete na stanicu za vaš autobus.</string>
     <string name="pitch_trip">Planer putovanja: od mesta gde ste do mesta gde idete, sa presedanjem između linija.</string>
     <string name="pitch_offline">Radi bez interneta: sačuvani red vožnje i mapa bez interneta. Besplatno, bez reklama, bez naloga.</string>
-    <string name="pitch_access">Na srpskom i engleskom, sa većim tekstom, visokim kontrastom i jednostavnim prikazom za sve kojima trebaju.</string>
+    <string name="pitch_access">Na srpskom i engleskom, sa većim tekstom, visokim kontrastom i kratkim ili detaljnim prikazom vaših stanica.</string>
     <string name="pitch_live">Spremna za položaje autobusa uživo čim podaci uživo budu dostupni.</string>
     <string name="pitch_share">Podeli aplikaciju</string>
     <string name="pitch_share_text">Nis Redvoznje: red vožnje autobusa u Nišu na telefonu. Preuzimanje: %1$s</string>
@@ -564,4 +562,12 @@
     <string name="alert_times_for">Vremena za %1$s (%2$s)</string>
     <string name="alert_deleted">Podsetnik obrisan</string>
     <string name="undo">Vrati</string>
+    <string name="a11y_detailed">Detaljan prikaz</string>
+    <string name="a11y_detailed_desc">Moje stanice prikazuju više polazaka i dodatne informacije za svaku liniju</string>
+    <string name="gen_confirm_exit">Potvrdi pre izlaska</string>
+    <string name="gen_confirm_exit_desc">Pita pre zatvaranja aplikacije dugmetom nazad na Linijama</string>
+    <string name="exit_title">Izaći iz aplikacije?</string>
+    <string name="exit_yes">Izađi</string>
+    <string name="exit_cancel">Otkaži</string>
+    <string name="exit_dont_ask">Ne prikazuj ponovo</string>
 </resources>

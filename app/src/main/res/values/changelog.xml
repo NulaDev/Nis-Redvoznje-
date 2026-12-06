@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_61_0">
+        <item>[look] My stops: one card per walk alert, soonest first; swipe to see the others (dots show where you are), and the last card adds a new one</item>
+        <item>[look] Walk alert widget: two tones; the stop and day on top, when to leave and when the bus comes below (place it as 4×2)</item>
+        <item>[fix] Walk alert widget: day names in Latin script, like the rest of the app</item>
+    </string-array>
     <string-array name="changelog_3_60_0">
         <item>[look] Lines: pull the list down to update the timetable; the refresh button became a 🔔 bell</item>
         <item>[new] 🔔 Bell at the top with a number: app updates, news from jgpnis.rs and What\'s new in one list (the news button moved inside it)</item>

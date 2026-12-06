@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_61_0">
+        <item>[look] Moje stanice: jedna kartica za svaki podsetnik, najbliži prvi; prevucite da vidite ostale (tačkice pokazuju gde ste), a poslednja kartica dodaje novi</item>
+        <item>[look] Vidžet za polazak: dva tona; stanica i dan gore, kada da krenete i kada dolazi autobus dole (postavite ga kao 4×2)</item>
+        <item>[fix] Vidžet za polazak: dani latinicom, kao u ostatku aplikacije</item>
+    </string-array>
     <string-array name="changelog_3_60_0">
         <item>[look] Linije: povucite listu nadole da osvežite red vožnje; dugme za osvežavanje je postalo 🔔 zvonce</item>
         <item>[new] 🔔 Zvonce na vrhu sa brojem: ažuriranja aplikacije, vesti sa jgpnis.rs i Šta je novo na jednom mestu (dugme za vesti je sada u njemu)</item>

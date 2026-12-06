@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One walk alert: when to leave. Picking the alert happens when the widget is placed (and again on long-press). -->
+<!-- One walk alert: stop and day on top, when to leave and when the bus comes below (4×2). Picking the alert happens when the widget is placed (and again on long-press). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/walk_widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:configure="com.nisredvoznje.app.widget.WalkAlertWidgetConfig"
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:minWidth="180dp"
-    android:minHeight="40dp"
+    android:minHeight="110dp"
     android:minResizeWidth="140dp"
-    android:minResizeHeight="40dp"
+    android:minResizeHeight="90dp"
     android:targetCellWidth="4"
-    android:targetCellHeight="1"
+    android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" />

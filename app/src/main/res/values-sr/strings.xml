@@ -555,6 +555,9 @@
     <string name="bell_all_news">Sve vesti</string>
     <string name="bell_whats_new">Šta je novo u %1$s</string>
     <string name="alert_card_leave_label">Sledeći polazak od kuće</string>
-    <string name="alert_card_all">Svi podsetnici (%1$d)</string>
     <string name="alert_card_new">Novi</string>
+    <string name="alert_card_after">Posle toga</string>
+    <string name="alert_card_new_full">Novi podsetnik</string>
+    <string name="walk_widget_bus">Autobus %1$s u</string>
+    <string name="walk_widget_bus_plain">Autobus u</string>
 </resources>

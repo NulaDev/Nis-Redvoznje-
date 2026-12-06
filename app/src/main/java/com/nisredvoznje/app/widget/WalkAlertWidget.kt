@@ -42,6 +42,9 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.height
+import androidx.glance.layout.fillMaxHeight
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
@@ -78,7 +81,10 @@ class WalkAlertWidget : GlanceAppWidget() {
         val picked = chosen?.let { c -> all.firstOrNull { it.id == c } }
         val alert = picked ?: all.mapNotNull { a -> a.next(now)?.let { a to it.first } }.minByOrNull { it.second }?.first
         val next = alert?.next(now)
-        val locale = context.resources.configuration.locales[0]
+        // Serbian in this app is always Latin script (the phone's "sr" would give Cyrillic day names)
+        val locale = context.resources.configuration.locales[0].let {
+            if (it.language == "sr") java.util.Locale.forLanguageTag("sr-Latn") else it
+        }
         val day = next?.let { (leave, _) ->
             val d = leave.toLocalDate()
             when (d) {
@@ -88,6 +94,11 @@ class WalkAlertWidget : GlanceAppWidget() {
             }
         }
         val leaveAt = next?.first?.let { TimeUtils.format(it.hour * 60 + it.minute) }
+        // When the bus comes (the one picked for that day; else the time to be at the stop)
+        val bus = next?.let { (_, d) -> alert.busOn(d) }
+        val busAt = next?.let { (_, d) -> TimeUtils.format(bus?.minutes ?: alert.arriveBy) }
+        val busLabel = if (bus != null && bus.line.isNotBlank()) context.getString(R.string.walk_widget_bus, bus.line)
+        else context.getString(R.string.walk_widget_bus_plain)
         // Android 12+: always the phone's own Material You colors (from the wallpaper), like the other home screen widgets
         val dynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         val styleColors = com.nisredvoznje.app.ui.theme.widgetColorsFor(context)
@@ -104,38 +115,62 @@ class WalkAlertWidget : GlanceAppWidget() {
         val leaveLabel = context.getString(R.string.walk_widget_leave)
         provideContent {
             GlanceTheme(colors = if (dynamic) GlanceTheme.colors else styleColors) {
-                Content(title, sub, leaveLabel, leaveAt, open)
+                Content(title, sub, leaveLabel, leaveAt, busLabel, busAt, open)
+            }
+        }
+    }
+
+    /**
+     * Two tones (option W3): the stop and day on top; under it two halves, "Leave at" (bright) and
+     * "Bus at". Small gaps between the parts, big round corners outside (Android 12+).
+     */
+    @Composable
+    private fun Content(title: String, sub: String, leaveLabel: String, leaveAt: String?, busLabel: String, busAt: String?, open: Intent) {
+        val colors = GlanceTheme.colors
+        val toneA = colors.widgetBackground
+        val toneB = colors.primaryContainer
+        Column(
+            modifier = GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(24.dp).clickable(actionStartActivity(open)),
+        ) {
+            // Top bar: walking icon, stop, day
+            Row(
+                modifier = GlanceModifier.fillMaxWidth().then(if (leaveAt == null) GlanceModifier.defaultWeight() else GlanceModifier)
+                    .background(toneA).cornerRadius(6.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = androidx.glance.layout.Alignment.CenterVertically,
+            ) {
+                Image(
+                    ImageProvider(R.drawable.ic_widget_walk), null,
+                    modifier = GlanceModifier.size(22.dp),
+                    colorFilter = ColorFilter.tint(colors.primary),
+                )
+                Spacer(GlanceModifier.width(10.dp))
+                Text(title, maxLines = 1, modifier = GlanceModifier.defaultWeight(),
+                    style = TextStyle(color = colors.onSurface, fontSize = 16.sp, fontWeight = androidx.glance.text.FontWeight.Bold))
+                Spacer(GlanceModifier.width(8.dp))
+                Text(sub, maxLines = 1, style = TextStyle(color = colors.onSurfaceVariant, fontSize = 13.sp))
+            }
+            if (leaveAt != null) {
+                Spacer(GlanceModifier.height(3.dp))
+                Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
+                    Half(leaveLabel, leaveAt, toneB, colors.onPrimaryContainer, colors.onPrimaryContainer)
+                    Spacer(GlanceModifier.width(3.dp))
+                    Half(busLabel, busAt ?: "–", toneA, colors.onSurfaceVariant, colors.primary)
+                }
             }
         }
     }
 
     @Composable
-    private fun Content(title: String, sub: String, leaveLabel: String, leaveAt: String?, open: Intent) {
-        val colors = GlanceTheme.colors
-        Row(
-            modifier = GlanceModifier.fillMaxSize().appWidgetBackground().background(colors.widgetBackground)
-                .cornerRadius(24.dp).padding(horizontal = 14.dp, vertical = 10.dp).clickable(actionStartActivity(open)),
+    private fun androidx.glance.layout.RowScope.Half(
+        label: String, time: String,
+        bg: androidx.glance.unit.ColorProvider, labelColor: androidx.glance.unit.ColorProvider, timeColor: androidx.glance.unit.ColorProvider,
+    ) {
+        Column(
+            GlanceModifier.defaultWeight().fillMaxHeight().background(bg).cornerRadius(6.dp).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = androidx.glance.layout.Alignment.CenterVertically,
         ) {
-            Box(
-                GlanceModifier.size(42.dp).background(colors.primaryContainer).cornerRadius(14.dp),
-                contentAlignment = androidx.glance.layout.Alignment.Center,
-            ) {
-                Image(
-                    ImageProvider(R.drawable.ic_widget_walk), null,
-                    modifier = GlanceModifier.size(24.dp),
-                    colorFilter = ColorFilter.tint(colors.onPrimaryContainer),
-                )
-            }
-            Spacer(GlanceModifier.width(12.dp))
-            Column(GlanceModifier.defaultWeight()) {
-                Text(title, maxLines = 1, style = TextStyle(color = colors.onSurface, fontSize = 16.sp, fontWeight = androidx.glance.text.FontWeight.Bold))
-                Text(sub, maxLines = 1, style = TextStyle(color = colors.onSurfaceVariant, fontSize = 13.sp))
-            }
-            if (leaveAt != null) Column(horizontalAlignment = androidx.glance.layout.Alignment.End) {
-                Text(leaveLabel, maxLines = 1, style = TextStyle(color = colors.onSurfaceVariant, fontSize = 12.sp))
-                Text(leaveAt, maxLines = 1, style = TextStyle(color = colors.primary, fontSize = 24.sp, fontWeight = androidx.glance.text.FontWeight.Bold))
-            }
+            Text(label, maxLines = 1, style = TextStyle(color = labelColor, fontSize = 12.sp))
+            Text(time, maxLines = 1, style = TextStyle(color = timeColor, fontSize = 28.sp, fontWeight = androidx.glance.text.FontWeight.Bold))
         }
     }
 

@@ -103,7 +103,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.zIndex
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -210,11 +212,6 @@ fun LinesScreen(
                 title = stringResource(if (favoritesOnly) R.string.tab_favorites else R.string.lines_title),
                 onOpenSettings = onOpenSettings,
                 actions = {
-                    if (!favoritesOnly && !editMode) {
-                        IconButton(onClick = { vm.refreshLines(force = true) }) {
-                            Icon(Icons.Rounded.Refresh, stringResource(R.string.refresh))
-                        }
-                    }
                     run {
                         // Edit ↔ Done (My stops: stops; Lines: drag pinned lines into order)
                         if (editMode) {
@@ -291,10 +288,23 @@ fun LinesScreen(
                         )
                     }
                 }
-                // No pull-to-refresh here: scrolling up should only scroll (timetables refresh on their own;
-                // Lines has a ⟳ button at the top for a manual update).
-                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                    if (refreshing) {
+                // Lines: pull the list down to update the timetable (the ⟳ button is gone; 🔔 took its place).
+                // My stops: no pull, scrolling up only scrolls.
+                val pull = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f).pullToRefresh(
+                        isRefreshing = refreshing,
+                        state = pull,
+                        enabled = !favoritesOnly,
+                        onRefresh = { vm.refreshLines(force = true) },
+                    ),
+                ) {
+                    if (!favoritesOnly) androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
+                        state = pull,
+                        isRefreshing = refreshing,
+                        modifier = Modifier.align(Alignment.TopCenter).zIndex(1f),
+                    )
+                    if (refreshing && favoritesOnly) {
                         androidx.compose.material3.LinearProgressIndicator(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp).align(Alignment.TopCenter),
                         )

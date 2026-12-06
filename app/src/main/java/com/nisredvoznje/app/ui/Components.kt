@@ -346,13 +346,8 @@ fun AppTopBar(
                     Icon(Icons.Rounded.Route, stringResource(R.string.trip_title))
                 }
             }
-            // Main screens: news next to settings (News is no longer a bottom tab)
-            val openNews = LocalOpenNews.current
-            if (onOpenSettings != null && openNews != null) {
-                BouncyIconButton(onClick = openNews) {
-                    Icon(Icons.Rounded.Newspaper, stringResource(R.string.tab_news))
-                }
-            }
+            // Main screens: 🔔 with a number (update, jgpnis.rs news, what's new); news lives inside it
+            if (onOpenSettings != null) BellButton()
             if (onOpenSettings != null) {
                 BouncyIconButton(onClick = onOpenSettings) {
                     Icon(Icons.Rounded.Settings, stringResource(R.string.tab_settings))

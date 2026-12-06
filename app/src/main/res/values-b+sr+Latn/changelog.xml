@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_60_0">
+        <item>[look] Linije: povucite listu nadole da osvežite red vožnje; dugme za osvežavanje je postalo 🔔 zvonce</item>
+        <item>[new] 🔔 Zvonce na vrhu sa brojem: ažuriranja aplikacije, vesti sa jgpnis.rs i Šta je novo na jednom mestu (dugme za vesti je sada u njemu)</item>
+        <item>[look] Moje stanice: kartica podsetnika prikazuje sledeći polazak od kuće, krupno, sa dugmićima za sve podsetnike i novi</item>
+    </string-array>
     <string-array name="changelog_3_59_1">
         <item>[master] Beta alati: zaobljene pločice u grupama kao ostatak Podešavanja, a pad aplikacije se vidi kao kartica na vrhu</item>
         <item>[look] Vidžet za polazak: uvek koristi Material You boje vašeg telefona (iz pozadine)</item>

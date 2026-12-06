@@ -545,4 +545,12 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
+    <string name="bell_title">Notifications</string>
+    <string name="bell_update_sub">Tap to see it and install</string>
+    <string name="bell_news_sub">News · jgpnis.rs · %1$s</string>
+    <string name="bell_all_news">All news</string>
+    <string name="bell_whats_new">What\'s new in %1$s</string>
+    <string name="alert_card_leave_label">Next time to leave home</string>
+    <string name="alert_card_all">All alerts (%1$d)</string>
+    <string name="alert_card_new">New</string>
 </resources>

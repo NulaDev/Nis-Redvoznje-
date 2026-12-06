@@ -76,7 +76,7 @@ private object Routes {
     const val NEWS = "news"
     const val TRIP = "trip"
     const val GUIDE = "guide"
-    const val ALERTS = "alerts?lat={lat}&lon={lon}"
+    const val ALERTS = "alerts?lat={lat}&lon={lon}&pick={pick}"
     const val SETTINGS = "settings"
     const val SETTINGS_PAGE = "settings/{page}"
     const val LINE = "line/{id}?dir={dir}&stop={stop}&offset={offset}"
@@ -187,7 +187,12 @@ fun NisRedvoznjeApp(
     val openNews: () -> Unit = { nav.navigate(Routes.NEWS) { launchSingleTop = true } }
     val openAlert: (Double, Double) -> Unit = { la, lo -> nav.navigate("alerts?lat=$la&lon=$lo") }
     val openPlanner: () -> Unit = { nav.navigate(Routes.TRIP) { launchSingleTop = true } }
-    androidx.compose.runtime.CompositionLocalProvider(LocalOpenNews provides openNews, LocalOpenPlanner provides openPlanner, LocalOpenAlert provides openAlert) {
+    val bellNews = (vm.news.collectAsStateWithLifecycle().value as? UiState.Ready)?.data.orEmpty()
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalOpenNews provides openNews, LocalOpenPlanner provides openPlanner, LocalOpenAlert provides openAlert,
+        LocalBellNews provides bellNews,
+        LocalOpenRoute provides { r: String -> nav.navigate(r) { launchSingleTop = true } },
+    ) {
     val showTabs = route != Routes.MAP && route != Routes.STATION && route != Routes.SETTINGS && route != Routes.SETTINGS_PAGE &&
         route != Routes.NEWS && route != Routes.TRIP && route != Routes.GUIDE && route != Routes.ALERTS && route != Routes.NEWS_ITEM
     // Room the tab pill takes at the bottom, so lists can scroll their last row above it
@@ -282,9 +287,11 @@ fun NisRedvoznjeApp(
                 arguments = listOf(
                     navArgument("lat") { type = NavType.StringType; defaultValue = "" },
                     navArgument("lon") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("pick") { type = NavType.StringType; defaultValue = "" },
                 ),
             ) { e ->
                 com.nisredvoznje.app.ui.screens.AlertsScreen(
+                    pickFirst = e.arguments?.getString("pick") == "1",
                     vm,
                     newAt = e.arguments?.getString("lat")?.toDoubleOrNull()?.let { la ->
                         e.arguments?.getString("lon")?.toDoubleOrNull()?.let { lo -> la to lo }

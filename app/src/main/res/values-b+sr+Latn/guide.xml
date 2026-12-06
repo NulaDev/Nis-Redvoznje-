@@ -154,4 +154,11 @@
         <item>Pod Početni ekran dodirnite Poslednji.</item>
         <item>Sledeći put aplikacija se otvara na kartici na kojoj ste bili.</item>
     </string-array>
+    <string name="guide_bell_title">Zvonce</string>
+    <string name="guide_bell_what">🔔 na vrhu pokazuje broj kada ima nešto novo: ažuriranje aplikacije, vesti sa jgpnis.rs ili šta je promenjeno u ovoj verziji.</string>
+    <string-array name="guide_bell_steps">
+        <item>Pogledajte broj na 🔔 pored Podešavanja.</item>
+        <item>Dodirnite ga da vidite sve novo na jednom mestu.</item>
+        <item>Da osvežite red vožnje, povucite listu linija nadole.</item>
+    </string-array>
 </resources>

@@ -154,4 +154,11 @@
         <item>Under Start screen, tap Last used.</item>
         <item>Next time the app opens on the tab you were on.</item>
     </string-array>
+    <string name="guide_bell_title">The bell</string>
+    <string name="guide_bell_what">The 🔔 at the top shows a number when something is new: an app update, news from jgpnis.rs, or what changed in this version.</string>
+    <string-array name="guide_bell_steps">
+        <item>Look for the number on the 🔔 next to Settings.</item>
+        <item>Tap it to see everything new in one list.</item>
+        <item>To update the timetable, pull the list of lines down.</item>
+    </string-array>
 </resources>

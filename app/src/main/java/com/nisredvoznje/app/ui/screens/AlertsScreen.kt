@@ -82,12 +82,13 @@ internal fun dayName(day: Int): String {
 
 /** Walk alerts: the list, and adding / changing one. [newAt] = start with a new one for the stop there. */
 @Composable
-fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> Unit) {
+fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> Unit, pickFirst: Boolean = false) {
     val ctx = LocalContext.current
     val version by WalkAlerts.version.collectAsStateWithLifecycle()
     val alerts = remember(version) { WalkAlerts.all(ctx).sortedBy { it.arriveBy } }
     var editing by remember { mutableStateOf<WalkAlert?>(null) }
-    var picking by remember { mutableStateOf(false) }
+    // "+ New" on the My stops card: start with picking the stop
+    var picking by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(pickFirst) }
     // One stop's alerts (tap a stop's name in the list); null = all, grouped by stop
     var stopKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     fun keyOf(x: WalkAlert) = "%s|%.4f|%.4f".format(java.util.Locale.ROOT, x.stop, x.lat, x.lon)

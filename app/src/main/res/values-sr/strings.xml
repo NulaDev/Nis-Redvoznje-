@@ -549,4 +549,12 @@
         <item quantity="few">%d dana</item>
         <item quantity="other">%d dana</item>
     </plurals>
+    <string name="bell_title">Obaveštenja</string>
+    <string name="bell_update_sub">Dodirnite da vidite i instalirate</string>
+    <string name="bell_news_sub">Vesti · jgpnis.rs · %1$s</string>
+    <string name="bell_all_news">Sve vesti</string>
+    <string name="bell_whats_new">Šta je novo u %1$s</string>
+    <string name="alert_card_leave_label">Sledeći polazak od kuće</string>
+    <string name="alert_card_all">Svi podsetnici (%1$d)</string>
+    <string name="alert_card_new">Novi</string>
 </resources>

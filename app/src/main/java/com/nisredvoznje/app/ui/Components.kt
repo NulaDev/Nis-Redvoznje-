@@ -340,12 +340,7 @@ fun AppTopBar(
         },
         actions = {
             actions()
-            val openPlanner = LocalOpenPlanner.current
-            if (onOpenSettings != null && openPlanner != null) {
-                BouncyIconButton(onClick = openPlanner) {
-                    Icon(Icons.Rounded.Route, stringResource(R.string.trip_title))
-                }
-            }
+            // (The trip planner is the "Put" button in the Lines search bar and a tile on My stops, not an icon here)
             // Main screens: 🔔 with a number (update, jgpnis.rs news, what's new); news lives inside it
             if (onOpenSettings != null) BellButton()
             if (onOpenSettings != null) {

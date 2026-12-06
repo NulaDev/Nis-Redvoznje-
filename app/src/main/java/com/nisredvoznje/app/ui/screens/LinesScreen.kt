@@ -27,9 +27,12 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.AddLocationAlt
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material3.ModalBottomSheet
@@ -265,6 +268,7 @@ fun LinesScreen(
                     SearchBarField(
                         query = query,
                         onQueryChange = { query = it },
+                        onPlan = com.nisredvoznje.app.ui.LocalOpenPlanner.current,
                         modifier = Modifier
                             .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
                             .onFocusChanged { focused = it.isFocused },
@@ -372,8 +376,19 @@ fun LinesScreen(
                                     always = setOf("home", "work"),
                                     showName = false,
                                     // Adding a stop sits next to Kuća / Posao (no header with a big gap above the stops)
-                                    extra = { AddTile(stringResource(R.string.add_stop_tile)) { showPicker = true } },
+                                    extra = {
+                                        AddTile(stringResource(R.string.add_stop_tile)) { showPicker = true }
+                                        PlanTile { openTrip?.invoke() }
+                                    },
                                 )
+                            }
+                            if (simpleView) item(key = "plan-simple") {
+                                val openTrip = com.nisredvoznje.app.ui.LocalOpenPlanner.current
+                                FilledTonalButton(onClick = { openTrip?.invoke() }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                                    Icon(Icons.Rounded.Route, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.plan_trip_button), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
                         if (favoritesOnly && editMode) {
@@ -776,6 +791,8 @@ internal fun SearchBarField(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String? = null,
+    /** Lines: a "Put" button at the end that opens Plan a trip (hidden while you type). */
+    onPlan: (() -> Unit)? = null,
 ) {
     OutlinedTextField(
         value = query,
@@ -795,6 +812,16 @@ internal fun SearchBarField(
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Rounded.Clear, stringResource(R.string.clear)) }
+            } else if (onPlan != null) {
+                Button(
+                    onClick = onPlan,
+                    contentPadding = PaddingValues(horizontal = 14.dp),
+                    modifier = Modifier.padding(end = 6.dp).heightIn(min = 42.dp),
+                ) {
+                    Icon(Icons.Rounded.Route, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.plan_put), fontWeight = FontWeight.Bold)
+                }
             }
         },
         colors = OutlinedTextFieldDefaults.colors(
@@ -1627,4 +1654,21 @@ private fun directionEnd(name: String): String {
     val end = name.split(" - ", " – ").last().trim()
     if (end != end.uppercase()) return end
     return end.lowercase().split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.titlecase() } }
+}
+
+/** "Put" next to Kuća / Posao on My stops: opens Plan a trip (filled, so it reads as the main way there). */
+@Composable
+private fun RowScope.PlanTile(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+    ) {
+        Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(Icons.Rounded.Route, null)
+            Text(stringResource(R.string.plan_put), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
 }

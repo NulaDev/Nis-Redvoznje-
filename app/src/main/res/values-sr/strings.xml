@@ -633,4 +633,6 @@
     <string name="trip_to_label">Do</string>
     <string name="trip_pick_hint">dodirnite da izaberete</string>
     <string name="trip_your_places">Vaša mesta</string>
+    <string name="plan_put">Put</string>
+    <string name="plan_trip_button">Planiraj put</string>
 </resources>

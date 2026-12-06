@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_71_0">
+        <item>[look] Planiranje puta više nije ikona na vrhu: dugme „Put“ u pretrazi na Linijama i pločica „Put“ pored Kuća / Posao na Mojim stanicama. Na vrhu su samo 🔔 i ⚙</item>
+    </string-array>
     <string-array name="changelog_3_70_0">
         <item>[look] Planiranje puta, novo: Od i Do kao dva velika polja (dodirnite jedno: lista sa vašim mestima, skorašnjim, mojom lokacijom, pretragom i mapom), Sada / Kasnije, pa autobusi</item>
         <item>[new] Planiranje puta: „Podesite svoja mesta“ (Kuća, Posao ili škola, još jedno mesto sa vašim nazivom), tri kratka koraka koja se mogu preskočiti</item>

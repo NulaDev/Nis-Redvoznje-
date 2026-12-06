@@ -33,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import sh.calvin.reorderable.ReorderableItem
 import androidx.compose.material.icons.rounded.DragIndicator
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -213,7 +214,7 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                 }
             }
             items(list, key = { "alert-" + it.id }) { a ->
-                sh.calvin.reorderable.ReorderableItem(reorder, key = "alert-" + a.id, enabled = list.size > 1) { isDragging ->
+                ReorderableItem(reorder, key = "alert-" + a.id, enabled = list.size > 1) { isDragging ->
                 val lift by androidx.compose.animation.core.animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "alertLift")
                 val grow by androidx.compose.animation.core.animateFloatAsState(if (isDragging) 1.03f else 1f, label = "alertGrow")
                 val expired = a.lastDay != null && a.next(LocalDateTime.now()) == null && a.on

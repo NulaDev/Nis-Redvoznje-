@@ -560,6 +560,15 @@ fun LinesScreen(
                                     shadowElevation = lift.value.toPx(); shape = RoundedCornerShape(24.dp)
                                     scaleX = grow.value; scaleY = grow.value
                                 }.then(
+                                    // The menu on hold is caught here, outside the drag (the card's own long-press would
+                                    // eat the finger's movement and the drag would never start)
+                                    if (isPinned) Modifier.pointerInput(line.id) {
+                                        detectTapGestures(onLongPress = {
+                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            menuFor = line.id
+                                        })
+                                    } else Modifier,
+                                ).then(
                                     if (isPinned && pinned.size > 1) Modifier.longPressDraggableHandle(
                                         onDragStarted = { menuFor = null },
                                         onDragStopped = {
@@ -579,12 +588,8 @@ fun LinesScreen(
                                     onOpenLine(line.id)
                                 },
                                 // Not pinned: pin it. Pinned: color, unpin (the same as it was in My stops)
-                                onLongClick = {
-                                    if (isPinned) {
-                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        menuFor = line.id
-                                    } else togglePin(line.id)
-                                },
+                                // Not pinned: hold to pin. Pinned: the hold is handled around the card (menu / drag)
+                                onLongClick = if (isPinned) null else ({ togglePin(line.id) }),
                             )
                             DropdownMenu(
                                 expanded = menuFor == line.id,

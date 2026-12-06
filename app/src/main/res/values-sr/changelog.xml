@@ -12,6 +12,8 @@
         <item>[look] Linije i Moje stanice: nema više dugmeta ✎. Držite zakačenu liniju ili stanicu i prevucite je za redosled; držite i pustite za meni (linija: boja, otkači; stanica: ukloni, sa Vrati)</item>
         <item>[look] Moje stanice: + Dodaj stanicu je uvek na kraju liste</item>
         <item>[fix] Linije se opet brže otvaraju: vremena podsetnika se usklađuju sa redom vožnje posle prikaza liste, ne pre</item>
+        <item>[fix] Zvonce: otvaranje pre nego što se vesti učitaju više ne broji sve vesti kao nove</item>
+        <item>[fix] Podsetnici: usklađivanje sa redom vožnje nikad ne briše izmenu koju ste upravo napravili</item>
     </string-array>
     <string-array name="changelog_3_65_0">
         <item>[look] Alarmi za polazak: velika kartica Sledeći alarm na vrhu (kreni za … min, šetnja i autobus, stanica), pa Svi alarmi kao kompaktne kartice sa krupnim vremenom i danima pored</item>

@@ -96,7 +96,7 @@ fun BellButton() {
     BouncyIconButton(onClick = {
         dots = newNews.map { it.id }.toSet() + (if (newVersion) setOf("version") else emptySet()) +
             (if (offer != null) setOf("update") else emptySet())
-        BellSeen.setNews(ctx, seenNews + news.map { it.id })
+        if (news.isNotEmpty()) BellSeen.setNews(ctx, seenNews + news.map { it.id })
         BellSeen.setVersion(ctx)
         seenTick++
         sheet = true

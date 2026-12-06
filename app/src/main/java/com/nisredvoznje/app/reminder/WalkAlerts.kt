@@ -140,9 +140,13 @@ object WalkAlerts {
                     ?.takeIf { kotlin.math.abs(it.minutes - pick.minutes) <= 90 } ?: return@forEach
                 out[type] = PickedBus(best.minutes, key(best))
             }
-            if (out != alert.buses) {
-                save(context, alert.copy(buses = out))
-                changed = true
+            if (out != alert.buses) synchronized(this) {
+                // Only if it's still the same alert (you may have edited it meanwhile: then keep your edit)
+                val now = all(context).firstOrNull { it.id == alert.id }
+                if (now == alert) {
+                    save(context, alert.copy(buses = out))
+                    changed = true
+                }
             }
         }
         return changed

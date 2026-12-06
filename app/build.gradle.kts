@@ -154,3 +154,5 @@ dependencies {
     // Vector map (MapLibre) with free OpenFreeMap tiles — no API key needed
     implementation("org.maplibre.gl:android-sdk:13.6.1")
 }
+
+tasks.withType<Test>().configureEach { testLogging { showStandardStreams = true } }

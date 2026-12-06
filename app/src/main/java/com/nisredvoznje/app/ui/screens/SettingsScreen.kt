@@ -8,6 +8,9 @@ import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsPaused
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.DirectionsBus
@@ -276,6 +279,42 @@ fun SettingsScreen(
                     ) { Text(stringResource(R.string.gen_clear)) }
                 }
             }
+            // Quiet hours: notifications without sound at night (walk alerts still ring)
+            SettingsCard(stringResource(R.string.quiet_title_card), Icons.Rounded.NotificationsPaused) {
+                SwitchRow(
+                    title = stringResource(R.string.quiet_hours),
+                    icon = Icons.Rounded.Bedtime,
+                    subtitle = stringResource(R.string.quiet_hours_desc),
+                    checked = settings.quietHours,
+                    onChange = vm::setQuietHours,
+                )
+                if (settings.quietHours) {
+                    var editing by remember { mutableIntStateOf(0) } // 0 = none, 1 = from, 2 = until
+                    Row(Modifier.fillMaxWidth().padding(start = 40.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(
+                            Triple(1, R.string.quiet_from, settings.quietFrom),
+                            Triple(2, R.string.quiet_until, settings.quietUntil),
+                        ).forEach { (which, label, min) ->
+                            OutlinedButton(onClick = { editing = which }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(label) + "  " + com.nisredvoznje.app.data.TimeUtils.format(min))
+                            }
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.quiet_walk_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.padding(start = 40.dp),
+                    )
+                    if (editing != 0) {
+                        com.nisredvoznje.app.ui.TimeWheelDialog(
+                            initial = if (editing == 1) settings.quietFrom else settings.quietUntil,
+                            onPick = { m -> if (editing == 1) vm.setQuietFrom(m) else vm.setQuietUntil(m); editing = 0 },
+                            onDismiss = { editing = 0 },
+                        )
+                    }
+                }
+            }
             }
             // Accessibility now lives on the Appearance page (its own page is gone)
             if (page == "appearance" || page == "accessibility") {
@@ -330,6 +369,23 @@ fun SettingsScreen(
             // Weekday timetable (Zimski / Letnji): a countdown to the next change, three big buttons, all periods folded
             SettingsCard(stringResource(R.string.weekday_timetable), Icons.Rounded.CalendarMonth) {
                 com.nisredvoznje.app.ui.TimetableTiles(vm)
+            }
+            // What line timetables show
+            SettingsCard(stringResource(R.string.tt_view), Icons.Rounded.Schedule) {
+                SwitchRow(
+                    title = stringResource(R.string.tt_hide_night),
+                    icon = Icons.Rounded.Bedtime,
+                    subtitle = stringResource(R.string.tt_hide_night_desc),
+                    checked = settings.hideNight,
+                    onChange = vm::setHideNight,
+                )
+                SwitchRow(
+                    title = stringResource(R.string.tt_show_missed),
+                    icon = Icons.Rounded.History,
+                    subtitle = stringResource(R.string.tt_show_missed_desc),
+                    checked = settings.showMissed,
+                    onChange = vm::setShowMissed,
+                )
             }
 
             }

@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import com.nisredvoznje.app.data.quietAtNight
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
@@ -65,6 +66,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
             .setContentText(ctx.getString(R.string.update_notify_text))
             .setContentIntent(open)
             .setAutoCancel(true)
+            .quietAtNight(ctx)
             .build()
         return runCatching { NotificationManagerCompat.from(ctx).notify(NOTIFICATION_ID, n) }.isSuccess
     }

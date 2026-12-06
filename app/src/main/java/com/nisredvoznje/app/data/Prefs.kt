@@ -42,6 +42,8 @@ object GeneralPrefs {
     const val HAPTICS = "haptics"
     /** Ask "Exit the app?" when back is pressed on Lines. */
     const val CONFIRM_EXIT = "confirm_exit"
+    const val HIDE_NIGHT = "tt_hide_night"
+    const val SHOW_MISSED = "tt_show_missed"
 }
 
 /** Accessibility setting keys; also read outside the screens (walk alerts). */
@@ -102,6 +104,15 @@ data class AppSettings(
     val confirmExit: Boolean = true,
     /** Light mode for older phones ([LightMode]). */
     val lightMode: Boolean = false,
+    // Timetable (Settings → Timetable)
+    /** Line timetables leave out the buses after midnight (00:00–03:59 and "24:xx"). */
+    val hideNight: Boolean = false,
+    /** Line timetables keep today's buses that already left, greyed out (as before); off = they are left out. */
+    val showMissed: Boolean = true,
+    // Quiet hours (Settings → General, [QuietHours])
+    val quietHours: Boolean = false,
+    val quietFrom: Int = QuietHours.DEFAULT_FROM,
+    val quietUntil: Int = QuietHours.DEFAULT_UNTIL,
 ) {
     /** Animations that actually play: the Animations switch, and never in light mode. */
     val animate: Boolean get() = animations && !lightMode
@@ -162,6 +173,11 @@ class Prefs(context: Context) {
         haptics = sp.getBoolean(GeneralPrefs.HAPTICS, true),
         confirmExit = sp.getBoolean(GeneralPrefs.CONFIRM_EXIT, true),
         lightMode = lightMode(),
+        hideNight = sp.getBoolean(GeneralPrefs.HIDE_NIGHT, false),
+        showMissed = sp.getBoolean(GeneralPrefs.SHOW_MISSED, true),
+        quietHours = sp.getBoolean(QuietHours.ON, false),
+        quietFrom = sp.getInt(QuietHours.FROM, QuietHours.DEFAULT_FROM),
+        quietUntil = sp.getInt(QuietHours.UNTIL, QuietHours.DEFAULT_UNTIL),
     )
 
     /** First start: on for a weak phone (saved, so the switch decides after that). */
@@ -229,6 +245,31 @@ class Prefs(context: Context) {
     fun setLightMode(on: Boolean) {
         sp.edit { putBoolean(LightMode.KEY, on) }
         _settings.value = _settings.value.copy(lightMode = on)
+    }
+
+    fun setHideNight(on: Boolean) {
+        sp.edit { putBoolean(GeneralPrefs.HIDE_NIGHT, on) }
+        _settings.value = _settings.value.copy(hideNight = on)
+    }
+
+    fun setShowMissed(on: Boolean) {
+        sp.edit { putBoolean(GeneralPrefs.SHOW_MISSED, on) }
+        _settings.value = _settings.value.copy(showMissed = on)
+    }
+
+    fun setQuietHours(on: Boolean) {
+        sp.edit { putBoolean(QuietHours.ON, on) }
+        _settings.value = _settings.value.copy(quietHours = on)
+    }
+
+    fun setQuietFrom(min: Int) {
+        sp.edit { putInt(QuietHours.FROM, min) }
+        _settings.value = _settings.value.copy(quietFrom = min)
+    }
+
+    fun setQuietUntil(min: Int) {
+        sp.edit { putInt(QuietHours.UNTIL, min) }
+        _settings.value = _settings.value.copy(quietUntil = min)
     }
 
     fun setConfirmExit(on: Boolean) {

@@ -118,6 +118,7 @@ object SourceHealth {
             .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.source_problem_text, text)))
             .setContentIntent(open)
             .setAutoCancel(true)
+            .quietAtNight(context)
             .build()
         if (runCatching { NotificationManagerCompat.from(context).notify(7201, n) }.isSuccess) {
             prefs(context).edit { putString(KEY_NOTIFIED, text) }

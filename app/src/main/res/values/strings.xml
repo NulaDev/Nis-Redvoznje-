@@ -657,4 +657,20 @@
     <string name="icon_color_orange">Orange</string>
     <string name="icon_color_purple">Purple</string>
     <string name="icon_note">Your home screen updates in a few seconds. The app may close once when you switch.</string>
+    <!-- Settings → Timetable → Timetable view; Settings → General → Quiet hours -->
+    <string name="tt_view">Timetable view</string>
+    <string name="tt_hide_night">Hide night buses</string>
+    <string name="tt_hide_night_desc">Leave out buses after midnight in line timetables</string>
+    <string name="tt_show_missed">Show missed buses</string>
+    <string name="tt_show_missed_desc">Today\'s buses that already left stay in the timetable, greyed out. Off: they are left out</string>
+    <plurals name="tt_night_hidden">
+        <item quantity="one">%1$d night bus hidden (Settings → Timetable)</item>
+        <item quantity="other">%1$d night buses hidden (Settings → Timetable)</item>
+    </plurals>
+    <string name="quiet_title_card">Notifications</string>
+    <string name="quiet_hours">Quiet hours</string>
+    <string name="quiet_hours_desc">At night, reminders and other notices come without sound or vibration</string>
+    <string name="quiet_from">From</string>
+    <string name="quiet_until">Until</string>
+    <string name="quiet_walk_note">Walk alerts still ring: you set those yourself for a time.</string>
 </resources>

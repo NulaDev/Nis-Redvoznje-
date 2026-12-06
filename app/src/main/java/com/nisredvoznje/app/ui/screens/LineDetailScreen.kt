@@ -121,6 +121,7 @@ fun LineDetailScreen(
     LaunchedEffect(lineId) { vm.openLine(lineId) }
     val state by vm.line.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
     val ready = (state as? UiState.Ready)?.takeIf { it.data.id == lineId }
     val line = ready?.data
     val isFav = lineId in favorites
@@ -295,6 +296,8 @@ fun LineDetailScreen(
                     highlightHour = if (isToday) (if (now < 300 && deps.any { (TimeUtils.toMinutes(it) ?: 0) >= 1440 + now }) now / 60 + 24 else now / 60) else null,
                     nextDeparture = if (isToday) TimeUtils.next(deps, now) else null,
                     estimatedAt = estimatedAt,
+                    hideNight = settings.hideNight,
+                    hidePast = !settings.showMissed,
                 )
             }
             if (dir.notes.isNotEmpty()) item { NotesCard(dir.notes) }
@@ -474,8 +477,21 @@ private fun TimetableCard(
     pastBefore: Int? = null,
     /** Stop name when the times are estimated arrivals there (not departures from the first stop). */
     estimatedAt: String? = null,
+    /** Settings → Timetable: leave out buses after midnight (00:00–03:59, "24:xx"). */
+    hideNight: Boolean = false,
+    /** Settings → Timetable: leave out the buses that already left (instead of greying them out). */
+    hidePast: Boolean = false,
 ) {
+    val isNight = { m: Int -> m >= 1440 || m < 240 }
+    val nightHidden = if (hideNight) deps.mapNotNull { TimeUtils.toMinutes(it) }.distinct().count(isNight) else 0
     val rows = TimeUtils.byHour(deps)
+        .map { (hour, minutes) ->
+            hour to minutes.filter { (m, _) ->
+                val t = hour * 60 + m
+                !(hideNight && isNight(t)) && !(hidePast && pastBefore != null && t < pastBefore)
+            }
+        }
+        .filter { it.second.isNotEmpty() }
     Card(
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -558,6 +574,14 @@ private fun TimetableCard(
                         }
                     }
                 }
+            }
+            if (nightHidden > 0) {
+                Text(
+                    androidx.compose.ui.res.pluralStringResource(R.plurals.tt_night_hidden, nightHidden, nightHidden),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 6.dp, top = 4.dp),
+                )
             }
         }
     }

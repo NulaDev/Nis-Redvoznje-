@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_74_0">
+        <item>[new] Settings → Timetable: Hide night buses (leaves out buses after midnight in line timetables)</item>
+        <item>[new] Settings → Timetable: Show missed buses (on as before; turn it off to leave out buses that already left today)</item>
+        <item>[new] Settings → General: Quiet hours (23:00–06:00 or your own times): notifications come without sound or vibration at night; walk alerts still ring</item>
+    </string-array>
     <string-array name="changelog_3_73_3">
         <item>[fix] App icon: if Android closes the app while switching icons, the next start finishes the switch (no two icons on the home screen), and Settings no longer marks the wrong icon for a moment</item>
     </string-array>

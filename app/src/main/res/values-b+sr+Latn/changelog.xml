@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_74_0">
+        <item>[new] Podešavanja → Red vožnje: Sakrij noćne autobuse (izostavlja autobuse posle ponoći u redu vožnje linije)</item>
+        <item>[new] Podešavanja → Red vožnje: Prikaži propuštene autobuse (uključeno kao i do sada; isključite da se ne prikazuju autobusi koji su danas već otišli)</item>
+        <item>[new] Podešavanja → Opšte: Tihi sati (23:00–06:00 ili vaše vreme): noću obaveštenja stižu bez zvuka i vibracije; podsetnici za polazak na stanicu i dalje zvone</item>
+    </string-array>
     <string-array name="changelog_3_73_3">
         <item>[fix] Ikonica aplikacije: ako Android zatvori aplikaciju tokom promene ikonice, sledeće pokretanje završi promenu (nema dve ikonice na početnom ekranu), a Podešavanja više na trenutak ne označe pogrešnu ikonicu</item>
     </string-array>

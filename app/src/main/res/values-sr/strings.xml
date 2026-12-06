@@ -661,4 +661,21 @@
     <string name="icon_color_orange">Narandžasta</string>
     <string name="icon_color_purple">Ljubičasta</string>
     <string name="icon_note">Ikonica na početnom ekranu se promeni za nekoliko sekundi. Aplikacija se može jednom zatvoriti pri promeni.</string>
+    <!-- Settings → Timetable → Timetable view; Settings → General → Quiet hours -->
+    <string name="tt_view">Prikaz reda vožnje</string>
+    <string name="tt_hide_night">Sakrij noćne autobuse</string>
+    <string name="tt_hide_night_desc">Izostavi autobuse posle ponoći u redu vožnje linije</string>
+    <string name="tt_show_missed">Prikaži propuštene autobuse</string>
+    <string name="tt_show_missed_desc">Današnji autobusi koji su već otišli ostaju u redu vožnje, posivljeni. Isključeno: ne prikazuju se</string>
+    <plurals name="tt_night_hidden">
+        <item quantity="one">%1$d noćni autobus sakriven (Podešavanja → Red vožnje)</item>
+        <item quantity="few">%1$d noćna autobusa sakrivena (Podešavanja → Red vožnje)</item>
+        <item quantity="other">%1$d noćnih autobusa sakriveno (Podešavanja → Red vožnje)</item>
+    </plurals>
+    <string name="quiet_title_card">Obaveštenja</string>
+    <string name="quiet_hours">Tihi sati</string>
+    <string name="quiet_hours_desc">Noću ostala obaveštenja (polasci, ažuriranja, promene) stižu bez zvuka i vibracije</string>
+    <string name="quiet_from">Od</string>
+    <string name="quiet_until">Do</string>
+    <string name="quiet_walk_note">Podsetnici za polazak na stanicu i dalje zvone: njih sami podesite za određeno vreme.</string>
 </resources>

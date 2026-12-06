@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import com.nisredvoznje.app.data.quietAtNight
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.nisredvoznje.app.MainActivity
@@ -203,6 +204,7 @@ object Reminders {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setAutoCancel(true)
+            .quietAtNight(context)
             .build()
         runCatching { NotificationManagerCompat.from(context).notify(intent.hashCode(), notification) }
     }

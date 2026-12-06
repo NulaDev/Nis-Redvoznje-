@@ -593,4 +593,16 @@
     <string name="light_offer_text">Uključiti Lagani režim? Isključuje animacije i olakšava mape i karticu podsetnika. Možete ga promeniti u Podešavanja → Opšte.</string>
     <string name="light_offer_yes">Uključi</string>
     <string name="light_offer_no">Ne sada</string>
+    <string name="trip_q_where">1. Kuda idete?</string>
+    <string name="trip_q_when">2. Kada polazite?</string>
+    <string name="trip_q_bus">3. Vaš autobus</string>
+    <string name="trip_save_once">Dodirnite da je sačuvate jednom</string>
+    <string name="trip_again">Ponovo: %1$s</string>
+    <string name="trip_type_place">Upišite mesto</string>
+    <string name="trip_from_line">Polazite od: %1$s ·</string>
+    <string name="trip_change">Promeni</string>
+    <string name="trip_now_big">Sada</string>
+    <string name="trip_later">Kasnije… (izaberite vreme)</string>
+    <string name="trip_summary_to">Do: %1$s</string>
+    <string name="trip_summary_from">od: %1$s</string>
 </resources>

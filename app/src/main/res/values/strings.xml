@@ -589,4 +589,16 @@
     <string name="light_offer_text">Turn on Light mode? It switches off animations and makes maps and the walk alert card lighter. You can change it in Settings → General.</string>
     <string name="light_offer_yes">Turn on</string>
     <string name="light_offer_no">Not now</string>
+    <string name="trip_q_where">1. Where are you going?</string>
+    <string name="trip_q_when">2. When are you leaving?</string>
+    <string name="trip_q_bus">3. Your bus</string>
+    <string name="trip_save_once">Tap to save it once</string>
+    <string name="trip_again">Again: %1$s</string>
+    <string name="trip_type_place">Type a place</string>
+    <string name="trip_from_line">From: %1$s ·</string>
+    <string name="trip_change">Change</string>
+    <string name="trip_now_big">Now</string>
+    <string name="trip_later">Later… (pick a time)</string>
+    <string name="trip_summary_to">To %1$s</string>
+    <string name="trip_summary_from">from %1$s</string>
 </resources>

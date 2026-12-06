@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_68_0">
+        <item>[look] Plan a trip, step by step: 1. Where are you going? (big buttons: Home, Work, the last places, Type a place), 2. When? (Now or Later), 3. Your bus. Back goes one step back</item>
+    </string-array>
     <string-array name="changelog_3_67_0">
         <item>[new] Settings → General → Light mode for older phones: no animations or color fading, one plain walk alert card, maps at 30 frames a second, widgets every 30 min, less background work</item>
         <item>[new] Light mode turns on by itself on older phones (low memory, under 3 GB RAM or Android 9 and older); if the app stutters a lot, it offers it once</item>

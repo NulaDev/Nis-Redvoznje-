@@ -13,6 +13,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
@@ -52,6 +53,7 @@ val settingsPages = listOf(
     SettingsPage("advanced", Icons.Outlined.Code, R.string.advanced, R.string.set_advanced_desc, R.string.set_group_data),
     SettingsPage("updates", Icons.Outlined.SystemUpdate, R.string.update_settings, R.string.set_updates_desc, R.string.set_group_info),
     SettingsPage("news", Icons.Outlined.Lightbulb, R.string.changelog_title, R.string.set_news_desc, R.string.set_group_info),
+    SettingsPage("guide", Icons.AutoMirrored.Outlined.HelpOutline, R.string.guide_open, R.string.set_guide_desc, R.string.set_group_info),
     SettingsPage("about", Icons.Outlined.Info, R.string.about, R.string.set_about_desc, R.string.set_group_info),
 )
 

@@ -401,7 +401,7 @@
     <string name="set_timetable">Timetable</string>
     <string name="set_timetable_desc">Winter and summer timetable</string>
     <string name="set_updates_desc">New versions of the app</string>
-    <string name="set_news_desc">Changes and how to use the app</string>
+    <string name="set_news_desc">Every change, newest first</string>
     <string name="set_sources_desc">Where the timetables and maps come from</string>
     <string name="set_advanced_desc">Battery, offline map, backup, data source</string>
     <string name="set_about_desc">What the app does, version, data sources</string>
@@ -531,4 +531,18 @@
     <string name="set_group_app">App</string>
     <string name="set_group_data">Data</string>
     <string name="set_group_info">Updates and info</string>
+    <string name="tt_summer_in">Summer timetable starts in</string>
+    <string name="tt_winter_in">Winter timetable starts in</string>
+    <string name="tt_from_until">%1$s · until %2$s</string>
+    <string name="tt_fixed">Fixed timetable</string>
+    <string name="tt_fixed_desc">Automatic switching is off</string>
+    <string name="tt_all_periods">All periods</string>
+    <string name="changelog_filter_all">All</string>
+    <string name="changelog_you_have">you have this</string>
+    <string name="changelog_more">Show more versions</string>
+    <string name="set_guide_desc">Short steps for every feature</string>
+    <plurals name="tt_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
 </resources>

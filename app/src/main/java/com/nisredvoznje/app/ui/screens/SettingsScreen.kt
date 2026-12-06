@@ -118,7 +118,7 @@ fun SettingsScreen(
     onOpenGuide: () -> Unit = {},
 ) {
     if (page.isEmpty()) {
-        SettingsList(onBack, onOpenPage)
+        SettingsList(onBack) { id -> if (id == "guide") onOpenGuide() else onOpenPage(id) }
         return
     }
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -303,38 +303,9 @@ fun SettingsScreen(
             }
             }
             if (page == "timetable") {
-            // Weekday timetable: school days (full) or school break (reduced); automatic by the school calendar
+            // Weekday timetable (Zimski / Letnji): a countdown to the next change, three big buttons, all periods folded
             SettingsCard(stringResource(R.string.weekday_timetable), Icons.Rounded.CalendarMonth) {
-                val ctx = androidx.compose.ui.platform.LocalContext.current
-                var mode by remember { mutableStateOf(com.nisredvoznje.app.data.SchoolCalendar.mode) }
-                val modes = com.nisredvoznje.app.data.SchoolCalendar.Mode.entries
-                val labels = listOf(R.string.mode_auto, R.string.mode_school, R.string.mode_break)
-                com.nisredvoznje.app.ui.PillToggle(
-                    options = labels.map { stringResource(it) },
-                    selected = modes.indexOf(mode).coerceAtLeast(0),
-                    onSelect = { mode = modes[it]; vm.setWeekdayMode(ctx, modes[it]) },
-                    pill = MaterialTheme.colorScheme.tertiary,
-                    onPill = MaterialTheme.colorScheme.onTertiary,
-                )
-                Text(
-                    stringResource(
-                        R.string.weekday_timetable_desc,
-                        stringResource(
-                            if (remember(mode) { com.nisredvoznje.app.data.SchoolCalendar.isSchoolFree() }) R.string.mode_break
-                            else R.string.mode_school,
-                        ),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                // Winter and summer periods as a timeline, the one in force today first
-                Text(stringResource(R.string.school_breaks), style = MaterialTheme.typography.titleSmall)
-                com.nisredvoznje.app.ui.PeriodTimeline()
-                Text(
-                    stringResource(R.string.school_calendar_source),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                com.nisredvoznje.app.ui.TimetableTiles(vm)
             }
 
             }
@@ -349,17 +320,8 @@ fun SettingsScreen(
 
             }
             if (page == "news") {
-            // What's new: the newest version, the rest behind a button
-            SettingsCard(stringResource(R.string.changelog_title), Icons.Rounded.Lightbulb) {
-                Button(onClick = onOpenGuide, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.guide_open)) }
-                var all by rememberSaveable { mutableStateOf(false) }
-                com.nisredvoznje.app.ui.ChangelogTimeline(all)
-                TextButton(onClick = { all = !all }) {
-                    Icon(if (all) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(if (all) R.string.show_less else R.string.changelog_all))
-                }
-            }
+            // What's new: a filter, then every version's changes as tiles (the guide is its own row in Settings)
+            com.nisredvoznje.app.ui.ChangelogFeed()
 
             }
             if (page == "sources") {

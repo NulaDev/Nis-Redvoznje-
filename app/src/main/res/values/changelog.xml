@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_59_0">
+        <item>[look] Timetable: a big countdown to the next Winter / Summer change, three big buttons, and all periods folded under one row</item>
+        <item>[look] What\'s new: filter by New, Look or Fixes, and every change is its own tile with a small symbol</item>
+        <item>[look] How to use the app is now its own row in Settings, under Updates and info</item>
+    </string-array>
     <string-array name="changelog_3_58_0">
         <item>[look] Settings: everything in rounded tiles grouped together, like Android\'s own settings</item>
         <item>[look] Start screen is a pill bar again, with a small icon on each choice</item>

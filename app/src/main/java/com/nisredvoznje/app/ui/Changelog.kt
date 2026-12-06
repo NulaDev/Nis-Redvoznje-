@@ -14,6 +14,12 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Science
 import com.nisredvoznje.app.R
 
 /**
@@ -21,6 +27,7 @@ import com.nisredvoznje.app.R
  * Older entries cover several versions: they come from comparing the saved copies of the code.
  */
 val changelog: List<Pair<String, Int>> = listOf(
+    "3.59.0" to R.array.changelog_3_59_0,
     "3.58.0" to R.array.changelog_3_58_0,
     "3.57.0" to R.array.changelog_3_57_0,
     "3.56.0" to R.array.changelog_3_56_0,
@@ -188,4 +195,78 @@ private fun ChangeTag(kind: ChangeKind) {
             .background(bg).padding(horizontal = 8.dp, vertical = 2.dp),
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
     )
+}
+
+/**
+ * What's new as a feed: a filter (All / New / Look / Fixes), then per version a small badge
+ * and each change as its own rounded tile with a symbol for its kind. More versions load at the end.
+ */
+@Composable
+fun ChangelogFeed() {
+    val all = changelog.map { (name, res) ->
+        name to stringArrayResource(res).map(::parseChange).filter { HAS_CHANNEL_PANEL || it.first != ChangeKind.MASTER }
+    }
+    var filter by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    var count by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(8) }
+    val kinds = listOf(null, ChangeKind.NEW, ChangeKind.LOOK, ChangeKind.FIX)
+    val want = kinds[filter]
+    val versions = all.map { (n, c) -> n to c.filter { want == null || it.first == want } }.filter { it.second.isNotEmpty() }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        com.nisredvoznje.app.ui.screens.TileGroup {
+            PillToggle(
+                options = listOf(stringResource(R.string.changelog_filter_all)) + kinds.drop(1).map { stringResource(it!!.label) },
+                selected = filter,
+                onSelect = { filter = it; count = 8 },
+                pill = MaterialTheme.colorScheme.primary,
+                onPill = MaterialTheme.colorScheme.onPrimary,
+            )
+        }
+        versions.take(count).forEachIndexed { i, (name, changes) ->
+            Row(Modifier.padding(start = 12.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    name,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                if (name == com.nisredvoznje.app.BuildConfig.VERSION_NAME) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.changelog_you_have), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            com.nisredvoznje.app.ui.screens.TileGroup {
+                changes.forEach { (kind, text) -> ChangeRow(kind, text) }
+            }
+        }
+        if (versions.size > count) {
+            androidx.compose.material3.FilledTonalButton(
+                onClick = { count += 15 },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            ) { Text(stringResource(R.string.changelog_more)) }
+        }
+    }
+}
+
+@Composable
+private fun ChangeRow(kind: ChangeKind, text: String) {
+    val cs = MaterialTheme.colorScheme
+    val (bg, fg, icon) = when (kind) {
+        ChangeKind.NEW -> Triple(cs.primaryContainer, cs.onPrimaryContainer, androidx.compose.material.icons.Icons.Rounded.AutoAwesome)
+        ChangeKind.LOOK -> Triple(cs.secondaryContainer, cs.onSecondaryContainer, androidx.compose.material.icons.Icons.Rounded.Palette)
+        ChangeKind.FIX -> Triple(cs.tertiaryContainer, cs.onTertiaryContainer, androidx.compose.material.icons.Icons.Rounded.Build)
+        ChangeKind.MASTER -> Triple(cs.surfaceContainerHighest, cs.onSurfaceVariant, androidx.compose.material.icons.Icons.Rounded.Science)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(bg)
+
+            contentAlignment = Alignment.Center,
+        ) { androidx.compose.material3.Icon(icon, stringResource(kind.label), Modifier.size(20.dp), tint = fg) }
+        Spacer(Modifier.width(14.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+    }
 }

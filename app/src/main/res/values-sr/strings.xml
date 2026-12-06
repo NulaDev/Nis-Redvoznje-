@@ -401,7 +401,7 @@
     <string name="set_timetable">Red vožnje</string>
     <string name="set_timetable_desc">Zimski i letnji red vožnje</string>
     <string name="set_updates_desc">Nove verzije aplikacije</string>
-    <string name="set_news_desc">Izmene i kako se koristi aplikacija</string>
+    <string name="set_news_desc">Sve promene, najnovije prve</string>
     <string name="set_sources_desc">Odakle su redovi vožnje i mape</string>
     <string name="set_advanced_desc">Baterija, mapa bez interneta, rezervna kopija, izvor podataka</string>
     <string name="set_about_desc">Šta aplikacija radi, verzija, izvori podataka</string>
@@ -534,4 +534,19 @@
     <string name="set_group_app">Aplikacija</string>
     <string name="set_group_data">Podaci</string>
     <string name="set_group_info">Ažuriranja i info</string>
+    <string name="tt_summer_in">Letnji red vožnje počinje za</string>
+    <string name="tt_winter_in">Zimski red vožnje počinje za</string>
+    <string name="tt_from_until">%1$s · do %2$s</string>
+    <string name="tt_fixed">Stalni red vožnje</string>
+    <string name="tt_fixed_desc">Automatska promena je isključena</string>
+    <string name="tt_all_periods">Svi periodi</string>
+    <string name="changelog_filter_all">Sve</string>
+    <string name="changelog_you_have">ovu imate</string>
+    <string name="changelog_more">Prikaži još verzija</string>
+    <string name="set_guide_desc">Kratki koraci za svaku funkciju</string>
+    <plurals name="tt_days">
+        <item quantity="one">%d dan</item>
+        <item quantity="few">%d dana</item>
+        <item quantity="other">%d dana</item>
+    </plurals>
 </resources>

@@ -291,12 +291,12 @@ fun NisRedvoznjeApp(
                 ),
             ) { e ->
                 com.nisredvoznje.app.ui.screens.AlertsScreen(
-                    pickFirst = e.arguments?.getString("pick") == "1",
                     vm,
                     newAt = e.arguments?.getString("lat")?.toDoubleOrNull()?.let { la ->
                         e.arguments?.getString("lon")?.toDoubleOrNull()?.let { lo -> la to lo }
                     },
                     onBack = { nav.popBackStack() },
+                    pickFirst = e.arguments?.getString("pick") == "1",
                 )
             }
             composable(Routes.TRIP) {

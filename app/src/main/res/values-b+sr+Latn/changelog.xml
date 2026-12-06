@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_54_1">
+        <item>[fix] Vidžet za podsetnik: bez izabranog podsetnika pokazuje vaš sledeći (stanica, dan i kada da krenete); dugo pritisnite da izaberete određeni</item>
+    </string-array>
     <string-array name="changelog_3_54_0">
         <item>[new] Novi vidžet za početni ekran: jedan podsetnik koji izaberete, sa vremenom polaska („Krenite u 12:37“)</item>
         <item>[look] Dva stara vidžeta (polasci i dolasci na stanice) su uklonjena: sklonite ih sa početnog ekrana i dodajte novi</item>

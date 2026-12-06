@@ -525,4 +525,5 @@
     <string name="walk_widget_today">Danas</string>
     <string name="walk_widget_tomorrow">Sutra</string>
     <string name="walk_widget_missing">Ovaj podsetnik je obrisan: dodirnite da izaberete drugi</string>
+    <string name="walk_widget_no_alerts">Još nema podsetnika: dodirnite da napravite jedan</string>
 </resources>

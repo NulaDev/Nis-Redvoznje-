@@ -4,7 +4,7 @@
     android:description="@string/walk_widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:configure="com.nisredvoznje.app.widget.WalkAlertWidgetConfig"
-    android:widgetFeatures="reconfigurable"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:minWidth="180dp"
     android:minHeight="40dp"
     android:minResizeWidth="140dp"

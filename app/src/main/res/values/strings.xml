@@ -522,4 +522,5 @@
     <string name="walk_widget_today">Today</string>
     <string name="walk_widget_tomorrow">Tomorrow</string>
     <string name="walk_widget_missing">This alert was deleted: tap to pick another</string>
+    <string name="walk_widget_no_alerts">No walk alerts yet: tap to make one</string>
 </resources>

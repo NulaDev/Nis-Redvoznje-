@@ -72,8 +72,11 @@ class WalkAlertWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val widgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val chosen = chosenAlert(context, widgetId)
-        val alert = chosen?.let { a -> WalkAlerts.all(context).firstOrNull { it.id == a } }
+        val all = WalkAlerts.all(context)
         val now = LocalDateTime.now()
+        // The alert picked for this widget; if none was picked (or it was deleted): the next one to leave for
+        val picked = chosen?.let { c -> all.firstOrNull { it.id == c } }
+        val alert = picked ?: all.mapNotNull { a -> a.next(now)?.let { a to it.first } }.minByOrNull { it.second }?.first
         val next = alert?.next(now)
         val locale = context.resources.configuration.locales[0]
         val day = next?.let { (leave, _) ->
@@ -89,14 +92,13 @@ class WalkAlertWidget : GlanceAppWidget() {
             PinStore.prefs(context).getBoolean("dynamic_color", false) &&
             com.nisredvoznje.app.data.AppStyle.read(PinStore.prefs(context)) == com.nisredvoznje.app.data.AppStyle.MATERIAL
         val styleColors = com.nisredvoznje.app.ui.theme.widgetColorsFor(context)
-        // Tap: the walk alerts in the app; with nothing chosen (or deleted): choose one
+        // Tap: the walk alerts in the app; with no alerts at all: the picker (it offers to make one)
         val open = if (alert == null) configIntent(context, widgetId)
         else Intent(context, MainActivity::class.java).putExtra(EXTRA_ROUTE, "alerts")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val title = alert?.stop ?: context.getString(R.string.walk_widget_choose)
+        val title = alert?.stop ?: context.getString(R.string.walk_widget_name)
         val sub = when {
-            alert == null && chosen != null -> context.getString(R.string.walk_widget_missing)
-            alert == null -> context.getString(R.string.walk_widget_name)
+            alert == null -> context.getString(R.string.walk_widget_no_alerts)
             next == null -> context.getString(R.string.walk_widget_off)
             else -> day!!
         }

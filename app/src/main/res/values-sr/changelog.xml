@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_73_3">
+        <item>[fix] Ikonica aplikacije: ako Android zatvori aplikaciju tokom promene ikonice, sledeće pokretanje završi promenu (nema dve ikonice na početnom ekranu), a Podešavanja više na trenutak ne označe pogrešnu ikonicu</item>
+    </string-array>
     <string-array name="changelog_3_73_2">
         <item>[fix] Podešavanja → Izgled više ne zastaju na trenutak: odeljak Ikonica aplikacije sada radi sa Androidom u pozadini</item>
     </string-array>

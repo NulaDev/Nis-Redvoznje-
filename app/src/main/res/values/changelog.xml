@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_73_3">
+        <item>[fix] App icon: if Android closes the app while switching icons, the next start finishes the switch (no two icons on the home screen), and Settings no longer marks the wrong icon for a moment</item>
+    </string-array>
     <string-array name="changelog_3_73_2">
         <item>[fix] Settings → Appearance no longer stutters for a moment: the App icon section now talks to Android in the background</item>
     </string-array>

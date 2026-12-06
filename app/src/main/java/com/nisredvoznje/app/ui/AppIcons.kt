@@ -141,12 +141,31 @@ object AppIcons {
     fun current(context: Context): Choice =
         runCatching { all.firstOrNull { isOn(context, it) } }.getOrNull() ?: ORIGINAL
 
+    // The last choice is also saved: Android may close the app halfway through a switch,
+    // which could leave two icons on the home screen (or the wrong one marked in Settings).
+    private const val PREFS = "app_icon"
+    private const val KEY = "choice"
+
+    private fun idOf(c: Choice) = c.style.id + "_" + c.tint.id
+
+    private fun saved(context: Context): Choice? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
+            ?.let { id -> all.firstOrNull { idOf(it) == id } }
+
+    /** Finishes a switch that was cut short (two icons on, or not the chosen one). Off the main thread. */
+    fun repair(context: Context) {
+        val want = saved(context) ?: return
+        val on = runCatching { all.filter { isOn(context, it) } }.getOrNull() ?: return
+        if (on != listOf(want)) set(context, want)
+    }
+
     /**
      * Turns the chosen icon on first, then the one(s) that were on off, so there is never no icon at all.
      * Talks to Android once per icon: call it off the main thread (it made Settings stutter).
      */
     @Synchronized
     fun set(context: Context, choice: Choice) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, idOf(choice)).commit()
         val pm = context.packageManager
         runCatching {
             if (!isOn(context, choice)) pm.setComponentEnabledSetting(
@@ -171,15 +190,15 @@ fun AppIconPicker(onChanged: () -> Unit) {
     val app = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     // Asking Android which icon is on takes a moment: do it in the background, show the row at once
-    var chosen by remember { mutableStateOf(AppIcons.ORIGINAL) }
+    var chosen by remember { mutableStateOf<AppIcons.Choice?>(null) } // null = still asking: nothing marked yet
     var lastTint by remember { mutableStateOf(AppIcons.Tint.BLUE) }
     LaunchedEffect(Unit) {
-        val now = withContext(Dispatchers.IO) { AppIcons.current(app) }
+        val now = withContext(Dispatchers.IO) { AppIcons.repair(app); AppIcons.current(app) }
         chosen = now
         if (now.style != AppIcons.Style.ORIGINAL) lastTint = now.tint
     }
     fun pick(c: AppIcons.Choice) {
-        if (c == chosen) return
+        if (chosen == null || c == chosen) return
         chosen = c // the picker answers right away; the home screen follows
         if (c.style != AppIcons.Style.ORIGINAL) lastTint = c.tint
         scope.launch {
@@ -195,7 +214,7 @@ fun AppIconPicker(onChanged: () -> Unit) {
         ) {
             AppIcons.Style.entries.forEach { s ->
                 val c = if (s == AppIcons.Style.ORIGINAL) AppIcons.ORIGINAL else AppIcons.Choice(s, lastTint)
-                val selected = chosen.style == s
+                val selected = chosen?.style == s
                 Column(
                     Modifier
                         .padding(4.dp)
@@ -217,11 +236,12 @@ fun AppIconPicker(onChanged: () -> Unit) {
                 }
             }
         }
-        if (chosen.style != AppIcons.Style.ORIGINAL) {
+        val current = chosen
+        if (current != null && current.style != AppIcons.Style.ORIGINAL) {
             Text(stringResource(R.string.icon_color), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(start = 4.dp)) {
                 AppIcons.Tint.entries.forEach { t ->
-                    val selected = chosen.tint == t
+                    val selected = current.tint == t
                     val label = stringResource(t.label)
                     Box(
                         Modifier
@@ -230,7 +250,7 @@ fun AppIconPicker(onChanged: () -> Unit) {
                             .padding(5.dp)
                             .clip(CircleShape)
                             .background(t.swatch)
-                            .selectable(selected, role = Role.RadioButton, onClick = { pick(AppIcons.Choice(chosen.style, t)) })
+                            .selectable(selected, role = Role.RadioButton, onClick = { pick(AppIcons.Choice(current.style, t)) })
                             .semantics { contentDescription = label },
                         contentAlignment = Alignment.Center,
                     ) {

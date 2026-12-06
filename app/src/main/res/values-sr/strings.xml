@@ -587,4 +587,10 @@
     <string name="days_weekdays">Radnim danima</string>
     <string name="alert_row_bus">Autobus </string>
     <string name="stop_removed">%1$s uklonjena</string>
+    <string name="gen_light">Lagani režim za starije telefone</string>
+    <string name="gen_light_desc">Bez animacija, jednostavnija kartica podsetnika, lakše mape i manje rada u pozadini. Sam se uključuje na starijim telefonima.</string>
+    <string name="light_offer_title">Aplikacija je spora na ovom telefonu</string>
+    <string name="light_offer_text">Uključiti Lagani režim? Isključuje animacije i olakšava mape i karticu podsetnika. Možete ga promeniti u Podešavanja → Opšte.</string>
+    <string name="light_offer_yes">Uključi</string>
+    <string name="light_offer_no">Ne sada</string>
 </resources>

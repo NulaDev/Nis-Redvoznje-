@@ -583,4 +583,10 @@
     <string name="days_weekdays">Weekdays</string>
     <string name="alert_row_bus">Bus </string>
     <string name="stop_removed">%1$s removed</string>
+    <string name="gen_light">Light mode for older phones</string>
+    <string name="gen_light_desc">No animations, a simpler walk alert card, lighter maps and less work in the background. On by itself on older phones.</string>
+    <string name="light_offer_title">The app is slow on this phone</string>
+    <string name="light_offer_text">Turn on Light mode? It switches off animations and makes maps and the walk alert card lighter. You can change it in Settings → General.</string>
+    <string name="light_offer_yes">Turn on</string>
+    <string name="light_offer_no">Not now</string>
 </resources>

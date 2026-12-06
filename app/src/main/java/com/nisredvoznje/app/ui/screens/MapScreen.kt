@@ -2087,5 +2087,7 @@ private fun newMapView(context: Context, loadColor: Int): MapView {
     return MapView(context, options).apply {
         setBackgroundColor(loadColor)
         onCreate(null)
+        // Light mode (older phones): at most 30 pictures a second while the map moves
+        if (com.nisredvoznje.app.data.LightMode.isOn(context)) setMaximumFps(30)
     }
 }

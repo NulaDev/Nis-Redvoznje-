@@ -100,7 +100,11 @@ data class AppSettings(
     val haptics: Boolean = true,
     /** Back on Lines asks "Exit the app?" first. */
     val confirmExit: Boolean = true,
+    /** Light mode for older phones ([LightMode]). */
+    val lightMode: Boolean = false,
 ) {
+    /** Animations that actually play: the Animations switch, and never in light mode. */
+    val animate: Boolean get() = animations && !lightMode
     /** My stops in the short form (the opposite of [detailedView]). */
     val simpleView: Boolean get() = !detailedView
 }
@@ -157,7 +161,16 @@ class Prefs(context: Context) {
         hideSuburban = sp.getBoolean(GeneralPrefs.HIDE_SUBURBAN, false),
         haptics = sp.getBoolean(GeneralPrefs.HAPTICS, true),
         confirmExit = sp.getBoolean(GeneralPrefs.CONFIRM_EXIT, true),
+        lightMode = lightMode(),
     )
+
+    /** First start: on for a weak phone (saved, so the switch decides after that). */
+    private fun lightMode(): Boolean {
+        if (sp.contains(LightMode.KEY)) return sp.getBoolean(LightMode.KEY, false)
+        val on = LightMode.weakPhone(appContext)
+        sp.edit { putBoolean(LightMode.KEY, on) }
+        return on
+    }
 
     /**
      * "Detailed view" replaced "Simple view" (3.64.0) and is off by default. People who already used the app
@@ -211,6 +224,11 @@ class Prefs(context: Context) {
     fun setDetailedView(on: Boolean) {
         sp.edit { putBoolean(A11yPrefs.DETAILED_VIEW, on) }
         _settings.value = _settings.value.copy(detailedView = on)
+    }
+
+    fun setLightMode(on: Boolean) {
+        sp.edit { putBoolean(LightMode.KEY, on) }
+        _settings.value = _settings.value.copy(lightMode = on)
     }
 
     fun setConfirmExit(on: Boolean) {

@@ -74,14 +74,17 @@ fun AlertsCard(onOpen: () -> Unit) {
     var undo by remember { mutableStateOf<com.nisredvoznje.app.reminder.WalkAlert?>(null) }
     LaunchedEffect(undo) { if (undo != null) { kotlinx.coroutines.delay(5000); undo = null } }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val pages = upcoming.size + 1 + (if (upcoming.isEmpty()) 1 else 0)
+    // Light mode: just the next alert (or the hint), no swiping
+    val light = remember { com.nisredvoznje.app.data.LightMode.isOn(ctx) }
+    val pages = if (light) 1 else upcoming.size + 1 + (if (upcoming.isEmpty()) 1 else 0)
     val pager = rememberPagerState { pages }
     val cs = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HorizontalPager(
             state = pager,
             pageSize = PageSize.Fill,
-            contentPadding = PaddingValues(end = 56.dp),
+            contentPadding = PaddingValues(end = if (light) 0.dp else 56.dp),
+            userScrollEnabled = !light,
             pageSpacing = 10.dp,
             verticalAlignment = Alignment.Top,
             // No intrinsic height here (a pager can't be asked for it: that crashed in 3.61.0); every card has the same minimum height
@@ -143,8 +146,8 @@ fun AlertsCard(onOpen: () -> Unit) {
                 }
             }
         } else
-        // Dots: which card you're on (the wide one)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        // Dots: which card you're on (the wide one); none in light mode
+        if (!light) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             repeat(pages) { i ->
                 val on = pager.currentPage == i
                 val w by androidx.compose.animation.core.animateDpAsState(if (on) 20.dp else 7.dp, label = "dot")

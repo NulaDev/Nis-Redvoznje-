@@ -24,7 +24,13 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
         }
         if (isNight()) return Result.success()
         // Bus times follow today's real timetable (Zimski / Letnji, weekday / Saturday / Sunday)
-        runCatching { com.nisredvoznje.app.reminder.WalkAlerts.realign(applicationContext) }
+        val ctx = applicationContext
+        val last = ctx.getSharedPreferences("widget_work", Context.MODE_PRIVATE).getLong("realign_at", 0)
+        // Light mode: the timetable matching at most every 6 hours (the app also does it when it opens)
+        if (!com.nisredvoznje.app.data.LightMode.isOn(ctx) || System.currentTimeMillis() - last > 6 * 3_600_000L) {
+            runCatching { com.nisredvoznje.app.reminder.WalkAlerts.realign(ctx) }
+            ctx.getSharedPreferences("widget_work", Context.MODE_PRIVATE).edit().putLong("realign_at", System.currentTimeMillis()).apply()
+        }
         WalkAlertWidget.refreshAll(applicationContext)
         return Result.success()
     }

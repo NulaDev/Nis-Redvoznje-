@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Palette
@@ -232,6 +233,14 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.gen_haptics_desc),
                     checked = settings.haptics,
                     onChange = vm::setHaptics,
+                )
+                // Light mode for older phones (on by itself on a weak phone)
+                SwitchRow(
+                    title = stringResource(R.string.gen_light),
+                    icon = Icons.Rounded.Speed,
+                    subtitle = stringResource(R.string.gen_light_desc),
+                    checked = settings.lightMode,
+                    onChange = vm::setLightMode,
                 )
                 // Back on Lines: "Exit the app?" (turned off by "Don't show this again" in that dialog)
                 SwitchRow(

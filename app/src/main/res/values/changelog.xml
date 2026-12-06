@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_67_0">
+        <item>[new] Settings → General → Light mode for older phones: no animations or color fading, one plain walk alert card, maps at 30 frames a second, widgets every 30 min, less background work</item>
+        <item>[new] Light mode turns on by itself on older phones (low memory, under 3 GB RAM or Android 9 and older); if the app stutters a lot, it offers it once</item>
+    </string-array>
     <string-array name="changelog_3_66_0">
         <item>[look] Lines and My stops: no ✎ button any more. Hold a pinned line or a stop and drag it to reorder; hold and let go for its menu (line: color, unpin; stop: remove, with Undo)</item>
         <item>[look] My stops: + Add stop is always at the end of the list</item>

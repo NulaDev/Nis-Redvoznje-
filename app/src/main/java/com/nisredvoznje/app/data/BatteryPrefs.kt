@@ -14,7 +14,8 @@ object BatteryPrefs {
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     fun widgetMinutes(context: Context): Int =
-        prefs(context).getInt(KEY_WIDGET_MINUTES, 15).takeIf { it in widgetChoices } ?: 15
+        (prefs(context).getInt(KEY_WIDGET_MINUTES, 15).takeIf { it in widgetChoices } ?: 15)
+            .let { if (LightMode.isOn(context)) maxOf(it, 30) else it } // light mode: at least 30 min
 
     fun setWidgetMinutes(context: Context, minutes: Int) =
         prefs(context).edit().putInt(KEY_WIDGET_MINUTES, minutes).apply()

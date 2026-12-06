@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_67_0">
+        <item>[new] Podešavanja → Opšte → Lagani režim za starije telefone: bez animacija i prelaza boja, jedna obična kartica podsetnika, mape 30 sličica u sekundi, vidžet na 30 min, manje rada u pozadini</item>
+        <item>[new] Lagani režim se sam uključuje na starijim telefonima (malo memorije, manje od 3 GB RAM-a ili Android 9 i stariji); ako aplikacija mnogo secka, ponudi ga jednom</item>
+    </string-array>
     <string-array name="changelog_3_66_0">
         <item>[look] Linije i Moje stanice: nema više dugmeta ✎. Držite zakačenu liniju ili stanicu i prevucite je za redosled; držite i pustite za meni (linija: boja, otkači; stanica: ukloni, sa Vrati)</item>
         <item>[look] Moje stanice: + Dodaj stanicu je uvek na kraju liste</item>

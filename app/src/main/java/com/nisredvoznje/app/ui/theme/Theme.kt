@@ -122,6 +122,8 @@ fun NisRedvoznjeTheme(
     style: com.nisredvoznje.app.data.AppStyle = com.nisredvoznje.app.data.AppStyle.MATERIAL,
     /** Accessibility: text size in the app (1 = normal), high contrast, simple view. */
     a11y: A11y = A11y(),
+    /** Fade colors when the theme changes (off in light mode). */
+    fadeColors: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -135,7 +137,7 @@ fun NisRedvoznjeTheme(
         androidx.compose.ui.platform.LocalDensity provides scaled,
     ) {
         MaterialExpressiveTheme(
-            colorScheme = finalColors.animated(),
+            colorScheme = if (fadeColors) finalColors.animated() else finalColors,
             motionScheme = MotionScheme.expressive(),
             shapes = ExpressiveShapes,
             typography = Typography(),

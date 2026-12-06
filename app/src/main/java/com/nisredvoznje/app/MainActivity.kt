@@ -91,6 +91,10 @@ class MainActivity : AppCompatActivity() {
         com.nisredvoznje.app.update.UpdateCheckWorker.schedule(this) // notification when a new version is out
         com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(this) // widgets: next buses (only while a widget is placed)
         // Master: count stutter per screen (Settings → Advanced → Testing → Smoothness)
+        // Everyone: count stutter until it's decided whether to offer Light mode (Beta always counts)
+        if (!com.nisredvoznje.app.ui.HAS_MASTER_TOOLS && !com.nisredvoznje.app.data.LightMode.isOn(this) &&
+            !com.nisredvoznje.app.data.LightMode.asked(this)
+        ) com.nisredvoznje.app.data.FrameMeter.start(this)
         if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) {
             // Beta: GitHub calls use the saved token (own limit instead of the shared one on mobile data)
             com.nisredvoznje.app.update.Updater.tokenProvider = { com.nisredvoznje.app.ui.githubToken(app) }
@@ -125,6 +129,7 @@ class MainActivity : AppCompatActivity() {
                 amoled = settings.amoled,
                 style = settings.style,
                 a11y = com.nisredvoznje.app.ui.theme.A11y(settings.textScale, settings.highContrast, settings.simpleView),
+                fadeColors = !settings.lightMode, // light mode: colors change at once
             ) {
                 NisRedvoznjeApp(
                     vm,

@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Newspaper
@@ -103,7 +104,7 @@ fun NisRedvoznjeApp(
     onRouteOpened: () -> Unit = {},
 ) {
     val nav = rememberNavController()
-    val animate = vm.settings.collectAsStateWithLifecycle().value.animations
+    val animate = vm.settings.collectAsStateWithLifecycle().value.animate // off in light mode too
     val haptics = vm.settings.collectAsStateWithLifecycle().value.haptics
     val realHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     androidx.compose.runtime.CompositionLocalProvider(
@@ -113,6 +114,7 @@ fun NisRedvoznjeApp(
     ) {
     // A week before school holidays start / end: small pop-up about the weekday timetable change
     ScheduleChangeNotice()
+    LightModeOffer(vm)
     val openFeature: (String) -> Unit = { r ->
         if (r == Routes.LINES || r == Routes.FAVORITES || r == Routes.NEARBY) {
             // A bottom tab: same as tapping it
@@ -578,3 +580,42 @@ private fun ExitDialog(onExit: (dontAsk: Boolean) -> Unit, onCancel: () -> Unit)
     )
 }
 
+
+/**
+ * The app stutters on this phone (more than 5% of frames late after a few hundred frames):
+ * once, offer Light mode. Not when it's already on, or was asked before.
+ */
+@Composable
+private fun LightModeOffer(vm: MainViewModel) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val light = vm.settings.collectAsStateWithLifecycle().value.lightMode
+    var show by remember { mutableStateOf(false) }
+    LaunchedEffect(light) {
+        if (light || com.nisredvoznje.app.data.LightMode.asked(ctx)) return@LaunchedEffect
+        while (true) {
+            kotlinx.coroutines.delay(30_000)
+            val all = com.nisredvoznje.app.data.FrameMeter.byScreen.values
+            val frames = all.sumOf { it.frames.get() }
+            if (frames >= 600 && all.sumOf { it.janky.get() } * 100f / frames > 5f) { show = true; break }
+        }
+    }
+    if (show) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { show = false; com.nisredvoznje.app.data.LightMode.setAsked(ctx) },
+        icon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Speed, null) },
+        title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.light_offer_title)) },
+        text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.light_offer_text)) },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                show = false
+                com.nisredvoznje.app.data.LightMode.setAsked(ctx)
+                vm.setLightMode(true)
+            }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.light_offer_yes)) }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                show = false
+                com.nisredvoznje.app.data.LightMode.setAsked(ctx)
+            }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.light_offer_no)) }
+        },
+    )
+}

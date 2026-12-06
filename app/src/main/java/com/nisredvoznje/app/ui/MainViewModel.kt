@@ -304,6 +304,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setStrongVibration(on: Boolean) = prefs.setStrongVibration(on)
     fun setDetailedView(on: Boolean) = prefs.setDetailedView(on)
     fun setConfirmExit(on: Boolean) = prefs.setConfirmExit(on)
+    fun setLightMode(on: Boolean) {
+        prefs.setLightMode(on)
+        // Widgets: every 30 min in light mode
+        com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(getApplication(), changed = true)
+    }
     fun setStartScreen(v: String) = prefs.setStartScreen(v)
     fun setHideSuburban(on: Boolean) = prefs.setHideSuburban(on)
     fun setHaptics(on: Boolean) = prefs.setHaptics(on)

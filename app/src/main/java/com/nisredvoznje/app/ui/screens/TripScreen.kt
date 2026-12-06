@@ -171,7 +171,7 @@ fun TripScreen(
     }
     // The next bus to each saved place, from where you are (worked out again every few minutes)
     var nextTo by remember { mutableStateOf<Map<String, Trip?>>(emptyMap()) }
-    LaunchedEffect(order, from, lines, now / 3) {
+    LaunchedEffect(order, from, lines, now / 3, fields, setupStep) {
         val a = from
         if (a == null || lines == null || fields || setupStep != null) return@LaunchedEffect
         nextTo = order.associate { (k, p) -> k to vm.planTrip(a, TripPlace(p.name, p.lat, p.lon), now, lines).firstOrNull() }

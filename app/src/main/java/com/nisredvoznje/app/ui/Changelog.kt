@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import com.nisredvoznje.app.R
 
 /**

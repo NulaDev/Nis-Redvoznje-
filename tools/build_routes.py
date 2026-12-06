@@ -32,6 +32,18 @@ for st in rd("stop_times.txt"):
         minute = None
     times[st["trip_id"]].append((int(st["stop_sequence"]), st["stop_id"], minute))
 
+# A trip past midnight is sometimes written 23:58 → 00:05 instead of 24:05: keep its minutes growing
+for tid, rows in times.items():
+    rows.sort(key=lambda x: x[0])
+    prev = None
+    for i, (seq, sid, mi) in enumerate(rows):
+        if mi is None:
+            continue
+        if prev is not None and mi < prev - 600:
+            mi += 1440
+            rows[i] = (seq, sid, mi)
+        prev = mi
+
 def dist(a, b):
     """metres between (lat, lon) points"""
     import math
@@ -117,16 +129,35 @@ for rid, r in routes.items():
             groups[tuple(sid for _, sid, _ in sorted(times[t["trip_id"]], key=lambda x: x[0]) if sid in stops)].append(t)
         ordered = sorted((g for g in groups.items() if len(g[0]) > 1), key=lambda g: -len(g[1]))
 
-        def describe(group):
-            rep = group[0]
-            shape_id = collections.Counter(t["shape_id"] for t in group).most_common(1)[0][0]
-            rows = [(sid, mi) for _, sid, mi in sorted(times[rep["trip_id"]], key=lambda x: x[0]) if sid in stops]
-            seq = [stops[sid] for sid, _ in rows]
+        def profile(t, seq):
+            """Minutes from the first stop to each stop for one trip (the city gives every trip its own)."""
+            rows = [(sid, mi) for _, sid, mi in sorted(times[t["trip_id"]], key=lambda x: x[0]) if sid in stops]
             start = next((mi for _, mi in rows if mi is not None), None)
-            # minutes from the first stop (terminus) to each stop, from the city's schedule
-            offsets = [(mi - start) if (mi is not None and start is not None) else None for _, mi in rows]
-            offsets = interpolate(offsets, [(float(st["stop_lat"]), float(st["stop_lon"])) for st in seq])
-            return rep, rows, seq, offsets, [[lon, lat] for _, lon, lat in sorted(shapes[shape_id])]
+            offs = [(mi - start) if (mi is not None and start is not None) else None for _, mi in rows]
+            return start, tuple(interpolate(offs, [(float(st["stop_lat"]), float(st["stop_lon"])) for st in seq]))
+
+        def describe(group):
+            first = group[0]
+            rows = [(sid, mi) for _, sid, mi in sorted(times[first["trip_id"]], key=lambda x: x[0]) if sid in stops]
+            seq = [stops[sid] for sid, _ in rows]
+            # Every trip's minutes; the most common ones are the usual (default) minutes
+            per_trip = [(t, *profile(t, seq)) for t in group]
+            common = collections.Counter(p for _, _, p in per_trip if None not in p).most_common()
+            usual = common[0][0] if common else profile(first, seq)[1]
+            rep = next((t for t, _, p in per_trip if p == usual), first)
+            rows = [(sid, mi) for _, sid, mi in sorted(times[rep["trip_id"]], key=lambda x: x[0]) if sid in stops]
+            shape_id = collections.Counter(t["shape_id"] for t in group).most_common(1)[0][0]
+            # Trips that take other minutes: "service" → first-stop time "HH:mm" → which list of minutes
+            profiles, timing = [], {}
+            if len(common) > 1:
+                profiles = [list(p) for p, _ in common]
+                index = {p: i for i, (p, _) in enumerate(common)}
+                for t, start, p in per_trip:
+                    if start is None or p not in index:
+                        continue
+                    m = round(start) % 1440
+                    timing.setdefault(t["service_id"], {})[f"{m // 60:02d}:{m % 60:02d}"] = index[p]
+            return rep, rows, seq, list(usual), [[lon, lat] for _, lon, lat in sorted(shapes[shape_id])], profiles, timing
 
         def stop_list(seq, offsets):
             return [
@@ -135,12 +166,13 @@ for rid, r in routes.items():
                 for st, off in zip(seq, offsets)
             ]
 
-        rep, rows, seq, offsets, pts = describe(ordered[0][1])
+        rep, rows, seq, offsets, pts, profiles, timing = describe(ordered[0][1])
         variants = []
         for _, group in ordered[1:]:
-            v, _, vseq, voff, vpts = describe(group)
+            v, _, vseq, voff, vpts, vprof, vtim = describe(group)
             variants.append({"name": v["trip_headsign"], "from": vseq[0]["stop_name"], "to": vseq[-1]["stop_name"],
-                             "segments": [vpts], "stops": stop_list(vseq, voff)})
+                             "segments": [vpts], "stops": stop_list(vseq, voff),
+                             **({"profiles": vprof, "timing": vtim} if vprof else {})})
         # Weekday departures from the first stop, for the two weekday modes the city runs:
         # "mtwtf" = school days (full), "mtwtf_summer" = school holidays (reduced)
         rep_off = {sid: off for (sid, _), off in zip(rows, offsets) if off is not None}
@@ -168,6 +200,7 @@ for rid, r in routes.items():
             "school": school,
             "holiday": holiday,
             "stops": stop_list(seq, offsets),
+            **({"profiles": profiles, "timing": timing} if profiles else {}),
             **({"variants": variants} if variants else {}),
         })
 for k in bundle:

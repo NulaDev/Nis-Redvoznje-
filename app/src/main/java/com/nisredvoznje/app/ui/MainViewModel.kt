@@ -96,7 +96,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val r = repo.loadLines(force)
             // My stops' bus times worked out now, in the background, before the screen draws them
             // (the first time is the slow one: it matches every line's route to your stops; ~250 ms on the main thread)
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { warmArrivals(r.data) }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                warmArrivals(r.data)
+                // Walk alerts: each day type's bus moves with the timetable (Zimski / Letnji, Sat / Sun)
+                runCatching { com.nisredvoznje.app.reminder.WalkAlerts.realign(getApplication(), stopArrivals) }
+            }
             _lines.value = UiState.Ready(r.data, r.origin, r.error)
             _linesRefreshing.value = false
             _linesUpdatedAt.value = repo.linesUpdatedAt()

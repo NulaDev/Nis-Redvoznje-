@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_62_0">
+        <item>[fix] Podsetnici prate pravi red vožnje svakog dana: radni dani (Zimski / Letnji), subota i nedelja imaju svoj autobus, koji se pomera na najbliži autobus iste linije kada se red vožnje promeni; vidžet pokazuje isto</item>
+        <item>[new] Podsetnici: promenite redosled dugmetom ⇅ na vrhu (strelice gore / dole, pa Gotovo)</item>
+        <item>[look] Izmena podsetnika: pod Vaš autobus piše za koji dan su vremena</item>
+    </string-array>
     <string-array name="changelog_3_61_1">
         <item>[fix] Moje stanice su se rušile pri otvaranju (kartice za prevlačenje); popravljeno</item>
         <item>[fix] Vidžet za polazak: vremena staju i na manji vidžet, a autobus pokazuje broj (34B) umesto internog koda</item>

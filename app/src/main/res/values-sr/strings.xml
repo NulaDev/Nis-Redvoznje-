@@ -560,4 +560,6 @@
     <string name="alert_card_new_full">Novi podsetnik</string>
     <string name="walk_widget_bus">Autobus %1$s u</string>
     <string name="walk_widget_bus_plain">Autobus u</string>
+    <string name="alert_reorder">Promeni redosled</string>
+    <string name="alert_times_for">Vremena za %1$s (%2$s)</string>
 </resources>

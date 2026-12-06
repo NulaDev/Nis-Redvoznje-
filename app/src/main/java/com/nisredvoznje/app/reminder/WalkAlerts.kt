@@ -88,13 +88,66 @@ object WalkAlerts {
         cancel(context, id)
     }
 
-    /** Adds or replaces, and sets its alarm. */
+    /** Adds or replaces (an edited alert keeps its place in your order), and sets its alarm. */
     @Synchronized
     fun save(context: Context, alert: WalkAlert) {
-        store(context, all(context).filter { it.id != alert.id } + alert)
+        val list = all(context)
+        val at = list.indexOfFirst { it.id == alert.id }
+        store(context, if (at >= 0) list.toMutableList().also { it[at] = alert } else list + alert)
         forget(context, alert.id)
         schedule(context, alert)
         ChangeCheckWorker.scheduleForAlerts(context)
+    }
+
+    /** Your order (✎ on the walk alerts screen): swaps [id] with the alert next to it among [shown], up or down. */
+    @Synchronized
+    fun move(context: Context, id: Int, up: Boolean, shown: List<Int>) {
+        val i = shown.indexOf(id)
+        val other = shown.getOrNull(if (up) i - 1 else i + 1) ?: return
+        val list = all(context).toMutableList()
+        val a = list.indexOfFirst { it.id == id }
+        val b = list.indexOfFirst { it.id == other }
+        if (a < 0 || b < 0) return
+        list[a] = list[b].also { list[b] = list[a] }
+        store(context, list)
+    }
+
+    /**
+     * The timetable changed (Zimski ↔ Letnji, a new timetable on jgpnis.rs, a different day type):
+     * each alert's bus for weekdays / Saturday / Sunday moves to the same line's nearest bus on that day's
+     * real timetable, so the leave time, the bus time and the widget follow. Off the main thread.
+     * Returns true when an alert changed (its alarm is set again).
+     */
+    fun realign(context: Context, arrivals: StopArrivals = StopArrivals(context)): Boolean {
+        var changed = false
+        all(context).forEach { alert ->
+            val stop = FavoriteStop(alert.stop, alert.lat, alert.lon)
+            val today = LocalDate.now()
+            val out = alert.buses.toMutableMap()
+            alert.buses.forEach { (type, pick) ->
+                // The next day this bus is caught on, with that day's own timetable
+                val day = (0..21L).map { today.plusDays(it) }.firstOrNull {
+                    it.dayOfWeek.value in alert.days && com.nisredvoznje.app.data.DayType.today(it) == type
+                } ?: return@forEach
+                val list = runCatching {
+                    (0..1440 step 180).flatMap { arrivals.busesOn(stop, day, it) }
+                        .distinctBy { Triple(it.lineId, it.dirIndex, it.minutes) }
+                }.getOrNull().orEmpty()
+                    .filter { alert.lines.isEmpty() || "${it.lineId}|${it.dirIndex}" in alert.lines }
+                if (list.isEmpty()) return@forEach // no timetable here (yet): keep the pick
+                fun key(b: StopBus) = "${b.lineId}|${b.dirIndex}"
+                if (list.any { key(it) == pick.line && it.minutes == pick.minutes }) return@forEach
+                val best = list.filter { key(it) == pick.line }.ifEmpty { list }
+                    .minByOrNull { kotlin.math.abs(it.minutes - pick.minutes) }
+                    ?.takeIf { kotlin.math.abs(it.minutes - pick.minutes) <= 90 } ?: return@forEach
+                out[type] = PickedBus(best.minutes, key(best))
+            }
+            if (out != alert.buses) {
+                save(context, alert.copy(buses = out))
+                changed = true
+            }
+        }
+        return changed
     }
 
     @Synchronized

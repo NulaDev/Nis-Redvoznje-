@@ -23,6 +23,8 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
             return Result.success()
         }
         if (isNight()) return Result.success()
+        // Bus times follow today's real timetable (Zimski / Letnji, weekday / Saturday / Sunday)
+        runCatching { com.nisredvoznje.app.reminder.WalkAlerts.realign(applicationContext) }
         WalkAlertWidget.refreshAll(applicationContext)
         return Result.success()
     }

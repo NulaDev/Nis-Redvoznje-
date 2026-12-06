@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_62_0">
+        <item>[fix] Walk alerts follow the real timetable of each day: weekdays (Zimski / Letnji), Saturday and Sunday each keep their own bus, and it moves to the nearest bus of the same line when the timetable changes; the widget shows the same</item>
+        <item>[new] Walk alerts: change their order with the ⇅ button at the top (arrows up / down, then Done)</item>
+        <item>[look] Alert editor: under Your bus it says which day\'s timetable the times are from</item>
+    </string-array>
     <string-array name="changelog_3_61_1">
         <item>[fix] My stops crashed when opening (the swipe cards); fixed</item>
         <item>[fix] Walk alert widget: times fit on a smaller widget, and the bus shows its number (34B) instead of an inside code</item>

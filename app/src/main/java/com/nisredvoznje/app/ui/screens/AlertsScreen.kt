@@ -33,6 +33,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -85,7 +88,9 @@ internal fun dayName(day: Int): String {
 fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> Unit, pickFirst: Boolean = false) {
     val ctx = LocalContext.current
     val version by WalkAlerts.version.collectAsStateWithLifecycle()
-    val alerts = remember(version) { WalkAlerts.all(ctx).sortedBy { it.arriveBy } }
+    // In your order (✎ at the top to move them)
+    val alerts = remember(version) { WalkAlerts.all(ctx) }
+    var ordering by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<WalkAlert?>(null) }
     // "+ New" on the My stops card: start with picking the stop
     var picking by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(pickFirst) }
@@ -131,6 +136,18 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
             AppTopBar(
                 title = openGroup?.first()?.stop ?: stringResource(R.string.alerts_title),
                 onBack = { if (stopKey != null) stopKey = null else onBack() },
+                actions = {
+                    // Move alerts up / down (Done when finished)
+                    if (alerts.size > 1) {
+                        if (ordering) FilledTonalButton(onClick = { ordering = false }, modifier = Modifier.padding(end = 8.dp)) {
+                            Icon(Icons.Rounded.Check, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.done))
+                        } else IconButton(onClick = { ordering = true }) {
+                            Icon(Icons.Rounded.SwapVert, stringResource(R.string.alert_reorder))
+                        }
+                    }
+                },
             )
         },
         // Big + always at the bottom center
@@ -193,7 +210,7 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                 val expired = a.lastDay != null && a.next(LocalDateTime.now()) == null && a.on
                 val nextDay = a.copy(on = true).next(LocalDateTime.now())?.second ?: LocalDate.now()
                 Card(
-                    onClick = { editing = a },
+                    onClick = { if (!ordering) editing = a },
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 ) {
@@ -215,7 +232,16 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Switch(checked = a.on, onCheckedChange = { on ->
+                        if (ordering) {
+                            val ids = list.map { it.id }
+                            val i = ids.indexOf(a.id)
+                            IconButton(enabled = i > 0, onClick = { WalkAlerts.move(ctx, a.id, up = true, shown = ids) }) {
+                                Icon(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.move_up))
+                            }
+                            IconButton(enabled = i < ids.lastIndex, onClick = { WalkAlerts.move(ctx, a.id, up = false, shown = ids) }) {
+                                Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.move_down))
+                            }
+                        } else Switch(checked = a.on, onCheckedChange = { on ->
                             WalkAlerts.save(ctx, a.switched(on, LocalDate.now()))
                         })
                     }
@@ -491,6 +517,16 @@ private fun AlertEditor(
                     },
                     selected = types.indexOfFirst { it.first == type?.first }.coerceAtLeast(0),
                     onSelect = { shownType.value = types[it].first },
+                )
+                // Which timetable these times are from (they differ: weekday Zimski / Letnji, Saturday, Sunday)
+                if (type != null) Text(
+                    stringResource(R.string.alert_times_for, stringResource(when (type.first) {
+                        DayType.WEEKDAY -> R.string.day_weekday
+                        DayType.SATURDAY -> R.string.day_saturday
+                        DayType.SUNDAY -> R.string.day_sunday
+                    }), dayName(type.second.dayOfWeek.value) + " " + type.second.dayOfMonth + "."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (type != null) BusGrid(
                     list = dayBuses[type.first].orEmpty(),

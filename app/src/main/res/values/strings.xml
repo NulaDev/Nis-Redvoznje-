@@ -556,4 +556,6 @@
     <string name="alert_card_new_full">New walk alert</string>
     <string name="walk_widget_bus">Bus %1$s at</string>
     <string name="walk_widget_bus_plain">Bus at</string>
+    <string name="alert_reorder">Change the order</string>
+    <string name="alert_times_for">Times for %1$s (%2$s)</string>
 </resources>

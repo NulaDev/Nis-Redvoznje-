@@ -397,7 +397,7 @@
     <string name="off">Isključeno</string>
     <string name="alert_card_hint">Saznajte kada da krenete na autobus. Dodirnite da podesite.</string>
     <string name="set_appearance">Izgled</string>
-    <string name="set_appearance_desc">Tema, boje, jezik, veličina teksta, visok kontrast</string>
+    <string name="set_appearance_desc">Tema, boje, ikonica, jezik, veličina teksta, visok kontrast</string>
     <string name="set_timetable">Red vožnje</string>
     <string name="set_timetable_desc">Zimski i letnji red vožnje</string>
     <string name="set_updates_desc">Nove verzije aplikacije</string>
@@ -647,4 +647,18 @@
     <string name="update_newest">Imate najnoviju verziju</string>
     <string name="update_check_title">Ažuriranja</string>
     <string name="update_check_again">Proveri ponovo</string>
+    <!-- Settings → Appearance → App icon -->
+    <string name="app_icon">Ikonica aplikacije</string>
+    <string name="icon_style">Stil</string>
+    <string name="icon_color">Boja</string>
+    <string name="icon_style_original">Originalna</string>
+    <string name="icon_style_glow">Sjaj</string>
+    <string name="icon_style_big">Velika</string>
+    <string name="icon_style_pastel">Pastel</string>
+    <string name="icon_style_neon">Neon</string>
+    <string name="icon_color_blue">Plava</string>
+    <string name="icon_color_teal">Tirkizna</string>
+    <string name="icon_color_orange">Narandžasta</string>
+    <string name="icon_color_purple">Ljubičasta</string>
+    <string name="icon_note">Ikonica na početnom ekranu se promeni za nekoliko sekundi. Aplikacija se može jednom zatvoriti pri promeni.</string>
 </resources>

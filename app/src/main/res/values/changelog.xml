@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_73_0">
+        <item>[new] App icon: pick a new home screen icon in Settings → Appearance: Original, Glow, Big, Pastel or Neon, each in blue, teal, orange or purple</item>
+    </string-array>
     <string-array name="changelog_3_72_0">
         <item>[look] Updates: a new card at the top of Lines and in Settings (the same in the public app and Beta): a thick bar with a big %, MB and time left, and the steps Download · Check · Install</item>
         <item>[new] Updates: Cancel while downloading; the download goes on when you leave the screen; if it fails the card turns red with Try again</item>

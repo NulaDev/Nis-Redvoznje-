@@ -182,4 +182,11 @@
         <item>Tap Set up and choose each place (or skip it).</item>
         <item>Next time, tap a place: the buses show at once.</item>
     </string-array>
+    <string name="guide_app_icon_title">Your own app icon</string>
+    <string name="guide_app_icon_what">Change the icon on your home screen: 4 new styles in 4 colors.</string>
+    <string-array name="guide_app_icon_steps">
+        <item>Open Settings, then Appearance.</item>
+        <item>Under App icon, tap a style.</item>
+        <item>Tap a color: the home screen icon changes in a few seconds.</item>
+    </string-array>
 </resources>

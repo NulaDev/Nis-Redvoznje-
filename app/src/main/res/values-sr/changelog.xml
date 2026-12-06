@@ -8,6 +8,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_73_0">
+        <item>[new] Ikonica aplikacije: izaberite novu ikonicu za početni ekran u Podešavanja → Izgled: Originalna, Sjaj, Velika, Pastel ili Neon, svaka u plavoj, tirkiznoj, narandžastoj ili ljubičastoj boji</item>
+    </string-array>
     <string-array name="changelog_3_72_0">
         <item>[look] Ažuriranja: nova kartica na vrhu Linija i u Podešavanjima (ista u javnoj aplikaciji i Beti): debela traka sa velikim %, MB i preostalim vremenom, i koraci Preuzimanje · Provera · Instalacija</item>
         <item>[new] Ažuriranja: Otkaži tokom preuzimanja; preuzimanje se nastavlja kada odete sa ekrana; ako ne uspe, kartica postane crvena sa Pokušaj ponovo</item>

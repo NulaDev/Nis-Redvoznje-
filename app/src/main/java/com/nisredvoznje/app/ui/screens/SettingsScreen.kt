@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -173,6 +174,11 @@ fun SettingsScreen(
             }
 
 
+
+            // Home screen icon: style, then color
+            SettingsCard(stringResource(R.string.app_icon), Icons.Rounded.Apps) {
+                com.nisredvoznje.app.ui.AppIconPicker(onChanged = vm::iconChanged)
+            }
 
             // Language
             SettingsCard(stringResource(R.string.language), Icons.Rounded.Language) {

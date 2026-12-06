@@ -333,6 +333,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         updateShortcuts()
     }
 
+    /** After the home screen icon changed: Android drops the long-press shortcuts of the old icon, so add them again. */
+    fun iconChanged() {
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(1500)
+            updateShortcuts()
+        }
+    }
+
     /** Long-press app icon → My stops, favorite stops, top pinned lines. */
     private fun updateShortcuts() {
         val all = (_lines.value as? UiState.Ready)?.data ?: return

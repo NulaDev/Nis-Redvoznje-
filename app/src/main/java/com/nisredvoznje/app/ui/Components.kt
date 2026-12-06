@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.BusLine
 import com.nisredvoznje.app.data.DataOrigin
@@ -478,6 +479,7 @@ fun PillToggle(
     pill: Color = MaterialTheme.colorScheme.primary,
     onPill: Color = MaterialTheme.colorScheme.onPrimary,
     modifier: Modifier = Modifier,
+    icons: List<ImageVector>? = null,
 ) {
     val scope = rememberCoroutineScope()
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -486,6 +488,7 @@ fun PillToggle(
             val wPx = with(density) { (maxWidth / options.size).toPx() }
             // 44 dp, taller when the phone's text size is bigger (the label never gets cut)
             val pillH = 44.dp + (with(density) { MaterialTheme.typography.titleSmall.lineHeight.toDp() } - 20.dp).coerceAtLeast(0.dp)
+                .let { if (icons != null) it + 20.dp else it }
             val x = remember { androidx.compose.animation.core.Animatable(selected * wPx) }
             val spring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.7f, stiffness = 450f)
             LaunchedEffect(selected, wPx) { x.animateTo(selected * wPx, spring) }
@@ -525,7 +528,19 @@ fun PillToggle(
                             .selectable(selected = i == selected, role = androidx.compose.ui.semantics.Role.Tab) { onSelect(i) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = if (on) FontWeight.Bold else null, color = color, maxLines = 1)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (icons != null) Icon(icons[i], null, Modifier.size(20.dp), tint = color)
+                            // Long words (Moje stanice) get a little smaller instead of being cut
+                            val style = (if (icons != null) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall)
+                                .copy(fontWeight = if (on) FontWeight.Bold else null, color = color)
+                            androidx.compose.foundation.text.BasicText(
+                                label, style = style, maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 2.dp),
+                                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                                    minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp,
+                                ),
+                            )
+                        }
                     }
                 }
             }

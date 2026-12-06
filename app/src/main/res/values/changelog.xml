@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_58_0">
+        <item>[look] Settings: everything in rounded tiles grouped together, like Android\'s own settings</item>
+        <item>[look] Start screen is a pill bar again, with a small icon on each choice</item>
+    </string-array>
     <string-array name="changelog_3_57_0">
         <item>[new] Settings → General → Start screen: new choice Last used, opens the tab you were on last time</item>
         <item>[look] Settings: small symbols next to every section and switch, and the start screen choices as chips with icons</item>

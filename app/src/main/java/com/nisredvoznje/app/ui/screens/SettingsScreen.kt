@@ -66,6 +66,7 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.Button
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -204,7 +205,16 @@ fun SettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.gen_start), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.gen_start_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    StartChips(settings.startScreen, vm::setStartScreen)
+                    val starts = listOf("auto", "lines", "favorites", "nearby", "last")
+                    com.nisredvoznje.app.ui.PillToggle(
+                        options = listOf(R.string.gen_start_auto, R.string.tab_lines, R.string.tab_favorites, R.string.tab_nearby, R.string.gen_start_last)
+                            .map { stringResource(it) },
+                        icons = listOf(Icons.Rounded.AutoAwesome, Icons.Rounded.DirectionsBus, Icons.Rounded.Star, Icons.Rounded.Place, Icons.Rounded.History),
+                        selected = starts.indexOf(settings.startScreen).coerceAtLeast(0),
+                        onSelect = { vm.setStartScreen(starts[it]) },
+                        pill = MaterialTheme.colorScheme.secondary,
+                        onPill = MaterialTheme.colorScheme.onSecondary,
+                    )
                 }
                 // 3. City lines only
                 SwitchRow(
@@ -644,16 +654,16 @@ private fun AboutLink(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
     }
 }
 
-/** A section: small colored title, then its settings (no box around it). */
+/** A section: small colored title, then its settings as rounded tiles stuck together. */
 @Composable
-private fun SettingsCard(title: String, icon: ImageVector? = null, content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsCard(title: String, icon: ImageVector? = null, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.tertiary)
+                Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.tertiary)
                 Spacer(Modifier.width(8.dp))
             }
             Text(
@@ -663,7 +673,56 @@ private fun SettingsCard(title: String, icon: ImageVector? = null, content: @Com
                 color = MaterialTheme.colorScheme.tertiary,
             )
         }
-        content()
+        TileGroup(content)
+    }
+}
+
+/**
+ * Every child is its own tile: big round corners on the group's top and bottom, small ones between,
+ * a thin gap of page color between tiles (like Android's own settings).
+ */
+@Composable
+internal fun TileGroup(content: @Composable () -> Unit) {
+    val tile = MaterialTheme.colorScheme.surfaceContainer
+    var tiles by remember { mutableStateOf(emptyList<androidx.compose.ui.geometry.Rect>()) }
+    androidx.compose.ui.layout.Layout(
+        content,
+        Modifier.fillMaxWidth().drawBehind {
+            val big = androidx.compose.ui.geometry.CornerRadius(24.dp.toPx())
+            val small = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
+            tiles.forEachIndexed { i, r ->
+                val top = if (i == 0) big else small
+                val bottom = if (i == tiles.lastIndex) big else small
+                drawPath(
+                    androidx.compose.ui.graphics.Path().apply {
+                        addRoundRect(androidx.compose.ui.geometry.RoundRect(r, top, top, bottom, bottom))
+                    },
+                    tile,
+                )
+            }
+        },
+    ) { measurables, c ->
+        val padH = 16.dp.roundToPx()
+        val padV = 14.dp.roundToPx()
+        val gap = 3.dp.roundToPx()
+        val w = c.maxWidth
+        val inner = androidx.compose.ui.unit.Constraints(maxWidth = (w - 2 * padH).coerceAtLeast(0))
+        val placeables = measurables.map { it.measure(inner) }
+        // Hidden parts (folded away) take no tile
+        val shown = placeables.filter { it.height > 0 }
+        var y = 0
+        val tops = ArrayList<Int>(shown.size)
+        val rects = ArrayList<androidx.compose.ui.geometry.Rect>(shown.size)
+        shown.forEach { p ->
+            tops += y
+            rects += androidx.compose.ui.geometry.Rect(0f, y.toFloat(), w.toFloat(), (y + p.height + 2 * padV).toFloat())
+            y += p.height + 2 * padV + gap
+        }
+        if (rects != tiles) tiles = rects
+        layout(w, (y - gap).coerceAtLeast(0)) {
+            shown.forEachIndexed { i, p -> p.place(padH, tops[i] + padV) }
+            placeables.filter { it.height == 0 }.forEach { it.place(0, 0) }
+        }
     }
 }
 
@@ -686,35 +745,3 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, icon: I
     }
 }
 
-/** Settings → General → Start screen: one chip per choice, each with its symbol. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-private fun StartChips(current: String, onPick: (String) -> Unit) {
-    val choices = listOf(
-        Triple("auto", R.string.gen_start_auto, Icons.Rounded.AutoAwesome),
-        Triple("lines", R.string.tab_lines, Icons.Rounded.DirectionsBus),
-        Triple("favorites", R.string.tab_favorites, Icons.Rounded.Star),
-        Triple("nearby", R.string.tab_nearby, Icons.Rounded.Place),
-        Triple("last", R.string.gen_start_last, Icons.Rounded.History),
-    )
-    androidx.compose.foundation.layout.FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        choices.forEach { (id, label, icon) ->
-            val on = current == id
-            androidx.compose.material3.FilterChip(
-                selected = on,
-                onClick = { onPick(id) },
-                label = { Text(stringResource(label)) },
-                leadingIcon = { Icon(if (on) Icons.Rounded.Check else icon, null, Modifier.size(18.dp)) },
-                shape = RoundedCornerShape(14.dp),
-                colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.secondary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onSecondary,
-                    selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondary,
-                ),
-            )
-        }
-    }
-}

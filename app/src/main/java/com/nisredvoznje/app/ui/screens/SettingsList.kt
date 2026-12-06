@@ -42,17 +42,17 @@ import com.nisredvoznje.app.ui.AppTopBar
 import com.nisredvoznje.app.ui.MainViewModel
 import com.nisredvoznje.app.ui.theme.appColorScheme
 
-class SettingsPage(val id: String, val icon: ImageVector, val title: Int, val desc: Int)
+class SettingsPage(val id: String, val icon: ImageVector, val title: Int, val desc: Int, val group: Int)
 
 val settingsPages = listOf(
-    SettingsPage("general", Icons.Outlined.Tune, R.string.set_general, R.string.set_general_desc),
-    SettingsPage("appearance", Icons.Outlined.Palette, R.string.set_appearance, R.string.set_appearance_desc),
-    SettingsPage("timetable", Icons.Outlined.CalendarMonth, R.string.set_timetable, R.string.set_timetable_desc),
-    SettingsPage("updates", Icons.Outlined.SystemUpdate, R.string.update_settings, R.string.set_updates_desc),
-    SettingsPage("news", Icons.Outlined.Lightbulb, R.string.changelog_title, R.string.set_news_desc),
-    SettingsPage("sources", Icons.Outlined.Storage, R.string.sources_title, R.string.set_sources_desc),
-    SettingsPage("advanced", Icons.Outlined.Code, R.string.advanced, R.string.set_advanced_desc),
-    SettingsPage("about", Icons.Outlined.Info, R.string.about, R.string.set_about_desc),
+    SettingsPage("general", Icons.Outlined.Tune, R.string.set_general, R.string.set_general_desc, R.string.set_group_app),
+    SettingsPage("appearance", Icons.Outlined.Palette, R.string.set_appearance, R.string.set_appearance_desc, R.string.set_group_app),
+    SettingsPage("timetable", Icons.Outlined.CalendarMonth, R.string.set_timetable, R.string.set_timetable_desc, R.string.set_group_app),
+    SettingsPage("sources", Icons.Outlined.Storage, R.string.sources_title, R.string.set_sources_desc, R.string.set_group_data),
+    SettingsPage("advanced", Icons.Outlined.Code, R.string.advanced, R.string.set_advanced_desc, R.string.set_group_data),
+    SettingsPage("updates", Icons.Outlined.SystemUpdate, R.string.update_settings, R.string.set_updates_desc, R.string.set_group_info),
+    SettingsPage("news", Icons.Outlined.Lightbulb, R.string.changelog_title, R.string.set_news_desc, R.string.set_group_info),
+    SettingsPage("about", Icons.Outlined.Info, R.string.about, R.string.set_about_desc, R.string.set_group_info),
 )
 
 /** Settings: one row per category, with search. */
@@ -80,24 +80,49 @@ fun SettingsList(onBack: () -> Unit, onOpen: (String) -> Unit) {
                 placeholder = stringResource(R.string.set_search),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-                items(settingsPages, key = { it.id }) { p ->
-                    val title = stringResource(p.title)
-                    val desc = if (p.id == "about") stringResource(R.string.version, BuildConfig.VERSION_NAME) else stringResource(p.desc)
-                    // Also found by the words describing what's inside
-                    if (key.isEmpty() || key in (title + " " + stringResource(p.desc)).searchKey()) Row(
-                        Modifier.fillMaxWidth().clickable { onOpen(p.id) }.padding(horizontal = 20.dp, vertical = 18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(p.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
-                        Spacer(Modifier.width(24.dp))
-                        Column {
-                            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text(
-                                desc,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+            // Pages in groups, each group a stack of rounded tiles (like Android's own settings)
+            val shown = settingsPages.filter { p ->
+                key.isEmpty() || key in (stringResource(p.title) + " " + stringResource(p.desc)).searchKey()
+            }
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            ) {
+                shown.groupBy { it.group }.forEach { (group, pages) ->
+                    item(key = "g$group") {
+                        Text(
+                            stringResource(group),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+                        )
+                    }
+                    items(pages, key = { it.id }) { p ->
+                        val i = pages.indexOf(p)
+                        val big = 24.dp
+                        val small = 6.dp
+                        Surface(
+                            onClick = { onOpen(p.id) },
+                            shape = RoundedCornerShape(
+                                topStart = if (i == 0) big else small, topEnd = if (i == 0) big else small,
+                                bottomStart = if (i == pages.lastIndex) big else small, bottomEnd = if (i == pages.lastIndex) big else small,
+                            ),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 3.dp),
+                        ) {
+                            Row(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(p.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
+                                Spacer(Modifier.width(22.dp))
+                                Column {
+                                    Text(stringResource(p.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        if (p.id == "about") stringResource(R.string.version, BuildConfig.VERSION_NAME) else stringResource(p.desc),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
                         }
                     }
                 }

@@ -531,4 +531,7 @@
     <string name="alert_only_lines_title">Samo ove linije</string>
     <string name="alert_only_lines_desc">Ništa izabrano: bilo koji autobus na ovoj stanici</string>
     <string name="gen_start_last">Poslednji</string>
+    <string name="set_group_app">Aplikacija</string>
+    <string name="set_group_data">Podaci</string>
+    <string name="set_group_info">Ažuriranja i info</string>
 </resources>

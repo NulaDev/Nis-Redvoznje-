@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_58_0">
+        <item>[look] Podešavanja: sve u zaobljenim pločicama složenim u grupe, kao u podešavanjima Androida</item>
+        <item>[look] Početni ekran je ponovo traka sa pilulom, sa malom ikonom na svakom izboru</item>
+    </string-array>
     <string-array name="changelog_3_57_0">
         <item>[new] Podešavanja → Opšte → Početni ekran: novi izbor Poslednji, otvara karticu na kojoj ste bili prošli put</item>
         <item>[look] Podešavanja: mali simboli pored svakog odeljka i prekidača, a izbori za početni ekran su dugmići sa ikonama</item>

@@ -528,4 +528,7 @@
     <string name="alert_only_lines_title">Only these lines</string>
     <string name="alert_only_lines_desc">None picked: any bus at this stop</string>
     <string name="gen_start_last">Last used</string>
+    <string name="set_group_app">App</string>
+    <string name="set_group_data">Data</string>
+    <string name="set_group_info">Updates and info</string>
 </resources>

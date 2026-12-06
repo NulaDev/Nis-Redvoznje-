@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_66_0">
+        <item>[look] Lines and My stops: no ✎ button any more. Hold a pinned line or a stop and drag it to reorder; hold and let go for its menu (line: color, unpin; stop: remove, with Undo)</item>
+        <item>[look] My stops: + Add stop is always at the end of the list</item>
+        <item>[fix] Lines open faster again: walk alert times are matched to the timetable after the list shows, not before</item>
+    </string-array>
     <string-array name="changelog_3_65_0">
         <item>[look] Walk alerts: a big Next alert card on top (leave in … min, the walk and the bus, the stop), then All alerts as compact cards with the walk time big and the days next to it</item>
         <item>[look] Walk alerts: hold any card (or its ⋮⋮) and drag to reorder; alerts that are off are greyed out at the bottom; the + is a normal button in the corner</item>

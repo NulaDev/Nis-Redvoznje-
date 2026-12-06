@@ -219,7 +219,7 @@
         <item>novembar</item>
         <item>decembar</item>
     </string-array>
-    <string name="lines_pin_hint">Dugo pritisnite da zakačite · ✎ da prevučete zakačene linije u redosled</string>
+    <string name="lines_pin_hint">Držite liniju da je zakačite · držite zakačenu liniju i prevucite za redosled</string>
     <string name="add_stop_short">Dodaj stanicu</string>
     <string name="add_stop_tile">Stanica</string>
     <string name="via_stop">preko %1$s</string>
@@ -586,4 +586,5 @@
     <string name="days_every">Svaki dan</string>
     <string name="days_weekdays">Radnim danima</string>
     <string name="alert_row_bus">Autobus </string>
+    <string name="stop_removed">%1$s uklonjena</string>
 </resources>

@@ -219,7 +219,7 @@
         <item>November</item>
         <item>December</item>
     </string-array>
-    <string name="lines_pin_hint">Long-press to pin · ✎ to drag pinned lines into order</string>
+    <string name="lines_pin_hint">Hold a line to pin it · hold a pinned line and drag to reorder</string>
     <string name="add_stop_short">Add stop</string>
     <string name="add_stop_tile">Stop</string>
     <string name="via_stop">via %1$s</string>
@@ -582,4 +582,5 @@
     <string name="days_every">Every day</string>
     <string name="days_weekdays">Weekdays</string>
     <string name="alert_row_bus">Bus </string>
+    <string name="stop_removed">%1$s removed</string>
 </resources>

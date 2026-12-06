@@ -101,6 +101,9 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.pullToRefresh
@@ -175,6 +178,9 @@ fun LinesScreen(
     var editMode by rememberSaveable { mutableStateOf(false) }
     var showPicker by rememberSaveable { mutableStateOf(false) }
     var dragStops by remember { mutableStateOf<List<String>?>(null) }
+    // A stop just removed (with the order before), for "Undo"; gone after a few seconds
+    var removedStop by remember { mutableStateOf<Pair<FavoriteStop, List<String>>?>(null) }
+    LaunchedEffect(removedStop) { if (removedStop != null) { kotlinx.coroutines.delay(5000); removedStop = null } }
     val stopOrder = favoriteStops.map { it.key }
     val reorderState = rememberReorderableLazyListState(listState) { from, to ->
         val fromKey = from.key as? String ?: return@rememberReorderableLazyListState
@@ -215,22 +221,7 @@ fun LinesScreen(
             AppTopBar(
                 title = stringResource(if (favoritesOnly) R.string.tab_favorites else R.string.lines_title),
                 onOpenSettings = onOpenSettings,
-                actions = {
-                    run {
-                        // Edit ↔ Done (My stops: stops; Lines: drag pinned lines into order)
-                        if (editMode) {
-                            FilledTonalButton(onClick = { editMode = false }, modifier = Modifier.padding(end = 8.dp)) {
-                                Icon(Icons.Rounded.Check, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.done))
-                            }
-                        } else {
-                            IconButton(onClick = { editMode = true }) {
-                                Icon(Icons.Rounded.Edit, stringResource(R.string.edit))
-                            }
-                        }
-                    }
-                },
+                // No ✎ any more: hold a pinned line / a stop and drag it; hold and let go for its menu
             )
         },
     ) { inner ->
@@ -409,19 +400,67 @@ fun LinesScreen(
                                 }
                             }
                         }
-                        if (favoritesOnly && (editMode || favoriteStops.isEmpty())) {
-                            // Big tap target to add a stop (list with search, no map needed)
-                            item(key = "fav-add") {
-                                AddStopCard(onClick = { showPicker = true })
+                        // Just removed a stop: "Undo" for a few seconds
+                        val gone = removedStop
+                        if (favoritesOnly && gone != null) item(key = "stop-undo") {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.inverseSurface,
+                                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                                modifier = Modifier.fillMaxWidth().animateItem(),
+                            ) {
+                                Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(R.string.stop_removed, gone.first.name), style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                    TextButton(onClick = {
+                                        vm.toggleFavoriteStop(gone.first)
+                                        vm.setFavoriteStopOrder(gone.second)
+                                        removedStop = null
+                                    }) { Text(stringResource(R.string.undo), color = MaterialTheme.colorScheme.inversePrimary, fontWeight = FontWeight.Bold) }
+                                }
                             }
                         }
                         if (favoritesOnly && favoriteStops.isNotEmpty()) {
                             val byKey = favoriteStops.associateBy { it.key }
                             val shown = (dragStops ?: stopOrder).mapNotNull { byKey[it] }
                             items(shown, key = { "fav-" + it.key }) { stop ->
-                                ReorderableItem(reorderState, key = "fav-" + stop.key, enabled = editMode) { isDragging ->
+                                ReorderableItem(reorderState, key = "fav-" + stop.key, enabled = shown.size > 1) { isDragging ->
                                     val lift = animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "stopLift") // read only while drawing: the card itself doesn't redraw
-                                    Box(Modifier.graphicsLayer { shadowElevation = lift.value.toPx(); shape = RoundedCornerShape(24.dp) }) {
+                                    val grow = animateFloatAsState(if (isDragging) 1.02f else 1f, label = "stopGrow")
+                                    var stopMenu by remember { mutableStateOf(false) }
+                                    // Hold: the menu (Remove); hold and move: drag the stop up or down
+                                    Box(
+                                        Modifier.graphicsLayer {
+                                            shadowElevation = lift.value.toPx(); shape = RoundedCornerShape(24.dp)
+                                            scaleX = grow.value; scaleY = grow.value
+                                        }
+                                            .pointerInput(stop.key) {
+                                                detectTapGestures(onLongPress = {
+                                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                    stopMenu = true
+                                                })
+                                            }
+                                            .then(
+                                                if (shown.size > 1) Modifier.longPressDraggableHandle(
+                                                    onDragStarted = { stopMenu = false },
+                                                    onDragStopped = {
+                                                        dragStops?.let { vm.setFavoriteStopOrder(it) }
+                                                        dragStops = null
+                                                    },
+                                                ) else Modifier,
+                                            ),
+                                    ) {
+                                        DropdownMenu(expanded = stopMenu, onDismissRequest = { stopMenu = false }, shape = RoundedCornerShape(20.dp)) {
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.remove_favorite_stop), color = MaterialTheme.colorScheme.error) },
+                                                leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                                                onClick = {
+                                                    stopMenu = false
+                                                    removedStop = stop to (dragStops ?: stopOrder)
+                                                    vm.toggleFavoriteStop(stop)
+                                                },
+                                            )
+                                        }
                                         FavoriteStopCard(
                                             stop = stop,
                                             towards = sideSubtitle(remember(stop.key) { vm.choiceOf(stop) }),
@@ -458,6 +497,12 @@ fun LinesScreen(
                             }
                         }
 
+                        // Adding a stop: always at the end of My stops
+                        if (favoritesOnly && key.isBlank()) {
+                            item(key = "fav-add") {
+                                AddStopCard(onClick = { showPicker = true })
+                            }
+                        }
                         // Said once under the stops instead of "≈" on every row
                         if (favoritesOnly && !editMode && favoriteStops.isNotEmpty() && !simpleView) {
                             item(key = "times-hint") {
@@ -506,9 +551,24 @@ fun LinesScreen(
                         }
                         items(others, key = { if (it.id in pinned) "pin-" + it.id else it.id }) { line ->
                             val isPinned = line.id in pinned
-                            ReorderableItem(reorderState, key = if (isPinned) "pin-" + line.id else line.id, enabled = editMode && isPinned) { isDragging ->
+                            ReorderableItem(reorderState, key = if (isPinned) "pin-" + line.id else line.id, enabled = isPinned && pinned.size > 1) { isDragging ->
                             val lift = animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "lineLift") // read only while drawing: the card itself doesn't redraw
-                            Box(Modifier.graphicsLayer { shadowElevation = lift.value.toPx(); shape = RoundedCornerShape(24.dp) }) {
+                            val grow = animateFloatAsState(if (isDragging) 1.02f else 1f, label = "lineGrow")
+                            // Pinned: hold and let go = its menu (color, unpin); hold and move = drag it into place
+                            Box(
+                                Modifier.graphicsLayer {
+                                    shadowElevation = lift.value.toPx(); shape = RoundedCornerShape(24.dp)
+                                    scaleX = grow.value; scaleY = grow.value
+                                }.then(
+                                    if (isPinned && pinned.size > 1) Modifier.longPressDraggableHandle(
+                                        onDragStarted = { menuFor = null },
+                                        onDragStopped = {
+                                            dragOrder?.let { vm.setPinOrder(it) }
+                                            dragOrder = null
+                                        },
+                                    ) else Modifier,
+                                ),
+                            ) {
                             LineCard(
                                 line = line,
                                 isFavorite = isPinned,
@@ -525,24 +585,6 @@ fun LinesScreen(
                                         menuFor = line.id
                                     } else togglePin(line.id)
                                 },
-                                trailing = if (!(editMode && isPinned)) null else ({
-                                    IconButton(
-                                        onClick = {},
-                                        modifier = Modifier.draggableHandle(
-                                            onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
-                                            onDragStopped = {
-                                                dragOrder?.let { vm.setPinOrder(it) }
-                                                dragOrder = null
-                                            },
-                                        ),
-                                    ) {
-                                        Icon(
-                                            Icons.Rounded.DragHandle,
-                                            contentDescription = stringResource(R.string.drag_to_reorder),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }),
                             )
                             DropdownMenu(
                                 expanded = menuFor == line.id,

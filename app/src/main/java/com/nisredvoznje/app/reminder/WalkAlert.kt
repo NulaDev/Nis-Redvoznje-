@@ -9,6 +9,13 @@ import java.time.LocalDateTime
 @Serializable
 data class PickedBus(val minutes: Int, val line: String)
 
+/** A picked bus's line key ("c-34|1" = line id | direction) as riders know it: "34B"; only 34 has A/B (loop line). */
+fun lineBadge(key: String): String {
+    val num = key.substringBefore('|').substringAfterLast('-')
+    val dir = key.substringAfter('|', "").toIntOrNull()
+    return if (num == "34" && dir != null) num + (if (dir == 0) "A" else "B") else num
+}
+
 /** "On these days, tell me when to start walking so I catch this bus." */
 @Serializable
 data class WalkAlert(

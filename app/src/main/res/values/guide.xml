@@ -165,7 +165,7 @@
     <string name="guide_alert_order_what">Put the walk alerts you use most at the top of the list.</string>
     <string-array name="guide_alert_order_steps">
         <item>Open your walk alerts.</item>
-        <item>Hold the ⠿ handle on the right of an alert.</item>
+        <item>Hold any alert (or its ⋮⋮ on the left).</item>
         <item>Drag it up or down and let go: the order is saved.</item>
     </string-array>
 </resources>

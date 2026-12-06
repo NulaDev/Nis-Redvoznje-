@@ -164,8 +164,8 @@
     <string name="guide_alert_order_title">Redosled podsetnika</string>
     <string name="guide_alert_order_what">Stavite podsetnike koje najviše koristite na vrh liste.</string>
     <string-array name="guide_alert_order_steps">
-        <item>Otvorite podsetnike za polazak.</item>
-        <item>Držite ručku ⠿ desno na podsetniku.</item>
+        <item>Otvorite alarme za polazak.</item>
+        <item>Držite bilo koji alarm (ili ⋮⋮ levo).</item>
         <item>Prevucite ga gore ili dole i pustite: redosled je sačuvan.</item>
     </string-array>
 </resources>

@@ -71,6 +71,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.TextStyle
@@ -90,37 +94,31 @@ internal fun dayName(day: Int): String {
 fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> Unit, pickFirst: Boolean = false) {
     val ctx = LocalContext.current
     val version by WalkAlerts.version.collectAsStateWithLifecycle()
-    // In your order: drag an alert by its ⠿ handle (saved when you let go)
+    // In your order (hold a card or its ⋮⋮ handle and drag; saved when you let go); alerts that are off go last
     val stored = remember(version) { WalkAlerts.all(ctx) }
     var dragIds by remember { mutableStateOf<List<Int>?>(null) }
-    val alerts = dragIds?.let { ids -> stored.sortedBy { a -> ids.indexOf(a.id).let { if (it < 0) Int.MAX_VALUE else it } } } ?: stored
+    val ordered = dragIds?.let { ids -> stored.sortedBy { a -> ids.indexOf(a.id).let { if (it < 0) Int.MAX_VALUE else it } } } ?: stored
+    val alerts = ordered.filter { it.on } + ordered.filter { !it.on }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     var editing by remember { mutableStateOf<WalkAlert?>(null) }
     // "+ New" on the My stops card: start with picking the stop
     var picking by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(pickFirst) }
-    // One stop's alerts (tap a stop's name in the list); null = all, grouped by stop
-    var stopKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
-    fun keyOf(x: WalkAlert) = "%s|%.4f|%.4f".format(java.util.Locale.ROOT, x.stop, x.lat, x.lon)
-    val groups = remember(alerts) { alerts.groupBy { keyOf(it) } }
-    // Dragging: only next to alerts of the same stop (they're grouped by stop)
+    var showNote by remember { mutableStateOf(false) }
+    // Moving a card: only among alerts that are on (or among the ones that are off)
     val reorder = sh.calvin.reorderable.rememberReorderableLazyListState(listState) { from, to ->
         val fromId = (from.key as? String)?.removePrefix("alert-")?.toIntOrNull() ?: return@rememberReorderableLazyListState
         val toId = (to.key as? String)?.removePrefix("alert-")?.toIntOrNull() ?: return@rememberReorderableLazyListState
         val byId = alerts.associateBy { it.id }
-        if (keyOf(byId[fromId] ?: return@rememberReorderableLazyListState) != keyOf(byId[toId] ?: return@rememberReorderableLazyListState)) return@rememberReorderableLazyListState
+        if (byId[fromId]?.on != byId[toId]?.on) return@rememberReorderableLazyListState
         val ids = alerts.map { it.id }.toMutableList()
         val fi = ids.indexOf(fromId)
         val ti = ids.indexOf(toId)
+        if (fi < 0 || ti < 0) return@rememberReorderableLazyListState
         ids.add(ti, ids.removeAt(fi))
         dragIds = ids
-        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentFrequentTick)
     }
-    // Fixed copies: the list builds its rows later, after back may have cleared stopKey
-    val openKey = stopKey
-    val openGroup = openKey?.let { groups[it] }
-    androidx.activity.compose.BackHandler(enabled = stopKey != null && editing == null) { stopKey = null }
-    LaunchedEffect(groups) { if (stopKey != null && stopKey !in groups) stopKey = null }
     var startedNew by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // Opened from a stop's bell (straight into the editor): closing it goes back there, not to this list
     val direct = newAt != null
@@ -149,21 +147,33 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
             else vm.allStops.minByOrNull { TripPlanner.metres(it.lat, it.lon, newAt.first, newAt.second) }?.let { new(it) }
         }
     }
+    // Ticks every minute: the countdown on the Next alert card
+    val nowMin by com.nisredvoznje.app.ui.rememberNowMinutes()
     Scaffold(
         topBar = {
             AppTopBar(
-                title = openGroup?.first()?.stop ?: stringResource(R.string.alerts_title),
-                onBack = { if (stopKey != null) stopKey = null else onBack() },
+                title = stringResource(R.string.alerts_title),
+                onBack = onBack,
+                actions = {
+                    IconButton(onClick = { showNote = true }) {
+                        Icon(Icons.Outlined.Info, stringResource(R.string.alerts_note_cd))
+                    }
+                },
             )
         },
-        // Big + always at the bottom center
-        floatingActionButton = { AddButton { picking = true } },
-        floatingActionButtonPosition = FabPosition.Center,
+        // A normal + in the corner
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { picking = true },
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ) { Icon(Icons.Rounded.Add, stringResource(R.string.alert_add_cd)) }
+        },
     ) { inner ->
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().padding(inner),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 136.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 104.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (alerts.any { it.on } && !WalkAlerts.mayNotify(ctx)) item {
@@ -187,118 +197,58 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
                     EmptyState(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.alerts_empty))
                 }
             }
-            val shown = if (openGroup != null) listOf(openKey!! to openGroup) else groups.toList()
-            if (openGroup != null) item(key = "stop-count") {
-                Text(
-                    pluralStringResource(R.plurals.alerts_for_stop, openGroup.size, openGroup.size),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            // Next alert: the soonest one that's on (your order doesn't matter here)
+            val next = alerts.filter { it.on }.mapNotNull { a -> a.next(LocalDateTime.now())?.let { a to it } }.minByOrNull { it.second.first }
+            if (next != null) item(key = "next") {
+                val (a, n) = next
+                NextAlertCard(a, n.first, n.second, nowMin, onClick = { editing = a })
             }
-            shown.forEach { (gk, list) ->
-            // The stop's name: tap it to see only this stop's alerts
-            if (openGroup == null) item(key = "head-$gk") {
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { stopKey = gk }
-                        .padding(horizontal = 6.dp, vertical = 8.dp).animateItem(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Rounded.Place, null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(8.dp))
-                    Text(list.first().stop, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
-                        Text(list.size.toString(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
-                    }
-                    Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (alerts.isNotEmpty()) item(key = "all-head") {
+                Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 10.dp), verticalAlignment = Alignment.Bottom) {
+                    Text(stringResource(R.string.alerts_all), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f))
+                    if (alerts.size > 1) Text(stringResource(R.string.alerts_drag_hint), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            items(list, key = { "alert-" + it.id }) { a ->
-                ReorderableItem(reorder, key = "alert-" + a.id, enabled = list.size > 1) { isDragging ->
-                val lift by androidx.compose.animation.core.animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "alertLift")
-                val grow by androidx.compose.animation.core.animateFloatAsState(if (isDragging) 1.03f else 1f, label = "alertGrow")
-                val expired = a.lastDay != null && a.next(LocalDateTime.now()) == null && a.on
-                val nextDay = a.copy(on = true).next(LocalDateTime.now())?.second ?: LocalDate.now()
-                Card(
-                    onClick = { editing = a },
-                    shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier.graphicsLayer {
-                        shadowElevation = lift.toPx(); shape = RoundedCornerShape(24.dp); clip = false
-                        scaleX = grow; scaleY = grow
-                    },
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                ) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                stringResource(
-                                    R.string.alert_summary,
-                                    TimeUtils.format((a.arriveOn(nextDay) - a.walkMinutes + 1440) % 1440),
-                                    TimeUtils.format((a.arriveOn(nextDay) + 1440) % 1440),
-                                ),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                a.days.sorted().map { dayName(it) }.joinToString(", ") +
-                                    if (expired) " · " + stringResource(R.string.alert_expired) else "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Switch(checked = a.on, onCheckedChange = { on ->
-                            WalkAlerts.save(ctx, a.switched(on, LocalDate.now()))
-                        })
-                        // ⠿ Drag to change the order
-                        if (list.size > 1) IconButton(
-                            onClick = {},
-                            modifier = Modifier.draggableHandle(
-                                onDragStarted = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress) },
-                                onDragStopped = {
-                                    dragIds?.let { WalkAlerts.setOrder(ctx, it) }
-                                    dragIds = null
-                                },
-                            ),
-                        ) {
-                            Icon(Icons.Rounded.DragIndicator, stringResource(R.string.drag_to_reorder),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
+            items(alerts, key = { "alert-" + it.id }) { a ->
+                ReorderableItem(reorder, key = "alert-" + a.id, enabled = alerts.size > 1) { isDragging ->
+                    val lift by androidx.compose.animation.core.animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "alertLift")
+                    val grow by androidx.compose.animation.core.animateFloatAsState(if (isDragging) 1.03f else 1f, label = "alertGrow")
+                    val handle = Modifier.draggableHandle(
+                        onDragStarted = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress) },
+                        onDragStopped = {
+                            dragIds?.let { WalkAlerts.setOrder(ctx, it) }
+                            dragIds = null
+                        },
+                    )
+                    val holdToMove = Modifier.longPressDraggableHandle(
+                        onDragStarted = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress) },
+                        onDragStopped = {
+                            dragIds?.let { WalkAlerts.setOrder(ctx, it) }
+                            dragIds = null
+                        },
+                    )
+                    AlertRow(
+                        a,
+                        modifier = Modifier.graphicsLayer {
+                            shadowElevation = lift.toPx(); shape = RoundedCornerShape(22.dp); clip = false
+                            scaleX = grow; scaleY = grow
+                        }.then(if (alerts.size > 1) holdToMove else Modifier),
+                        handle = if (alerts.size > 1) handle else null,
+                        onClick = { editing = a },
+                        onSwitch = { on -> WalkAlerts.save(ctx, a.switched(on, LocalDate.now())) },
+                    )
                 }
-                }
-            }
-            }
-            // One stop open: add another alert for it
-            if (openGroup != null) item(key = "add-here") {
-                val first = openGroup.first()
-                Surface(
-                    onClick = {
-                        vm.allStops.minByOrNull { TripPlanner.metres(it.lat, it.lon, first.lat, first.lon) }?.let { new(it) }
-                    },
-                    shape = RoundedCornerShape(24.dp),
-                    color = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.primary,
-                    border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Add, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.alert_add_here), fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-            item {
-                Text(
-                    stringResource(R.string.alerts_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
         }
     }
+    if (showNote) AlertDialog(
+        onDismissRequest = { showNote = false },
+        icon = { Icon(Icons.Outlined.Info, null) },
+        text = { Text(stringResource(R.string.alerts_note)) },
+        confirmButton = { TextButton(onClick = { showNote = false }) { Text(stringResource(R.string.ok)) } },
+    )
     if (picking) StopPick(vm.allStops, onPick = { picking = false; new(it) }, onDismiss = { picking = false })
     editing?.let { start ->
         AlertEditor(
@@ -1032,4 +982,140 @@ private fun StopPick(stops: List<StopChoice>, onPick: (StopChoice) -> Unit, onDi
             }
         }
     }
+}
+
+
+/** "Next alert" on top of the list: when to leave (live), the walk and the bus, the stop. Tap: edit it. */
+@Composable
+private fun NextAlertCard(a: WalkAlert, leave: LocalDateTime, day: LocalDate, nowMin: Int, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val today = LocalDate.now()
+    val dayLabel = when (leave.toLocalDate()) {
+        today -> stringResource(R.string.next_alert_today)
+        today.plusDays(1) -> stringResource(R.string.next_alert_tomorrow)
+        else -> dayNameFull(leave.dayOfWeek.value)
+    }.uppercase()
+    // Worked out again every minute
+    val left = remember(nowMin, leave) { java.time.Duration.between(LocalDateTime.now(), leave).toMinutes().toInt() }
+    val bus = a.busOn(day)
+    val busMin = bus?.minutes ?: a.arriveBy
+    val walkAt = TimeUtils.format(((leave.hour * 60 + leave.minute) % 1440))
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(28.dp),
+        color = cs.primary,
+        contentColor = cs.onPrimary,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(horizontal = 22.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.next_alert_label, dayLabel), style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold, color = cs.onPrimary.copy(alpha = 0.8f))
+            Text(
+                if (left <= 0) stringResource(R.string.leave_now)
+                else stringResource(R.string.leave_in, com.nisredvoznje.app.ui.durationText(left)),
+                style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold,
+            )
+            Text(
+                buildAnnotatedString {
+                    append(stringResource(R.string.next_alert_walk_start, walkAt))
+                    if (bus != null) {
+                        append(stringResource(R.string.next_alert_bus_pre))
+                        withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(com.nisredvoznje.app.reminder.lineBadge(bus.line)) }
+                        append(stringResource(R.string.next_alert_bus_post, TimeUtils.format(busMin % 1440)))
+                    } else append(stringResource(R.string.next_alert_at_stop, TimeUtils.format(busMin % 1440)))
+                },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Place, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(a.stop, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/** One alert in "All alerts": ⋮⋮, the walk time big with its days, the bus and stop under it, the switch. */
+@Composable
+private fun AlertRow(
+    a: WalkAlert,
+    modifier: Modifier,
+    handle: Modifier?,
+    onClick: () -> Unit,
+    onSwitch: (Boolean) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val nextDay = a.copy(on = true).next(LocalDateTime.now())?.second ?: LocalDate.now()
+    val bus = a.busOn(nextDay)
+    val leaveMin = (a.arriveOn(nextDay) - a.walkMinutes + 1440) % 1440
+    val busMin = (bus?.minutes ?: a.arriveBy) % 1440
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerHigh),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        // Off: greyed out
+        Row(
+            Modifier.padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
+                .graphicsLayer { alpha = if (a.on) 1f else 0.45f },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (handle != null) Icon(
+                Icons.Rounded.DragIndicator, stringResource(R.string.drag_to_reorder),
+                tint = cs.onSurfaceVariant,
+                modifier = handle.padding(horizontal = 8.dp, vertical = 12.dp).size(24.dp),
+            ) else Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(TimeUtils.format(leaveMin), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(daysText(a.days), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                        color = cs.primary, modifier = Modifier.padding(bottom = 4.dp), maxLines = 1)
+                }
+                Text(
+                    buildAnnotatedString {
+                        if (bus != null) {
+                            append(stringResource(R.string.alert_row_bus))
+                            withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = cs.primary)) {
+                                append(com.nisredvoznje.app.reminder.lineBadge(bus.line))
+                            }
+                            append(" ")
+                        }
+                        append(TimeUtils.format(busMin))
+                        append(" · ")
+                        append(a.stop)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Switch(checked = a.on, onCheckedChange = onSwitch)
+        }
+    }
+}
+
+/** "Every day", "Weekdays", runs of 3+ days as "Wed – Sun", the rest "Sat, Sun". */
+@Composable
+private fun daysText(days: Set<Int>): String {
+    val d = days.sorted()
+    if (d.size == 7) return stringResource(R.string.days_every)
+    if (d == listOf(1, 2, 3, 4, 5)) return stringResource(R.string.days_weekdays)
+    val runs = mutableListOf<MutableList<Int>>()
+    d.forEach { x -> if (runs.isNotEmpty() && runs.last().last() == x - 1) runs.last().add(x) else runs.add(mutableListOf(x)) }
+    return runs.joinToString(", ") { r ->
+        if (r.size >= 3) dayName(r.first()) + " – " + dayName(r.last()) else r.joinToString(", ") { dayName(it) }
+    }
+}
+
+/** Full weekday name, Latin script in Serbian ("Subota"). */
+@Composable
+internal fun dayNameFull(day: Int): String {
+    val l = LocalConfiguration.current.locales[0]
+    val locale = if (l.language == "sr") Locale.forLanguageTag("sr-Latn") else l
+    return DayOfWeek.of(day).getDisplayName(TextStyle.FULL, locale)
 }

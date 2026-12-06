@@ -349,7 +349,7 @@
     <string name="alerts_title">Podsetnici za polazak na stanicu</string>
     <string name="alert_add">Dodaj podsetnik</string>
     <string name="alerts_empty">Dobijte obaveštenje kada treba da krenete na stanicu. Dodirnite + da dodate.</string>
-    <string name="alerts_note">Vremena su procene iz reda vožnje, ne uživo.</string>
+    <string name="alerts_note">Vremena su procena iz reda vožnje, ne uživo.</string>
     <string name="alert_summary">Krenite u %1$s · na stanici u %2$s</string>
     <string name="alert_expired">završeno</string>
     <string name="alert_arrive">Na stanici u %1$s</string>
@@ -570,4 +570,20 @@
     <string name="exit_yes">Izađi</string>
     <string name="exit_cancel">Otkaži</string>
     <string name="exit_dont_ask">Ne prikazuj ponovo</string>
+    <string name="alerts_note_cd">O vremenima</string>
+    <string name="alert_add_cd">Dodaj alarm</string>
+    <string name="next_alert_label">SLEDEĆI ALARM · %1$s</string>
+    <string name="next_alert_today">Danas</string>
+    <string name="next_alert_tomorrow">Sutra</string>
+    <string name="leave_in">Kreni za %1$s</string>
+    <string name="leave_now">Kreni sada</string>
+    <string name="next_alert_walk_start">Kreni peške u %1$s → </string>
+    <string name="next_alert_bus_pre">autobus </string>
+    <string name="next_alert_bus_post"> u %1$s</string>
+    <string name="next_alert_at_stop">na stanici u %1$s</string>
+    <string name="alerts_all">Svi alarmi</string>
+    <string name="alerts_drag_hint">Drži i prevuci za promenu redosleda</string>
+    <string name="days_every">Svaki dan</string>
+    <string name="days_weekdays">Radnim danima</string>
+    <string name="alert_row_bus">Autobus </string>
 </resources>

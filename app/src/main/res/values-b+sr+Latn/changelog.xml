@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_65_0">
+        <item>[look] Alarmi za polazak: velika kartica Sledeći alarm na vrhu (kreni za … min, šetnja i autobus, stanica), pa Svi alarmi kao kompaktne kartice sa krupnim vremenom i danima pored</item>
+        <item>[look] Alarmi za polazak: držite bilo koju karticu (ili ⋮⋮) i prevucite za redosled; isključeni su posivljeni na dnu; + je obično dugme u uglu</item>
+        <item>[look] Alarmi za polazak: „vremena su procena“ je sada iza ⓘ na vrhu</item>
+    </string-array>
     <string-array name="changelog_3_64_0">
         <item>[look] Pristupačnost: Jednostavan prikaz je sada Detaljan prikaz (podrazumevano isključen: Moje stanice pokazuju sledeći autobus svake linije, krupno). Ako ste koristili pun prikaz, ostaje uključen</item>
         <item>[fix] Prekidač za prikaz odmah menja Moje stanice</item>

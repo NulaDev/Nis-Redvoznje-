@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_65_0">
+        <item>[look] Walk alerts: a big Next alert card on top (leave in … min, the walk and the bus, the stop), then All alerts as compact cards with the walk time big and the days next to it</item>
+        <item>[look] Walk alerts: hold any card (or its ⋮⋮) and drag to reorder; alerts that are off are greyed out at the bottom; the + is a normal button in the corner</item>
+        <item>[look] Walk alerts: "times are estimates" moved behind the ⓘ at the top</item>
+    </string-array>
     <string-array name="changelog_3_64_0">
         <item>[look] Accessibility: Simple view is now Detailed view (off by default: My stops shows the next bus of each line, big). If you used the full view, it stays on for you</item>
         <item>[fix] The view switch changes My stops right away</item>

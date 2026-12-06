@@ -101,11 +101,7 @@ class WalkAlertWidget : GlanceAppWidget() {
         val bus = next?.let { (_, d) -> alert.busOn(d) }
         val busAt = next?.let { (_, d) -> TimeUtils.format(bus?.minutes ?: alert.arriveBy) }
         // "c-34|1" (line id | direction) → "34B"; only 34 has A/B (loop line)
-        val badge = bus?.line?.takeIf { it.isNotBlank() }?.let { key ->
-            val num = key.substringBefore('|').substringAfterLast('-')
-            val dir = key.substringAfter('|', "").toIntOrNull()
-            if (num == "34" && dir != null) num + (if (dir == 0) "A" else "B") else num
-        }?.takeIf { it.length in 1..4 }
+        val badge = bus?.line?.takeIf { it.isNotBlank() }?.let { com.nisredvoznje.app.reminder.lineBadge(it) }?.takeIf { it.length in 1..4 }
         val busLabel = if (badge != null) context.getString(R.string.walk_widget_bus, badge)
         else context.getString(R.string.walk_widget_bus_plain)
         // Android 12+: always the phone's own Material You colors (from the wallpaper), like the other home screen widgets

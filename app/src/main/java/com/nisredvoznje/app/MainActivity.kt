@@ -61,8 +61,7 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
         // Leaving the app: widgets show the latest times and changes made in the app
         lifecycleScope.launch {
-            com.nisredvoznje.app.widget.DeparturesWidget.refreshAll(applicationContext)
-            com.nisredvoznje.app.widget.StopArrivalsWidget.refreshAll(applicationContext)
+            com.nisredvoznje.app.widget.WalkAlertWidget.refreshAll(applicationContext)
         }
     }
 

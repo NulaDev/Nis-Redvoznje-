@@ -72,6 +72,7 @@ object WalkAlerts {
     private fun store(context: Context, list: List<WalkAlert>) {
         PinStore.prefs(context).edit(commit = true) { putString(KEY, json.encodeToString(serializer, list)) }
         version.value++
+        com.nisredvoznje.app.widget.WalkAlertWidget.refreshSoon(context) // the widget shows the next leave time
     }
 
     fun newId(context: Context): Int = (all(context).maxOfOrNull { it.id } ?: 0) + 1

@@ -8,6 +8,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_54_0">
+        <item>[new] New home screen widget: one walk alert you pick, with when to leave ("Leave at 12:37")</item>
+        <item>[look] The two old widgets (departures and stop arrivals) are gone: remove them from your home screen and add the new one</item>
+        <item>[look] Settings → Appearance: the Home screen widgets choice is gone</item>
+    </string-array>
     <string-array name="changelog_3_53_2">
         <item>[look] Advanced: the Live bus data key field is removed for now (live buses will come later)</item>
     </string-array>

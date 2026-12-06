@@ -474,7 +474,7 @@
     <string name="pitch_title">About this app</string>
     <string name="pitch_intro">Nis Redvoznje shows when the next bus leaves in Niš: all city and suburban lines, made to be quick at a bus stop.</string>
     <string name="pitch_lines">Every line and stop, with timetables from jgpnis.rs. Winter and summer timetables, weekends and public holidays are picked automatically.</string>
-    <string name="pitch_stops">My stops: your stops with the next buses counting down, plus home screen widgets and app icon shortcuts.</string>
+    <string name="pitch_stops">My stops: your stops with the next buses counting down, a walk alert widget and app icon shortcuts.</string>
     <string name="pitch_map">Maps of every route, the stops near you, and a walking path to the stop that follows you.</string>
     <string name="pitch_alerts">Walk alerts: a notification when it\'s time to walk to the stop for your bus.</string>
     <string name="pitch_trip">Trip planner: from where you are to where you\'re going, with changes between lines.</string>
@@ -511,4 +511,15 @@
         <item quantity="one">%1$d recent search</item>
         <item quantity="other">%1$d recent searches</item>
     </plurals>
+    <string name="walk_widget_name">Walk alert</string>
+    <string name="walk_widget_description">When to leave for your bus, for the walk alert you pick</string>
+    <string name="walk_widget_choose">Choose a walk alert</string>
+    <string name="walk_widget_choose_title">Which walk alert should the widget show?</string>
+    <string name="walk_widget_none">You have no walk alerts yet. Make one in the app first, then add the widget again.</string>
+    <string name="walk_widget_open">Open walk alerts</string>
+    <string name="walk_widget_leave">Leave at</string>
+    <string name="walk_widget_off">Turned off</string>
+    <string name="walk_widget_today">Today</string>
+    <string name="walk_widget_tomorrow">Tomorrow</string>
+    <string name="walk_widget_missing">This alert was deleted: tap to pick another</string>
 </resources>

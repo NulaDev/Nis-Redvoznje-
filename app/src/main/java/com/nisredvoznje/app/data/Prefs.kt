@@ -35,14 +35,11 @@ enum class AppStyle(val label: String) {
     }
 }
 
-/** General setting keys; the widget look is also read by the widgets. */
+/** General setting keys. */
 object GeneralPrefs {
     const val START = "start_screen"
     const val HIDE_SUBURBAN = "hide_suburban"
     const val HAPTICS = "haptics"
-    const val WIDGET_SEE_THROUGH = "widget_see_through"
-
-    fun widgetSeeThrough(context: Context) = PinStore.prefs(context).getBoolean(WIDGET_SEE_THROUGH, false)
 }
 
 /** Accessibility setting keys; also read outside the screens (walk alerts). */
@@ -96,8 +93,6 @@ data class AppSettings(
     val hideSuburban: Boolean = false,
     /** Small vibrations on taps, the time wheel and drag and drop. */
     val haptics: Boolean = true,
-    /** Home screen widgets with a see-through background. */
-    val widgetSeeThrough: Boolean = false,
 )
 
 class Prefs(context: Context) {
@@ -151,7 +146,6 @@ class Prefs(context: Context) {
         startScreen = sp.getString(GeneralPrefs.START, "auto") ?: "auto",
         hideSuburban = sp.getBoolean(GeneralPrefs.HIDE_SUBURBAN, false),
         haptics = sp.getBoolean(GeneralPrefs.HAPTICS, true),
-        widgetSeeThrough = sp.getBoolean(GeneralPrefs.WIDGET_SEE_THROUGH, false),
     )
 
     fun setStartScreen(v: String) {
@@ -169,10 +163,6 @@ class Prefs(context: Context) {
         _settings.value = _settings.value.copy(haptics = on)
     }
 
-    fun setWidgetSeeThrough(on: Boolean) {
-        sp.edit { putBoolean(GeneralPrefs.WIDGET_SEE_THROUGH, on) }
-        _settings.value = _settings.value.copy(widgetSeeThrough = on)
-    }
 
     fun setTextScale(scale: Float) {
         sp.edit { putFloat(A11yPrefs.TEXT_SCALE, scale) }

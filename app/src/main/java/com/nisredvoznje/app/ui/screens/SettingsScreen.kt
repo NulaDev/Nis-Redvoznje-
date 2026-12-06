@@ -144,15 +144,7 @@ fun SettingsScreen(
                 )
             }
 
-            // Home screen widgets: solid or see-through background
-            SettingsCard(stringResource(R.string.gen_widgets)) {
-                com.nisredvoznje.app.ui.PillToggle(
-                    options = listOf(stringResource(R.string.gen_widgets_solid), stringResource(R.string.gen_widgets_see_through)),
-                    selected = if (settings.widgetSeeThrough) 1 else 0,
-                    onSelect = { vm.setWidgetSeeThrough(it == 1) },
-                )
-                Text(stringResource(R.string.gen_widgets_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+
 
             // Language
             SettingsCard(stringResource(R.string.language)) {

@@ -13,7 +13,7 @@ import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 
 /**
- * Redraws the widgets every 15, 30 or 60 minutes (Settings → Advanced → Battery), so the next buses stay current.
+ * Redraws the walk alert widget every 15, 30 or 60 minutes (Settings → Advanced → Battery), so it shows the next leave time.
  * Runs only while a widget is on the home screen, and skips the quiet night hours when no buses run.
  */
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -23,8 +23,7 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
             return Result.success()
         }
         if (isNight()) return Result.success()
-        DeparturesWidget.refreshAll(applicationContext)
-        StopArrivalsWidget.refreshAll(applicationContext)
+        WalkAlertWidget.refreshAll(applicationContext)
         return Result.success()
     }
 
@@ -36,7 +35,7 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
 
         fun hasWidgets(context: Context): Boolean {
             val manager = AppWidgetManager.getInstance(context) ?: return false
-            return listOf(DeparturesWidgetReceiver::class.java, StopArrivalsWidgetReceiver::class.java).any {
+            return listOf(WalkAlertWidgetReceiver::class.java).any {
                 runCatching { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }.getOrDefault(false)
             }
         }

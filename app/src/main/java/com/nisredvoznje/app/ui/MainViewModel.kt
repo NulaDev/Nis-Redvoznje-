@@ -16,10 +16,9 @@ import com.nisredvoznje.app.data.Arrival
 import com.nisredvoznje.app.data.FavoriteStop
 import com.nisredvoznje.app.data.LiveBus
 import com.nisredvoznje.app.data.StopArrivals
-import com.nisredvoznje.app.widget.StopArrivalsWidget
 import com.nisredvoznje.app.Shortcuts
 import com.nisredvoznje.app.data.TransitRepository
-import com.nisredvoznje.app.widget.DeparturesWidget
+import com.nisredvoznje.app.widget.WalkAlertWidget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -101,8 +100,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _lines.value = UiState.Ready(r.data, r.origin, r.error)
             _linesRefreshing.value = false
             _linesUpdatedAt.value = repo.linesUpdatedAt()
-            DeparturesWidget.refreshAll(getApplication())
-            StopArrivalsWidget.refreshAll(getApplication())
+            WalkAlertWidget.refreshAll(getApplication())
             updateShortcuts()
         }
     }
@@ -301,10 +299,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setStartScreen(v: String) = prefs.setStartScreen(v)
     fun setHideSuburban(on: Boolean) = prefs.setHideSuburban(on)
     fun setHaptics(on: Boolean) = prefs.setHaptics(on)
-    fun setWidgetSeeThrough(on: Boolean) {
-        prefs.setWidgetSeeThrough(on)
-        refreshWidget() // redraw the widgets with the new background
-    }
     fun linesAtStop(lat: Double, lon: Double): List<String> = repo.linesAtStop(lat, lon)
 
     fun toggleFavorite(id: String) {
@@ -321,8 +315,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun refreshWidget() {
         viewModelScope.launch {
-            DeparturesWidget.refreshAll(getApplication())
-            StopArrivalsWidget.refreshAll(getApplication())
+            WalkAlertWidget.refreshAll(getApplication())
         }
         updateShortcuts()
     }
@@ -352,7 +345,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setDynamicColor(enabled: Boolean) {
         prefs.setDynamicColor(enabled)
-        viewModelScope.launch { DeparturesWidget.refreshAll(getApplication()) } // widget follows this setting
+        viewModelScope.launch { WalkAlertWidget.refreshAll(getApplication()) } // widget follows this setting
     }
 
     fun setCustomUrl(url: String) {

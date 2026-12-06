@@ -86,31 +86,29 @@
             </intent-filter>
         </receiver>
 
-        <!-- Home screen widget: next departures of favorite lines -->
+        <!-- Home screen widget: one walk alert (when to leave), picked when it's placed -->
         <receiver
-            android:name=".widget.DeparturesWidgetReceiver"
+            android:name=".widget.WalkAlertWidgetReceiver"
             android:exported="true"
-            android:label="@string/widget_name">
+            android:label="@string/walk_widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/departures_widget_info" />
+                android:resource="@xml/walk_alert_widget_info" />
         </receiver>
 
-        <!-- Home screen widget: favorite stops and next arrivals -->
-        <receiver
-            android:name=".widget.StopArrivalsWidgetReceiver"
+        <!-- Opens when the walk alert widget is placed: choose which alert it shows -->
+        <activity
+            android:name=".widget.WalkAlertWidgetConfig"
             android:exported="true"
-            android:label="@string/stop_widget_name">
+            android:excludeFromRecents="true"
+            android:label="@string/walk_widget_name">
             <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/stop_arrivals_widget_info" />
-        </receiver>
+        </activity>
 
         <!-- Remembers the in-app language choice on Android 12 and older -->
         <service

@@ -476,7 +476,7 @@
     <string name="pitch_title">O aplikaciji</string>
     <string name="pitch_intro">Nis Redvoznje pokazuje kada polazi sledeći autobus u Nišu: sve gradske i prigradske linije, napravljeno da bude brzo na stanici.</string>
     <string name="pitch_lines">Svaka linija i stanica, sa redom vožnje sa jgpnis.rs. Zimski i letnji red vožnje, vikendi i praznici biraju se sami.</string>
-    <string name="pitch_stops">Moje stanice: vaše stanice sa odbrojavanjem do sledećih autobusa, uz vidžete na početnom ekranu i prečice na ikonici.</string>
+    <string name="pitch_stops">Moje stanice: vaše stanice sa odbrojavanjem do sledećih autobusa, vidžet za podsetnik i prečice na ikonici.</string>
     <string name="pitch_map">Mape svih trasa, stanice u blizini i pešačka putanja do stanice koja vas prati.</string>
     <string name="pitch_alerts">Podsetnici za polazak: obaveštenje kada je vreme da krenete na stanicu za vaš autobus.</string>
     <string name="pitch_trip">Planer putovanja: od mesta gde ste do mesta gde idete, sa presedanjem između linija.</string>
@@ -514,4 +514,15 @@
         <item quantity="few">%1$d nedavne pretrage</item>
         <item quantity="other">%1$d nedavnih pretraga</item>
     </plurals>
+    <string name="walk_widget_name">Podsetnik za polazak</string>
+    <string name="walk_widget_description">Kada da krenete na autobus, za podsetnik koji izaberete</string>
+    <string name="walk_widget_choose">Izaberite podsetnik</string>
+    <string name="walk_widget_choose_title">Koji podsetnik vidžet da pokazuje?</string>
+    <string name="walk_widget_none">Još nemate podsetnike. Prvo napravite jedan u aplikaciji, pa ponovo dodajte vidžet.</string>
+    <string name="walk_widget_open">Otvori podsetnike</string>
+    <string name="walk_widget_leave">Krenite u</string>
+    <string name="walk_widget_off">Isključen</string>
+    <string name="walk_widget_today">Danas</string>
+    <string name="walk_widget_tomorrow">Sutra</string>
+    <string name="walk_widget_missing">Ovaj podsetnik je obrisan: dodirnite da izaberete drugi</string>
 </resources>

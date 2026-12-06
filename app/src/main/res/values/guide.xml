@@ -135,10 +135,16 @@
         <item>Turn on Strong walk alert vibration and tap Feel it to try it.</item>
     </string-array>
     <string name="guide_general_title">General settings</string>
-    <string name="guide_general_what">Pick what opens first, show only city lines, turn tap vibration off, clear your search history and make widgets see-through.</string>
+    <string name="guide_general_what">Pick what opens first, show only city lines, turn tap vibration off and clear your search history.</string>
     <string-array name="guide_general_steps">
         <item>Open Settings, then General.</item>
         <item>Choose the start screen, and turn City lines only or Vibration on taps on or off.</item>
-        <item>Widgets: Settings, Appearance, Home screen widgets.</item>
+    </string-array>
+    <string name="guide_walk_widget_title">Walk alert widget</string>
+    <string name="guide_walk_widget_what">Put one walk alert on your home screen: it shows when to leave for your bus.</string>
+    <string-array name="guide_walk_widget_steps">
+        <item>Long-press your home screen, then Widgets.</item>
+        <item>Find Nis Redvoznje and drag Walk alert onto the screen.</item>
+        <item>Pick the walk alert it should show. Long-press the widget later to pick another.</item>
     </string-array>
 </resources>

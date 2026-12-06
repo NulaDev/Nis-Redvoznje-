@@ -356,8 +356,6 @@
     <string name="alert_pick_bus">Vaš autobus</string>
     <string name="alert_no_buses_day">Tog dana nema autobusa na ovoj stanici.</string>
     <string name="alert_days">Dani</string>
-    <string name="alert_every_week">Svake nedelje</string>
-    <string name="alert_this_week">Samo narednih 7 dana</string>
     <string name="alert_walk">Pešice: %1$d min</string>
     <string name="alert_measure">Izmeri odavde gde sam sada</string>
     <string name="alert_lines">Autobusi</string>
@@ -526,4 +524,7 @@
     <string name="walk_widget_tomorrow">Sutra</string>
     <string name="walk_widget_missing">Ovaj podsetnik je obrisan: dodirnite da izaberete drugi</string>
     <string name="walk_widget_no_alerts">Još nema podsetnika: dodirnite da napravite jedan</string>
+    <string name="alert_min_walk">min hoda</string>
+    <string name="alert_adapt_short">Pomera podsetnik ako ste bliže ili dalje</string>
+    <string name="alert_adapt_info">Više o ovome</string>
 </resources>

@@ -356,8 +356,6 @@
     <string name="alert_pick_bus">Your bus</string>
     <string name="alert_no_buses_day">No buses at this stop on that day.</string>
     <string name="alert_days">Days</string>
-    <string name="alert_every_week">Every week</string>
-    <string name="alert_this_week">Next 7 days only</string>
     <string name="alert_walk">Walk: %1$d min</string>
     <string name="alert_measure">Measure from where I am now</string>
     <string name="alert_lines">Buses</string>
@@ -523,4 +521,7 @@
     <string name="walk_widget_tomorrow">Tomorrow</string>
     <string name="walk_widget_missing">This alert was deleted: tap to pick another</string>
     <string name="walk_widget_no_alerts">No walk alerts yet: tap to make one</string>
+    <string name="alert_min_walk">min walk</string>
+    <string name="alert_adapt_short">Moves the alert if you\'re closer or farther</string>
+    <string name="alert_adapt_info">More about this</string>
 </resources>

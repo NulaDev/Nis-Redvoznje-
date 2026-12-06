@@ -8,6 +8,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_55_0">
+        <item>[look] Walk alert: Which days is now at the top, and the Every week / Next 7 days choice is gone (alerts repeat every week)</item>
+        <item>[look] Getting to the stop: a big walk time with − and + buttons, a real Measure from my location button, and a shorter Adapt text (tap ⓘ for details)</item>
+    </string-array>
     <string-array name="changelog_3_54_1">
         <item>[fix] Walk alert widget: without a picked alert it shows your next one (stop, day and when to leave); long-press it to pick a specific alert</item>
     </string-array>

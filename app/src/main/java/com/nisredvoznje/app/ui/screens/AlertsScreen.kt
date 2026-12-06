@@ -33,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
@@ -290,7 +291,8 @@ private fun AlertEditor(
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val linesState by vm.lines.collectAsStateWithLifecycle()
-    var a by remember(start.id) { mutableStateOf(start) }
+    // Alerts repeat every week (the old "next 7 days only" choice is gone)
+    var a by remember(start.id) { mutableStateOf(start.copy(lastDay = null)) }
     // Buses you tapped yourself while editing; the other day types follow your choice
     var touched by remember(start.id) { mutableStateOf(emptySet<DayType>()) }
     var measuring by remember { mutableStateOf(false) }
@@ -401,7 +403,48 @@ private fun AlertEditor(
                 }
             }
 
-            // 1 · Your bus
+            // 1 · Which days (on top: the buses below follow them)
+            Section {
+                SectionHeader(Icons.Rounded.CalendarMonth, stringResource(R.string.alert_which_days), MaterialTheme.colorScheme.tertiaryContainer,
+                    MaterialTheme.colorScheme.onTertiaryContainer)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    (1..7).forEach { d ->
+                        val on = d in a.days
+                        val fill by androidx.compose.animation.animateColorAsState(
+                            if (on) MaterialTheme.colorScheme.tertiary else Color.Transparent, label = "dayFill",
+                        )
+                        val ink by androidx.compose.animation.animateColorAsState(
+                            if (on) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface, label = "dayInk",
+                        )
+                        val edge by androidx.compose.animation.animateColorAsState(
+                            if (on) Color.Transparent else MaterialTheme.colorScheme.outlineVariant, label = "dayEdge",
+                        )
+                        // A quick bounce: bigger when turned on, smaller when turned off
+                        val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+                        var seen by remember { mutableStateOf(on) }
+                        LaunchedEffect(on) {
+                            if (seen == on) return@LaunchedEffect // first time: no bounce
+                            seen = on
+                            pop.animateTo(if (on) 1.12f else 0.9f, androidx.compose.animation.core.tween(90))
+                            pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f))
+                        }
+                        Surface(
+                            onClick = { a = a.copy(days = if (on) a.days - d else a.days + d) },
+                            shape = androidx.compose.foundation.shape.CircleShape,
+                            color = fill,
+                            contentColor = ink,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, edge),
+                            modifier = Modifier.weight(1f).aspectRatio(1f).graphicsLayer { scaleX = pop.value; scaleY = pop.value },
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(dayName(d).take(1), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2 · Your bus
             Section {
                 val shownType = remember { mutableStateOf<DayType?>(null) }
                 val type = types.firstOrNull { it.first == shownType.value } ?: types.firstOrNull()
@@ -479,75 +522,29 @@ private fun AlertEditor(
                 }
             }
 
-            // 2 · Which days
-            Section {
-                SectionHeader(Icons.Rounded.CalendarMonth, stringResource(R.string.alert_which_days), MaterialTheme.colorScheme.tertiaryContainer,
-                    MaterialTheme.colorScheme.onTertiaryContainer)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    (1..7).forEach { d ->
-                        val on = d in a.days
-                        val fill by androidx.compose.animation.animateColorAsState(
-                            if (on) MaterialTheme.colorScheme.tertiary else Color.Transparent, label = "dayFill",
-                        )
-                        val ink by androidx.compose.animation.animateColorAsState(
-                            if (on) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface, label = "dayInk",
-                        )
-                        val edge by androidx.compose.animation.animateColorAsState(
-                            if (on) Color.Transparent else MaterialTheme.colorScheme.outlineVariant, label = "dayEdge",
-                        )
-                        // A quick bounce: bigger when turned on, smaller when turned off
-                        val pop = remember { androidx.compose.animation.core.Animatable(1f) }
-                        var seen by remember { mutableStateOf(on) }
-                        LaunchedEffect(on) {
-                            if (seen == on) return@LaunchedEffect // first time: no bounce
-                            seen = on
-                            pop.animateTo(if (on) 1.12f else 0.9f, androidx.compose.animation.core.tween(90))
-                            pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f))
-                        }
-                        Surface(
-                            onClick = { a = a.copy(days = if (on) a.days - d else a.days + d) },
-                            shape = androidx.compose.foundation.shape.CircleShape,
-                            color = fill,
-                            contentColor = ink,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, edge),
-                            modifier = Modifier.weight(1f).aspectRatio(1f).graphicsLayer { scaleX = pop.value; scaleY = pop.value },
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(dayName(d).take(1), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                }
-                PillToggle(
-                    pill = MaterialTheme.colorScheme.tertiary, onPill = MaterialTheme.colorScheme.onTertiary,
-                    options = listOf(stringResource(R.string.alert_every_week), stringResource(R.string.alert_this_week)),
-                    selected = if (a.lastDay == null) 0 else 1,
-                    onSelect = { a = a.copy(lastDay = if (it == 0) null else LocalDate.now().plusDays(6).toEpochDay()) },
-                )
-            }
-
             // 3 · The walk to the stop
             Section {
                 SectionHeader(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.alert_way_title), MaterialTheme.colorScheme.secondaryContainer,
                     MaterialTheme.colorScheme.onSecondaryContainer)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, Modifier.size(28.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.alert_on_foot), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.alert_walk_sub, a.walkMinutes), style = MaterialTheme.typography.bodyMedium,
+                // The walk, big in the middle, with − and + on the sides
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalIconButton(
+                        onClick = { a = a.copy(walkMinutes = (a.walkMinutes - 1).coerceAtLeast(1)) },
+                        modifier = Modifier.size(56.dp),
+                    ) { Icon(Icons.Rounded.Remove, stringResource(R.string.less), Modifier.size(28.dp)) }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        androidx.compose.animation.AnimatedContent(a.walkMinutes, label = "walkMin") { m ->
+                            Text(m.toString(), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.ExtraBold)
+                        }
+                        Text(stringResource(R.string.alert_min_walk), style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    // A wheel like a clock: scroll up or down, it goes round (1 ↔ 60)
-                    WheelPicker(
-                        range = 1..60,
-                        value = a.walkMinutes,
-                        onValue = { a = a.copy(walkMinutes = it) },
-                        label = { stringResource(R.string.min_short, it) },
-                        modifier = Modifier.width(120.dp),
-                    )
+                    FilledTonalIconButton(
+                        onClick = { a = a.copy(walkMinutes = (a.walkMinutes + 1).coerceAtMost(90)) },
+                        modifier = Modifier.size(56.dp),
+                    ) { Icon(Icons.Rounded.Add, stringResource(R.string.more), Modifier.size(28.dp)) }
                 }
-                OutlinedButton(
+                FilledTonalButton(
                     enabled = !measuring,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     onClick = {
@@ -578,14 +575,26 @@ private fun AlertEditor(
                     val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
                     if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) always() else askFirst.launch(p)
                 }
+                var adaptInfo by remember { mutableStateOf(false) }
+                HorizontalDivider(Modifier.padding(vertical = 2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.alert_adapt), style = MaterialTheme.typography.titleSmall)
-                        Text(stringResource(R.string.alert_adapt_desc), style = MaterialTheme.typography.bodySmall,
+                        Text(stringResource(R.string.alert_adapt_short), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = { adaptInfo = true }) {
+                        Icon(Icons.Outlined.Info, stringResource(R.string.alert_adapt_info), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = a.adaptive, onCheckedChange = { a = a.copy(adaptive = it) })
                 }
+                if (adaptInfo) AlertDialog(
+                    onDismissRequest = { adaptInfo = false },
+                    icon = { Icon(Icons.Rounded.MyLocation, null) },
+                    title = { Text(stringResource(R.string.alert_adapt)) },
+                    text = { Text(stringResource(R.string.alert_adapt_desc)) },
+                    confirmButton = { TextButton(onClick = { adaptInfo = false }) { Text(stringResource(R.string.ok)) } },
+                )
                 if (a.adaptive && !allowed) OutlinedButton(onClick = ::allow, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.alert_adapt_allow))
                 }

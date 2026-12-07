@@ -81,6 +81,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -1167,7 +1169,10 @@ fun NearbyScreen(
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         // Big map; the stops are a sheet: 2 small pills at the bottom, pull it up for the full cards
         val bottomSpace = com.nisredvoznje.app.ui.LocalBottomBarSpace.current
-        val peek = 22.dp + 124.dp + 8.dp + 12.dp + bottomSpace // handle + 2 pills (62 dp) + gaps
+        // Closed sheet: a big card for the main stop + one small pill; its real height is measured
+        var closedHeight by remember { mutableStateOf(250.dp) }
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val peek = 22.dp + closedHeight + 12.dp + bottomSpace // handle + content + gap
         var sheetUp by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(hasMap) { if (!hasMap) sheetUp = false }
         val upTop = statusTop + 64.dp
@@ -1291,20 +1296,47 @@ fun NearbyScreen(
                 }
             }
             if (hasMap && !sheetUp) {
-                // Closed: the 2 closest stops as small pills (tap = show it on the map)
+                // Closed: the main stop as a bigger card — the one you tapped (map or pill),
+                // the closest one until you pick — and the next closest stop as a small pill under it
+                val near = groups.flatten()
+                val main: Pair<StopChoice, Int>? = near.firstOrNull { it.first.key == selectedKey }
+                    ?: vm.allStops.firstOrNull { it.key == selectedKey }?.let { c ->
+                        c to (herePos?.let { metersBetween(it.first, it.second, c.lat, c.lon) } ?: 0)
+                    }
+                    ?: groups.firstOrNull()?.first()
+                val mainName = main?.first?.name?.searchKey()
+                val other = groups.firstOrNull { it.first().first.name.searchKey() != mainName }
                 Column(
-                    Modifier.fillMaxWidth().then(sheetDrag).padding(horizontal = 16.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(align = Alignment.Top, unbounded = true)
+                        .onSizeChanged { closedHeight = with(density) { it.height.toDp() } }
+                        .then(sheetDrag)
+                        .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    groups.take(2).forEach { g ->
+                    if (main != null) {
+                        NearbyMainCard(
+                            choice = main.first,
+                            meters = main.second,
+                            picked = selectedKey != null,
+                            isFav = main.first.key in favKeys,
+                            arrivals = rememberArrivals(vm, FavoriteStop(main.first.name, main.first.lat, main.first.lon), now, state),
+                            now = now,
+                            lineColors = lineColors,
+                            onOpenArrival = { a -> onOpenLineAt(a.lineId, a.dirIndex, main.first.name, a.offset) },
+                            onToggleFav = { vm.toggleFavoriteStop(FavoriteStop(main.first.name, main.first.lat, main.first.lon)) },
+                        )
+                    }
+                    if (other != null) {
                         NearbyPill(
-                            sides = g,
-                            selected = g.any { it.first.key == selectedKey },
+                            sides = other,
+                            selected = false,
                             arrivalsFor = { c -> vm.scheduledArrivals(FavoriteStop(c.name, c.lat, c.lon), now) },
                             stateKey = now to state,
                             now = now,
                             lineColors = lineColors,
-                            onClick = { selectedKey = g.first().first.key },
+                            onClick = { selectedKey = other.first().first.key },
                         )
                     }
                 }
@@ -1487,6 +1519,74 @@ internal fun sideSubtitle(c: StopChoice?): String? {
  * One stop name near you with its sides of the street: "Ka centru" / "Od centra",
  * each with distance, ☆, map and its own buses.
  */
+/** Closed Nearby sheet, main stop: name, distance + side of the street, ☆ and its next 2 buses. */
+@Composable
+private fun NearbyMainCard(
+    choice: StopChoice,
+    meters: Int,
+    /** You tapped this stop (green border); otherwise it is just the closest one. */
+    picked: Boolean,
+    isFav: Boolean,
+    arrivals: List<Arrival>,
+    now: Int,
+    lineColors: Map<String, Int>,
+    onOpenArrival: (Arrival) -> Unit,
+    onToggleFav: () -> Unit,
+) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = if (picked) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary) else null,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        choice.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        listOfNotNull(
+                            if (meters < 1000) "$meters m" else String.format(java.util.Locale.getDefault(), "%.1f km", meters / 1000.0),
+                            sideSubtitle(choice),
+                        ).joinToString(" · "),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.tertiary,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
+                IconButton(onClick = onToggleFav) {
+                    Icon(
+                        if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                        stringResource(if (isFav) R.string.remove_favorite_stop else R.string.add_favorite_stop),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Column(Modifier.padding(end = 8.dp)) {
+                ArrivalRows(arrivals, now, lineColors, onOpenArrival, MaterialTheme.colorScheme.onSurface, maxRows = 2)
+            }
+        }
+    }
+}
+
+/** Straight-line distance in metres (for a stop tapped on the map that is not in the nearby list). */
+private fun metersBetween(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Int {
+    val r = 6_371_000.0
+    val dLat = Math.toRadians(lat2 - lat1)
+    val dLon = Math.toRadians(lon2 - lon1)
+    val a = kotlin.math.sin(dLat / 2).let { it * it } +
+        kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) * kotlin.math.sin(dLon / 2).let { it * it }
+    return (2 * r * kotlin.math.asin(kotlin.math.sqrt(a))).toInt()
+}
+
 /** Closed Nearby sheet: one stop as a small pill — name, distance, and its next bus. */
 @Composable
 private fun NearbyPill(

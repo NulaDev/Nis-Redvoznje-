@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_81_0">
+        <item>[look] Nearby: no title bar any more, the map goes up to the top of the screen and is taller; the bell and settings float on the map, the title sits above the stops</item>
+    </string-array>
     <string-array name="changelog_3_80_2">
         <item>[look] New installs start in Serbian; English is on the first start screen and in Settings</item>
     </string-array>

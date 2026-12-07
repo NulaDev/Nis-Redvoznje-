@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_81_0">
+        <item>[look] U blizini: nema više naslovne trake, mapa ide do vrha ekrana i veća je; zvonce i podešavanja su na mapi, naslov je iznad stanica</item>
+    </string-array>
     <string-array name="changelog_3_80_2">
         <item>[look] Nova instalacija se otvara na srpskom; engleski možete izabrati na prvom ekranu i u Podešavanjima</item>
     </string-array>

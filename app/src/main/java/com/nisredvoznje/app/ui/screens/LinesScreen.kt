@@ -22,6 +22,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.foundation.layout.asPaddingValues
 import com.nisredvoznje.app.data.Locator
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Check
@@ -1140,36 +1142,29 @@ fun NearbyScreen(
     }
     val scope = rememberCoroutineScope()
 
-    Scaffold(
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.nearby_stops),
-                onOpenSettings = onOpenSettings,
-                actions = {
-                    // With the map showing, ⌖ is on the map; here only to try again when no stops were found
-                    if (locationGranted && nearby?.isEmpty() == true) {
-                        // ⌖ : find where you are now, refresh the stops and centre the map on you
-                        IconButton(onClick = { if (!loading) tick++ }) {
-                            if (loading) {
-                                androidx.compose.material3.CircularProgressIndicator(
-                                    modifier = Modifier.size(22.dp),
-                                    strokeWidth = 2.5.dp,
-                                )
-                            } else {
-                                Icon(Icons.Rounded.MyLocation, stringResource(R.string.refresh))
-                            }
-                        }
-                    }
-                },
+    // No title bar: the map goes up to the top edge, the clock and battery sit on it
+    val statusTop = androidx.compose.foundation.layout.WindowInsets.statusBars
+        .asPaddingValues().calculateTopPadding()
+    val mapHeight = statusTop + 372.dp
+    // ⌖ : find where you are now, refresh the stops and centre the map on you
+    val locateIcon: @Composable () -> Unit = {
+        if (loading) {
+            androidx.compose.material3.CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                strokeWidth = 2.5.dp,
             )
-        },
-    ) { inner ->
+        } else {
+            Icon(Icons.Rounded.MyLocation, stringResource(R.string.my_location))
+        }
+    }
+    Scaffold(contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)) { inner ->
         val list = nearby
+        val hasMap = !list.isNullOrEmpty()
         Column(Modifier.fillMaxSize().padding(inner)) {
-        com.nisredvoznje.app.ui.UpdateBar()
+        com.nisredvoznje.app.ui.UpdateBar(Modifier.statusBarsPadding())
         Box(Modifier.weight(1f).fillMaxWidth()) {
         // Map stays fixed at the top (so it can be zoomed and moved); the stop list scrolls under it
-        if (!list.isNullOrEmpty()) {
+        if (hasMap) {
             NearbyMap(
                 stops = groups.flatten().map { it.first },
                 here = herePos,
@@ -1187,14 +1182,42 @@ fun NearbyScreen(
                 routesFor = { c -> vm.routesAt(FavoriteStop(c.name, c.lat, c.lon)) },
                 recenterTick = tick,
                 allStops = vm.allStops,
+                // Legend of the picked stop's lines goes under the bell / settings buttons
+                fullScreen = true,
+                legendTop = 52.dp,
                 // Edge to edge, like the other maps: the list below is a sheet with rounded TOP corners
                 // lying over the bottom of the map (same as the cards on the line and station maps)
                 bottomInset = 28.dp,
                 endInset = 56.dp, // room for ⌖
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(308.dp),
+                    .height(mapHeight),
             )
+            // A faint shade behind the clock and battery, so they stay readable on a bright map
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(statusTop + 12.dp)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(MaterialTheme.colorScheme.background.copy(alpha = 0.6f), androidx.compose.ui.graphics.Color.Transparent),
+                        ),
+                    ),
+            )
+            // 🔔 and ⚙ (were in the title bar) float at the top right of the map
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
+                shadowElevation = 4.dp,
+                modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 6.dp, end = 10.dp),
+            ) {
+                Row {
+                    com.nisredvoznje.app.ui.BellButton()
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Rounded.Settings, stringResource(R.string.tab_settings))
+                    }
+                }
+            }
             // ⌖ bottom right of the map, just above the list: your position now, refresh the stops
             androidx.compose.material3.SmallFloatingActionButton(
                 onClick = { if (!loading) tick++ },
@@ -1202,31 +1225,40 @@ fun NearbyScreen(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(end = 10.dp)
-                    .offset(y = 222.dp), // map shows 280 dp; button 48 dp + 10 dp gap
-            ) {
-                if (loading) {
-                    androidx.compose.material3.CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp),
-                        strokeWidth = 2.5.dp,
-                    )
-                } else {
-                    Icon(Icons.Rounded.MyLocation, stringResource(R.string.my_location))
-                }
-            }
+                    .offset(y = mapHeight - 28.dp - 58.dp), // 48 dp button + 10 dp gap above the sheet
+            ) { locateIcon() }
         }
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = if (!list.isNullOrEmpty()) 280.dp else 0.dp),
+                .padding(top = if (hasMap) mapHeight - 28.dp else 0.dp),
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = MaterialTheme.colorScheme.background,
         ) {
             LazyColumn(
                 state = nearbyListState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 24.dp + com.nisredvoznje.app.ui.LocalBottomBarSpace.current),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = if (hasMap) 14.dp else statusTop + 8.dp, bottom = 24.dp + com.nisredvoznje.app.ui.LocalBottomBarSpace.current),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                // The title now sits at the top of the list (no title bar); without the map, the buttons come with it
+                item(key = "title") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.nearby_stops),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (!hasMap) {
+                            if (locationGranted && list?.isEmpty() == true) IconButton(onClick = { if (!loading) tick++ }) { locateIcon() }
+                            com.nisredvoznje.app.ui.BellButton()
+                            IconButton(onClick = onOpenSettings) {
+                                Icon(Icons.Rounded.Settings, stringResource(R.string.tab_settings))
+                            }
+                        }
+                    }
+                }
                 when {
                     !locationGranted -> item(key = "ask") {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

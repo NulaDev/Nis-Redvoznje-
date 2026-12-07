@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_83_2">
+        <item>[fix] Planer puta: Moja lokacija se traži iznova svaki put kad otvorite planer (ostajala je stara pozicija, pa je pešačenje do prve stanice moglo biti mnogo kraće nego što jeste)</item>
+    </string-array>
     <string-array name="changelog_3_83_1">
         <item>[fix] U blizini: glatkije kad dodirnete stanicu (vremena autobusa se računaju u pozadini), a donja kartica zadržava veličinu</item>
     </string-array>

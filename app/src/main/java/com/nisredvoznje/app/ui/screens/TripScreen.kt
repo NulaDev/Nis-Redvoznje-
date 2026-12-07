@@ -94,10 +94,10 @@ fun TripScreen(
 
     val locatingText = stringResource(R.string.my_location)
     var locateFor by rememberSaveable { mutableStateOf(true) }
-    fun locate(isFrom: Boolean, quiet: Boolean = false) {
+    fun locate(isFrom: Boolean, quiet: Boolean = false, fresh: Boolean = false) {
         scope.launch {
             locating = true
-            val here = Locator.current(ctx)
+            val here = Locator.current(ctx, fresh = fresh)
             locating = false
             if (here == null) { if (!quiet) Toast.makeText(ctx, R.string.trip_no_location, Toast.LENGTH_SHORT).show() }
             else {
@@ -130,7 +130,11 @@ fun TripScreen(
     LaunchedEffect(Unit) {
         val allowed = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
             .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
-        if (vm.tripFrom.value == null && allowed) locate(true, quiet = true)
+        // "My location" is only right for the moment it was found (it stays in memory while the app lives):
+        // every time the planner opens, find it again with a new position
+        val oldFrom = vm.tripFrom.value
+        if ((oldFrom == null || oldFrom.isMe) && allowed) locate(true, quiet = true, fresh = oldFrom != null)
+        if (vm.tripTo.value?.isMe == true && allowed) locate(false, quiet = true, fresh = true)
     }
     val fromHere by vm.tripFromHere.collectAsStateWithLifecycle()
     LaunchedEffect(fromHere) {

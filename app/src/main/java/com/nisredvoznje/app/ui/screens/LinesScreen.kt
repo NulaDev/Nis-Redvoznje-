@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import com.nisredvoznje.app.data.Locator
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Check
@@ -1166,7 +1167,7 @@ fun NearbyScreen(
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         // Big map; the stops are a sheet: 2 small pills at the bottom, pull it up for the full cards
         val bottomSpace = com.nisredvoznje.app.ui.LocalBottomBarSpace.current
-        val peek = 22.dp + 2 * 62.dp + 8.dp + 12.dp + bottomSpace
+        val peek = 22.dp + 124.dp + 8.dp + 12.dp + bottomSpace // handle + 2 pills (62 dp) + gaps
         var sheetUp by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(hasMap) { if (!hasMap) sheetUp = false }
         val upTop = statusTop + 64.dp
@@ -1182,7 +1183,7 @@ fun NearbyScreen(
         var dragged by remember { mutableStateOf(0f) }
         val sheetDrag = Modifier.pointerInput(hasMap) {
             if (!hasMap) return@pointerInput
-            androidx.compose.foundation.gestures.detectVerticalDragGestures(
+            detectVerticalDragGestures(
                 onDragStart = { dragged = 0f },
                 onDragEnd = {
                     if (dragged < -40f) sheetUp = true else if (dragged > 40f) sheetUp = false

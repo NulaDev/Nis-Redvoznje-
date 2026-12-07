@@ -67,6 +67,19 @@ object Welcome {
     }
 
     fun markDone(context: Context) = prefs(context).edit { putBoolean("done", true) }
+
+    /**
+     * New install: start in Serbian, whatever the phone's language (English is one tap away on the
+     * first welcome step and in Settings). Done once, so a later choice of "System" is kept.
+     */
+    fun applyDefaultLanguage(context: Context) {
+        val p = prefs(context)
+        if (p.getBoolean("lang_default", false) || !shouldShow(context)) return
+        p.edit { putBoolean("lang_default", true) }
+        if (AppCompatDelegate.getApplicationLocales().isEmpty) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("sr"))
+        }
+    }
 }
 
 private const val STEPS = 6

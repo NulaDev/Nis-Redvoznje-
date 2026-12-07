@@ -76,6 +76,8 @@ class MainActivity : AppCompatActivity() {
         // Follow the phone's light/dark setting by default (or the choice made in Settings),
         // applied before the window is drawn so there's no white flash in dark mode.
         Prefs(this).settings.value.themeMode.applyNightMode()
+        // New install: Serbian by default
+        com.nisredvoznje.app.ui.Welcome.applyDefaultLanguage(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         MapLibre.getInstance(this) // map engine (OpenFreeMap tiles, no API key)

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_80_2">
+        <item>[look] New installs start in Serbian; English is on the first start screen and in Settings</item>
+    </string-array>
     <string-array name="changelog_3_80_1">
         <item>[fix@trip] Plan a trip no longer suggests a bus when you\'re already there (start and destination under 300 m apart): it shows You\'re already here</item>
         <item>[fix@trip] Buses that are not at least 5 min faster than walking, or that make you walk away and back, are hidden; if walking wins it says so</item>

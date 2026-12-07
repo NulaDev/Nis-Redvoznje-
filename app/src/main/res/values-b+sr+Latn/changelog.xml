@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_80_2">
+        <item>[look] Nova instalacija se otvara na srpskom; engleski možete izabrati na prvom ekranu i u Podešavanjima</item>
+    </string-array>
     <string-array name="changelog_3_80_1">
         <item>[fix@trip] Planiranje puta više ne predlaže autobus kada ste već na odredištu (na manje od 300 m): piše Već ste ovde</item>
         <item>[fix@trip] Autobusi koji nisu bar 5 min brži od pešačenja, ili vas teraju da odete pa se vratite pešice, su sakriveni; ako je pešice brže, to i piše</item>

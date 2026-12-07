@@ -210,4 +210,12 @@
         <item>At the bottom, tap Save and share report.</item>
         <item>Pick an app (email, Viber …), write what happened and send it. A copy stays in Downloads.</item>
     </string-array>
+    <string name="guide_trip_steps_title">Trip steps</string>
+    <string name="guide_trip_steps_what">See every step of a trip: stops with times, walks, changes and waiting.</string>
+    <string-array name="guide_trip_steps_steps">
+        <item>Open Plan a trip and choose From and To.</item>
+        <item>Tap a trip.</item>
+        <item>Read the steps: each stop with its time, the walks, and how long you wait at a change.</item>
+        <item>Tap a bus to see its timetable. Tap the trip again to close it.</item>
+    </string-array>
 </resources>

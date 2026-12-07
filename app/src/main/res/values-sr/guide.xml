@@ -210,4 +210,12 @@
         <item>Na dnu dodirnite Sačuvaj i podeli izveštaj.</item>
         <item>Izaberite aplikaciju (imejl, Viber …), napišite šta se desilo i pošaljite. Kopija ostaje u Preuzimanjima.</item>
     </string-array>
+    <string name="guide_trip_steps_title">Koraci puta</string>
+    <string name="guide_trip_steps_what">Pogledajte svaki korak puta: stanice sa vremenima, pešačenje, presedanja i čekanje.</string>
+    <string-array name="guide_trip_steps_steps">
+        <item>Otvorite Planer puta i izaberite Od i Do.</item>
+        <item>Dodirnite jedan put.</item>
+        <item>Pročitajte korake: svaku stanicu sa vremenom, pešačenje i koliko čekate na presedanju.</item>
+        <item>Dodirnite autobus da vidite njegov red vožnje. Dodirnite put ponovo da ga zatvorite.</item>
+    </string-array>
 </resources>

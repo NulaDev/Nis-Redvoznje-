@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
@@ -42,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -443,7 +445,7 @@ fun TripScreen(
                                 }))
                             }
                             if (list.isNotEmpty()) item(key = "buses-head") { SectionHead(stringResource(R.string.trip_buses)) {} }
-                            itemsIndexed(list, contentType = { _, _ -> "trip" }) { i, t -> TripCard(t, onOpenLineAt, best = i == 0) }
+                            itemsIndexed(list, contentType = { _, _ -> "trip" }) { i, t -> TripCard(t, a.name, b.name, onOpenLineAt, best = i == 0) }
                             item {
                                 Text(
                                     stringResource(R.string.trip_note),
@@ -600,9 +602,14 @@ private fun PlaceField(label: String, name: String?, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TripCard(trip: Trip, onOpenLineAt: (String, Int, String, Int) -> Unit, best: Boolean = false) {
+private fun TripCard(trip: Trip, fromName: String, toName: String, onOpenLineAt: (String, Int, String, Int) -> Unit, best: Boolean = false) {
+    // Tap the trip: every step (stops with times, walks, waiting). Tap again to close.
+    val first = trip.rides.first()
+    var open by rememberSaveable(trip.leave, first.pattern.lineId, first.board) { mutableStateOf(false) }
     Card(
+        onClick = { open = !open },
         shape = RoundedCornerShape(24.dp),
         // The first (soonest) trip stands out: a lighter card with a colored edge
         colors = CardDefaults.cardColors(containerColor = if (best) MaterialTheme.colorScheme.surfaceContainerLowest else MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -622,6 +629,12 @@ private fun TripCard(trip: Trip, onOpenLineAt: (String, Int, String, Int) -> Uni
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
+                Icon(
+                    if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp),
+                )
             }
             val changes = trip.rides.size - 1
             val info = if (changes == 0) stringResource(R.string.trip_direct) else stringResource(R.string.trip_changes, changes)
@@ -630,31 +643,33 @@ private fun TripCard(trip: Trip, onOpenLineAt: (String, Int, String, Int) -> Uni
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            trip.rides.forEach { r ->
-                if (r.walkBefore > 0) WalkText(r.walkBefore)
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { onOpenLineAt(r.pattern.lineId, r.pattern.dirIndex, r.from, r.fromOffset + r.pattern.base) }
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    LineNumberBadge(r.pattern.badge, height = 44.dp, corner = 14.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(r.pattern.towards, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.trip_ride, r.from, TimeUtils.format(r.board)))
-                        Text(stringResource(R.string.trip_ride, r.to, TimeUtils.format(r.alight)))
-                        Text(
-                            stringResource(R.string.trip_stops, r.stopCount),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+            if (open) TripTimeline(trip, fromName, toName, onOpenLineAt) else {
+                trip.rides.forEach { r ->
+                    if (r.walkBefore > 0) WalkText(r.walkBefore)
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onOpenLineAt(r.pattern.lineId, r.pattern.dirIndex, r.from, r.fromOffset + r.pattern.base) }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LineNumberBadge(r.pattern.badge, height = 44.dp, corner = 14.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(r.pattern.towards, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.trip_ride, r.from, TimeUtils.format(r.board)))
+                            Text(stringResource(R.string.trip_ride, r.to, TimeUtils.format(r.alight)))
+                            Text(
+                                stringResource(R.string.trip_stops, r.stopCount),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
+                if (trip.walkAfter > 0) WalkText(trip.walkAfter)
             }
-            if (trip.walkAfter > 0) WalkText(trip.walkAfter)
         }
     }
 }
@@ -665,6 +680,134 @@ private fun WalkText(minutes: Int) = Text(
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
 )
+
+private val TL_TIME = 48.dp
+private val TL_RAIL = 28.dp
+
+private enum class LegKind { WALK, BUS, GAP }
+
+/** The steps of a trip: a time, a dot and the stop; between stops the walk, the bus, or a gap on the line. */
+@Composable
+private fun TripTimeline(trip: Trip, fromName: String, toName: String, onOpenLineAt: (String, Int, String, Int) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        TimelineStop(trip.leave, fromName, cs.tertiary)
+        trip.rides.forEachIndexed { i, r ->
+            if (r.walkBefore > 0) TimelineLeg(LegKind.WALK) { TimelineWalk(r.walkBefore) }
+            else TimelineLeg(LegKind.GAP) { Spacer(Modifier.height(14.dp)) }
+            // Waiting at a change: from arriving at the stop until the next bus leaves
+            val wait = if (i == 0) 0 else r.board - (trip.rides[i - 1].alight + r.walkBefore)
+            TimelineStop(r.board, r.from, cs.primary, wait)
+            TimelineLeg(LegKind.BUS) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable { onOpenLineAt(r.pattern.lineId, r.pattern.dirIndex, r.from, r.fromOffset + r.pattern.base) }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    LineNumberBadge(r.pattern.badge, height = 36.dp, corner = 12.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(r.pattern.towards, fontWeight = FontWeight.Bold)
+                        Text(
+                            com.nisredvoznje.app.ui.durationText(r.alight - r.board) + " · " + stringResource(R.string.trip_stops, r.stopCount),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            TimelineStop(r.alight, r.to, cs.primary)
+        }
+        if (trip.walkAfter > 0) TimelineLeg(LegKind.WALK) { TimelineWalk(trip.walkAfter) }
+        else TimelineLeg(LegKind.GAP) { Spacer(Modifier.height(14.dp)) }
+        TimelineStop(trip.arrive, toName, cs.error)
+    }
+}
+
+@Composable
+private fun TimelineWalk(minutes: Int) {
+    Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            Icons.AutoMirrored.Rounded.DirectionsWalk,
+            null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        WalkText(minutes)
+    }
+}
+
+/** A stop: its time on the left, a dot on the line, its name (and how long you wait there, if you do). */
+@Composable
+private fun TimelineStop(time: Int, name: String, dot: androidx.compose.ui.graphics.Color, wait: Int = 0) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Text(
+            TimeUtils.format(time),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            modifier = Modifier.width(TL_TIME).padding(top = 2.dp),
+        )
+        Box(Modifier.width(TL_RAIL).height(24.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(12.dp).clip(androidx.compose.foundation.shape.CircleShape).background(dot))
+        }
+        Column(Modifier.weight(1f).padding(start = 8.dp)) {
+            Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+            if (wait > 0) {
+                Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Text(
+                        stringResource(R.string.trip_wait, wait),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Between two stops: the line on the left (solid for a bus, dotted for a walk, dashed for a gap) and what happens there. */
+@Composable
+private fun TimelineLeg(kind: LegKind, content: @Composable RowScope.() -> Unit) {
+    val line = if (kind == LegKind.BUS) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outline
+    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+        Spacer(Modifier.width(TL_TIME))
+        Box(
+            Modifier
+                .width(TL_RAIL)
+                .fillMaxHeight()
+                .timelineLine(line, kind),
+        )
+        Row(Modifier.weight(1f).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+    }
+}
+
+private fun Modifier.timelineLine(color: androidx.compose.ui.graphics.Color, kind: LegKind): Modifier =
+    this.then(
+        Modifier.drawBehind {
+            val x = size.width / 2
+            val width = (if (kind == LegKind.BUS) 4.dp else 3.dp).toPx()
+            val dashes = when (kind) {
+                LegKind.BUS -> null
+                LegKind.WALK -> androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(1.dp.toPx(), 7.dp.toPx()))
+                LegKind.GAP -> androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx()))
+            }
+            drawLine(
+                color = color,
+                start = androidx.compose.ui.geometry.Offset(x, 0f),
+                end = androidx.compose.ui.geometry.Offset(x, size.height),
+                strokeWidth = width,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                pathEffect = dashes,
+            )
+        },
+    )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

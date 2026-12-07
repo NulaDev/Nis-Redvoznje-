@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_84_0">
+        <item>[new@trip] Plan a trip: tap a trip to see every step as a timeline: each stop with its time, the walks, the buses and how long you wait at a change</item>
+    </string-array>
     <string-array name="changelog_3_83_2">
         <item>[fix] Trip planner: My location is found again every time you open the planner (it kept an old position, so the walk to the first stop could be far too short)</item>
     </string-array>

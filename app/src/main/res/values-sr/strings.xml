@@ -317,6 +317,7 @@
     <string name="trip_direct">Bez presedanja</string>
     <string name="trip_changes">Presedanja: %1$d</string>
     <string name="trip_tomorrow">Sutra</string>
+    <string name="trip_wait">Čekanje %1$d min</string>
     <string name="trip_note">Vremena su procene. Polasci sa * nisu uključeni kada nije jasno kojim delom trase idu.</string>
     <string name="trip_ok">U redu</string>
     <string name="trip_cancel">Otkaži</string>

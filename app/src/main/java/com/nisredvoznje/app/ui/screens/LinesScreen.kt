@@ -1163,8 +1163,45 @@ fun NearbyScreen(
         val hasMap = !list.isNullOrEmpty()
         Column(Modifier.fillMaxSize().padding(inner)) {
         com.nisredvoznje.app.ui.UpdateBar(Modifier.statusBarsPadding())
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-        // Map stays fixed at the top (so it can be zoomed and moved); the stop list scrolls under it
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        // Big map; the stops are a sheet: 2 small pills at the bottom, pull it up for the full cards
+        val bottomSpace = com.nisredvoznje.app.ui.LocalBottomBarSpace.current
+        val peek = 22.dp + 2 * 62.dp + 8.dp + 12.dp + bottomSpace
+        var sheetUp by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(hasMap) { if (!hasMap) sheetUp = false }
+        val upTop = statusTop + 64.dp
+        val sheetTop by animateDpAsState(
+            when {
+                !hasMap -> 0.dp
+                sheetUp -> upTop
+                else -> (maxHeight - peek).coerceAtLeast(upTop)
+            },
+            label = "sheet",
+        )
+        // Drag the handle (or the pills) up to open, down to close; a tap switches
+        var dragged by remember { mutableStateOf(0f) }
+        val sheetDrag = Modifier.pointerInput(hasMap) {
+            if (!hasMap) return@pointerInput
+            androidx.compose.foundation.gestures.detectVerticalDragGestures(
+                onDragStart = { dragged = 0f },
+                onDragEnd = {
+                    if (dragged < -40f) sheetUp = true else if (dragged > 40f) sheetUp = false
+                },
+            ) { change, amount -> change.consume(); dragged += amount }
+        }
+        // In the open list: pulling down at its top closes the sheet again
+        val closeOnPull = remember {
+            object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                override fun onPostScroll(
+                    consumed: androidx.compose.ui.geometry.Offset,
+                    available: androidx.compose.ui.geometry.Offset,
+                    source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+                ): androidx.compose.ui.geometry.Offset {
+                    if (available.y > 30f && source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput) sheetUp = false
+                    return androidx.compose.ui.geometry.Offset.Zero
+                }
+            }
+        }
         if (hasMap) {
             NearbyMap(
                 stops = groups.flatten().map { it.first },
@@ -1186,13 +1223,10 @@ fun NearbyScreen(
                 // Legend of the picked stop's lines goes under the bell / settings buttons
                 fullScreen = true,
                 legendTop = 52.dp,
-                // Edge to edge, like the other maps: the list below is a sheet with rounded TOP corners
-                // lying over the bottom of the map (same as the cards on the line and station maps)
-                bottomInset = 28.dp,
+                // The small sheet lies over the bottom of the map: the camera keeps things above it
+                bottomInset = peek,
                 endInset = 56.dp, // room for ⌖
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(mapHeight),
+                modifier = Modifier.fillMaxSize(),
             )
             // A faint shade behind the clock and battery, so they stay readable on a bright map
             Box(
@@ -1219,27 +1253,65 @@ fun NearbyScreen(
                     }
                 }
             }
-            // ⌖ bottom right of the map, just above the list: your position now, refresh the stops
-            androidx.compose.material3.SmallFloatingActionButton(
+            // ⌖ just above the sheet: your position now, refresh the stops (hidden while the sheet is open)
+            if (!sheetUp) androidx.compose.material3.SmallFloatingActionButton(
                 onClick = { if (!loading) tick++ },
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(end = 10.dp)
-                    .offset(y = mapHeight - 28.dp - 58.dp), // 48 dp button + 10 dp gap above the sheet
+                    .offset(y = sheetTop - 58.dp), // 48 dp button + 10 dp gap above the sheet
             ) { locateIcon() }
         }
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = if (hasMap) mapHeight - 28.dp else 0.dp),
+                .padding(top = sheetTop),
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = MaterialTheme.colorScheme.background,
         ) {
+          Column(Modifier.fillMaxSize()) {
+            if (hasMap) {
+                // Handle: drag or tap to open / close
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .then(sheetDrag)
+                        .clickable { sheetUp = !sheetUp }
+                        .padding(top = 10.dp, bottom = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        Modifier
+                            .size(width = 36.dp, height = 4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
+                    )
+                }
+            }
+            if (hasMap && !sheetUp) {
+                // Closed: the 2 closest stops as small pills (tap = show it on the map)
+                Column(
+                    Modifier.fillMaxWidth().then(sheetDrag).padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    groups.take(2).forEach { g ->
+                        NearbyPill(
+                            sides = g,
+                            selected = g.any { it.first.key == selectedKey },
+                            arrivalsFor = { c -> vm.scheduledArrivals(FavoriteStop(c.name, c.lat, c.lon), now) },
+                            stateKey = now to state,
+                            now = now,
+                            lineColors = lineColors,
+                            onClick = { selectedKey = g.first().first.key },
+                        )
+                    }
+                }
+            } else
             LazyColumn(
                 state = nearbyListState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = if (hasMap) 14.dp else statusTop + 8.dp, bottom = 24.dp + com.nisredvoznje.app.ui.LocalBottomBarSpace.current),
+                modifier = Modifier.fillMaxSize().then(if (hasMap) Modifier.nestedScroll(closeOnPull) else Modifier),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = if (hasMap) 0.dp else statusTop + 8.dp, bottom = 24.dp + com.nisredvoznje.app.ui.LocalBottomBarSpace.current),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 // The title now sits at the top of the list (no title bar); without the map, the buttons come with it
@@ -1308,6 +1380,7 @@ fun NearbyScreen(
                     }
                 }
             }
+          }
         }
         }
         }
@@ -1413,6 +1486,65 @@ internal fun sideSubtitle(c: StopChoice?): String? {
  * One stop name near you with its sides of the street: "Ka centru" / "Od centra",
  * each with distance, ☆, map and its own buses.
  */
+/** Closed Nearby sheet: one stop as a small pill — name, distance, and its next bus. */
+@Composable
+private fun NearbyPill(
+    sides: List<Pair<StopChoice, Int>>,
+    selected: Boolean,
+    arrivalsFor: (StopChoice) -> List<Arrival>,
+    stateKey: Any,
+    now: Int,
+    lineColors: Map<String, Int>,
+    onClick: () -> Unit,
+) {
+    val keys = sides.joinToString { it.first.key }
+    val next = rememberArrivals(keys, stateKey) { sides.flatMap { arrivalsFor(it.first) } }
+        .filter { it.minutes >= now }
+        .minByOrNull { it.minutes }
+    val meters = sides.minOf { it.second }
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary) else null,
+        modifier = Modifier.fillMaxWidth().height(62.dp),
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    sides.first().first.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+                Text(
+                    if (meters < 1000) "$meters m" else String.format(java.util.Locale.getDefault(), "%.1f km", meters / 1000.0),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            if (next != null) {
+                LineNumberBadge(
+                    next.badge,
+                    height = 30.dp,
+                    corner = 9.dp,
+                    customColor = LineColors.of(lineColors[next.lineId]),
+                    textStyle = MaterialTheme.typography.titleMedium,
+                )
+                Spacer(Modifier.width(10.dp))
+                val wait = next.minutes - now
+                Text(
+                    if (wait <= 0) stringResource(R.string.due_now) else com.nisredvoznje.app.ui.durationText(wait),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun NearbyGroupCard(
     sides: List<Pair<StopChoice, Int>>,

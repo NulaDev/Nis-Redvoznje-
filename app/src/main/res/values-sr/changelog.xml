@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_82_0">
+        <item>[look] U blizini: veća mapa; 2 najbliže stanice su male pločice na dnu sa sledećim autobusom. Povucite ih nagore (ili dodirnite crticu) za sve stanice sa svim vremenima</item>
+    </string-array>
     <string-array name="changelog_3_81_0">
         <item>[look] U blizini: nema više naslovne trake, mapa ide do vrha ekrana i veća je; zvonce i podešavanja su na mapi, naslov je iznad stanica</item>
     </string-array>

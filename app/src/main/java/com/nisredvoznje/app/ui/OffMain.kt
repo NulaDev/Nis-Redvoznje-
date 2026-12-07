@@ -33,3 +33,15 @@ fun <T> rememberArrivals(key: Any?, refresh: Any?, compute: () -> T): T {
     }
     return shown
 }
+
+/**
+ * Like [rememberArrivals] for any value, but it is NEVER worked out on the main thread: [cached] (times worked out
+ * earlier, or null) shows at once, [compute] runs in the background and replaces it. Null = nothing yet.
+ * For things that change when you tap (a new stop picked), so the tap itself never stutters.
+ */
+@Composable
+fun <T> rememberArrivalsAsync(key: Any?, refresh: Any?, cached: () -> T?, compute: () -> T): T? {
+    var shown by remember(key) { mutableStateOf(cached()) }
+    LaunchedEffect(key, refresh) { shown = withContext(Dispatchers.Default) { compute() } }
+    return shown
+}

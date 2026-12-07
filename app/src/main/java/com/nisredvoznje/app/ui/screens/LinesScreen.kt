@@ -4,6 +4,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import com.nisredvoznje.app.ui.rememberArrivals
+import com.nisredvoznje.app.ui.rememberArrivalsAsync
 import com.nisredvoznje.app.data.upcomingAt
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -1170,7 +1171,7 @@ fun NearbyScreen(
         // Big map; the stops are a sheet: 2 small pills at the bottom, pull it up for the full cards
         val bottomSpace = com.nisredvoznje.app.ui.LocalBottomBarSpace.current
         // Closed sheet: a big card for the main stop + one small pill; its real height is measured
-        var closedHeight by remember { mutableStateOf(250.dp) }
+        var closedHeight by remember { mutableStateOf(266.dp) }
         val density = androidx.compose.ui.platform.LocalDensity.current
         val peek = 22.dp + closedHeight + 12.dp + bottomSpace // handle + content + gap
         var sheetUp by rememberSaveable { mutableStateOf(false) }
@@ -1321,7 +1322,10 @@ fun NearbyScreen(
                             meters = main.second,
                             picked = selectedKey != null,
                             isFav = main.first.key in favKeys,
-                            arrivals = rememberArrivals(vm, FavoriteStop(main.first.name, main.first.lat, main.first.lon), now, state),
+                            arrivals = main.first.let { m ->
+                                val stop = FavoriteStop(m.name, m.lat, m.lon)
+                                rememberArrivalsAsync(stop.key, now to state, { vm.lastArrivals(stop, now) }) { vm.scheduledArrivals(stop, now) }
+                            },
                             now = now,
                             lineColors = lineColors,
                             onOpenArrival = { a -> onOpenLineAt(a.lineId, a.dirIndex, main.first.name, a.offset) },
@@ -1432,6 +1436,8 @@ internal fun ArrivalRows(
     onOpen: (Arrival) -> Unit,
     textColor: androidx.compose.ui.graphics.Color,
     maxRows: Int,
+    /** Simple view normally shows at least 6 rows; with [strict] exactly [maxRows] (for the small closed sheet). */
+    strict: Boolean = false,
 ) {
     val a11y = com.nisredvoznje.app.ui.theme.LocalA11y.current
     // Simple view: one row per line (its next bus), big; nothing else
@@ -1441,7 +1447,7 @@ internal fun ArrivalRows(
         .groupBy { if (simple) it.lineId else it.rowKey }
         .values
         .sortedBy { g -> g.minOf { it.minutes } }
-        .take(if (simple) maxOf(maxRows, 6) else maxRows)
+        .take(if (simple && !strict) maxOf(maxRows, 6) else maxRows)
     if (groups.isEmpty()) {
         Text(
             stringResource(R.string.bus_at_stop_none),
@@ -1527,7 +1533,8 @@ private fun NearbyMainCard(
     /** You tapped this stop (green border); otherwise it is just the closest one. */
     picked: Boolean,
     isFav: Boolean,
-    arrivals: List<Arrival>,
+    /** Null while the times are still being worked out (in the background). */
+    arrivals: List<Arrival>?,
     now: Int,
     lineColors: Map<String, Int>,
     onOpenArrival: (Arrival) -> Unit,
@@ -1570,8 +1577,12 @@ private fun NearbyMainCard(
                 }
             }
             Spacer(Modifier.height(4.dp))
-            Column(Modifier.padding(end = 8.dp)) {
-                ArrivalRows(arrivals, now, lineColors, onOpenArrival, MaterialTheme.colorScheme.onSurface, maxRows = 2)
+            // Always room for 2 rows, so the card (and the sheet) keeps its height when you tap another stop
+            val simple = com.nisredvoznje.app.ui.theme.LocalA11y.current.simpleView
+            Column(Modifier.padding(end = 8.dp).heightIn(min = if (simple) 164.dp else 124.dp)) {
+                if (arrivals != null) {
+                    ArrivalRows(arrivals, now, lineColors, onOpenArrival, MaterialTheme.colorScheme.onSurface, maxRows = 2, strict = true)
+                }
             }
         }
     }
@@ -1599,9 +1610,9 @@ private fun NearbyPill(
     onClick: () -> Unit,
 ) {
     val keys = sides.joinToString { it.first.key }
-    val next = rememberArrivals(keys, stateKey) { sides.flatMap { arrivalsFor(it.first) } }
-        .filter { it.minutes >= now }
-        .minByOrNull { it.minutes }
+    val next = rememberArrivalsAsync(keys, stateKey, { null }) { sides.flatMap { arrivalsFor(it.first) } }
+        ?.filter { it.minutes >= now }
+        ?.minByOrNull { it.minutes }
     val meters = sides.minOf { it.second }
     Surface(
         onClick = onClick,

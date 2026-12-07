@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_83_1">
+        <item>[fix] Nearby: smoother when you tap a stop (bus times are worked out in the background) and the bottom card keeps its size</item>
+    </string-array>
     <string-array name="changelog_3_83_0">
         <item>[look] Nearby: the bottom card is bigger and shows the next 2 buses. Tap a stop on the map (or the small pill) and it becomes the main card; tap the empty map to go back to the closest stop</item>
     </string-array>

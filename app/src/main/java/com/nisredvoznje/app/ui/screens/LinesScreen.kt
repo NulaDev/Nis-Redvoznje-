@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import com.nisredvoznje.app.data.Locator
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Check

@@ -232,18 +232,4 @@
         <item>Dodirnite čip Polazak sada i izaberite Dolazak do….</item>
         <item>Izaberite kada treba da stignete: dobićete autobuse koji polaze što kasnije, a ipak stižu na vreme.</item>
     </string-array>
-    <string name="guide_qs_tile_title">Pločica Sledeći autobus</string>
-    <string name="guide_qs_tile_what">Vidite sledeće autobuse na omiljenoj stanici iz menija koji se povlači odozgo.</string>
-    <string-array name="guide_qs_tile_steps">
-        <item>Povucite brza podešavanja nadole i dodirnite olovku (Izmeni).</item>
-        <item>Prevucite Sledeći autobus među pločice.</item>
-        <item>Prikazuje prvu stanicu iz Mojih stanica; dodirnite je da otvorite aplikaciju.</item>
-    </string-array>
-    <string name="guide_look_title">Izgled liste</string>
-    <string name="guide_look_what">Promenite kako izgleda lista linija.</string>
-    <string-array name="guide_look_steps">
-        <item>Otvorite Podešavanja, pa Izgled.</item>
-        <item>Pod Izgled liste izaberite jedan.</item>
-        <item>Otvorite Linije da ga vidite, pa se vratite i probajte drugi.</item>
-    </string-array>
 </resources>

@@ -33,12 +33,10 @@ import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Work
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -127,10 +125,6 @@ fun TripScreen(
     // Home / Work / School: from where you are to there
     var setting by rememberSaveable { mutableStateOf<String?>(null) }
     var spotFor by rememberSaveable { mutableStateOf<Boolean?>(null) } // choosing from / to on the map
-    fun goTo(p: SavedPlace) {
-        vm.tripTo.value = TripPlace(p.name, p.lat, p.lon)
-        useLocation(true)
-    }
     // From starts at your location when the app already may use it (no question on opening)
     LaunchedEffect(Unit) {
         val allowed = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -540,57 +534,6 @@ fun TripScreen(
     }
 }
 
-/** One line of the From/To card: a colored dot and the place (or a grey hint). */
-@Composable
-private fun PlaceLine(dot: androidx.compose.ui.graphics.Color, name: String?, hint: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(12.dp).clip(androidx.compose.foundation.shape.CircleShape).background(dot))
-        Spacer(Modifier.width(14.dp))
-        Text(
-            name ?: hint,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = if (name != null) FontWeight.Bold else null,
-            color = if (name != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-        )
-    }
-}
-
-/** The dotted line between From and To. */
-@Composable
-private fun DottedJoin() {
-    val c = MaterialTheme.colorScheme.outline
-    androidx.compose.foundation.Canvas(Modifier.padding(start = 9.5.dp).size(width = 2.dp, height = 10.dp)) {
-        drawLine(
-            c, androidx.compose.ui.geometry.Offset(size.width / 2, 0f), androidx.compose.ui.geometry.Offset(size.width / 2, size.height),
-            strokeWidth = size.width, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3f, 4f)),
-        )
-    }
-}
-
-@Composable
-private fun PlaceField(label: String, name: String?, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Text(
-                name ?: stringResource(R.string.trip_pick),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TripCard(trip: Trip, fromName: String, toName: String, onOpenLineAt: (String, Int, String, Int) -> Unit, best: Boolean = false) {
@@ -960,56 +903,6 @@ private fun BigChoice(
                     maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 sub?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (main) cs.onPrimary else cs.onSurfaceVariant) }
             }
-        }
-    }
-}
-
-/** Small line under step 1: where you start from, and a way to change it. */
-@Composable
-private fun FromLine(name: String, onChange: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onChange).padding(horizontal = 8.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            stringResource(R.string.trip_from_line, name),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(stringResource(R.string.trip_change), style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-    }
-}
-
-/** A big square-ish place tile (set up planner): icon on top, the name under it. */
-@Composable
-private fun PlaceTile(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    main: Boolean,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
-        color = if (main) cs.primary else cs.surfaceContainerHigh,
-        contentColor = if (main) cs.onPrimary else cs.onSurface,
-        modifier = modifier.heightIn(min = 112.dp),
-    ) {
-        Column(
-            Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Icon(icon, null, Modifier.size(36.dp), tint = if (main) cs.onPrimary else cs.primary)
-            Spacer(Modifier.height(8.dp))
-            Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }

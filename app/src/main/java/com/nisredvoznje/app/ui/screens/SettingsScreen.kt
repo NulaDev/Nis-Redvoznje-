@@ -3,7 +3,6 @@ package com.nisredvoznje.app.ui.screens
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Route
@@ -15,18 +14,12 @@ import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.DirectionsBus
 import com.nisredvoznje.app.ui.AppTopBar
-import com.nisredvoznje.app.data.AppStyle
-import com.nisredvoznje.app.ui.theme.styleScheme
-import com.nisredvoznje.app.ui.theme.DarkColors
-import com.nisredvoznje.app.ui.theme.LightColors
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,13 +37,11 @@ import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Folder
@@ -66,8 +57,6 @@ import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.BugReport
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.Button
 import androidx.compose.runtime.rememberCoroutineScope
@@ -77,23 +66,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -103,7 +84,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -196,19 +176,6 @@ fun SettingsScreen(
             }
 
 
-
-            // Layout: how the Lines list looks (applied at once)
-            SettingsCard(stringResource(R.string.look_title), Icons.Rounded.Palette) {
-                Text(stringResource(R.string.look_title_desc), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val looks = com.nisredvoznje.app.ui.LinesLook.entries
-                OptionRows(
-                    titles = looks.map { stringResource(it.title) },
-                    descs = looks.map { stringResource(it.desc) },
-                    selected = looks.indexOf(com.nisredvoznje.app.ui.LinesLook.of(settings.linesLook)),
-                    onSelect = { vm.setLinesLook(looks[it].key) },
-                )
-            }
 
             // Language
             SettingsCard(stringResource(R.string.language), Icons.Rounded.Language) {
@@ -920,30 +887,3 @@ private fun TransitionPicker(
     }
 }
 
-
-/** A list of choices with a radio button, title and a short line under it; the chosen row is tinted. */
-@Composable
-private fun OptionRows(titles: List<String>, descs: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        titles.forEachIndexed { i, title ->
-            val on = i == selected
-            androidx.compose.foundation.layout.Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                    .background(if (on) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
-                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(i) }
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
-                androidx.compose.material3.RadioButton(selected = on, onClick = null)
-                Column(Modifier.padding(start = 12.dp)) {
-                    Text(title, style = MaterialTheme.typography.bodyLarge,
-                        color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface)
-                    Text(descs[i], style = MaterialTheme.typography.bodySmall,
-                        color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}

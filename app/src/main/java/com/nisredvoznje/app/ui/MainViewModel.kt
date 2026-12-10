@@ -14,7 +14,6 @@ import com.nisredvoznje.app.data.ThemeMode
 import com.nisredvoznje.app.data.PinStore
 import com.nisredvoznje.app.data.Arrival
 import com.nisredvoznje.app.data.FavoriteStop
-import com.nisredvoznje.app.data.LiveBus
 import com.nisredvoznje.app.data.StopArrivals
 import com.nisredvoznje.app.Shortcuts
 import com.nisredvoznje.app.data.TransitRepository
@@ -149,16 +148,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) { stopArrivals.allStops }
     }
 
-    /**
-     * Which line map to open for a favorite stop: the line of the next bus there,
-     * or any line that stops there when nothing more runs today.
-     */
-    fun mapTargetFor(stop: FavoriteStop, now: Int): Pair<String, Int>? {
-        val lines = (_lines.value as? UiState.Ready)?.data ?: return null
-        stopArrivals.arrivals(stop, lines, now).firstOrNull()?.let { return it.lineId to it.dirIndex }
-        return stopArrivals.servingDirections(stop, lines).firstOrNull()?.let { (l, i) -> l.id to i }
-    }
-
     /** The closest stops to a position (max [count], within [maxMeters]) with their distance in metres. */
     fun nearbyStops(lat: Double, lon: Double, count: Int = 3, maxMeters: Double = 1000.0): List<Pair<com.nisredvoznje.app.data.StopChoice, Int>> =
         stopArrivals.allStops
@@ -178,8 +167,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val line = (_lines.value as? UiState.Ready)?.data?.firstOrNull { it.id == lineId } ?: return null
         return stopArrivals.stopPosition(line, dir, name, offset)
     }
-
-    fun towardsOf(stop: FavoriteStop): String? = choiceOf(stop)?.towards
 
     /** Full info for a saved stop (direction toward/away from the centre, next stop). */
     fun choiceOf(stop: FavoriteStop): com.nisredvoznje.app.data.StopChoice? =
@@ -262,11 +249,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun alertLines(stop: FavoriteStop): List<com.nisredvoznje.app.data.StopBus> =
         (_lines.value as? UiState.Ready)?.data?.let { stopArrivals.linesAt(stop, it) }.orEmpty()
-
-    fun alertBus(alert: com.nisredvoznje.app.reminder.WalkAlert, day: java.time.LocalDate): com.nisredvoznje.app.data.StopBus? {
-        val lines = (_lines.value as? UiState.Ready)?.data ?: return null
-        return alert.pickFrom(stopArrivals.busesOn(FavoriteStop(alert.stop, alert.lat, alert.lon), day, alert.arriveOn(day), lines), day)
-    }
 
     /** Every bus at the alert's stop on [day] (one whole day), for picking which one to catch. */
     fun alertDayBuses(alert: com.nisredvoznje.app.reminder.WalkAlert, day: java.time.LocalDate): List<com.nisredvoznje.app.data.StopBus> {
@@ -352,7 +334,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setAmoled(enabled: Boolean) = prefs.setAmoled(enabled)
     fun setAnimations(enabled: Boolean) = prefs.setAnimations(enabled)
     fun setTransitionStyle(key: String) = prefs.setTransitionStyle(key)
-    fun setLinesLook(key: String) = prefs.setLinesLook(key)
     fun setTextScale(scale: Float) = prefs.setTextScale(scale)
     fun setHighContrast(on: Boolean) = prefs.setHighContrast(on)
     fun setStrongVibration(on: Boolean) = prefs.setStrongVibration(on)

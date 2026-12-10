@@ -2,7 +2,6 @@ package com.nisredvoznje.app.ui
 
 import android.content.ClipData
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button

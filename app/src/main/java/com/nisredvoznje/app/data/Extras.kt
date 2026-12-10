@@ -1,7 +1,6 @@
 package com.nisredvoznje.app.data
 
 import androidx.compose.ui.graphics.Color
-import kotlinx.serialization.Serializable
 
 /** Colors you can give a pinned line's badge (white text on all of them). */
 object LineColors {

@@ -1,6 +1,5 @@
 package com.nisredvoznje.app.data
 
-import java.time.LocalDate
 import kotlin.math.abs
 
 /**

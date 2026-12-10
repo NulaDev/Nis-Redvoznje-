@@ -1,17 +1,13 @@
 package com.nisredvoznje.app.ui.screens
 
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Place
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import kotlin.math.roundToInt
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Remove
@@ -35,9 +31,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import sh.calvin.reorderable.ReorderableItem
 import androidx.compose.material.icons.rounded.DragIndicator
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -266,15 +259,6 @@ fun AlertsScreen(vm: MainViewModel, newAt: Pair<Double, Double>?, onBack: () -> 
             onDismiss = { closeEditor() },
         )
     }
-}
-
-@Composable
-private fun AddButton(onClick: () -> Unit) {
-    LargeFloatingActionButton(
-        onClick = onClick,
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-    ) { Icon(Icons.Rounded.Add, stringResource(R.string.alert_add), Modifier.size(44.dp)) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)

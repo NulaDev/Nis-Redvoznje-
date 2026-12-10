@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import com.nisredvoznje.app.data.Locator
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Route
@@ -39,7 +38,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -62,11 +60,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import com.nisredvoznje.app.data.BusLine
-import com.nisredvoznje.app.data.DayType
 import com.nisredvoznje.app.data.LineColors
 import com.nisredvoznje.app.data.TimeUtils
 import com.nisredvoznje.app.data.minutesSince
-import com.nisredvoznje.app.data.nextAtStop
 import com.nisredvoznje.app.ui.LineNumberBadge
 import com.nisredvoznje.app.ui.AppTopBar
 import com.nisredvoznje.app.ui.rememberNowMinutes
@@ -93,9 +89,6 @@ import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.DirectionsBus
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -103,20 +96,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.zIndex
@@ -127,7 +114,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -181,8 +167,6 @@ fun LinesScreen(
     val now by rememberNowMinutes()
     val ctx = LocalContext.current
     val countdown = lineCountdown(now)
-    val look = com.nisredvoznje.app.ui.LinesLook.of(vm.settings.collectAsStateWithLifecycle().value.linesLook)
-    val hero = look == com.nisredvoznje.app.ui.LinesLook.HERO && !favoritesOnly
     var menuFor by rememberSaveable { mutableStateOf<String?>(null) }
     // Order while a drag is in progress; saved when the finger lifts.
     var dragOrder by remember { mutableStateOf<List<String>?>(null) }
@@ -548,20 +532,6 @@ fun LinesScreen(
                                 }
                             }
                         }
-                        // Big-hero look: the next bus at your first stop, in huge numbers, above the lines
-                        if (hero && key.isBlank()) {
-                            item(key = "hero-next") {
-                                val stop = favoriteStops.firstOrNull()
-                                val openRoute = com.nisredvoznje.app.ui.LocalOpenRoute.current
-                                val arrivals = if (stop != null) rememberArrivals(vm, stop, now, s.data) else emptyList()
-                                val next = arrivals.minByOrNull { com.nisredvoznje.app.data.TimeUtils.waitMinutes(it.minutes, now) }
-                                val then = next?.let { n -> arrivals.filter { it.rowKey == n.rowKey && it.minutes > n.minutes }.minByOrNull { it.minutes } }
-                                com.nisredvoznje.app.ui.HeroNextCard(stop?.let { com.nisredvoznje.app.data.StopArrivals.nice(it.name) }, next, then, now) {
-                                    if (stop != null && next != null) onOpenLineAt(next.lineId, next.dirIndex, stop.name, next.offset)
-                                    else openRoute?.invoke("favorites")
-                                }
-                            }
-                        }
                         if (!favoritesOnly && groups.size > 1) {
                             item(key = "groups") {
                                 GroupSelector(groups, activeGroup) { groupFilter = it?.name ?: FILTER_ALL }
@@ -588,26 +558,7 @@ fun LinesScreen(
                                 EmptyState(Icons.Rounded.DirectionsBus, stringResource(R.string.lines_empty))
                             }
                         }
-                        // Big-hero look: pinned lines stay full cards (drag to reorder), the rest are small tiles two by two
-                        val listed = if (hero) others.filter { it.id in pinned } else others
-                        if (hero) {
-                            items(others.filter { it.id !in pinned }.chunked(2), key = { "pair-" + it.first().id }) { pair ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    pair.forEach { line ->
-                                        com.nisredvoznje.app.ui.HeroLineTile(
-                                            line, lineColors[line.id], now, Modifier.weight(1f),
-                                            onClick = {
-                                                if (query.isNotBlank()) com.nisredvoznje.app.data.RecentSearches.add(ctxRecent, query)
-                                                onOpenLine(line.id)
-                                            },
-                                            onLongClick = { togglePin(line.id) },
-                                        )
-                                    }
-                                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                                }
-                            }
-                        }
-                        items(listed, key = { if (it.id in pinned) "pin-" + it.id else it.id }) { line ->
+                        items(others, key = { if (it.id in pinned) "pin-" + it.id else it.id }) { line ->
                             val isPinned = line.id in pinned
                             ReorderableItem(reorderState, key = if (isPinned) "pin-" + line.id else line.id, enabled = isPinned && pinned.size > 1) { isDragging ->
                             val lift = animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "lineLift") // read only while drawing: the card itself doesn't redraw
@@ -636,13 +587,11 @@ fun LinesScreen(
                                     ) else Modifier,
                                 ),
                             ) {
-                            com.nisredvoznje.app.ui.LookLineRow(
-                                look = look,
+                            LineCard(
                                 line = line,
-                                isPinned = isPinned,
-                                pickedColor = lineColors[line.id],
+                                isFavorite = isPinned,
+                                badgeColor = LineColors.of(lineColors[line.id]),
                                 subtitle = countdown(line),
-                                now = now,
                                 onClick = {
                                     if (query.isNotBlank()) com.nisredvoznje.app.data.RecentSearches.add(ctxRecent, query)
                                     onOpenLine(line.id)
@@ -1082,57 +1031,6 @@ private fun StopChoiceRow(
     }
 }
 
-/** A stop near you: name, distance, ☆, map icon and the next buses there. */
-@Composable
-private fun NearbyStopCard(
-    choice: StopChoice,
-    meters: Int,
-    isFav: Boolean,
-    arrivals: List<Arrival>,
-    now: Int,
-    lineColors: Map<String, Int>,
-    /** Tap a bus: its line, in that direction, with times at this stop. */
-    onOpenArrival: (Arrival) -> Unit,
-    onToggleFav: () -> Unit,
-    onOpenMap: () -> Unit,
-) {
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
-        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        choice.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                    )
-                    Text(
-                        (if (meters < 1000) "$meters m" else String.format(java.util.Locale.getDefault(), "%.1f km", meters / 1000.0)) +
-                            (choice.towards?.let { " · " + stringResource(R.string.toward_stop, it) } ?: ""),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.tertiary,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                IconButton(onClick = onToggleFav) {
-                    Icon(
-                        if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                        stringResource(if (isFav) R.string.remove_favorite_stop else R.string.add_favorite_stop),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                FilledTonalIconButton(onClick = onOpenMap) {
-                    Icon(Icons.Rounded.Map, stringResource(R.string.map))
-                }
-            }
-            ArrivalRows(arrivals, now, lineColors, onOpenArrival, MaterialTheme.colorScheme.onSurface, maxRows = 3)
-        }
-    }
-}
-
 /** "U blizini" tab: your location → the closest stops with the next buses there. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1187,7 +1085,6 @@ fun NearbyScreen(
     // No title bar: the map goes up to the top edge, the clock and battery sit on it
     val statusTop = androidx.compose.foundation.layout.WindowInsets.statusBars
         .asPaddingValues().calculateTopPadding()
-    val mapHeight = statusTop + 372.dp
     // ⌖ : find where you are now, refresh the stops and centre the map on you
     val locateIcon: @Composable () -> Unit = {
         if (loading) {
@@ -1963,13 +1860,6 @@ private fun directionStart(name: String): String = niceCase(name.split(" - ", " 
 private fun niceCase(part: String): String =
     if (part != part.uppercase()) part
     else part.lowercase().split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.titlecase() } }
-
-/** Where a direction goes: the last part of "ŽEL. STANICA - DUVANIŠTE - SKOPSKA" → "Skopska". */
-private fun directionEnd(name: String): String {
-    val end = name.split(" - ", " – ").last().trim()
-    if (end != end.uppercase()) return end
-    return end.lowercase().split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.titlecase() } }
-}
 
 /** "Put" next to Kuća / Posao on My stops: opens Plan a trip (filled, so it reads as the main way there). */
 @Composable

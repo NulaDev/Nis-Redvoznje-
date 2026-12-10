@@ -232,18 +232,4 @@
         <item>Tap the Leave now chip and choose Arrive by….</item>
         <item>Pick the time you need to be there: you get the buses that leave as late as possible and still make it.</item>
     </string-array>
-    <string name="guide_qs_tile_title">Next bus tile</string>
-    <string name="guide_qs_tile_what">See the next buses at your favorite stop from the phone\'s pull-down menu.</string>
-    <string-array name="guide_qs_tile_steps">
-        <item>Pull down the phone\'s quick settings and tap the pencil (Edit).</item>
-        <item>Drag Next bus into your tiles.</item>
-        <item>It shows the first stop in My stops; tap it to open the app.</item>
-    </string-array>
-    <string name="guide_look_title">Layout</string>
-    <string name="guide_look_what">Change how the Lines list looks.</string>
-    <string-array name="guide_look_steps">
-        <item>Open Settings, then Appearance.</item>
-        <item>Under Layout, pick a look.</item>
-        <item>Open Lines to see it, and come back to try another.</item>
-    </string-array>
 </resources>

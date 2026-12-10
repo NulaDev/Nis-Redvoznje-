@@ -9,8 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,7 +27,7 @@ import com.nisredvoznje.app.R
  * Older entries cover several versions: they come from comparing the saved copies of the code.
  */
 val changelog: List<Pair<String, Int>> = listOf(
-    "3.89.0" to R.array.changelog_3_89_0,
+    "3.89.1" to R.array.changelog_3_89_1,
     "3.88.0" to R.array.changelog_3_88_0,
     "3.87.0" to R.array.changelog_3_87_0,
     "3.86.1" to R.array.changelog_3_86_1,
@@ -199,54 +197,6 @@ private fun parseChange(raw: String): Change {
 
 /** Only changes in this many newest versions can be tapped (older ones may point to screens that changed). */
 private const val LINKED_VERSIONS = 5
-
-/** What's new as a timeline: a line down the left, each version, each change with a small colored tag. */
-@Composable
-fun ChangelogTimeline(all: Boolean) {
-    // The public app has no Master, so its notes are left out there; a version left empty is skipped
-    val versions = changelog.map { (name, res) ->
-        name to stringArrayResource(res).map(::parseChange).filter { HAS_CHANNEL_PANEL || it.kind != ChangeKind.MASTER }
-    }.filter { it.second.isNotEmpty() }.let { if (all) it else it.take(1) }
-    val line = MaterialTheme.colorScheme.outlineVariant
-    Column(
-        Modifier.fillMaxWidth().drawBehind {
-            drawLine(line, Offset(1.dp.toPx(), 0f), Offset(1.dp.toPx(), size.height), strokeWidth = 2.dp.toPx())
-        }.padding(start = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        versions.forEach { (name, changes) ->
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                changes.forEach { (kind, text) ->
-                    Row(verticalAlignment = Alignment.Top) {
-                        ChangeTag(kind)
-                        Spacer(Modifier.width(8.dp))
-                        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChangeTag(kind: ChangeKind) {
-    val cs = MaterialTheme.colorScheme
-    val (bg, fg) = when (kind) {
-        ChangeKind.NEW -> cs.primaryContainer to cs.onPrimaryContainer
-        ChangeKind.LOOK -> cs.secondaryContainer to cs.onSecondaryContainer
-        ChangeKind.FIX -> cs.tertiaryContainer to cs.onTertiaryContainer
-        ChangeKind.MASTER -> cs.surfaceContainerHighest to cs.onSurfaceVariant
-    }
-    Text(
-        stringResource(kind.label),
-        style = MaterialTheme.typography.labelSmall,
-        color = fg,
-        modifier = Modifier.padding(top = 2.dp).widthIn(min = 64.dp).clip(MaterialTheme.shapes.small)
-            .background(bg).padding(horizontal = 8.dp, vertical = 2.dp),
-        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-    )
-}
 
 /**
  * What's new as a feed: a filter (All / New / Look / Fixes), then per version a small badge

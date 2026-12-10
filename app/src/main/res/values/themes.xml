@@ -2,4 +2,14 @@
 <resources>
     <color name="ic_launcher_background">#415F91</color>
     <style name="Theme.NisRedvoznje" parent="Theme.AppCompat.DayNight.NoActionBar" />
+
+    <!-- Start screen while the app opens: the app icon (Beta: its own "B" icon) on the page color,
+         then the app appears. Same look on every Android version (8+), light and dark. -->
+    <color name="splash_background">#F9F9FF</color>
+    <style name="Theme.NisRedvoznje.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.NisRedvoznje</item>
+    </style>
 </resources>

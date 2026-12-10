@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+
 package com.nisredvoznje.app.ui
 
 import androidx.compose.foundation.selection.selectable
@@ -255,208 +257,218 @@ fun NisRedvoznjeApp(
             },
             onCancel = { askExit = false },
         )
-        NavHost(
-            navController = nav,
-            startDestination = startRoute,
-            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-            // Sliding with a sense of place (off in Settings → no movement):
-            // tabs slide toward the tab you tapped, deeper screens come in from the right and go back to the
-            // right (also following the back gesture), opening a map screen just fades (smooth). Switching tabs
-            // always moves, also to and from U blizini: its map ignores fading, so a fade looked like a jump.
-            enterTransition = {
-                val from = initialState.destination.route
-                val to = targetState.destination.route
-                when {
-                    !animate -> androidx.compose.animation.EnterTransition.None
-                    // A live map can't move smoothly with the screen: it only fades
-                    (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeIn(fade)
-                    trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabEnter(tabDir(from, to)) else trStyle.enter(1)
-                    tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
-                    else -> slideInHorizontally(slide) { it } + fadeIn(fade)
+        // Beta: the line badge flies from Linije into the line screen (shared element). Off with animations off.
+        val sharedOn = animate && com.nisredvoznje.app.update.Updater.isMaster
+        androidx.compose.animation.SharedTransitionLayout {
+        androidx.compose.runtime.CompositionLocalProvider(LocalSharedScope provides (if (sharedOn) this else null)) {
+            NavHost(
+                navController = nav,
+                startDestination = startRoute,
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                // Sliding with a sense of place (off in Settings → no movement):
+                // tabs slide toward the tab you tapped, deeper screens come in from the right and go back to the
+                // right (also following the back gesture), opening a map screen just fades (smooth). Switching tabs
+                // always moves, also to and from U blizini: its map ignores fading, so a fade looked like a jump.
+                enterTransition = {
+                    val from = initialState.destination.route
+                    val to = targetState.destination.route
+                    when {
+                        !animate -> androidx.compose.animation.EnterTransition.None
+                        // A live map can't move smoothly with the screen: it only fades
+                        (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeIn(fade)
+                        trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabEnter(tabDir(from, to)) else trStyle.enter(1)
+                        tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
+                        else -> slideInHorizontally(slide) { it } + fadeIn(fade)
+                    }
+                },
+                exitTransition = {
+                    val from = initialState.destination.route
+                    val to = targetState.destination.route
+                    when {
+                        !animate -> androidx.compose.animation.ExitTransition.None
+                        (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeOut(fade)
+                        trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabExit(tabDir(from, to)) else trStyle.exit(1)
+                        tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
+                        else -> slideOutHorizontally(slide) { -it / 4 } + fadeOut(slideF, targetAlpha = 0.4f)
+                    }
+                },
+                popEnterTransition = {
+                    val from = initialState.destination.route
+                    val to = targetState.destination.route
+                    when {
+                        !animate -> androidx.compose.animation.EnterTransition.None
+                        (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeIn(fade)
+                        trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabEnter(tabDir(from, to)) else trStyle.enter(-1)
+                        tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
+                        else -> slideInHorizontally(slide) { -it / 4 } + fadeIn(slideF, initialAlpha = 0.4f)
+                    }
+                },
+                popExitTransition = {
+                    val from = initialState.destination.route
+                    val to = targetState.destination.route
+                    when {
+                        !animate -> androidx.compose.animation.ExitTransition.None
+                        (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeOut(fade)
+                        trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabExit(tabDir(from, to)) else trStyle.exit(-1)
+                        tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
+                        else -> slideOutHorizontally(slide) { it } + fadeOut(fade)
+                    }
+                },
+            ) {
+                composable(Routes.FAVORITES) {
+                    LinesScreen(
+                        vm,
+                        onOpenLine = openLine,
+                        favoritesOnly = true,
+                        onOpenAlerts = { nav.navigate("alerts") { launchSingleTop = true } },
+                        // Map icon on a favorite stop → the line map with that stop selected
+                        onOpenStopMap = openStopMap,
+                        onOpenSettings = openSettings,
+                        onOpenLineAt = openLineAt,
+                    )
                 }
-            },
-            exitTransition = {
-                val from = initialState.destination.route
-                val to = targetState.destination.route
-                when {
-                    !animate -> androidx.compose.animation.ExitTransition.None
-                    (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeOut(fade)
-                    trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabExit(tabDir(from, to)) else trStyle.exit(1)
-                    tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
-                    else -> slideOutHorizontally(slide) { -it / 4 } + fadeOut(slideF, targetAlpha = 0.4f)
+                composable(Routes.LINES) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalNavScope provides this) {
+                    LinesScreen(
+                        vm,
+                        onOpenLine = openLine,
+                        onOpenSettings = openSettings,
+                        onOpenStopMap = openStopMap,
+                        onOpenLineAt = openLineAt,
+                    )
                 }
-            },
-            popEnterTransition = {
-                val from = initialState.destination.route
-                val to = targetState.destination.route
-                when {
-                    !animate -> androidx.compose.animation.EnterTransition.None
-                    (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeIn(fade)
-                    trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabEnter(tabDir(from, to)) else trStyle.enter(-1)
-                    tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
-                    else -> slideInHorizontally(slide) { -it / 4 } + fadeIn(slideF, initialAlpha = 0.4f)
                 }
-            },
-            popExitTransition = {
-                val from = initialState.destination.route
-                val to = targetState.destination.route
-                when {
-                    !animate -> androidx.compose.animation.ExitTransition.None
-                    (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeOut(fade)
-                    trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabExit(tabDir(from, to)) else trStyle.exit(-1)
-                    tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
-                    else -> slideOutHorizontally(slide) { it } + fadeOut(fade)
+                composable(Routes.NEARBY) {
+                    NearbyScreen(
+                        vm,
+                        onOpenLine = openLine,
+                        onOpenStopMap = openStopMap,
+                        onOpenSettings = openSettings,
+                        onOpenLineAt = openLineAt,
+                    )
                 }
-            },
-        ) {
-            composable(Routes.FAVORITES) {
-                LinesScreen(
-                    vm,
-                    onOpenLine = openLine,
-                    favoritesOnly = true,
-                    onOpenAlerts = { nav.navigate("alerts") { launchSingleTop = true } },
-                    // Map icon on a favorite stop → the line map with that stop selected
-                    onOpenStopMap = openStopMap,
-                    onOpenSettings = openSettings,
-                    onOpenLineAt = openLineAt,
-                )
+                composable(
+                    Routes.ALERTS,
+                    arguments = listOf(
+                        navArgument("lat") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("lon") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("pick") { type = NavType.StringType; defaultValue = "" },
+                    ),
+                ) { e ->
+                    com.nisredvoznje.app.ui.screens.AlertsScreen(
+                        vm,
+                        newAt = e.arguments?.getString("lat")?.toDoubleOrNull()?.let { la ->
+                            e.arguments?.getString("lon")?.toDoubleOrNull()?.let { lo -> la to lo }
+                        },
+                        onBack = { nav.popBackStack() },
+                        pickFirst = e.arguments?.getString("pick") == "1",
+                    )
+                }
+                composable(Routes.TRIP) {
+                    com.nisredvoznje.app.ui.screens.TripScreen(vm, onBack = { nav.popBackStack() }, onOpenLineAt = openLineAt)
+                }
+                composable(Routes.NEWS) {
+                    NewsScreen(vm, onOpen = { id -> nav.navigate("newsItem/${Uri.encode(id)}") }, onBack = { nav.popBackStack() })
+                }
+                composable(Routes.NEWS_ITEM) { e ->
+                    NewsDetailScreen(vm, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
+                }
+                composable(Routes.SETTINGS) {
+                    SettingsScreen(
+                        vm,
+                        onBack = { nav.popBackStack() },
+                        onOpenPage = { nav.navigate("settings/$it") { launchSingleTop = true } },
+                        // "Start tour again": the first-start steps, for people who skipped them or had the app before
+                        onOpenWelcome = { nav.navigate(Routes.WELCOME) { launchSingleTop = true } },
+                        // The "How to use the app" row on the main Settings list
+                        onOpenGuide = { openFeature(Routes.GUIDE) },
+                    )
+                }
+                composable(
+                    Routes.SETTINGS_PAGE,
+                    // focus = one setting to scroll to and flash (from What's new)
+                    arguments = listOf(navArgument("focus") { type = NavType.StringType; defaultValue = "" }),
+                ) { e ->
+                    SettingsScreen(
+                        vm,
+                        page = e.arguments?.getString("page").orEmpty(),
+                        focus = e.arguments?.getString("focus").orEmpty(),
+                        onBack = { nav.popBackStack() },
+                        // Help and about opens What's new and Data sources as pages on top. No launchSingleTop:
+                        // it's the same route, so it would swap the page in place (no slide, Back skips Help)
+                        onOpenPage = { nav.navigate("settings/$it") },
+                        onOpenWelcome = { nav.navigate(Routes.WELCOME) { launchSingleTop = true } },
+                        onOpenGuide = { openFeature(Routes.GUIDE) },
+                        // What's new: a tapped change opens its settings page or screen
+                        // (a settings page opens on top, so Back returns to What's new)
+                        onOpenFeature = { r -> if (r.startsWith("settings/")) nav.navigate(r) else openFeature(r) },
+                    )
+                }
+                composable(Routes.WELCOME) { WelcomeScreen(vm, onDone = { nav.popBackStack() }) }
+                composable(Routes.GUIDE) { GuideScreen(onBack = { nav.popBackStack() }, onTry = openFeature) }
+                composable(
+                    Routes.LINE,
+                    arguments = listOf(
+                        navArgument("dir") { type = NavType.IntType; defaultValue = -1 },
+                        navArgument("stop") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("offset") { type = NavType.IntType; defaultValue = -1 },
+                    ),
+                ) { e ->
+                    val id = e.arguments?.getString("id").orEmpty()
+                    androidx.compose.runtime.CompositionLocalProvider(LocalNavScope provides this) {
+                    LineDetailScreen(
+                        vm = vm,
+                        lineId = id,
+                        startDir = e.arguments?.getInt("dir") ?: -1,
+                        atStop = e.arguments?.getString("stop").orEmpty(),
+                        atOffset = e.arguments?.getInt("offset") ?: -1,
+                        onBack = { nav.popBackStack() },
+                        onOpenMap = { dir ->
+                            // Opened from a stop (favorite, nearby, station): the map shows THAT stop, not the one nearest you
+                            val stop = e.arguments?.getString("stop").orEmpty()
+                            val pos = if (stop.isNotBlank() && dir == (e.arguments?.getInt("dir") ?: -1)) {
+                                vm.stopPosition(id, dir, stop, e.arguments?.getInt("offset") ?: -1)
+                            } else null
+                            nav.navigate("map/${Uri.encode(id)}/$dir" + (pos?.let { "?lat=${it.first}&lon=${it.second}" } ?: ""))
+                        },
+                    )
+                    }
+                }
+                composable(
+                    Routes.STATION,
+                    arguments = listOf(
+                        navArgument("lat") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("lon") { type = NavType.StringType; defaultValue = "" },
+                    ),
+                ) { e ->
+                    StationMapScreen(
+                        vm = vm,
+                        lat = e.arguments?.getString("lat")?.toDoubleOrNull() ?: 0.0,
+                        lon = e.arguments?.getString("lon")?.toDoubleOrNull() ?: 0.0,
+                        onClose = { nav.popBackStack() },
+                        onOpenLineAt = openLineAt,
+                        onNewAlert = openAlert,
+                    )
+                }
+                composable(
+                    Routes.MAP,
+                    arguments = listOf(
+                        navArgument("dir") { type = NavType.IntType },
+                        navArgument("lat") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("lon") { type = NavType.StringType; defaultValue = "" },
+                    ),
+                ) { e ->
+                    MapScreen(
+                        vm = vm,
+                        lineId = e.arguments?.getString("id").orEmpty(),
+                        startDir = e.arguments?.getInt("dir") ?: 0,
+                        focusLat = e.arguments?.getString("lat")?.toDoubleOrNull(),
+                        focusLon = e.arguments?.getString("lon")?.toDoubleOrNull(),
+                        onClose = { nav.popBackStack() },
+                    )
+                }
             }
-            composable(Routes.LINES) {
-                LinesScreen(
-                    vm,
-                    onOpenLine = openLine,
-                    onOpenSettings = openSettings,
-                    onOpenStopMap = openStopMap,
-                    onOpenLineAt = openLineAt,
-                )
-            }
-            composable(Routes.NEARBY) {
-                NearbyScreen(
-                    vm,
-                    onOpenLine = openLine,
-                    onOpenStopMap = openStopMap,
-                    onOpenSettings = openSettings,
-                    onOpenLineAt = openLineAt,
-                )
-            }
-            composable(
-                Routes.ALERTS,
-                arguments = listOf(
-                    navArgument("lat") { type = NavType.StringType; defaultValue = "" },
-                    navArgument("lon") { type = NavType.StringType; defaultValue = "" },
-                    navArgument("pick") { type = NavType.StringType; defaultValue = "" },
-                ),
-            ) { e ->
-                com.nisredvoznje.app.ui.screens.AlertsScreen(
-                    vm,
-                    newAt = e.arguments?.getString("lat")?.toDoubleOrNull()?.let { la ->
-                        e.arguments?.getString("lon")?.toDoubleOrNull()?.let { lo -> la to lo }
-                    },
-                    onBack = { nav.popBackStack() },
-                    pickFirst = e.arguments?.getString("pick") == "1",
-                )
-            }
-            composable(Routes.TRIP) {
-                com.nisredvoznje.app.ui.screens.TripScreen(vm, onBack = { nav.popBackStack() }, onOpenLineAt = openLineAt)
-            }
-            composable(Routes.NEWS) {
-                NewsScreen(vm, onOpen = { id -> nav.navigate("newsItem/${Uri.encode(id)}") }, onBack = { nav.popBackStack() })
-            }
-            composable(Routes.NEWS_ITEM) { e ->
-                NewsDetailScreen(vm, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
-            }
-            composable(Routes.SETTINGS) {
-                SettingsScreen(
-                    vm,
-                    onBack = { nav.popBackStack() },
-                    onOpenPage = { nav.navigate("settings/$it") { launchSingleTop = true } },
-                    // "Start tour again": the first-start steps, for people who skipped them or had the app before
-                    onOpenWelcome = { nav.navigate(Routes.WELCOME) { launchSingleTop = true } },
-                    // The "How to use the app" row on the main Settings list
-                    onOpenGuide = { openFeature(Routes.GUIDE) },
-                )
-            }
-            composable(
-                Routes.SETTINGS_PAGE,
-                // focus = one setting to scroll to and flash (from What's new)
-                arguments = listOf(navArgument("focus") { type = NavType.StringType; defaultValue = "" }),
-            ) { e ->
-                SettingsScreen(
-                    vm,
-                    page = e.arguments?.getString("page").orEmpty(),
-                    focus = e.arguments?.getString("focus").orEmpty(),
-                    onBack = { nav.popBackStack() },
-                    // Help and about opens What's new and Data sources as pages on top. No launchSingleTop:
-                    // it's the same route, so it would swap the page in place (no slide, Back skips Help)
-                    onOpenPage = { nav.navigate("settings/$it") },
-                    onOpenWelcome = { nav.navigate(Routes.WELCOME) { launchSingleTop = true } },
-                    onOpenGuide = { openFeature(Routes.GUIDE) },
-                    // What's new: a tapped change opens its settings page or screen
-                    // (a settings page opens on top, so Back returns to What's new)
-                    onOpenFeature = { r -> if (r.startsWith("settings/")) nav.navigate(r) else openFeature(r) },
-                )
-            }
-            composable(Routes.WELCOME) { WelcomeScreen(vm, onDone = { nav.popBackStack() }) }
-            composable(Routes.GUIDE) { GuideScreen(onBack = { nav.popBackStack() }, onTry = openFeature) }
-            composable(
-                Routes.LINE,
-                arguments = listOf(
-                    navArgument("dir") { type = NavType.IntType; defaultValue = -1 },
-                    navArgument("stop") { type = NavType.StringType; defaultValue = "" },
-                    navArgument("offset") { type = NavType.IntType; defaultValue = -1 },
-                ),
-            ) { e ->
-                val id = e.arguments?.getString("id").orEmpty()
-                LineDetailScreen(
-                    vm = vm,
-                    lineId = id,
-                    startDir = e.arguments?.getInt("dir") ?: -1,
-                    atStop = e.arguments?.getString("stop").orEmpty(),
-                    atOffset = e.arguments?.getInt("offset") ?: -1,
-                    onBack = { nav.popBackStack() },
-                    onOpenMap = { dir ->
-                        // Opened from a stop (favorite, nearby, station): the map shows THAT stop, not the one nearest you
-                        val stop = e.arguments?.getString("stop").orEmpty()
-                        val pos = if (stop.isNotBlank() && dir == (e.arguments?.getInt("dir") ?: -1)) {
-                            vm.stopPosition(id, dir, stop, e.arguments?.getInt("offset") ?: -1)
-                        } else null
-                        nav.navigate("map/${Uri.encode(id)}/$dir" + (pos?.let { "?lat=${it.first}&lon=${it.second}" } ?: ""))
-                    },
-                )
-            }
-            composable(
-                Routes.STATION,
-                arguments = listOf(
-                    navArgument("lat") { type = NavType.StringType; defaultValue = "" },
-                    navArgument("lon") { type = NavType.StringType; defaultValue = "" },
-                ),
-            ) { e ->
-                StationMapScreen(
-                    vm = vm,
-                    lat = e.arguments?.getString("lat")?.toDoubleOrNull() ?: 0.0,
-                    lon = e.arguments?.getString("lon")?.toDoubleOrNull() ?: 0.0,
-                    onClose = { nav.popBackStack() },
-                    onOpenLineAt = openLineAt,
-                    onNewAlert = openAlert,
-                )
-            }
-            composable(
-                Routes.MAP,
-                arguments = listOf(
-                    navArgument("dir") { type = NavType.IntType },
-                    navArgument("lat") { type = NavType.StringType; defaultValue = "" },
-                    navArgument("lon") { type = NavType.StringType; defaultValue = "" },
-                ),
-            ) { e ->
-                MapScreen(
-                    vm = vm,
-                    lineId = e.arguments?.getString("id").orEmpty(),
-                    startDir = e.arguments?.getInt("dir") ?: 0,
-                    focusLat = e.arguments?.getString("lat")?.toDoubleOrNull(),
-                    focusLon = e.arguments?.getString("lon")?.toDoubleOrNull(),
-                    onClose = { nav.popBackStack() },
-                )
-            }
+        }
         }
         }
         // On top of the screens: the tab pill

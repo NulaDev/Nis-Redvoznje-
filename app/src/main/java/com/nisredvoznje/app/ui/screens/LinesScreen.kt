@@ -193,9 +193,10 @@ fun LinesScreen(
             }
             return@rememberReorderableLazyListState
         }
-        if (!fromKey.startsWith("pin-") || !toKey.startsWith("pin-")) return@rememberReorderableLazyListState
-        val fromId = fromKey.removePrefix("pin-")
-        val toId = toKey.removePrefix("pin-")
+        // Lines keep the same key pinned or not (their id), so pinning slides the row up instead of a jump
+        if (fromKey !in pinned || toKey !in pinned) return@rememberReorderableLazyListState
+        val fromId = fromKey
+        val toId = toKey
         val list = (dragOrder ?: pinOrder).toMutableList()
         val fi = list.indexOf(fromId)
         val ti = list.indexOf(toId)
@@ -558,9 +559,9 @@ fun LinesScreen(
                                 EmptyState(Icons.Rounded.DirectionsBus, stringResource(R.string.lines_empty))
                             }
                         }
-                        items(others, key = { if (it.id in pinned) "pin-" + it.id else it.id }) { line ->
+                        items(others, key = { it.id }) { line ->
                             val isPinned = line.id in pinned
-                            ReorderableItem(reorderState, key = if (isPinned) "pin-" + line.id else line.id, enabled = isPinned && pinned.size > 1) { isDragging ->
+                            ReorderableItem(reorderState, key = line.id, enabled = isPinned && pinned.size > 1) { isDragging ->
                             val lift = animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "lineLift") // read only while drawing: the card itself doesn't redraw
                             val grow = animateFloatAsState(if (isDragging) 1.02f else 1f, label = "lineGrow")
                             // Pinned: hold and let go = its menu (color, unpin); hold and move = drag it into place
@@ -1424,7 +1425,7 @@ internal fun ArrivalRows(
             // One big number ("14 min"), the clock time and the next bus small under it
             Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(end = 4.dp)) {
                 val wait = first.minutes - now
-                Text(
+                com.nisredvoznje.app.ui.RollingText(
                     if (wait <= 0) stringResource(R.string.due_now) else com.nisredvoznje.app.ui.durationText(wait),
                     style = if (simple) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
@@ -1581,7 +1582,7 @@ private fun NearbyPill(
                 )
                 Spacer(Modifier.width(10.dp))
                 val wait = next.minutes - now
-                Text(
+                com.nisredvoznje.app.ui.RollingText(
                     if (wait <= 0) stringResource(R.string.due_now) else com.nisredvoznje.app.ui.durationText(wait),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,

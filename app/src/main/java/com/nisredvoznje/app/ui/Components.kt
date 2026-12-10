@@ -76,8 +76,10 @@ import java.time.LocalDate
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LoadingBox(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        LoadingIndicator()
+    // Rows shaped like the list that is coming (lines, buses, news), instead of a spinner in the middle:
+    // the screen looks ready at once and the real rows simply fill in
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        SkeletonRows(count = 8)
     }
 }
 
@@ -166,6 +168,7 @@ fun LineCard(
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             LineNumberBadge(
                 line.number,
+                modifier = Modifier.sharedLineBadge(line.id),
                 corner = badgeCorner,
                 suburban = line.group == LineGroup.SUBURBAN,
                 customColor = badgeColor,

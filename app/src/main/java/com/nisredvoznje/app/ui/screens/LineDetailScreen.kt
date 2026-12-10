@@ -92,6 +92,7 @@ import com.nisredvoznje.app.data.Stop
 import com.nisredvoznje.app.data.TimeUtils
 import com.nisredvoznje.app.ui.EmptyState
 import com.nisredvoznje.app.ui.LineNumberBadge
+import com.nisredvoznje.app.ui.sharedLineBadge
 import com.nisredvoznje.app.ui.LoadingBox
 import com.nisredvoznje.app.ui.MainViewModel
 import com.nisredvoznje.app.ui.OriginBanner
@@ -155,6 +156,7 @@ fun LineDetailScreen(
                 title = {
                     LineNumberBadge(
                         line?.number ?: lineId,
+                        modifier = Modifier.sharedLineBadge(lineId),
                         height = 56.dp,
                         corner = 18.dp,
                         textStyle = MaterialTheme.typography.headlineMedium,

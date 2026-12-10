@@ -37,6 +37,7 @@
 
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.NisRedvoznje.Starting"
             android:exported="true"
             android:launchMode="singleTop"
             android:configChanges="uiMode|locale|layoutDirection|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density"

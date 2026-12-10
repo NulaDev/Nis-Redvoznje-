@@ -9,6 +9,13 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_92_0">
+        <item>[look] Bus times roll like a counter when a minute passes</item>
+        <item>[look] While times load you see the rows taking shape, not a spinner</item>
+        <item>[look] Pinning a line slides it smoothly to the top</item>
+        <item>[look] A start screen with the app icon, also in dark mode</item>
+        <item>[master] Tap a line: its number flies up into the line screen</item>
+    </string-array>
     <string-array name="changelog_3_91_3">
         <item>[fix] Settings: one place for updates, the card on top (Update settings opens the rest)</item>
         <item>[fix] Help and about: pages slide in like every other settings page, and Back returns to Help</item>

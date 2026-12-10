@@ -833,7 +833,7 @@ fun MapScreen(
                                             // Big "min", clock time small
                                             Column(horizontalAlignment = Alignment.End) {
                                                 val wait = a.minutes - now
-                                                Text(
+                                                com.nisredvoznje.app.ui.RollingText(
                                                     if (wait <= 0) stringResource(R.string.due_now) else com.nisredvoznje.app.ui.durationText(wait),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.ExtraBold,

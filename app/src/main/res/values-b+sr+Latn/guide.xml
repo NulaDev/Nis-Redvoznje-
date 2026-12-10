@@ -218,4 +218,11 @@
         <item>Pročitajte korake: svaku stanicu sa vremenom, pešačenje i koliko čekate na presedanju.</item>
         <item>Dodirnite autobus da vidite njegov red vožnje. Dodirnite put ponovo da ga zatvorite.</item>
     </string-array>
+    <string name="guide_transition_title">Prelaz između ekrana</string>
+    <string name="guide_transition_what">Izaberite kako se ekrani menjaju kad nešto otvorite ili se vratite.</string>
+    <string-array name="guide_transition_steps">
+        <item>Otvorite Podešavanja, pa Izgled.</item>
+        <item>Ispod Animacija izaberite Prelaz između ekrana.</item>
+        <item>Prođite kroz aplikaciju da ga vidite, pa se vratite i probajte drugi.</item>
+    </string-array>
 </resources>

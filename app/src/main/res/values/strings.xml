@@ -714,4 +714,20 @@
     <string name="welcome_ready_title">You\'re ready</string>
     <string name="welcome_ready_text">Last thing: how should the app look?</string>
     <string name="welcome_tip">Tips for every feature are in Settings, How to use the app. This tour is there too.</string>
+    <string name="tr_title">Screen transition</string>
+    <string name="tr_title_desc">How screens change when you open or go back. Try one, then move around the app.</string>
+    <string name="tr_classic">Classic</string>
+    <string name="tr_classic_desc">The original slide</string>
+    <string name="tr_fade">Fade through</string>
+    <string name="tr_fade_desc">Old screen fades out, new one fades in</string>
+    <string name="tr_axis_x">Shared axis X</string>
+    <string name="tr_axis_x_desc">Short sideways slide with a fade</string>
+    <string name="tr_axis_y">Shared axis Y</string>
+    <string name="tr_axis_y_desc">Rises up from below</string>
+    <string name="tr_axis_z">Shared axis Z</string>
+    <string name="tr_axis_z_desc">Zooms in going forward, out going back</string>
+    <string name="tr_push">Full slide</string>
+    <string name="tr_push_desc">New screen pushes the old one aside</string>
+    <string name="tr_spring">Expressive spring</string>
+    <string name="tr_spring_desc">Slides in with a soft bounce</string>
 </resources>

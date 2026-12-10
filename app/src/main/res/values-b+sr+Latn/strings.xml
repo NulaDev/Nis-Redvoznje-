@@ -719,4 +719,20 @@
     <string name="welcome_ready_title">Spremni ste</string>
     <string name="welcome_ready_text">Još samo: kako da aplikacija izgleda?</string>
     <string name="welcome_tip">Saveti za svaku mogućnost su u Podešavanja, Kako se koristi aplikacija. Tu je i ovo upoznavanje.</string>
+    <string name="tr_title">Prelaz između ekrana</string>
+    <string name="tr_title_desc">Kako se ekrani menjaju kad otvoriš nešto ili se vratiš. Izaberi jedan pa prođi kroz aplikaciju.</string>
+    <string name="tr_classic">Klasičan</string>
+    <string name="tr_classic_desc">Prvobitno klizanje</string>
+    <string name="tr_fade">Pretapanje</string>
+    <string name="tr_fade_desc">Stari ekran izbledi, novi se pojavi</string>
+    <string name="tr_axis_x">Zajednička osa X</string>
+    <string name="tr_axis_x_desc">Kratko klizanje u stranu uz bledenje</string>
+    <string name="tr_axis_y">Zajednička osa Y</string>
+    <string name="tr_axis_y_desc">Izranja odozdo</string>
+    <string name="tr_axis_z">Zajednička osa Z</string>
+    <string name="tr_axis_z_desc">Zumira napred, unazad se udaljava</string>
+    <string name="tr_push">Puno klizanje</string>
+    <string name="tr_push_desc">Novi ekran gura stari u stranu</string>
+    <string name="tr_spring">Ekspresivna opruga</string>
+    <string name="tr_spring_desc">Uklizava uz blago odskakanje</string>
 </resources>

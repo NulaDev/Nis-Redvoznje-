@@ -106,6 +106,7 @@ fun NisRedvoznjeApp(
 ) {
     val nav = rememberNavController()
     val animate = vm.settings.collectAsStateWithLifecycle().value.animate // off in light mode too
+    val trStyle = TransitionStyle.of(vm.settings.collectAsStateWithLifecycle().value.transitionStyle)
     val haptics = vm.settings.collectAsStateWithLifecycle().value.haptics
     val realHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     androidx.compose.runtime.CompositionLocalProvider(
@@ -249,6 +250,7 @@ fun NisRedvoznjeApp(
                     !animate -> androidx.compose.animation.EnterTransition.None
                     // A live map can't move smoothly with the screen: it only fades
                     hasMap(from) || hasMap(to) -> fadeIn(fade)
+                    trStyle != TransitionStyle.CLASSIC -> trStyle.enter(if (tabSwitch(from, to)) tabDir(from, to) else 1)
                     tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
                     else -> slideInHorizontally(slide) { it } + fadeIn(fade)
                 }
@@ -259,6 +261,7 @@ fun NisRedvoznjeApp(
                 when {
                     !animate -> androidx.compose.animation.ExitTransition.None
                     hasMap(from) || hasMap(to) -> fadeOut(fade)
+                    trStyle != TransitionStyle.CLASSIC -> trStyle.exit(if (tabSwitch(from, to)) tabDir(from, to) else 1)
                     tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
                     else -> slideOutHorizontally(slide) { -it / 4 } + fadeOut(slideF, targetAlpha = 0.4f)
                 }
@@ -269,6 +272,7 @@ fun NisRedvoznjeApp(
                 when {
                     !animate -> androidx.compose.animation.EnterTransition.None
                     hasMap(from) || hasMap(to) -> fadeIn(fade)
+                    trStyle != TransitionStyle.CLASSIC -> trStyle.enter(if (tabSwitch(from, to)) tabDir(from, to) else -1)
                     tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
                     else -> slideInHorizontally(slide) { -it / 4 } + fadeIn(slideF, initialAlpha = 0.4f)
                 }
@@ -279,6 +283,7 @@ fun NisRedvoznjeApp(
                 when {
                     !animate -> androidx.compose.animation.ExitTransition.None
                     hasMap(from) || hasMap(to) -> fadeOut(fade)
+                    trStyle != TransitionStyle.CLASSIC -> trStyle.exit(if (tabSwitch(from, to)) tabDir(from, to) else -1)
                     tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
                     else -> slideOutHorizontally(slide) { it } + fadeOut(fade)
                 }
@@ -478,6 +483,9 @@ fun NisRedvoznjeApp(
     }
     }
 }
+
+/** 1 = moving to a tab on the right, -1 = to the left. */
+private fun tabDir(from: String?, to: String?): Int = if (tabIndex(to) > tabIndex(from)) 1 else -1
 
 /** Going between two bottom tabs. */
 private fun tabSwitch(from: String?, to: String?): Boolean = tabIndex(from) >= 0 && tabIndex(to) >= 0

@@ -84,6 +84,8 @@ data class AppSettings(
     val style: AppStyle = AppStyle.MATERIAL,
     /** Moving screens and buttons; off = everything changes at once. */
     val animations: Boolean = true,
+    /** How screens change, a TransitionStyle key ("classic" = the original slide). */
+    val transitionStyle: String = "classic",
     // Accessibility (Settings → Accessibility), all off until the user turns them on
     /** Text size inside the app, on top of the phone's own (1 = normal). */
     val textScale: Float = 1f,
@@ -164,6 +166,7 @@ class Prefs(context: Context) {
         amoled = sp.getBoolean(KEY_AMOLED, false),
         style = AppStyle.read(sp),
         animations = sp.getBoolean(KEY_ANIMATIONS, true),
+        transitionStyle = sp.getString(KEY_TRANSITION, "classic") ?: "classic",
         textScale = sp.getFloat(A11yPrefs.TEXT_SCALE, 1f),
         highContrast = sp.getBoolean(A11yPrefs.HIGH_CONTRAST, false),
         strongVibration = sp.getBoolean(A11yPrefs.STRONG_VIBRATION, false),
@@ -282,6 +285,11 @@ class Prefs(context: Context) {
         _settings.value = _settings.value.copy(animations = enabled)
     }
 
+    fun setTransitionStyle(key: String) {
+        sp.edit { putString(KEY_TRANSITION, key) }
+        _settings.value = _settings.value.copy(transitionStyle = key)
+    }
+
     fun setAmoled(enabled: Boolean) {
         sp.edit { putBoolean(KEY_AMOLED, enabled) }
         _settings.value = _settings.value.copy(amoled = enabled)
@@ -329,6 +337,7 @@ class Prefs(context: Context) {
         const val KEY_URL = "custom_data_url"
         const val KEY_AMOLED = "amoled"
         const val KEY_ANIMATIONS = "animations"
+        const val KEY_TRANSITION = "transition_style"
         const val KEY_LINE_COLOR = "line_color_"
     }
 }

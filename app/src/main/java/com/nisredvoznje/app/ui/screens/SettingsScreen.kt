@@ -21,6 +21,7 @@ import com.nisredvoznje.app.ui.theme.DarkColors
 import com.nisredvoznje.app.ui.theme.LightColors
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
@@ -185,6 +186,13 @@ fun SettingsScreen(
                     checked = settings.animations,
                     onChange = vm::setAnimations,
                 )
+                // Which screen transition to use (only while animations are on)
+                androidx.compose.animation.AnimatedVisibility(settings.animations) {
+                    TransitionPicker(
+                        selected = com.nisredvoznje.app.ui.TransitionStyle.of(settings.transitionStyle),
+                        onSelect = { vm.setTransitionStyle(it.key) },
+                    )
+                }
             }
 
 
@@ -854,4 +862,47 @@ private fun Modifier.settingFocus(key: String?): Modifier {
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx()),
             )
         }
+}
+
+
+/** One row per screen transition; the choice applies at once, so going back to Settings shows it. */
+@Composable
+private fun TransitionPicker(
+    selected: com.nisredvoznje.app.ui.TransitionStyle,
+    onSelect: (com.nisredvoznje.app.ui.TransitionStyle) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.tr_title), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.tr_title_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        com.nisredvoznje.app.ui.TransitionStyle.entries.forEach { style ->
+            val on = style == selected
+            androidx.compose.foundation.layout.Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                    .background(if (on) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
+                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(style) }
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.RadioButton(selected = on, onClick = null)
+                Column(Modifier.padding(start = 12.dp)) {
+                    Text(
+                        stringResource(style.title),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        stringResource(style.desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
 }

@@ -111,8 +111,8 @@ class StopArrivals(private val context: Context) {
         servingDirections(stop, lines).mapNotNull { (line, i) ->
             pickRoute(cityRoutes(gtfs, line), line.directions.getOrNull(i), i)?.let { r ->
                 val info = describe(line, i, r)
-                // "7 A" for normal lines, "34A" for the loops (badge already says it)
-                StopRoute(if (info.badge != line.number) info.badge else "${line.number} ${'A' + i}", r)
+                // The line as people know it ("7", "27A", "34A"): no A/B direction letters (before: "27A B" → "27AB")
+                StopRoute(info.badge, r)
             }
         }
 

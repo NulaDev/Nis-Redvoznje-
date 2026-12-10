@@ -1294,6 +1294,12 @@ fun NearbyMap(
     bottomInset: androidx.compose.ui.unit.Dp = 0.dp,
     /** Room on the right for a button over the bottom of the map. */
     endInset: androidx.compose.ui.unit.Dp = 0.dp,
+    /** false = no line chips over the map: the screen shows them itself ([onRoutes], [onlyRouteState]). */
+    chipsOnMap: Boolean = true,
+    /** The lines drawn for the picked stop (label, colour), for chips outside the map. */
+    onRoutes: ((List<Pair<String, Int>>) -> Unit)? = null,
+    /** Which line is shown alone (null = all); pass one to control it from outside the map. */
+    onlyRouteState: androidx.compose.runtime.MutableState<String?>? = null,
     /** Walking route from you to the picked stop, once it's known (null while there is none). */
     onWalk: ((WalkRoute?) -> Unit)? = null,
     /** You started / stopped moving at vehicle speed. */
@@ -1400,7 +1406,8 @@ fun NearbyMap(
     val routeCache = remember { HashMap<String, List<com.nisredvoznje.app.data.StopRoute>>() }
     // Lines through the picked stop (for the colour legend) and the one shown alone, if tapped
     var shownRoutes by remember { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
-    var onlyRoute by remember { mutableStateOf<String?>(null) }
+    val ownOnly = remember { mutableStateOf<String?>(null) }
+    var onlyRoute by (onlyRouteState ?: ownOnly)
     LaunchedEffect(selectedKey) { onlyRoute = null }
     LaunchedEffect(style, stops, here, recenterTick) {
         val s = style ?: return@LaunchedEffect
@@ -1550,6 +1557,7 @@ fun NearbyMap(
         // Each line its own colour, so two lines through the same stop don't look like one
         val colored = routeCache[sel.key].orEmpty().mapIndexed { i, r -> r to ROUTE_PALETTE[i % ROUTE_PALETTE.size].let { c -> if (i == 0) stopColor else c } }
         shownRoutes = colored.map { (r, c) -> r.label to c }
+        onRoutes?.invoke(shownRoutes)
         val visible = colored.filter { onlyRoute == null || it.first.label == onlyRoute }
         val routes = visible.map { it.first.route }
         fun hex(c: Int) = String.format("#%06X", 0xFFFFFF and c)
@@ -1735,7 +1743,7 @@ fun NearbyMap(
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         // Legend: which colour is which line. Tap one to show only that line; tap again for all.
         // One compact panel: the line chips (wrap onto more rows) and, full-screen, the ✕
-        if (shownRoutes.size > 1 || onClose != null) {
+        if ((chipsOnMap && shownRoutes.size > 1) || onClose != null) {
             Surface(
                 shape = RoundedCornerShape(50),
                 color = scheme.surfaceContainerHigh.copy(alpha = 0.95f),
@@ -2080,5 +2088,64 @@ private fun newMapView(context: Context, loadColor: Int): MapView {
         onCreate(null)
         // Light mode (older phones): at most 30 pictures a second while the map moves
         if (com.nisredvoznje.app.data.LightMode.isOn(context)) setMaximumFps(30)
+    }
+}
+
+/**
+ * The lines through a stop as chips that wrap onto more rows (for the station card, under the stop name).
+ * Tap one: only that line's route on the map; tap it again, or All, for every line.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun LineChipsRow(routes: List<Pair<String, Int>>, only: String?, onOnly: (String?) -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val chips = remember(routes) {
+        routes.distinctBy { it.first }.sortedWith(
+            compareBy<Pair<String, Int>>({ it.first.takeWhile { c -> c.isDigit() }.toIntOrNull() ?: Int.MAX_VALUE }, { it.first }),
+        )
+    }
+    if (chips.size < 2) return
+    androidx.compose.foundation.layout.FlowRow(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (only != null) Text(
+            stringResource(R.string.group_all),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = scheme.onPrimary,
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(scheme.primary)
+                .clickable { onOnly(null) }.padding(horizontal = 12.dp, vertical = 7.dp),
+        )
+        chips.forEach { (label, color) ->
+            val alone = only == label
+            val on = only == null || alone
+            val bg by androidx.compose.animation.animateColorAsState(
+                if (alone) androidx.compose.ui.graphics.Color(color) else scheme.surfaceContainerHighest, label = "chipBg",
+            )
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).background(bg)
+                    .clickable { onOnly(if (alone) null else label) }
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (!alone) {
+                    Box(
+                        Modifier.size(10.dp).background(
+                            androidx.compose.ui.graphics.Color(color).copy(alpha = if (on) 1f else 0.3f),
+                            androidx.compose.foundation.shape.CircleShape,
+                        ),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(
+                    label.replace(" ", ""),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = if (alone) androidx.compose.ui.graphics.Color.White else scheme.onSurface.copy(alpha = if (on) 1f else 0.45f),
+                )
+            }
+        }
     }
 }

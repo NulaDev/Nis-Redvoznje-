@@ -1715,8 +1715,14 @@ fun StationMapScreen(
     val asFav = FavoriteStop(choice.name, choice.lat, choice.lon)
     val arrivals = rememberArrivals(vm, asFav, now, state)
 
+    // The lines through this stop: chips in the card (not over the map), they pick which route the map shows
+    val onlyLine = remember { mutableStateOf<String?>(null) }
+    var stopLines by remember { mutableStateOf(emptyList<Pair<String, Int>>()) }
     Box(Modifier.fillMaxSize()) {
         NearbyMap(
+            chipsOnMap = false,
+            onRoutes = { stopLines = it },
+            onlyRouteState = onlyLine,
             stops = listOf(choice),
             here = here,
             selectedKey = key, // always picked: routes + walk show right away
@@ -1814,6 +1820,11 @@ fun StationMapScreen(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
+                // Lines through this stop (wrap onto more rows, nothing cut off): tap one to see only its route
+                LineChipsRow(
+                    stopLines, onlyLine.value, { onlyLine.value = it },
+                    Modifier.padding(top = 10.dp, end = 12.dp),
+                )
                 androidx.compose.material3.TextButton(onClick = { onNewAlert(choice.lat, choice.lon) }) {
                     Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(6.dp))

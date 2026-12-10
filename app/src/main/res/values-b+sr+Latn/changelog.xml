@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_94_1">
+        <item>[look] Mapa stanice: linije su prešle sa mape u karticu ispod imena stanice, u više redova, pa nijedna nije odsečena</item>
+        <item>[fix] Mapa stanice: linije se zovu kao inače (27A, a ne 27AB)</item>
+    </string-array>
     <string-array name="changelog_3_94_0">
         <item>[look] Zvonce: novo u vašoj verziji na vrhu sa prvim promenama, pa vesti sa jgpnis.rs kao kratka lista sa datumom levo, naslovi latinicom</item>
     </string-array>

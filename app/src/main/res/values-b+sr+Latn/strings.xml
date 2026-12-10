@@ -611,4 +611,17 @@
     <string name="trip_arrive_by">Dolazak do %1$s</string>
     <string name="trip_menu_leave_at">Polazak u…</string>
     <string name="trip_menu_arrive_by">Dolazak do…</string>
+    <string name="welcome_map_title">Brže mape</string>
+    <string name="welcome_map_text">Preuzmite mapu Niša jednom, pa se mape otvaraju odmah i rade bez interneta. Zauzima malo mesta na telefonu.</string>
+    <string name="map_dl_wifi">Samo na Wi-Fi mreži</string>
+    <string name="map_dl_wifi_desc">Preporučeno. Preuzima se sledeći put kad ste na Wi-Fi mreži.</string>
+    <string name="map_dl_any">Sada, i preko mobilnih podataka</string>
+    <string name="map_dl_any_desc">Počinje odmah i troši vaše podatke.</string>
+    <string name="map_dl_off">Ne, hvala</string>
+    <string name="map_dl_off_desc">Možete je preuzeti kasnije u Podešavanja → Napredno.</string>
+    <string name="offline_auto">Preuzmi sama</string>
+    <string name="offline_auto_desc">Preuzima mapu kad je telefon na mreži, i nastavlja ako je prekinuto.</string>
+    <string name="auto_off">Isključeno</string>
+    <string name="auto_wifi">Wi-Fi</string>
+    <string name="auto_any">Bilo koja mreža</string>
 </resources>

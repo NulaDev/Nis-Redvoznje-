@@ -608,4 +608,17 @@
     <string name="trip_arrive_by">Arrive by %1$s</string>
     <string name="trip_menu_leave_at">Leave at…</string>
     <string name="trip_menu_arrive_by">Arrive by…</string>
+    <string name="welcome_map_title">Faster maps</string>
+    <string name="welcome_map_text">Download the map of Niš once, so maps open right away and work without internet. It uses some space on your phone.</string>
+    <string name="map_dl_wifi">On Wi-Fi only</string>
+    <string name="map_dl_wifi_desc">Recommended. Downloads the next time you\'re on Wi-Fi.</string>
+    <string name="map_dl_any">Now, also on mobile data</string>
+    <string name="map_dl_any_desc">Starts right away and uses your data.</string>
+    <string name="map_dl_off">No thanks</string>
+    <string name="map_dl_off_desc">You can download it later in Settings → Advanced.</string>
+    <string name="offline_auto">Download by itself</string>
+    <string name="offline_auto_desc">Gets the map when the phone is online, and carries on if it was stopped.</string>
+    <string name="auto_off">Off</string>
+    <string name="auto_wifi">Wi-Fi</string>
+    <string name="auto_any">Any network</string>
 </resources>

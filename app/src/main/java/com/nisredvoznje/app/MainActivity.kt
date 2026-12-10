@@ -90,6 +90,7 @@ class MainActivity : AppCompatActivity() {
         kotlin.concurrent.thread { runCatching { com.nisredvoznje.app.reminder.WalkAlerts.scheduleAll(app) } }
         // Faster maps: saved map style + bigger tile cache, refreshed in the background
         kotlin.concurrent.thread { runCatching { com.nisredvoznje.app.data.MapStyleCache.warmUp(app) } }
+        com.nisredvoznje.app.data.OfflineMapAuto.schedule(app) // offline map by itself (if chosen), carries on if unfinished
         ChangeCheckWorker.scheduleForAlerts(this)
         ChangeCheckWorker.schedule(this) // weekly check for timetable changes of pinned lines
         com.nisredvoznje.app.update.UpdateCheckWorker.schedule(this) // notification when a new version is out

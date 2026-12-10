@@ -147,6 +147,7 @@ fun DataSaverAndOfflineMap() {
     }
 
     LaunchedEffect(Unit) { OfflineMap.refresh(context) }
+    var autoMode by remember { mutableStateOf(com.nisredvoznje.app.data.OfflineMapAuto.mode(context)) }
     val progress by OfflineMap.progress.collectAsStateWithLifecycle()
     val bytes by OfflineMap.bytes.collectAsStateWithLifecycle()
     val failed by OfflineMap.failed.collectAsStateWithLifecycle()
@@ -163,10 +164,25 @@ fun DataSaverAndOfflineMap() {
     ) {
         when {
             p == null || failed -> FilledTonalButton(onClick = { OfflineMap.download(context) }) { Text(stringResource(R.string.download)) }
-            p >= 1f -> TextButton(onClick = { OfflineMap.delete(context) }) { Text(stringResource(R.string.delete)) }
+            p >= 1f -> TextButton(onClick = {
+                // Deleted on purpose: don't download it again by itself
+                com.nisredvoznje.app.data.OfflineMapAuto.set(context, com.nisredvoznje.app.data.OfflineMapAuto.OFF)
+                autoMode = com.nisredvoznje.app.data.OfflineMapAuto.OFF
+                OfflineMap.delete(context)
+            }) { Text(stringResource(R.string.delete)) }
             else -> CircularProgressIndicator(progress = { p }, modifier = Modifier.size(28.dp))
         }
     }
+    // Download by itself: off / on Wi-Fi / on any network (same choice as in the first-time setup)
+    Text(stringResource(R.string.offline_auto), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+    Text(stringResource(R.string.offline_auto_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val modes = listOf(com.nisredvoznje.app.data.OfflineMapAuto.OFF, com.nisredvoznje.app.data.OfflineMapAuto.WIFI, com.nisredvoznje.app.data.OfflineMapAuto.ANY)
+    com.nisredvoznje.app.ui.PillToggle(
+        options = listOf(R.string.auto_off, R.string.auto_wifi, R.string.auto_any).map { stringResource(it) },
+        selected = modes.indexOf(autoMode).coerceAtLeast(0),
+        onSelect = { autoMode = modes[it]; com.nisredvoznje.app.data.OfflineMapAuto.set(context, modes[it]) },
+        modifier = Modifier.padding(top = 8.dp),
+    )
 }
 
 /** Your data: backup to a file, restore from one, and start over. */

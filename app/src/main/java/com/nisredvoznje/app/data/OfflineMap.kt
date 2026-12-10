@@ -115,6 +115,17 @@ object OfflineMap {
         region.setDownloadState(OfflineRegion.STATE_ACTIVE)
     }
 
+    /** Stops a download half way (kept: it carries on from there next time). */
+    fun pause(context: Context) {
+        manager(context).listOfflineRegions(object : OfflineManager.ListOfflineRegionsCallback {
+            override fun onList(offlineRegions: Array<OfflineRegion>?) {
+                offlineRegions.orEmpty().forEach { it.setDownloadState(OfflineRegion.STATE_INACTIVE) }
+                if (progress.value?.let { it < 1f } == true) progress.value = null
+            }
+            override fun onError(error: String) {}
+        })
+    }
+
     fun delete(context: Context) {
         manager(context).listOfflineRegions(object : OfflineManager.ListOfflineRegionsCallback {
             override fun onList(offlineRegions: Array<OfflineRegion>?) {

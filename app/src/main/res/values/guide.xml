@@ -225,4 +225,11 @@
         <item>Tap the Leave now chip and choose Arrive by….</item>
         <item>Pick the time you need to be there: you get the buses that leave as late as possible and still make it.</item>
     </string-array>
+    <string name="guide_map_auto_title">Map by itself</string>
+    <string name="guide_map_auto_what">Have the offline map of Niš download on its own, so maps open faster.</string>
+    <string-array name="guide_map_auto_steps">
+        <item>Open Settings, then Advanced.</item>
+        <item>Under Download by itself, pick Wi-Fi (or Any network).</item>
+        <item>The map downloads the next time the phone is online; you can keep using the app.</item>
+    </string-array>
 </resources>

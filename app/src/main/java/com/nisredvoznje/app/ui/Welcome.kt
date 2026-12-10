@@ -82,16 +82,19 @@ object Welcome {
     }
 }
 
-private const val STEPS = 6
+private const val STEPS = 7
+/** The "faster maps" step (offline map download). */
+private const val MAP_STEP = 5
 
 /**
- * First start, 6 steps: language, location, notifications, your places, pinned lines, look.
+ * First start, 7 steps: language, location, notifications, your places, pinned lines, faster maps, look.
  * Every step after the first can be skipped; everything can be changed later in Settings.
  */
 @Composable
 fun WelcomeScreen(vm: MainViewModel, onDone: () -> Unit) {
     val ctx = LocalContext.current
     var step by rememberSaveable { mutableIntStateOf(0) }
+    var mapChoice by rememberSaveable { mutableStateOf(com.nisredvoznje.app.data.OfflineMapAuto.WIFI) }
     fun finish() { Welcome.markDone(ctx); onDone() }
     fun next() { if (step < STEPS - 1) step++ else finish() }
     BackHandler { if (step > 0) step-- else finish() }
@@ -125,6 +128,7 @@ fun WelcomeScreen(vm: MainViewModel, onDone: () -> Unit) {
                     2 -> NotifyStep(notifyOk)
                     3 -> PlacesStep(vm)
                     4 -> PinStep(vm)
+                    MAP_STEP -> MapStep(mapChoice) { mapChoice = it }
                     else -> LookStep(vm)
                 }
                 Spacer(Modifier.height(16.dp))
@@ -144,6 +148,10 @@ fun WelcomeScreen(vm: MainViewModel, onDone: () -> Unit) {
                 }
                 step == 2 && !notifyOk -> stringResource(R.string.welcome_allow_notify) to {
                     if (Build.VERSION.SDK_INT >= 33) askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                step == MAP_STEP -> stringResource(R.string.welcome_continue) to {
+                    com.nisredvoznje.app.data.OfflineMapAuto.set(ctx, mapChoice)
+                    next()
                 }
                 step == STEPS - 1 -> stringResource(R.string.welcome_start) to { finish() }
                 else -> stringResource(R.string.welcome_continue) to { next() }
@@ -374,7 +382,37 @@ private fun PinStep(vm: MainViewModel) {
     }
 }
 
-// ⑥ Ready: light / dark / like the phone, and a look (the same cards as Settings → Appearance)
+// ⑥ Faster maps: download the map of Niš once (on Wi-Fi, also on mobile data, or not)
+@Composable
+private fun MapStep(choice: String, onChoice: (String) -> Unit) {
+    StepHead(Icons.Rounded.Map, R.string.welcome_map_title, R.string.welcome_map_text)
+    Spacer(Modifier.height(10.dp))
+    listOf(
+        Triple(com.nisredvoznje.app.data.OfflineMapAuto.WIFI, R.string.map_dl_wifi, R.string.map_dl_wifi_desc),
+        Triple(com.nisredvoznje.app.data.OfflineMapAuto.ANY, R.string.map_dl_any, R.string.map_dl_any_desc),
+        Triple(com.nisredvoznje.app.data.OfflineMapAuto.OFF, R.string.map_dl_off, R.string.map_dl_off_desc),
+    ).forEach { (key, title, desc) ->
+        val cs = MaterialTheme.colorScheme
+        val on = key == choice
+        Surface(
+            onClick = { onChoice(key) },
+            shape = RoundedCornerShape(20.dp),
+            color = if (on) cs.surfaceContainerLowest else cs.surfaceContainerHigh,
+            border = if (on) BorderStroke(2.dp, cs.primary) else null,
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+        ) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(desc), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                }
+                if (on) Icon(Icons.Rounded.Check, null, tint = cs.primary)
+            }
+        }
+    }
+}
+
+// ⑦ Ready: light / dark / like the phone, and a look (the same cards as Settings → Appearance)
 @Composable
 private fun LookStep(vm: MainViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()

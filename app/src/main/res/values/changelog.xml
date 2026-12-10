@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_85_1">
+        <item>[fix] Expressive spring is now the default screen transition and runs smoother: screens only slide (no fade or zoom) and settle sooner</item>
+    </string-array>
     <string-array name="changelog_3_85_0">
         <item>[new@settings/appearance] Settings → Appearance: Screen transition. Try 7 ways screens can change (fade, slide, zoom, spring and more) and keep the one you like</item>
     </string-array>

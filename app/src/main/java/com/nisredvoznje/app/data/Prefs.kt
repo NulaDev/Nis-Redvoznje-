@@ -84,8 +84,8 @@ data class AppSettings(
     val style: AppStyle = AppStyle.MATERIAL,
     /** Moving screens and buttons; off = everything changes at once. */
     val animations: Boolean = true,
-    /** How screens change, a TransitionStyle key ("classic" = the original slide). */
-    val transitionStyle: String = "classic",
+    /** How screens change, a TransitionStyle key (default: the expressive spring). */
+    val transitionStyle: String = "spring",
     // Accessibility (Settings → Accessibility), all off until the user turns them on
     /** Text size inside the app, on top of the phone's own (1 = normal). */
     val textScale: Float = 1f,
@@ -166,7 +166,7 @@ class Prefs(context: Context) {
         amoled = sp.getBoolean(KEY_AMOLED, false),
         style = AppStyle.read(sp),
         animations = sp.getBoolean(KEY_ANIMATIONS, true),
-        transitionStyle = sp.getString(KEY_TRANSITION, "classic") ?: "classic",
+        transitionStyle = sp.getString(KEY_TRANSITION, "spring") ?: "spring",
         textScale = sp.getFloat(A11yPrefs.TEXT_SCALE, 1f),
         highContrast = sp.getBoolean(A11yPrefs.HIGH_CONTRAST, false),
         strongVibration = sp.getBoolean(A11yPrefs.STRONG_VIBRATION, false),

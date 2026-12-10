@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_85_1">
+        <item>[fix] Ekspresivna opruga je sada podrazumevani prelaz između ekrana i radi glađe: ekrani samo klize (bez bledenja i zumiranja) i brže se smire</item>
+    </string-array>
     <string-array name="changelog_3_85_0">
         <item>[new@settings/appearance] Podešavanja → Izgled: Prelaz između ekrana. Isprobajte 7 načina na koje se ekrani menjaju (pretapanje, klizanje, zum, opruga i drugo) i zadržite onaj koji vam se dopada</item>
     </string-array>

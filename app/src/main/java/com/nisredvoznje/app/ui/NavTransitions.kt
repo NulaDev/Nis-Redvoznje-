@@ -6,7 +6,6 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -36,7 +35,7 @@ enum class TransitionStyle(val key: String, @StringRes val title: Int, @StringRe
     SPRING("spring", R.string.tr_spring, R.string.tr_spring_desc);
 
     companion object {
-        fun of(key: String?): TransitionStyle = entries.firstOrNull { it.key == key } ?: CLASSIC
+        fun of(key: String?): TransitionStyle = entries.firstOrNull { it.key == key } ?: SPRING
     }
 }
 
@@ -50,9 +49,13 @@ private val moveF = tween<Float>(TOTAL, easing = FastOutSlowInEasing)
 private val moveI = tween<IntOffset>(TOTAL, easing = FastOutSlowInEasing)
 private val pushI = tween<IntOffset>(350, easing = FastOutSlowInEasing)
 private val pushF = tween<Float>(350, easing = FastOutSlowInEasing)
-/** A little overshoot: the new screen lands with a soft bounce. */
-private val springI = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold)
-private val springF = spring<Float>(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)
+/**
+ * A little overshoot: the new screen lands with a soft bounce. Slightly stiffer than "medium low"
+ * so it settles sooner (both screens are drawn until it stops).
+ */
+private val springI = spring(dampingRatio = 0.78f, stiffness = 550f, visibilityThreshold = IntOffset.VisibilityThreshold)
+/** The old screen moves on a plain curve, no bounce. */
+private val springOutI = tween<IntOffset>(280, easing = FastOutSlowInEasing)
 
 /** The screen coming in. [dir] = 1 going forward (deeper / tab to the right), -1 going back. */
 fun TransitionStyle.enter(dir: Int): EnterTransition = when (this) {
@@ -62,9 +65,8 @@ fun TransitionStyle.enter(dir: Int): EnterTransition = when (this) {
     TransitionStyle.AXIS_Y -> slideInVertically(moveI) { h -> h / 14 * dir } + fadeIn(fadeInLate)
     TransitionStyle.AXIS_Z -> scaleIn(moveF, initialScale = if (dir > 0) 0.8f else 1.1f) + fadeIn(fadeInLate)
     TransitionStyle.PUSH -> slideInHorizontally(pushI) { w -> if (dir > 0) w else -w / 3 }
-    TransitionStyle.SPRING ->
-        if (dir > 0) slideInHorizontally(springI) { w -> w }
-        else slideInHorizontally(springI) { w -> -w / 4 } + scaleIn(springF, initialScale = 0.94f)
+    // Only sliding, no fade or zoom: a fading/zooming screen is drawn into an extra layer every frame (stutter)
+    TransitionStyle.SPRING -> slideInHorizontally(springI) { w -> if (dir > 0) w else -w / 4 }
 }
 
 /** The screen going away. */
@@ -77,7 +79,5 @@ fun TransitionStyle.exit(dir: Int): ExitTransition = when (this) {
     TransitionStyle.PUSH ->
         if (dir > 0) slideOutHorizontally(pushI) { w -> -w / 3 } + fadeOut(pushF, targetAlpha = 0.6f)
         else slideOutHorizontally(pushI) { w -> w }
-    TransitionStyle.SPRING ->
-        if (dir > 0) slideOutHorizontally(moveI) { w -> -w / 4 } + scaleOut(moveF, targetScale = 0.94f) + fadeOut(moveF, targetAlpha = 0.6f)
-        else slideOutHorizontally(moveI) { w -> w }
+    TransitionStyle.SPRING -> slideOutHorizontally(springOutI) { w -> if (dir > 0) -w / 4 else w }
 }

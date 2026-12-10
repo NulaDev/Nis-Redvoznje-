@@ -173,16 +173,27 @@ fun DataSaverAndOfflineMap() {
             else -> CircularProgressIndicator(progress = { p }, modifier = Modifier.size(28.dp))
         }
     }
-    // Download by itself: off / on Wi-Fi / on any network (same choice as in the first-time setup)
-    Text(stringResource(R.string.offline_auto), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
-    Text(stringResource(R.string.offline_auto_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    val modes = listOf(com.nisredvoznje.app.data.OfflineMapAuto.OFF, com.nisredvoznje.app.data.OfflineMapAuto.WIFI, com.nisredvoznje.app.data.OfflineMapAuto.ANY)
-    com.nisredvoznje.app.ui.PillToggle(
-        options = listOf(R.string.auto_off, R.string.auto_wifi, R.string.auto_any).map { stringResource(it) },
-        selected = modes.indexOf(autoMode).coerceAtLeast(0),
-        onSelect = { autoMode = modes[it]; com.nisredvoznje.app.data.OfflineMapAuto.set(context, modes[it]) },
-        modifier = Modifier.padding(top = 8.dp),
-    )
+    // A bar while it downloads (the circle on the right is small)
+    if (p != null && p < 1f && !failed) {
+        LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+    }
+    // Download by itself (when the phone is online); off = only when you tap Download
+    val auto = autoMode != com.nisredvoznje.app.data.OfflineMapAuto.OFF
+    ToolRow(stringResource(R.string.offline_auto_switch), stringResource(R.string.offline_auto_switch_desc)) {
+        Switch(checked = auto, onCheckedChange = { on ->
+            autoMode = if (on) com.nisredvoznje.app.data.OfflineMapAuto.WIFI else com.nisredvoznje.app.data.OfflineMapAuto.OFF
+            com.nisredvoznje.app.data.OfflineMapAuto.set(context, autoMode)
+        })
+    }
+    // Also on mobile data (only when "by itself" is on); off = Wi-Fi only
+    androidx.compose.animation.AnimatedVisibility(auto) {
+        ToolRow(stringResource(R.string.offline_mobile), stringResource(R.string.offline_mobile_desc)) {
+            Switch(checked = autoMode == com.nisredvoznje.app.data.OfflineMapAuto.ANY, onCheckedChange = { on ->
+                autoMode = if (on) com.nisredvoznje.app.data.OfflineMapAuto.ANY else com.nisredvoznje.app.data.OfflineMapAuto.WIFI
+                com.nisredvoznje.app.data.OfflineMapAuto.set(context, autoMode)
+            })
+        }
+    }
 }
 
 /** Your data: backup to a file, restore from one, and start over. */

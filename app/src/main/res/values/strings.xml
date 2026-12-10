@@ -616,11 +616,10 @@
     <string name="map_dl_any_desc">Starts right away and uses your data.</string>
     <string name="map_dl_off">Manual</string>
     <string name="map_dl_off_desc">Download it yourself when you want: tap Download in Settings → Advanced.</string>
-    <string name="offline_auto">How to download</string>
-    <string name="offline_auto_desc">Manual: tap Download yourself. Wi-Fi or Mobile data: the map downloads by itself when the phone is online, and carries on if it was stopped.</string>
-    <string name="auto_off">Manual</string>
-    <string name="auto_wifi">Wi-Fi</string>
-    <string name="auto_any">Mobile data</string>
     <string name="map_dl_now">Download now</string>
     <string name="map_dl_done">Map downloaded</string>
+    <string name="offline_auto_switch">Download by itself</string>
+    <string name="offline_auto_switch_desc">When the phone is online; carries on if it was stopped. Off: only when you tap Download.</string>
+    <string name="offline_mobile">Also on mobile data</string>
+    <string name="offline_mobile_desc">Off: waits for Wi-Fi.</string>
 </resources>

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_89_0">
+        <item>[new@settings/appearance] Settings → Appearance → Layout: 5 looks for the Lines list (Classic, Departure board, Colored lines, Clean list, Big hero). Try them and keep the one you like</item>
+    </string-array>
     <string-array name="changelog_3_88_0">
         <item>[new] A line shows a card when a recent jgpnis.rs news post mentions it (detour, extra buses): tap to read it</item>
         <item>[new@trip] Plan a trip: Arrive by. Tap the time chip, choose Arrive by… and you get the buses that get you there in time, leaving as late as possible</item>

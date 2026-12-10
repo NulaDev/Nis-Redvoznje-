@@ -86,6 +86,8 @@ data class AppSettings(
     val animations: Boolean = true,
     /** How screens change, a TransitionStyle key (default: the expressive spring). */
     val transitionStyle: String = "spring",
+    /** How the Lines list looks, a LinesLook key ("classic" = the original cards). */
+    val linesLook: String = "classic",
     // Accessibility (Settings → Accessibility), all off until the user turns them on
     /** Text size inside the app, on top of the phone's own (1 = normal). */
     val textScale: Float = 1f,
@@ -167,6 +169,7 @@ class Prefs(context: Context) {
         style = AppStyle.read(sp),
         animations = sp.getBoolean(KEY_ANIMATIONS, true),
         transitionStyle = sp.getString(KEY_TRANSITION, "spring") ?: "spring",
+        linesLook = sp.getString(KEY_LOOK, "classic") ?: "classic",
         textScale = sp.getFloat(A11yPrefs.TEXT_SCALE, 1f),
         highContrast = sp.getBoolean(A11yPrefs.HIGH_CONTRAST, false),
         strongVibration = sp.getBoolean(A11yPrefs.STRONG_VIBRATION, false),
@@ -285,6 +288,11 @@ class Prefs(context: Context) {
         _settings.value = _settings.value.copy(animations = enabled)
     }
 
+    fun setLinesLook(key: String) {
+        sp.edit { putString(KEY_LOOK, key) }
+        _settings.value = _settings.value.copy(linesLook = key)
+    }
+
     fun setTransitionStyle(key: String) {
         sp.edit { putString(KEY_TRANSITION, key) }
         _settings.value = _settings.value.copy(transitionStyle = key)
@@ -338,6 +346,7 @@ class Prefs(context: Context) {
         const val KEY_AMOLED = "amoled"
         const val KEY_ANIMATIONS = "animations"
         const val KEY_TRANSITION = "transition_style"
+        const val KEY_LOOK = "lines_look"
         const val KEY_LINE_COLOR = "line_color_"
     }
 }

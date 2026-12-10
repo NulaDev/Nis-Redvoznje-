@@ -745,4 +745,19 @@
     <string name="tile_no_buses">Nema autobusa uskoro</string>
     <string name="tile_now">sada</string>
     <string name="tile_min">%1$d min</string>
+    <string name="look_title">Izgled liste</string>
+    <string name="look_title_desc">Kako izgleda lista linija. Izaberite jedan pa otvorite Linije da ga vidite.</string>
+    <string name="look_classic">Klasičan</string>
+    <string name="look_classic_desc">Prvobitne kartice</string>
+    <string name="look_board">Tabla polazaka</string>
+    <string name="look_board_desc">Tamne trake kao table na autobuskoj stanici</string>
+    <string name="look_colored">Linije u boji</string>
+    <string name="look_colored_desc">Svaka linija u svojoj boji</string>
+    <string name="look_clean">Čista lista</string>
+    <string name="look_clean_desc">Ravni redovi, više linija na jednom ekranu</string>
+    <string name="look_hero">Veliki prikaz</string>
+    <string name="look_hero_desc">Sledeći autobus velikim brojevima na vrhu, linije kao pločice</string>
+    <string name="hero_from">Sledeći sa stanice %1$s</string>
+    <string name="hero_then">zatim %1$s</string>
+    <string name="hero_no_stop">Dodajte stanicu u Moje stanice da ovde vidite sledeći autobus</string>
 </resources>

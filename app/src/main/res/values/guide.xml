@@ -239,4 +239,11 @@
         <item>Drag Next bus into your tiles.</item>
         <item>It shows the first stop in My stops; tap it to open the app.</item>
     </string-array>
+    <string name="guide_look_title">Layout</string>
+    <string name="guide_look_what">Change how the Lines list looks.</string>
+    <string-array name="guide_look_steps">
+        <item>Open Settings, then Appearance.</item>
+        <item>Under Layout, pick a look.</item>
+        <item>Open Lines to see it, and come back to try another.</item>
+    </string-array>
 </resources>

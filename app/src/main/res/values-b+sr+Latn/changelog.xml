@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_89_0">
+        <item>[new@settings/appearance] Podešavanja → Izgled → Izgled liste: 5 izgleda liste linija (Klasičan, Tabla polazaka, Linije u boji, Čista lista, Veliki prikaz). Isprobajte ih i zadržite onaj koji vam se dopada</item>
+    </string-array>
     <string-array name="changelog_3_88_0">
         <item>[new] Linija prikazuje karticu kada je pomene skorašnja vest sa jgpnis.rs (izmena trase, dodatni polasci): dodirnite da je pročitate</item>
         <item>[new@trip] Planer puta: Dolazak do. Dodirnite čip sa vremenom, izaberite Dolazak do… i dobićete autobuse koji vas dovode na vreme, sa što kasnijim polaskom</item>

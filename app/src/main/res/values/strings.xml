@@ -740,4 +740,19 @@
     <string name="tile_no_buses">No buses soon</string>
     <string name="tile_now">now</string>
     <string name="tile_min">%1$d min</string>
+    <string name="look_title">Layout</string>
+    <string name="look_title_desc">How the Lines list looks. Pick one and open Lines to see it.</string>
+    <string name="look_classic">Classic</string>
+    <string name="look_classic_desc">The original cards</string>
+    <string name="look_board">Departure board</string>
+    <string name="look_board_desc">Dark strips like the boards at a bus station</string>
+    <string name="look_colored">Colored lines</string>
+    <string name="look_colored_desc">Every line in its own color</string>
+    <string name="look_clean">Clean list</string>
+    <string name="look_clean_desc">Flat rows, more lines on one screen</string>
+    <string name="look_hero">Big hero</string>
+    <string name="look_hero_desc">Your next bus in huge numbers on top, lines as tiles</string>
+    <string name="hero_from">Next from %1$s</string>
+    <string name="hero_then">then %1$s</string>
+    <string name="hero_no_stop">Add a stop in My stops to see your next bus here</string>
 </resources>

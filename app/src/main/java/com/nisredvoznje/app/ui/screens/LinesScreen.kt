@@ -181,6 +181,8 @@ fun LinesScreen(
     val now by rememberNowMinutes()
     val ctx = LocalContext.current
     val countdown = lineCountdown(now)
+    val look = com.nisredvoznje.app.ui.LinesLook.of(vm.settings.collectAsStateWithLifecycle().value.linesLook)
+    val hero = look == com.nisredvoznje.app.ui.LinesLook.HERO && !favoritesOnly
     var menuFor by rememberSaveable { mutableStateOf<String?>(null) }
     // Order while a drag is in progress; saved when the finger lifts.
     var dragOrder by remember { mutableStateOf<List<String>?>(null) }
@@ -546,6 +548,20 @@ fun LinesScreen(
                                 }
                             }
                         }
+                        // Big-hero look: the next bus at your first stop, in huge numbers, above the lines
+                        if (hero && key.isBlank()) {
+                            item(key = "hero-next") {
+                                val stop = favoriteStops.firstOrNull()
+                                val openRoute = com.nisredvoznje.app.ui.LocalOpenRoute.current
+                                val arrivals = if (stop != null) rememberArrivals(vm, stop, now, s.data) else emptyList()
+                                val next = arrivals.minByOrNull { com.nisredvoznje.app.data.TimeUtils.waitMinutes(it.minutes, now) }
+                                val then = next?.let { n -> arrivals.filter { it.rowKey == n.rowKey && it.minutes > n.minutes }.minByOrNull { it.minutes } }
+                                com.nisredvoznje.app.ui.HeroNextCard(stop?.let { com.nisredvoznje.app.data.StopArrivals.nice(it.name) }, next, then, now) {
+                                    if (stop != null && next != null) onOpenLineAt(next.lineId, next.dirIndex, stop.name, next.offset)
+                                    else openRoute?.invoke("favorites")
+                                }
+                            }
+                        }
                         if (!favoritesOnly && groups.size > 1) {
                             item(key = "groups") {
                                 GroupSelector(groups, activeGroup) { groupFilter = it?.name ?: FILTER_ALL }
@@ -572,7 +588,26 @@ fun LinesScreen(
                                 EmptyState(Icons.Rounded.DirectionsBus, stringResource(R.string.lines_empty))
                             }
                         }
-                        items(others, key = { if (it.id in pinned) "pin-" + it.id else it.id }) { line ->
+                        // Big-hero look: pinned lines stay full cards (drag to reorder), the rest are small tiles two by two
+                        val listed = if (hero) others.filter { it.id in pinned } else others
+                        if (hero) {
+                            items(others.filter { it.id !in pinned }.chunked(2), key = { "pair-" + it.first().id }) { pair ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    pair.forEach { line ->
+                                        com.nisredvoznje.app.ui.HeroLineTile(
+                                            line, lineColors[line.id], now, Modifier.weight(1f),
+                                            onClick = {
+                                                if (query.isNotBlank()) com.nisredvoznje.app.data.RecentSearches.add(ctxRecent, query)
+                                                onOpenLine(line.id)
+                                            },
+                                            onLongClick = { togglePin(line.id) },
+                                        )
+                                    }
+                                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                        items(listed, key = { if (it.id in pinned) "pin-" + it.id else it.id }) { line ->
                             val isPinned = line.id in pinned
                             ReorderableItem(reorderState, key = if (isPinned) "pin-" + line.id else line.id, enabled = isPinned && pinned.size > 1) { isDragging ->
                             val lift = animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "lineLift") // read only while drawing: the card itself doesn't redraw
@@ -601,11 +636,13 @@ fun LinesScreen(
                                     ) else Modifier,
                                 ),
                             ) {
-                            LineCard(
+                            com.nisredvoznje.app.ui.LookLineRow(
+                                look = look,
                                 line = line,
-                                isFavorite = isPinned,
-                                badgeColor = LineColors.of(lineColors[line.id]),
+                                isPinned = isPinned,
+                                pickedColor = lineColors[line.id],
                                 subtitle = countdown(line),
+                                now = now,
                                 onClick = {
                                     if (query.isNotBlank()) com.nisredvoznje.app.data.RecentSearches.add(ctxRecent, query)
                                     onOpenLine(line.id)

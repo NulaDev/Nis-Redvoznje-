@@ -352,6 +352,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setAmoled(enabled: Boolean) = prefs.setAmoled(enabled)
     fun setAnimations(enabled: Boolean) = prefs.setAnimations(enabled)
     fun setTransitionStyle(key: String) = prefs.setTransitionStyle(key)
+    fun setLinesLook(key: String) = prefs.setLinesLook(key)
     fun setTextScale(scale: Float) = prefs.setTextScale(scale)
     fun setHighContrast(on: Boolean) = prefs.setHighContrast(on)
     fun setStrongVibration(on: Boolean) = prefs.setStrongVibration(on)

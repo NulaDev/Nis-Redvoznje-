@@ -197,6 +197,19 @@ fun SettingsScreen(
 
 
 
+            // Layout: how the Lines list looks (applied at once)
+            SettingsCard(stringResource(R.string.look_title), Icons.Rounded.Palette) {
+                Text(stringResource(R.string.look_title_desc), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val looks = com.nisredvoznje.app.ui.LinesLook.entries
+                OptionRows(
+                    titles = looks.map { stringResource(it.title) },
+                    descs = looks.map { stringResource(it.desc) },
+                    selected = looks.indexOf(com.nisredvoznje.app.ui.LinesLook.of(settings.linesLook)),
+                    onSelect = { vm.setLinesLook(looks[it].key) },
+                )
+            }
+
             // Language
             SettingsCard(stringResource(R.string.language), Icons.Rounded.Language) {
                 val tags = listOf("", "en", "sr")
@@ -901,6 +914,34 @@ private fun TransitionPicker(
                         style = MaterialTheme.typography.bodySmall,
                         color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            }
+        }
+    }
+}
+
+
+/** A list of choices with a radio button, title and a short line under it; the chosen row is tinted. */
+@Composable
+private fun OptionRows(titles: List<String>, descs: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        titles.forEachIndexed { i, title ->
+            val on = i == selected
+            androidx.compose.foundation.layout.Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                    .background(if (on) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
+                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(i) }
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.RadioButton(selected = on, onClick = null)
+                Column(Modifier.padding(start = 12.dp)) {
+                    Text(title, style = MaterialTheme.typography.bodyLarge,
+                        color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface)
+                    Text(descs[i], style = MaterialTheme.typography.bodySmall,
+                        color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

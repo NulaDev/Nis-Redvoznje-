@@ -89,7 +89,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshLines(force: Boolean) {
         viewModelScope.launch {
-            _linesRefreshing.value = true
+            // The spinner at the top only when you pulled to refresh: at app start the saved lines are already
+            // on screen and the download happens quietly behind them
+            _linesRefreshing.value = force
             // App start: show the saved timetable right away (or the built-in one on a first launch),
             // then the downloaded one. Before, an old saved timetable (over 12 h) waited for the download.
             if (_lines.value is UiState.Loading) repo.firstLines()?.let { first ->

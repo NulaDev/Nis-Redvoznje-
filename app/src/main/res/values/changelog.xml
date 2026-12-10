@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_92_2">
+        <item>[fix] No spinner over Linije at start while the new timetable downloads in the background</item>
+    </string-array>
     <string-array name="changelog_3_92_1">
         <item>[fix] Linije opens at once with the saved timetable, then updates in the background (it used to wait for the internet)</item>
     </string-array>

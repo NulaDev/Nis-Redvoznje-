@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_86_0">
+        <item>[new] The tab bar shrinks to just icons while you scroll down a list, and grows back when you return to the top</item>
+    </string-array>
     <string-array name="changelog_3_85_1">
         <item>[fix] Expressive spring is now the default screen transition and runs smoother: screens only slide (no fade or zoom) and settle sooner</item>
     </string-array>

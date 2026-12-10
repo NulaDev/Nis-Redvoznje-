@@ -47,6 +47,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -208,10 +209,32 @@ fun NisRedvoznjeApp(
     // Room the tab pill takes at the bottom, so lists can scroll their last row above it
     val bottomSpace = androidx.compose.foundation.layout.WindowInsets.navigationBars
         .asPaddingValues().calculateBottomPadding() + pillHeight() + 16.dp
+    // Tab pill shrinks to just icons while you scroll down a list, and grows back at the very top.
+    var tabsSmall by remember { mutableStateOf(false) }
+    var scrolledBy by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    LaunchedEffect(route) { tabsSmall = false; scrolledBy = 0f } // every screen starts with the full pill
+    val tabsScroll = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: androidx.compose.ui.geometry.Offset,
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+            ): androidx.compose.ui.geometry.Offset {
+                // consumed.y < 0: the list moved up (you scrolled down)
+                scrolledBy = (scrolledBy + consumed.y).coerceAtMost(0f)
+                when {
+                    consumed.y < -1f && scrolledBy < -24f -> tabsSmall = true
+                    // available.y > 0: the list hit its top and you're still pulling down
+                    available.y > 0f || scrolledBy >= 0f -> tabsSmall = false
+                }
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
+        }
+    }
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().nestedScroll(tabsScroll)) {
         androidx.compose.runtime.CompositionLocalProvider(LocalBottomBarSpace provides if (showTabs) bottomSpace else 0.dp) {
         // Back on a tab (set up before the screens, so a screen's own back — closing search, a sheet — goes first):
         // My stops / Nearby → Lines; Lines → "Exit the app?" (or straight out). Works with the predictive back gesture.
@@ -445,7 +468,7 @@ fun NisRedvoznjeApp(
                     exit = slideOutVertically { it },
                 ) {
                     // A floating pill instead of a full-width bar
-                    PillBar {
+                    PillBar(small = tabsSmall, animate = animate) {
                         tabs.forEach { tab ->
                             val selected = when (tab.route) {
                                 Routes.FAVORITES, Routes.LINES, Routes.NEARBY ->
@@ -473,6 +496,8 @@ fun NisRedvoznjeApp(
                                 },
                                 icon = if (selected) tab.selectedIcon else tab.icon,
                                 label = stringResource(tab.label),
+                                showLabel = !tabsSmall,
+                                animate = animate,
                             )
                         }
                     }
@@ -507,9 +532,19 @@ private val fade = androidx.compose.animation.core.tween<Float>(220)
 
 /** The bottom tabs as a smaller floating pill with fully round ends, above the gesture bar. */
 @Composable
-private fun PillBar(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+private fun PillBar(
+    small: Boolean = false,
+    animate: Boolean = true,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    // Small = icons only: lower and narrower
+    val spec: androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.unit.Dp> =
+        if (animate) androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 500f)
+        else androidx.compose.animation.core.snap()
+    val side by androidx.compose.animation.core.animateDpAsState(if (small) 56.dp else 24.dp, spec, label = "pillSide")
+    val height by androidx.compose.animation.core.animateDpAsState(if (small) 52.dp else pillHeight(), spec, label = "pillHeight")
     androidx.compose.foundation.layout.Box(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = side, end = side, bottom = 8.dp),
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         androidx.compose.material3.Surface(
@@ -517,7 +552,7 @@ private fun PillBar(content: @Composable androidx.compose.foundation.layout.RowS
             color = MaterialTheme.colorScheme.surfaceContainer,
             tonalElevation = 3.dp,
             shadowElevation = 6.dp,
-            modifier = Modifier.fillMaxWidth().height(pillHeight()),
+            modifier = Modifier.fillMaxWidth().height(height),
         ) {
             androidx.compose.foundation.layout.Row(
                 Modifier.fillMaxSize().padding(horizontal = 6.dp),
@@ -535,6 +570,8 @@ private fun androidx.compose.foundation.layout.RowScope.PillTab(
     onClick: () -> Unit,
     icon: ImageVector,
     label: String,
+    showLabel: Boolean = true,
+    animate: Boolean = true,
 ) {
     val bg by androidx.compose.animation.animateColorAsState(
         if (selected) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
@@ -550,13 +587,20 @@ private fun androidx.compose.foundation.layout.RowScope.PillTab(
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
     ) {
         PopIcon(selected) { Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(22.dp)) }
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else null,
-            color = fg,
-            maxLines = 1,
-        )
+        // Name under the icon, hidden while the pill is small
+        AnimatedVisibility(
+            visible = showLabel,
+            enter = if (animate) androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn() else androidx.compose.animation.EnterTransition.None,
+            exit = if (animate) androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut() else androidx.compose.animation.ExitTransition.None,
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                color = fg,
+                maxLines = 1,
+            )
+        }
     }
 }
 

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_86_0">
+        <item>[new] Traka sa karticama se smanji na samo ikonice dok skrolujete listu nadole, i vrati se kad se vratite na vrh</item>
+    </string-array>
     <string-array name="changelog_3_85_1">
         <item>[fix] Ekspresivna opruga je sada podrazumevani prelaz između ekrana i radi glađe: ekrani samo klize (bez bledenja i zumiranja) i brže se smire</item>
     </string-array>

@@ -101,7 +101,9 @@ fun NisRedvoznjeApp(
 ) {
     val nav = rememberNavController()
     val animate = vm.settings.collectAsStateWithLifecycle().value.animate // off in light mode too
-    val trStyle = TransitionStyle.of(vm.settings.collectAsStateWithLifecycle().value.transitionStyle)
+    // Beta can try every style (Settings → Appearance); the public app always uses the default one
+    val trStyleKey = vm.settings.collectAsStateWithLifecycle().value.transitionStyle
+    val trStyle = if (com.nisredvoznje.app.update.Updater.isMaster) TransitionStyle.of(trStyleKey) else TransitionStyle.SPRING
     val haptics = vm.settings.collectAsStateWithLifecycle().value.haptics
     val realHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     androidx.compose.runtime.CompositionLocalProvider(
@@ -259,14 +261,15 @@ fun NisRedvoznjeApp(
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             // Sliding with a sense of place (off in Settings → no movement):
             // tabs slide toward the tab you tapped, deeper screens come in from the right and go back to the
-            // right (also following the back gesture), screens with a map just fade (smooth).
+            // right (also following the back gesture), opening a map screen just fades (smooth). Switching tabs
+            // always moves, also to and from U blizini: its map ignores fading, so a fade looked like a jump.
             enterTransition = {
                 val from = initialState.destination.route
                 val to = targetState.destination.route
                 when {
                     !animate -> androidx.compose.animation.EnterTransition.None
                     // A live map can't move smoothly with the screen: it only fades
-                    hasMap(from) || hasMap(to) -> fadeIn(fade)
+                    (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeIn(fade)
                     trStyle != TransitionStyle.CLASSIC -> trStyle.enter(if (tabSwitch(from, to)) tabDir(from, to) else 1)
                     tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
                     else -> slideInHorizontally(slide) { it } + fadeIn(fade)
@@ -277,7 +280,7 @@ fun NisRedvoznjeApp(
                 val to = targetState.destination.route
                 when {
                     !animate -> androidx.compose.animation.ExitTransition.None
-                    hasMap(from) || hasMap(to) -> fadeOut(fade)
+                    (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeOut(fade)
                     trStyle != TransitionStyle.CLASSIC -> trStyle.exit(if (tabSwitch(from, to)) tabDir(from, to) else 1)
                     tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
                     else -> slideOutHorizontally(slide) { -it / 4 } + fadeOut(slideF, targetAlpha = 0.4f)
@@ -288,7 +291,7 @@ fun NisRedvoznjeApp(
                 val to = targetState.destination.route
                 when {
                     !animate -> androidx.compose.animation.EnterTransition.None
-                    hasMap(from) || hasMap(to) -> fadeIn(fade)
+                    (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeIn(fade)
                     trStyle != TransitionStyle.CLASSIC -> trStyle.enter(if (tabSwitch(from, to)) tabDir(from, to) else -1)
                     tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
                     else -> slideInHorizontally(slide) { -it / 4 } + fadeIn(slideF, initialAlpha = 0.4f)
@@ -299,7 +302,7 @@ fun NisRedvoznjeApp(
                 val to = targetState.destination.route
                 when {
                     !animate -> androidx.compose.animation.ExitTransition.None
-                    hasMap(from) || hasMap(to) -> fadeOut(fade)
+                    (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeOut(fade)
                     trStyle != TransitionStyle.CLASSIC -> trStyle.exit(if (tabSwitch(from, to)) tabDir(from, to) else -1)
                     tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
                     else -> slideOutHorizontally(slide) { it } + fadeOut(fade)

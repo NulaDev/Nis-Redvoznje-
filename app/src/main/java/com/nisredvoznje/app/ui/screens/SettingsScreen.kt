@@ -167,7 +167,8 @@ fun SettingsScreen(
                     onChange = vm::setAnimations,
                 )
                 // Which screen transition to use (only while animations are on)
-                androidx.compose.animation.AnimatedVisibility(settings.animations) {
+                // Beta only: try the different transitions (the public app keeps the default)
+                if (com.nisredvoznje.app.update.Updater.isMaster) androidx.compose.animation.AnimatedVisibility(settings.animations) {
                     TransitionPicker(
                         selected = com.nisredvoznje.app.ui.TransitionStyle.of(settings.transitionStyle),
                         onSelect = { vm.setTransitionStyle(it.key) },

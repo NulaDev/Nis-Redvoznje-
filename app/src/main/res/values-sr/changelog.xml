@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_89_2">
+        <item>[fix] Prelaz između kartica sada uvek kliza, i ka U blizini i iz nje (ranije je skakao)</item>
+    </string-array>
     <string-array name="changelog_3_89_1">
         <item>[fix] Čišćenje: uklonjen stari kod i tekstovi koje aplikacija više ne koristi, pa je malo manja i lakša</item>
     </string-array>
@@ -32,7 +35,7 @@
         <item>[fix] Ekspresivna opruga je sada podrazumevani prelaz između ekrana i radi glađe: ekrani samo klize (bez bledenja i zumiranja) i brže se smire</item>
     </string-array>
     <string-array name="changelog_3_85_0">
-        <item>[new@settings/appearance] Podešavanja → Izgled: Prelaz između ekrana. Isprobajte 7 načina na koje se ekrani menjaju (pretapanje, klizanje, zum, opruga i drugo) i zadržite onaj koji vam se dopada</item>
+        <item>[new] Glađi prelazi između ekrana: ekrani uklizavaju uz blago odskakanje</item>
     </string-array>
     <string-array name="changelog_3_84_0">
         <item>[new@trip] Planer puta: dodirnite put da vidite sve korake kao vremensku liniju: svaku stanicu sa vremenom, pešačenje, autobuse i koliko čekate na presedanju</item>

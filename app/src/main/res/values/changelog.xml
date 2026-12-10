@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_89_2">
+        <item>[fix] Switching between the tabs now always slides, also to and from Nearby (it used to jump)</item>
+    </string-array>
     <string-array name="changelog_3_89_1">
         <item>[fix] Cleanup: removed old code and texts the app no longer used, so it\'s a little smaller and lighter</item>
     </string-array>
@@ -32,7 +35,7 @@
         <item>[fix] Expressive spring is now the default screen transition and runs smoother: screens only slide (no fade or zoom) and settle sooner</item>
     </string-array>
     <string-array name="changelog_3_85_0">
-        <item>[new@settings/appearance] Settings → Appearance: Screen transition. Try 7 ways screens can change (fade, slide, zoom, spring and more) and keep the one you like</item>
+        <item>[new] Smoother screen transitions: screens slide in with a soft bounce</item>
     </string-array>
     <string-array name="changelog_3_84_0">
         <item>[new@trip] Plan a trip: tap a trip to see every step as a timeline: each stop with its time, the walks, the buses and how long you wait at a change</item>

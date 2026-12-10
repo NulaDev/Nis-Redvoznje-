@@ -218,13 +218,6 @@
         <item>Read the steps: each stop with its time, the walks, and how long you wait at a change.</item>
         <item>Tap a bus to see its timetable. Tap the trip again to close it.</item>
     </string-array>
-    <string name="guide_transition_title">Screen transition</string>
-    <string name="guide_transition_what">Choose how screens change when you open something or go back.</string>
-    <string-array name="guide_transition_steps">
-        <item>Open Settings, then Appearance.</item>
-        <item>Under Animations, pick a Screen transition.</item>
-        <item>Move around the app to see it, and come back to try another one.</item>
-    </string-array>
     <string name="guide_arrive_by_title">Arrive by</string>
     <string name="guide_arrive_by_what">Plan a trip that gets you there by a set time.</string>
     <string-array name="guide_arrive_by_steps">

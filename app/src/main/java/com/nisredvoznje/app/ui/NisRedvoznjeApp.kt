@@ -209,7 +209,7 @@ fun NisRedvoznjeApp(
     // Room the tab pill takes at the bottom, so lists can scroll their last row above it
     val bottomSpace = androidx.compose.foundation.layout.WindowInsets.navigationBars
         .asPaddingValues().calculateBottomPadding() + pillHeight() + 16.dp
-    // Tab pill shrinks to just icons while you scroll down a list, and grows back at the very top.
+    // Tab pill shrinks to just icons while you scroll down a list, and grows back as soon as you scroll up.
     var tabsSmall by remember { mutableStateOf(false) }
     var scrolledBy by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     LaunchedEffect(route) { tabsSmall = false; scrolledBy = 0f } // every screen starts with the full pill
@@ -224,8 +224,8 @@ fun NisRedvoznjeApp(
                 scrolledBy = (scrolledBy + consumed.y).coerceAtMost(0f)
                 when {
                     consumed.y < -1f && scrolledBy < -24f -> tabsSmall = true
-                    // available.y > 0: the list hit its top and you're still pulling down
-                    available.y > 0f || scrolledBy >= 0f -> tabsSmall = false
+                    // consumed.y > 0: you scrolled back up (anywhere in the list), or hit the top
+                    consumed.y > 1f || available.y > 0f || scrolledBy >= 0f -> tabsSmall = false
                 }
                 return androidx.compose.ui.geometry.Offset.Zero
             }

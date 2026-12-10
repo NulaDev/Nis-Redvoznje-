@@ -26,13 +26,15 @@ object Holidays {
                 extra = extra.plusDays(1)
             }
         }
+        // Easter first: when a holiday's day falls on Sunday, the day off after it skips Easter Monday
+        // (2027: 1–2 May + Easter on 2 May → Tuesday 4 May is off, not just Monday 3 May)
+        val easter = orthodoxEaster(year)
+        set += listOf(easter.minusDays(2), easter.minusDays(1), easter, easter.plusDays(1))
         group(LocalDate.of(year, 1, 1), LocalDate.of(year, 1, 2))      // New Year
         group(LocalDate.of(year, 2, 15), LocalDate.of(year, 2, 16))    // Statehood Day
         group(LocalDate.of(year, 5, 1), LocalDate.of(year, 5, 2))      // Labour Day
         group(LocalDate.of(year, 11, 11))                              // Armistice Day
         set += LocalDate.of(year, 1, 7)                                // Orthodox Christmas
-        val easter = orthodoxEaster(year)
-        set += listOf(easter.minusDays(2), easter.minusDays(1), easter, easter.plusDays(1))
         set
     }
 

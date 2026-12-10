@@ -192,6 +192,16 @@ fun LineDetailScreen(
         } else rawDeps
         // "Today" only when it's also today's weekday mode (school / break)
         val isToday = day == DayType.today() && (day != DayType.WEEKDAY || schoolFree == todaySchoolFree)
+        // Just after midnight the night buses ("24:15") still running are YESTERDAY's (Friday's on Saturday 00:20),
+        // so the next bus is worked out from yesterday's night times, not tonight's.
+        val nightDeps = remember<List<String>?>(line, safeIndex, isToday, now < 300, atStopHere, showAtStop) {
+            if (!isToday || now >= 300 || dir == null) return@remember null
+            val y = com.nisredvoznje.app.data.AppClock.today().minusDays(1)
+            val raw = dir.departures(DayType.today(y), com.nisredvoznje.app.data.SchoolCalendar.isSchoolFree(y))
+            val shifted = if (atStopHere && showAtStop && atOffset > 0) vm.depsAtStop(line, safeIndex, atStop, atOffset, raw) else raw
+            shifted.filter { (TimeUtils.toMinutes(it) ?: 0) >= 1440 }
+        }
+        val nowDeps = if (nightDeps == null) deps else deps.filter { (TimeUtils.toMinutes(it) ?: 0) < 1440 } + nightDeps
 
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(inner),
@@ -287,14 +297,14 @@ fun LineDetailScreen(
             }
             // When showing times at your stop: say it's the estimated arrival there
             val estimatedAt = if (atStopHere && showAtStop && atOffset > 0) atStop else null
-            if (isToday) item { NextDepartureCard(deps, now, atStop = estimatedAt, offset = atOffset) }
+            if (isToday) item { NextDepartureCard(nowDeps, now, atStop = estimatedAt, offset = atOffset) }
             item {
                 TimetableCard(
                     deps = deps,
                     onPickTime = { reminderFor = it },
                     pastBefore = if (isToday) now else null,
-                    highlightHour = if (isToday) (if (now < 300 && deps.any { (TimeUtils.toMinutes(it) ?: 0) >= 1440 + now }) now / 60 + 24 else now / 60) else null,
-                    nextDeparture = if (isToday) TimeUtils.next(deps, now) else null,
+                    highlightHour = if (isToday) (if (now < 300 && nowDeps.any { (TimeUtils.toMinutes(it) ?: 0) >= 1440 + now }) now / 60 + 24 else now / 60) else null,
+                    nextDeparture = if (isToday) TimeUtils.next(nowDeps, now) else null,
                     estimatedAt = estimatedAt,
                     hideNight = settings.hideNight,
                     hidePast = !settings.showMissed,

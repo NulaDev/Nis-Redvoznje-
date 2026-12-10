@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_91_2">
+        <item>[fix] Pomoć i o aplikaciji: svi redovi se ponovo otvaraju (Šta je novo, Ažuriranja, Izvori podataka, Ponovi upoznavanje)</item>
+    </string-array>
     <string-array name="changelog_3_91_1">
         <item>[fix] Podešavanja: ažuriranja su na vrhu (vaša verzija, novija, dugme za instaliranje)</item>
         <item>[fix] Podešavanja: jezik se menja direktno u njegovom redu</item>

@@ -386,6 +386,9 @@ fun NisRedvoznjeApp(
                     page = e.arguments?.getString("page").orEmpty(),
                     focus = e.arguments?.getString("focus").orEmpty(),
                     onBack = { nav.popBackStack() },
+                    // Help and about opens What's new, Updates and Data sources as pages on top
+                    onOpenPage = { nav.navigate("settings/$it") { launchSingleTop = true } },
+                    onOpenWelcome = { nav.navigate(Routes.WELCOME) { launchSingleTop = true } },
                     onOpenGuide = { openFeature(Routes.GUIDE) },
                     // What's new: a tapped change opens its settings page or screen
                     // (a settings page opens on top, so Back returns to What's new)

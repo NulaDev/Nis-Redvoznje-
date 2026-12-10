@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_91_2">
+        <item>[fix] Help and about: every row opens again (What's new, Updates, Data sources, Start tour again)</item>
+    </string-array>
     <string-array name="changelog_3_91_1">
         <item>[fix] Settings: updates are at the top (your version, a newer one, the button to install)</item>
         <item>[fix] Settings: change the language right on its row</item>

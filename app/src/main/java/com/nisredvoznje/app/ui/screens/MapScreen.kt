@@ -1417,7 +1417,9 @@ fun NearbyMap(
     var shownRoutes by remember { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
     val ownOnly = remember { mutableStateOf<String?>(null) }
     var onlyRoute by (onlyRouteState ?: ownOnly)
-    LaunchedEffect(selectedKey) { onlyRoute = null }
+    // A new stop: back to all lines. Not when the screen picks the line itself (onlyRouteState): clearing it here
+    // undid the screen's pick of the first bus, so every route was drawn (3.96.0)
+    LaunchedEffect(selectedKey) { if (onlyRouteState == null) onlyRoute = null }
     LaunchedEffect(style, stops, here, recenterTick) {
         val s = style ?: return@LaunchedEffect
         val m = map ?: return@LaunchedEffect

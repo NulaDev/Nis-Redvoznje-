@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_96_1">
+        <item>[fix] Mapa stanice: opet pokazuje samo izabrani autobus (crtala je sve linije), i njegov red je istaknut</item>
+    </string-array>
     <string-array name="changelog_3_96_0">
         <item>[new] Ekran stanice, novi izgled: autobusi kao vremenska linija niz karticu (vreme, linija, kuda ide, minuti), duga čekanja označena između njih</item>
         <item>[look] Mapa stanice: crta se samo izabrani autobus, podebljano od stanice do kraja sa stanicama ispred; na početku prvi autobus. Dodirnite autobus da ga promenite, ponovo da otvorite liniju</item>

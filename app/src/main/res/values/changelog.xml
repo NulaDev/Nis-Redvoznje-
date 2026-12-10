@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_96_1">
+        <item>[fix] Stop map: shows only the picked bus again (it drew every line), and its row is lit</item>
+    </string-array>
     <string-array name="changelog_3_96_0">
         <item>[new] Stop screen, new look: the buses as a timeline down the card (clock time, line, where it goes, minutes), long waits marked between them</item>
         <item>[look] Stop map: only the picked bus is drawn, bold from the stop to its end with its stops ahead; the first bus at the start. Tap a bus to switch, tap it again to open the line</item>

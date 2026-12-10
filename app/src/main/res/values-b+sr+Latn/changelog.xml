@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_91_3">
+        <item>[fix] Podešavanja: ažuriranja su na jednom mestu, u kartici na vrhu (Podešavanja ažuriranja otvara ostalo)</item>
+        <item>[fix] Pomoć i o aplikaciji: stranice ulaze kao i ostala podešavanja, a Nazad vraća na Pomoć</item>
+    </string-array>
     <string-array name="changelog_3_91_2">
         <item>[fix] Pomoć i o aplikaciji: svi redovi se ponovo otvaraju (Šta je novo, Ažuriranja, Izvori podataka, Ponovi upoznavanje)</item>
     </string-array>

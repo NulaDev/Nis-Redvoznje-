@@ -171,6 +171,14 @@ fun SettingsList(vm: MainViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             com.nisredvoznje.app.ui.UpdateCheckPill(showInstalled = true)
+                            // The only way into the update page (auto update; in Beta also the release tools)
+                            androidx.compose.material3.TextButton(
+                                onClick = { onOpen("updates") },
+                                modifier = Modifier.align(Alignment.CenterHorizontally),
+                            ) {
+                                Text(stringResource(R.string.update_more))
+                                Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(18.dp))
+                            }
                         }
                     }
                 }

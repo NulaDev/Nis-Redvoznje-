@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_91_3">
+        <item>[fix] Settings: one place for updates, the card on top (Update settings opens the rest)</item>
+        <item>[fix] Help and about: pages slide in like every other settings page, and Back returns to Help</item>
+    </string-array>
     <string-array name="changelog_3_91_2">
         <item>[fix] Help and about: every row opens again (What\'s new, Updates, Data sources, Start tour again)</item>
     </string-array>

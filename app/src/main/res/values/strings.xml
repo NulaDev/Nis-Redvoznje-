@@ -630,4 +630,5 @@
     <string name="set_map_none">Not downloaded</string>
     <string name="set_app_card">App</string>
     <string name="set_help_card">Help</string>
+    <string name="update_more">Update settings</string>
 </resources>

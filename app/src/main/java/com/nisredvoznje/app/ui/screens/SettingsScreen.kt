@@ -507,13 +507,12 @@ fun SettingsScreen(
             }
 
             }
-            // Help and about: guide, setup again, what's new, updates, sources; report a problem
+            // Help and about: guide, setup again, what's new, sources (updates: the card on top of Settings); report a problem
             if (page == "help") {
             SettingsCard(stringResource(R.string.set_help_card), Icons.AutoMirrored.Rounded.HelpOutline) {
                 HelpRow(Icons.Rounded.MenuBook, stringResource(R.string.guide_open), stringResource(R.string.set_guide_desc)) { onOpenGuide() }
                 HelpRow(Icons.Rounded.WavingHand, stringResource(R.string.welcome_again), stringResource(R.string.set_welcome_desc)) { onOpenWelcome() }
                 HelpRow(Icons.Rounded.Lightbulb, stringResource(R.string.changelog_title), stringResource(R.string.set_news_desc)) { onOpenPage("news") }
-                HelpRow(Icons.Rounded.SystemUpdate, stringResource(R.string.update_settings), stringResource(R.string.set_updates_desc)) { onOpenPage("updates") }
                 HelpRow(Icons.Rounded.Storage, stringResource(R.string.sources_title), stringResource(R.string.set_sources_desc)) { onOpenPage("sources") }
             }
             // Public app: send a ready bug report to GitHub (Beta has its own Send log on the Beta tab)

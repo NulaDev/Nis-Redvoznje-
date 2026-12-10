@@ -633,4 +633,5 @@
     <string name="set_map_none">Nije preuzeta</string>
     <string name="set_app_card">Aplikacija</string>
     <string name="set_help_card">Pomoć</string>
+    <string name="update_more">Podešavanja ažuriranja</string>
 </resources>

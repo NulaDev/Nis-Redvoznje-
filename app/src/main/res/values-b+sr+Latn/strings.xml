@@ -499,8 +499,8 @@
     <string name="trip_recent_places">Skorašnje</string>
     <string name="trip_leave_now">Krenite sada</string>
     <string name="trip_buses">Autobusi</string>
-    <string name="setup_card_title">Podesite svoja mesta</string>
-    <string name="setup_card_text">Sačuvajte Kuću i Posao jednom, pa vam je put jedan dodir.</string>
+    <string name="setup_card_title">Kuća i Posao</string>
+    <string name="setup_card_text">Držite sačuvanu stanicu u Mojim stanicama i izaberite Kuća ili Posao. Ovde ćete onda videti sledeći autobus do njih.</string>
     <string name="setup_card_go">Podesi (1 minut)</string>
     <string name="setup_card_later">Ne sada</string>
     <string name="trip_from_label">Od</string>
@@ -680,4 +680,7 @@
     <string name="more_departures">Još %1$d</string>
     <string name="plan_trip_short">Planiraj put</string>
     <string name="reminders_short">Podsetnici</string>
+    <string name="place_mark_home">Ovo je moja Kuća</string>
+    <string name="place_mark_work">Ovo je moj Posao</string>
+    <string name="place_unmark">Ukloni oznaku</string>
 </resources>

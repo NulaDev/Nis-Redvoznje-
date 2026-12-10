@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_0">
+        <item>[new] Home and Work are now your saved stops: hold a stop in My stops and pick This is my Home (or Work). It shows a house (or bag) and a label, and Plan a trip shows the next bus there</item>
+        <item>[look] No more Your places setup steps, also gone from the tour (places you already saved keep working)</item>
+    </string-array>
     <string-array name="changelog_3_98_0">
         <item>[look] My stops, new look: one big Add stop button on top, Plan trip and Reminders next to each other, and calmer stop cards: grey line numbers, the next bus in the main colour, 3 buses per stop</item>
         <item>[look] My stops: the big walk reminder card is now the Reminders button; Add stop at the end shows only while you have no stops</item>

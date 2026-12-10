@@ -175,12 +175,12 @@
         <item>Uključite Lagani režim za starije telefone.</item>
         <item>Na starijim telefonima je već uključen.</item>
     </string-array>
-    <string name="guide_myplaces_title">Vaša mesta</string>
-    <string name="guide_myplaces_what">Sačuvajte Kuću, Posao i još jedno mesto jednom; planer onda na vrhu pokazuje sledeći autobus do tamo.</string>
+    <string name="guide_myplaces_title">Kuća i Posao</string>
+    <string name="guide_myplaces_what">Označite sačuvanu stanicu kao Kuću ili Posao; planer onda na vrhu pokazuje sledeći autobus do tamo.</string>
     <string-array name="guide_myplaces_steps">
-        <item>Otvorite Planiranje puta.</item>
-        <item>Dodirnite Podesi i izaberite svako mesto (ili preskočite).</item>
-        <item>Sledeći put dodirnite mesto: autobusi se odmah prikažu.</item>
+        <item>Otvorite Moje stanice.</item>
+        <item>Držite stanicu kod kuće (ili posla) i izaberite Ovo je moja Kuća (ili Posao).</item>
+        <item>Otvorite Planiraj put: dodirnite Kuća ili Posao i autobusi se odmah prikažu.</item>
     </string-array>
     <string name="guide_quiet_title">Tihe noći, jednostavniji red vožnje</string>
     <string name="guide_quiet_what">Tihi sati drže obaveštenja bez zvuka noću; red vožnje može da sakrije noćne autobuse i one koji su već otišli.</string>

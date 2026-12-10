@@ -161,6 +161,10 @@ fun LinesScreen(
     val refreshing by vm.linesRefreshing.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
     val pinned by vm.favorites.collectAsStateWithLifecycle()
+    // Kuća / Posao (saved places), to show them on the stops they belong to
+    val placesVersion by com.nisredvoznje.app.data.SavedPlaces.version.collectAsStateWithLifecycle()
+    val ctxPlaces = androidx.compose.ui.platform.LocalContext.current
+    val savedPlaces = remember(placesVersion) { com.nisredvoznje.app.data.SavedPlaces.all(ctxPlaces) }
     val pinOrder by vm.pinOrder.collectAsStateWithLifecycle()
     val lineColors by vm.lineColors.collectAsStateWithLifecycle()
     val favoriteStops by vm.favoriteStops.collectAsStateWithLifecycle()
@@ -389,7 +393,7 @@ fun LinesScreen(
                                 }
                             }
                             // Saved places: one tap to plan the trip from here
-                            if (!simpleView) item(key = "saved-places") {
+                            if (false) item(key = "saved-places") { // P2 (3.99.0): Kuća / Posao are labels on stops now
                                 val openTrip = com.nisredvoznje.app.ui.LocalOpenPlanner.current
                                 com.nisredvoznje.app.ui.SavedPlacesRow(
                                     onGo = { p ->
@@ -482,6 +486,22 @@ fun LinesScreen(
                                             ),
                                     ) {
                                         DropdownMenu(expanded = stopMenu, onDismissRequest = { stopMenu = false }, shape = RoundedCornerShape(20.dp)) {
+                                            // Kuća / Posao: this stop is home or work (Plan a trip shows the next bus there)
+                                            val label = placeOfStop(stop, savedPlaces)
+                                            listOf("home", "work").forEach { kind ->
+                                                val isIt = label == kind
+                                                DropdownMenuItem(
+                                                    text = { Text(stringResource(if (isIt) R.string.place_unmark else if (kind == "home") R.string.place_mark_home else R.string.place_mark_work)) },
+                                                    leadingIcon = { Icon(if (kind == "home") Icons.Rounded.Home else Icons.Rounded.Work, null) },
+                                                    onClick = {
+                                                        stopMenu = false
+                                                        com.nisredvoznje.app.data.SavedPlaces.set(
+                                                            ctxRecent, kind,
+                                                            if (isIt) null else com.nisredvoznje.app.data.SavedPlace(stop.name, stop.lat, stop.lon),
+                                                        )
+                                                    },
+                                                )
+                                            }
                                             DropdownMenuItem(
                                                 text = { Text(stringResource(R.string.remove_favorite_stop), color = MaterialTheme.colorScheme.error) },
                                                 leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
@@ -494,6 +514,7 @@ fun LinesScreen(
                                         }
                                         FavoriteStopCard(
                                             stop = stop,
+                                            place = placeOfStop(stop, savedPlaces),
                                             towards = sideSubtitle(com.nisredvoznje.app.ui.rememberArrivalsAsync(stop.key, Unit, cached = { vm.cachedChoice(stop) }) { vm.choiceOf(stop) }),
                                             arrivals = rememberArrivals(vm, stop, now, s.data),
                                             now = now,
@@ -866,6 +887,8 @@ private fun FavoriteStopCard(
     dragHandle: @Composable () -> Unit = {},
     onOpenMap: () -> Unit = {},
     towards: String? = null,
+    /** "home" / "work" when this stop is marked as Kuća / Posao. */
+    place: String? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     Card(
@@ -882,11 +905,25 @@ private fun FavoriteStopCard(
                     .heightIn(min = 52.dp)
                     .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
-                Icon(Icons.Rounded.Star, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(26.dp))
+                Icon(
+                    when (place) { "home" -> Icons.Rounded.Home; "work" -> Icons.Rounded.Work; else -> Icons.Rounded.Star },
+                    null,
+                    tint = if (place != null) cs.primary else cs.onSurfaceVariant,
+                    modifier = Modifier.size(26.dp),
+                )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stop.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stop.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        if (place != null) Text(
+                            com.nisredvoznje.app.ui.placeKindName(place),
+                            style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                            color = cs.onSecondaryContainer,
+                            modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(cs.secondaryContainer)
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
                     if (towards != null) Text(
                         towards, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -1964,3 +2001,9 @@ private fun RowScope.PlanTile(onClick: () -> Unit) {
         }
     }
 }
+
+/** "home" / "work" if a saved place is this stop (within 40 m), else null. */
+private fun placeOfStop(stop: FavoriteStop, places: Map<String, com.nisredvoznje.app.data.SavedPlace>): String? =
+    listOf("home", "work").firstOrNull { k ->
+        places[k]?.let { p -> com.nisredvoznje.app.data.TripPlanner.metres(p.lat, p.lon, stop.lat, stop.lon) <= 40.0 } == true
+    }

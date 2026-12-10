@@ -175,12 +175,12 @@
         <item>Turn on Light mode for older phones.</item>
         <item>On older phones it is already on.</item>
     </string-array>
-    <string name="guide_myplaces_title">Your places</string>
-    <string name="guide_myplaces_what">Save Home, Work and one more place once; then the planner shows the next bus there at the top.</string>
+    <string name="guide_myplaces_title">Home and Work</string>
+    <string name="guide_myplaces_what">Mark a saved stop as Home or Work; Plan a trip then shows the next bus there at the top.</string>
     <string-array name="guide_myplaces_steps">
-        <item>Open Plan a trip.</item>
-        <item>Tap Set up and choose each place (or skip it).</item>
-        <item>Next time, tap a place: the buses show at once.</item>
+        <item>Open My stops.</item>
+        <item>Hold the stop near your home (or work) and pick This is my Home (or Work).</item>
+        <item>Open Plan a trip: tap Home or Work and the buses show at once.</item>
     </string-array>
     <string name="guide_quiet_title">Quiet nights, simpler timetables</string>
     <string name="guide_quiet_what">Quiet hours keep notifications silent at night; timetables can hide night buses and buses that already left.</string>

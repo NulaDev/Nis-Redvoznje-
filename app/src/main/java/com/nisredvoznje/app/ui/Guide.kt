@@ -39,7 +39,7 @@ val guide: List<GuideItem> = listOf(
     GuideItem("report", "3.77.0", "settings/help?focus=report", R.string.guide_report_title, R.string.guide_report_what, R.array.guide_report_steps),
     GuideItem("news_links", "3.76.0", "settings/news", R.string.guide_news_links_title, R.string.guide_news_links_what, R.array.guide_news_links_steps),
     GuideItem("quiet", "3.74.0", "settings/quiet", R.string.guide_quiet_title, R.string.guide_quiet_what, R.array.guide_quiet_steps),
-    GuideItem("myplaces", "3.70.0", "trip", R.string.guide_myplaces_title, R.string.guide_myplaces_what, R.array.guide_myplaces_steps),
+    GuideItem("myplaces", "3.99.0", "favorites", R.string.guide_myplaces_title, R.string.guide_myplaces_what, R.array.guide_myplaces_steps),
     GuideItem("light", "3.67.0", "settings/phone", R.string.guide_light_title, R.string.guide_light_what, R.array.guide_light_steps),
     GuideItem("alert_order", "3.63.0", "alerts", R.string.guide_alert_order_title, R.string.guide_alert_order_what, R.array.guide_alert_order_steps),
     GuideItem("bell", "3.60.0", "lines", R.string.guide_bell_title, R.string.guide_bell_what, R.array.guide_bell_steps),

@@ -82,9 +82,9 @@ object Welcome {
     }
 }
 
-private const val STEPS = 7
+private const val STEPS = 6 // (Your places step removed in 3.99.0: mark a saved stop as Kuća / Posao instead)
 /** The "faster maps" step (offline map download). */
-private const val MAP_STEP = 5
+private const val MAP_STEP = 4
 
 /**
  * First start, 7 steps: language, location, notifications, your places, pinned lines, faster maps, look.
@@ -126,8 +126,7 @@ fun WelcomeScreen(vm: MainViewModel, onDone: () -> Unit) {
                         done = locationOk,
                     )
                     2 -> NotifyStep(notifyOk)
-                    3 -> PlacesStep(vm)
-                    4 -> PinStep(vm)
+                    3 -> PinStep(vm)
                     MAP_STEP -> MapStep(mapChoice) { mapChoice = it }
                     else -> LookStep(vm)
                 }

@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_0">
+        <item>[new] Kuća i Posao su sada vaše sačuvane stanice: držite stanicu u Mojim stanicama i izaberite Ovo je moja Kuća (ili Posao). Dobija kućicu (ili torbu) i oznaku, a Planiraj put pokazuje sledeći autobus do tamo</item>
+        <item>[look] Nema više koraka Vaša mesta, ni u upoznavanju (već sačuvana mesta i dalje rade)</item>
+    </string-array>
     <string-array name="changelog_3_98_0">
         <item>[look] Moje stanice, novi izgled: jedno veliko dugme Dodaj stanicu na vrhu, Planiraj put i Podsetnici jedno pored drugog, i mirnije kartice stanica: sivi brojevi linija, sledeći autobus u glavnoj boji, 3 autobusa po stanici</item>
         <item>[look] Moje stanice: velika kartica podsetnika je sada dugme Podsetnici; Dodaj stanicu na dnu se vidi samo dok nemate stanica</item>

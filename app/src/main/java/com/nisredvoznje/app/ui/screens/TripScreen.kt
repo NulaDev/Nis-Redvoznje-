@@ -307,7 +307,7 @@ fun TripScreen(
                                 }
                                 PlaceChip(placeKindIcon(k), name, detail, dim = here) { go(p) }
                             }
-                            PlaceChip(Icons.Rounded.Edit, stringResource(R.string.edit), null, dim = false) { setupStep = 1 }
+                            // (Kuća / Posao are set on a saved stop in My stops: hold it)
                         }
                     }
                     // Places you looked up before (not your saved ones), with how far they are from you
@@ -351,9 +351,7 @@ fun TripScreen(
                             Column(Modifier.padding(18.dp)) {
                                 Text(stringResource(R.string.setup_card_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.setup_card_text), style = MaterialTheme.typography.bodyMedium)
-                                Button(onClick = { setupStep = 1 }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp)) {
-                                    Text(stringResource(R.string.setup_card_go))
-                                }
+                                // Kuća / Posao: hold a saved stop in My stops (no setup steps any more)
                                 TextButton(onClick = { setupHidden = true; setupPrefs.edit().putBoolean("hidden", true).apply() },
                                     modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.setup_card_later)) }
                             }

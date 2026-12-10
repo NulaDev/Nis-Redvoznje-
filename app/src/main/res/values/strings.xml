@@ -497,8 +497,8 @@
     <string name="trip_recent_places">Recent</string>
     <string name="trip_leave_now">Leave now</string>
     <string name="trip_buses">Buses</string>
-    <string name="setup_card_title">Set up your places</string>
-    <string name="setup_card_text">Save Home and Work once, then a trip is one tap.</string>
+    <string name="setup_card_title">Home and Work</string>
+    <string name="setup_card_text">Hold a saved stop in My stops and pick Home or Work. Then this shows the next bus there.</string>
     <string name="setup_card_go">Set up (1 minute)</string>
     <string name="setup_card_later">Not now</string>
     <string name="trip_from_label">From</string>
@@ -677,4 +677,7 @@
     <string name="more_departures">%1$d more</string>
     <string name="plan_trip_short">Plan trip</string>
     <string name="reminders_short">Reminders</string>
+    <string name="place_mark_home">This is my Home</string>
+    <string name="place_mark_work">This is my Work</string>
+    <string name="place_unmark">Remove the label</string>
 </resources>

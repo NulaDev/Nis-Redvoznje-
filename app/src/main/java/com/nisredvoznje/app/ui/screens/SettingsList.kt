@@ -64,6 +64,36 @@ val settingsPages = listOfNotNull(
     SettingsPage("sources", Icons.Outlined.Storage, R.string.sources_title, R.string.set_sources_desc, R.string.set_group_more, listed = false),
 )
 
+/** Language: the three choices right on the row (no page of its own). */
+@Composable
+private fun LanguageRow(p: SettingsPage) {
+    val tags = listOf("", "en", "sr")
+    val current = remember(androidx.compose.ui.platform.LocalConfiguration.current) {
+        androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()
+    }
+    val selected = when { current.startsWith("sr") -> 2; current.startsWith("en") -> 1; else -> 0 }
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(p.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(20.dp))
+            Text(stringResource(p.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+        com.nisredvoznje.app.ui.PillToggle(
+            options = listOf(R.string.lang_system, R.string.lang_english, R.string.lang_serbian).map { stringResource(it) },
+            selected = selected,
+            onSelect = { i ->
+                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                    if (tags[i].isEmpty()) androidx.core.os.LocaleListCompat.getEmptyLocaleList()
+                    else androidx.core.os.LocaleListCompat.forLanguageTags(tags[i]),
+                )
+            },
+            pill = MaterialTheme.colorScheme.secondary,
+            onPill = MaterialTheme.colorScheme.onSecondary,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+    }
+}
+
 /** The value shown under an everyday row ("Dark", "Srpski", "Ready · 17 MB"…); null = its description. */
 @Composable
 private fun settingValue(id: String, s: AppSettings): String? {
@@ -76,12 +106,6 @@ private fun settingValue(id: String, s: AppSettings): String? {
                 else -> R.string.theme_system
             },
         )
-        "language" -> {
-            val tags = remember(androidx.compose.ui.platform.LocalConfiguration.current) {
-                androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()
-            }
-            stringResource(when { tags.startsWith("sr") -> R.string.lang_serbian; tags.startsWith("en") -> R.string.lang_english; else -> R.string.lang_system })
-        }
         "timetable" -> stringResource(
             if (com.nisredvoznje.app.data.SchoolCalendar.isSchoolFree()) R.string.mode_today_break else R.string.mode_today_school,
         )
@@ -138,6 +162,18 @@ fun SettingsList(vm: MainViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             ) {
+                // Updates first: your version, a newer one if there is one, and the button to check / install
+                if (key.isEmpty()) item(key = "update") {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            com.nisredvoznje.app.ui.UpdateCheckPill(showInstalled = true)
+                        }
+                    }
+                }
                 shown.groupBy { it.group }.forEach { (group, pages) ->
                     item(key = "g$group") {
                         Text(
@@ -154,7 +190,7 @@ fun SettingsList(vm: MainViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                         val small = 6.dp
                         val value = settingValue(p.id, settings)
                         Surface(
-                            onClick = { onOpen(p.id) },
+                            onClick = { if (p.id != "language") onOpen(p.id) },
                             shape = RoundedCornerShape(
                                 topStart = if (i == 0) big else small, topEnd = if (i == 0) big else small,
                                 bottomStart = if (i == pages.lastIndex) big else small, bottomEnd = if (i == pages.lastIndex) big else small,
@@ -162,6 +198,7 @@ fun SettingsList(vm: MainViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                             color = MaterialTheme.colorScheme.surfaceContainer,
                             modifier = Modifier.fillMaxWidth().padding(bottom = 3.dp),
                         ) {
+                            if (p.id == "language") LanguageRow(p) else
                             Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(p.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
                                 Spacer(Modifier.width(20.dp))

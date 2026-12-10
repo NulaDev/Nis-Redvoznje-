@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_91_1">
+        <item>[fix] Settings: updates are at the top (your version, a newer one, the button to install)</item>
+        <item>[fix] Settings: change the language right on its row</item>
+        <item>[fix] Help and about: icons on every row</item>
+    </string-array>
     <string-array name="changelog_3_91_0">
         <item>[new] Settings are simpler: Everyday (Look, Language, Timetable and lines, Quiet hours with its switch, Offline map) shows each current value, and More has Accessibility, Backup and reset, Phone and battery, Help and about. No more Advanced</item>
     </string-array>

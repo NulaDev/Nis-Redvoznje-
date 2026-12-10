@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_91_1">
+        <item>[fix] Podešavanja: ažuriranja su na vrhu (vaša verzija, novija, dugme za instaliranje)</item>
+        <item>[fix] Podešavanja: jezik se menja direktno u njegovom redu</item>
+        <item>[fix] Pomoć i o aplikaciji: ikonice u svakom redu</item>
+    </string-array>
     <string-array name="changelog_3_91_0">
         <item>[new] Podešavanja su jednostavnija: Svakodnevno (Izgled, Jezik, Red vožnje i linije, Tihi sati sa prekidačem, Mapa bez interneta) pokazuje trenutne vrednosti, a Više ima Pristupačnost, Rezervnu kopiju i reset, Telefon i bateriju, Pomoć i o aplikaciji. Nema više Naprednog</item>
     </string-array>

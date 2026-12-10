@@ -2,6 +2,10 @@ package com.nisredvoznje.app.ui.screens
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.WavingHand
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Accessibility
@@ -187,34 +191,7 @@ fun SettingsScreen(
 
 
             }
-            if (page == "language") {
-            // Language
-            SettingsCard(stringResource(R.string.language), Icons.Rounded.Language) {
-                val tags = listOf("", "en", "sr")
-                val labels = listOf(R.string.lang_system, R.string.lang_english, R.string.lang_serbian)
-                // Re-read when the language changes in place (no screen reload any more).
-                val configuration = LocalConfiguration.current
-                val current = remember(configuration) { AppCompatDelegate.getApplicationLocales().toLanguageTags() }
-                val selected = when {
-                    current.startsWith("sr") -> 2
-                    current.startsWith("en") -> 1
-                    else -> 0
-                }
-                com.nisredvoznje.app.ui.PillToggle(
-                    options = labels.map { stringResource(it) },
-                    selected = selected.coerceAtLeast(0),
-                    onSelect = { i ->
-                        AppCompatDelegate.setApplicationLocales(
-                            if (tags[i].isEmpty()) LocaleListCompat.getEmptyLocaleList()
-                            else LocaleListCompat.forLanguageTags(tags[i]),
-                        )
-                    },
-                    pill = MaterialTheme.colorScheme.secondary,
-                    onPill = MaterialTheme.colorScheme.onSecondary,
-                )
-            }
 
-            }
             if (page == "quiet") {
             // Quiet hours: notifications without sound at night (walk alerts still ring)
             SettingsCard(stringResource(R.string.quiet_title_card), Icons.Rounded.NotificationsPaused) {
@@ -533,11 +510,11 @@ fun SettingsScreen(
             // Help and about: guide, setup again, what's new, updates, sources; report a problem
             if (page == "help") {
             SettingsCard(stringResource(R.string.set_help_card), Icons.AutoMirrored.Rounded.HelpOutline) {
-                com.nisredvoznje.app.ui.FoldRow(stringResource(R.string.guide_open), stringResource(R.string.set_guide_desc), open = null) { onOpenGuide() }
-                com.nisredvoznje.app.ui.FoldRow(stringResource(R.string.welcome_again), stringResource(R.string.set_welcome_desc), open = null) { onOpenWelcome() }
-                com.nisredvoznje.app.ui.FoldRow(stringResource(R.string.changelog_title), stringResource(R.string.set_news_desc), open = null) { onOpenPage("news") }
-                com.nisredvoznje.app.ui.FoldRow(stringResource(R.string.update_settings), stringResource(R.string.set_updates_desc), open = null) { onOpenPage("updates") }
-                com.nisredvoznje.app.ui.FoldRow(stringResource(R.string.sources_title), stringResource(R.string.set_sources_desc), open = null) { onOpenPage("sources") }
+                HelpRow(Icons.Rounded.MenuBook, stringResource(R.string.guide_open), stringResource(R.string.set_guide_desc)) { onOpenGuide() }
+                HelpRow(Icons.Rounded.WavingHand, stringResource(R.string.welcome_again), stringResource(R.string.set_welcome_desc)) { onOpenWelcome() }
+                HelpRow(Icons.Rounded.Lightbulb, stringResource(R.string.changelog_title), stringResource(R.string.set_news_desc)) { onOpenPage("news") }
+                HelpRow(Icons.Rounded.SystemUpdate, stringResource(R.string.update_settings), stringResource(R.string.set_updates_desc)) { onOpenPage("updates") }
+                HelpRow(Icons.Rounded.Storage, stringResource(R.string.sources_title), stringResource(R.string.set_sources_desc)) { onOpenPage("sources") }
             }
             // Public app: send a ready bug report to GitHub (Beta has its own Send log on the Beta tab)
             if (!com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) {
@@ -908,3 +885,21 @@ private fun TransitionPicker(
     }
 }
 
+
+
+/** A row on Help and about: icon, title, a short line, and an arrow. */
+@Composable
+private fun HelpRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

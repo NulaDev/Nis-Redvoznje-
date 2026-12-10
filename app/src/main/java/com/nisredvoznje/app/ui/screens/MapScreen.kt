@@ -1300,6 +1300,8 @@ fun NearbyMap(
     onRoutes: ((List<Pair<String, Int>>) -> Unit)? = null,
     /** Which line is shown alone (null = all); pass one to control it from outside the map. */
     onlyRouteState: androidx.compose.runtime.MutableState<String?>? = null,
+    /** While no line is picked alone: draw only these lines (the next buses), not every one. null = all. */
+    focusLabels: Set<String>? = null,
     /** Walking route from you to the picked stop, once it's known (null while there is none). */
     onWalk: ((WalkRoute?) -> Unit)? = null,
     /** You started / stopped moving at vehicle speed. */
@@ -1505,7 +1507,9 @@ fun NearbyMap(
     }
 
     // Selected stop: glowing ring, map glides to it
-    LaunchedEffect(style, selectedKey, stops, onlyRoute) {
+    // The camera glides to a stop once when it is picked, not again each time the drawn lines change
+    var glidedTo by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(style, selectedKey, stops, onlyRoute, focusLabels) {
         val s = style ?: return@LaunchedEffect
         if (selectedKey == null) shownRoutes = emptyList()
         listOf(
@@ -1540,7 +1544,8 @@ fun NearbyMap(
             ),
             LAYER_NEAR,
         )
-        map?.let { m ->
+        if (glidedTo != selectedKey) map?.let { m ->
+            glidedTo = selectedKey
             val target = runCatching {
                 // Middle of the free space between the top buttons and the bottom card
                 val p = m.projection.toScreenLocation(LatLng(sel.lat, sel.lon))
@@ -1558,7 +1563,12 @@ fun NearbyMap(
         val colored = routeCache[sel.key].orEmpty().mapIndexed { i, r -> r to ROUTE_PALETTE[i % ROUTE_PALETTE.size].let { c -> if (i == 0) stopColor else c } }
         shownRoutes = colored.map { (r, c) -> r.label to c }
         onRoutes?.invoke(shownRoutes)
-        val visible = colored.filter { onlyRoute == null || it.first.label == onlyRoute }
+        // One line picked: only it. Otherwise the next buses (focusLabels), or every line when none are given
+        val visible = colored.filter {
+            val only = onlyRoute
+            if (only != null) it.first.label == only
+            else focusLabels == null || focusLabels.isEmpty() || it.first.label in focusLabels
+        }
         val routes = visible.map { it.first.route }
         fun hex(c: Int) = String.format("#%06X", 0xFFFFFF and c)
         if (routes.isNotEmpty()) {
@@ -2092,33 +2102,37 @@ private fun newMapView(context: Context, loadColor: Int): MapView {
 }
 
 /**
- * The lines through a stop as chips that wrap onto more rows (for the station card, under the stop name).
- * Tap one: only that line's route on the map; tap it again, or All, for every line.
+ * The lines through a stop as chips, in the order their buses come ([order], soonest first).
+ * Folded: the first [folded] lines and "+N"; "+N" opens all of them in place, "Less" folds them back.
+ * Tap a chip: only that line's route on the map; tap it again to go back to the next buses.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun LineChipsRow(routes: List<Pair<String, Int>>, only: String?, onOnly: (String?) -> Unit, modifier: Modifier = Modifier) {
+fun LineChipsRow(
+    routes: List<Pair<String, Int>>, order: List<String>, only: String?, onOnly: (String?) -> Unit,
+    modifier: Modifier = Modifier, folded: Int = 4,
+) {
     val scheme = MaterialTheme.colorScheme
-    val chips = remember(routes) {
-        routes.distinctBy { it.first }.sortedWith(
+    val chips = remember(routes, order) {
+        val byNumber = routes.distinctBy { it.first }.sortedWith(
             compareBy<Pair<String, Int>>({ it.first.takeWhile { c -> c.isDigit() }.toIntOrNull() ?: Int.MAX_VALUE }, { it.first }),
         )
+        // Soonest bus first; lines without a bus soon keep their number order at the end
+        val rank = order.withIndex().associate { (i, l) -> l to i }
+        byNumber.sortedBy { rank[it.first] ?: Int.MAX_VALUE }
     }
     if (chips.size < 2) return
+    var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // A picked line that is folded away still shows
+    val shown = if (open || chips.size <= folded + 1) chips
+        else chips.take(folded) + chips.drop(folded).filter { it.first == only }
+    val hidden = chips.size - shown.size
     androidx.compose.foundation.layout.FlowRow(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (only != null) Text(
-            stringResource(R.string.group_all),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = scheme.onPrimary,
-            modifier = Modifier.clip(RoundedCornerShape(50)).background(scheme.primary)
-                .clickable { onOnly(null) }.padding(horizontal = 12.dp, vertical = 7.dp),
-        )
-        chips.forEach { (label, color) ->
+        shown.forEach { (label, color) ->
             val alone = only == label
             val on = only == null || alone
             val bg by androidx.compose.animation.animateColorAsState(
@@ -2147,5 +2161,13 @@ fun LineChipsRow(routes: List<Pair<String, Int>>, only: String?, onOnly: (String
                 )
             }
         }
+        if (hidden > 0 || open) Text(
+            if (open) stringResource(R.string.chips_less) else stringResource(R.string.chips_more, hidden),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = scheme.onSecondaryContainer,
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(scheme.secondaryContainer)
+                .clickable { open = !open }.padding(horizontal = 12.dp, vertical = 7.dp),
+        )
     }
 }

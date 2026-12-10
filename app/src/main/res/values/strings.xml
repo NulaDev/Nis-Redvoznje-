@@ -669,4 +669,6 @@
         <item>Nov</item>
         <item>Dec</item>
     </string-array>
+    <string name="chips_more">+%1$d</string>
+    <string name="chips_less">Less</string>
 </resources>

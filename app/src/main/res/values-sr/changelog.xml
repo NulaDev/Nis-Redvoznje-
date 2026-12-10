@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_94_2">
+        <item>[look] Mapa stanice: mapa crta samo 3 sledeća autobusa (ne sve linije), pa se ulica opet vidi</item>
+        <item>[look] Mapa stanice: linije su poređane po tome koji autobus dolazi prvi, u jednom redu; +N pokazuje ostale, dodirnite liniju da vidite njenu trasu</item>
+    </string-array>
     <string-array name="changelog_3_94_1">
         <item>[look] Mapa stanice: linije su prešle sa mape u karticu ispod imena stanice, u više redova, pa nijedna nije odsečena</item>
         <item>[fix] Mapa stanice: linije se zovu kao inače (27A, a ne 27AB)</item>

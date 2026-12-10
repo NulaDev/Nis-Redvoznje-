@@ -1714,6 +1714,9 @@ fun StationMapScreen(
     }
     val asFav = FavoriteStop(choice.name, choice.lat, choice.lon)
     val arrivals = rememberArrivals(vm, asFav, now, state)
+    // Lines in the order their buses come; the map draws only the next 3 until you pick one
+    val busOrder = remember(arrivals) { arrivals.sortedBy { it.minutes }.map { it.badge }.distinct() }
+    val nextThree = remember(busOrder) { busOrder.take(3).toSet() }
 
     // The lines through this stop: chips in the card (not over the map), they pick which route the map shows
     val onlyLine = remember { mutableStateOf<String?>(null) }
@@ -1723,6 +1726,7 @@ fun StationMapScreen(
             chipsOnMap = false,
             onRoutes = { stopLines = it },
             onlyRouteState = onlyLine,
+            focusLabels = nextThree,
             stops = listOf(choice),
             here = here,
             selectedKey = key, // always picked: routes + walk show right away
@@ -1820,9 +1824,9 @@ fun StationMapScreen(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                // Lines through this stop (wrap onto more rows, nothing cut off): tap one to see only its route
+                // Lines through this stop, soonest bus first, one row + "+N": tap one to see only its route
                 LineChipsRow(
-                    stopLines, onlyLine.value, { onlyLine.value = it },
+                    stopLines, busOrder, onlyLine.value, { onlyLine.value = it },
                     Modifier.padding(top = 10.dp, end = 12.dp),
                 )
                 androidx.compose.material3.TextButton(onClick = { onNewAlert(choice.lat, choice.lon) }) {

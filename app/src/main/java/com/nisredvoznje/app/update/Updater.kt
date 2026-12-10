@@ -93,12 +93,32 @@ object Updater {
         ?.filter { !it.draft && VERSION.matches(it.version) }
         ?.maxWithOrNull { a, b -> compare(a.version, b.version) }
 
+    /**
+     * Master: how often the public app's APK of each version was downloaded from GitHub (all versions),
+     * newest version first. Counts files served, not people.
+     */
+    suspend fun publicDownloads(): List<Pair<String, Int>> {
+        val out = mutableListOf<Pair<String, Int>>()
+        for (page in 1..5) {
+            val list = get("$REPO_API/releases?per_page=100&page=$page")
+                ?.let { json.decodeFromString(ListSerializer(Release.serializer()), it) } ?: break
+            list.filter { !it.draft && VERSION.matches(it.version) }.forEach { r ->
+                r.assets.firstOrNull { it.name == "NisRedvoznje-${r.version}.apk" }?.let { out += r.version to it.downloads }
+            }
+            if (list.size < 100) break
+        }
+        return out.sortedWith { a, b -> compare(b.first, a.first) }
+    }
+
     /** Recent releases, newest version first (Master's release history). */
     suspend fun releases(): List<Release> = get("$REPO_API/releases?per_page=15")
         ?.let { json.decodeFromString(ListSerializer(Release.serializer()), it) }
         ?.filter { !it.draft && VERSION.matches(it.version) }
         ?.sortedWith { a, b -> compare(b.version, a.version) }
         .orEmpty()
+
+    /** When the app last asked GitHub for a new version (0 = never). */
+    fun lastCheck(context: Context): Long = prefs(context).getLong(KEY_LAST, 0)
 
     /**
      * Beta: the saved GitHub token, so GitHub's limit is the owner's own 5000 an hour instead of

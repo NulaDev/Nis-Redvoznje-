@@ -1714,9 +1714,8 @@ fun StationMapScreen(
     }
     val asFav = FavoriteStop(choice.name, choice.lat, choice.lon)
     val arrivals = rememberArrivals(vm, asFav, now, state)
-    // Lines in the order their buses come; the map draws only the next 3 until you pick one
+    // Lines in the order their buses come (the chips follow it)
     val busOrder = remember(arrivals) { arrivals.sortedBy { it.minutes }.map { it.badge }.distinct() }
-    val nextThree = remember(busOrder) { busOrder.take(3).toSet() }
 
     // The lines through this stop: chips in the card (not over the map), they pick which route the map shows
     val onlyLine = remember { mutableStateOf<String?>(null) }
@@ -1726,7 +1725,8 @@ fun StationMapScreen(
             chipsOnMap = false,
             onRoutes = { stopLines = it },
             onlyRouteState = onlyLine,
-            focusLabels = nextThree,
+            // M2: every line, only its next ~800 m from here, with its number at the end (tap a chip: whole route)
+            onwardMeters = 800.0,
             stops = listOf(choice),
             here = here,
             selectedKey = key, // always picked: routes + walk show right away

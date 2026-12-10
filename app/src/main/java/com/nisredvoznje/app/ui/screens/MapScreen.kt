@@ -1302,6 +1302,9 @@ fun NearbyMap(
     onlyRouteState: androidx.compose.runtime.MutableState<String?>? = null,
     /** While no line is picked alone: draw only these lines (the next buses), not every one. null = all. */
     focusLabels: Set<String>? = null,
+    /** While no line is picked alone: draw every line only this far onward from the stop (metres), with its
+     *  number at the end, so you see where each bus heads. null = the whole routes. */
+    onwardMeters: Double? = null,
     /** Walking route from you to the picked stop, once it's known (null while there is none). */
     onWalk: ((WalkRoute?) -> Unit)? = null,
     /** You started / stopped moving at vehicle speed. */
@@ -1509,14 +1512,15 @@ fun NearbyMap(
     // Selected stop: glowing ring, map glides to it
     // The camera glides to a stop once when it is picked, not again each time the drawn lines change
     var glidedTo by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(style, selectedKey, stops, onlyRoute, focusLabels) {
+    LaunchedEffect(style, selectedKey, stops, onlyRoute, focusLabels, onwardMeters) {
         val s = style ?: return@LaunchedEffect
         if (selectedKey == null) shownRoutes = emptyList()
         listOf(
+            LAYER_ARM_LABELS,
             LAYER_NEAR_SEL, LAYER_NEAR_SEL_GLOW, LAYER_NEAR_ENDS, LAYER_NEAR_ENDS_GLOW,
             LAYER_ROUTE_STOP_LABELS, LAYER_ROUTE_STOPS, LAYER_NEAR_ROUTES, LAYER_NEAR_ROUTES_CASING,
         ).forEach { id -> s.getLayer(id)?.let { s.removeLayer(it) } }
-        listOf(SRC_NEAR_SEL, SRC_NEAR_ROUTES, SRC_NEAR_ENDS, SRC_ROUTE_STOPS).forEach { id -> s.getSource(id)?.let { s.removeSource(it) } }
+        listOf(SRC_ARM_LABELS, SRC_NEAR_SEL, SRC_NEAR_ROUTES, SRC_NEAR_ENDS, SRC_ROUTE_STOPS).forEach { id -> s.getSource(id)?.let { s.removeSource(it) } }
         val sel = (stops + allStops).firstOrNull { it.key == selectedKey } ?: return@LaunchedEffect
         // Glow + glide first, right away (no waiting for the routes)
         s.addSource(
@@ -1571,8 +1575,18 @@ fun NearbyMap(
         }
         val routes = visible.map { it.first.route }
         fun hex(c: Int) = String.format("#%06X", 0xFFFFFF and c)
+        // Short arms (no line picked): each route only from this stop onward, a short way, number at its end
+        val onward = onwardMeters?.takeIf { onlyRoute == null }
+        val arms = if (onward == null) emptyList() else visible.mapNotNull { (r, c) ->
+            onwardPart(r.route.segments, sel.lat, sel.lon, onward)?.let { Triple(r.label, c, it) }
+        }
         if (routes.isNotEmpty()) {
-            val lineFeats = visible.withIndex().joinToString(",") { (n, rc) ->
+            val lineFeats = if (onward != null) arms.withIndex().joinToString(",") { (n, a) ->
+                val (_, c, pts) = a
+                val off = (n - (arms.size - 1) / 2f) * 5f
+                val coords = pts.joinToString(",") { "[${it[0]},${it[1]}]" }
+                """{"type":"Feature","properties":{"color":"${hex(c)}","off":$off},"geometry":{"type":"LineString","coordinates":[$coords]}}"""
+            } else visible.withIndex().joinToString(",") { (n, rc) ->
                 val (r, c) = rc
                 // Next to each other where they share a street (2 and 4)
                 val off = (n - (visible.size - 1) / 2f) * 5f
@@ -1603,9 +1617,30 @@ fun NearbyMap(
                 ),
                 LAYER_NEAR,
             )
-            // The stops along those routes (only while a stop is picked)
+            // Short arms: the line number at the end of each, on a pill in the line's colour
+            if (onward != null && arms.isNotEmpty()) {
+                val labelFeats = arms.joinToString(",") { (label, c, pts) ->
+                    val end = pts.last()
+                    """{"type":"Feature","properties":{"label":"${label.replace("\"", "")}","color":"${hex(c)}"},"geometry":{"type":"Point","coordinates":[${end[0]},${end[1]}]}}"""
+                }
+                s.addSource(GeoJsonSource(SRC_ARM_LABELS, """{"type":"FeatureCollection","features":[$labelFeats]}"""))
+                s.addLayerAbove(
+                    SymbolLayer(LAYER_ARM_LABELS, SRC_ARM_LABELS).withProperties(
+                        PropertyFactory.textField(Expression.get("label")),
+                        PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
+                        PropertyFactory.textSize(13f),
+                        PropertyFactory.textColor(ringColor),
+                        PropertyFactory.textHaloColor(Expression.toColor(Expression.get("color"))),
+                        PropertyFactory.textHaloWidth(4f),
+                        PropertyFactory.textAllowOverlap(false),
+                        PropertyFactory.textPadding(2f),
+                    ),
+                    LAYER_NEAR,
+                )
+            }
+            // The stops along those routes (only while a stop is picked; not with short arms)
             val nearKeys = stops.map { it.key }.toSet()
-            val routeStops = routes.flatMap { it.stops }
+            val routeStops = (if (onward != null) emptyList() else routes).flatMap { it.stops }
                 .filter { it.lat != null && it.lon != null }
                 .distinctBy { "%.5f,%.5f".format(java.util.Locale.ROOT, it.lat, it.lon) }
                 .filter { "%.5f,%.5f".format(java.util.Locale.ROOT, it.lat, it.lon) !in nearKeys }
@@ -1640,8 +1675,8 @@ fun NearbyMap(
                     LAYER_NEAR,
                 )
             }
-            // First (green, glowing) and last (red) station of each route
-            val ends = routes.flatMap { r ->
+            // First (green, glowing) and last (red) station of each route (not with short arms)
+            val ends = (if (onward != null) emptyList() else routes).flatMap { r ->
                 val withPos = r.stops.filter { it.lat != null && it.lon != null }
                 val first = withPos.firstOrNull()
                 val last = withPos.lastOrNull()
@@ -2170,4 +2205,44 @@ fun LineChipsRow(
                 .clickable { open = !open }.padding(horizontal = 12.dp, vertical = 7.dp),
         )
     }
+}
+
+private const val SRC_ARM_LABELS = "arm-labels"
+private const val LAYER_ARM_LABELS = "arm-labels-layer"
+
+/**
+ * The part of a route from the point nearest the stop onward, [metres] long ([lon, lat] points).
+ * The route's segments are joined in order; null if the stop isn't near the route.
+ */
+internal fun onwardPart(segments: List<List<List<Double>>>, lat: Double, lon: Double, metres: Double): List<List<Double>>? {
+    val pts = segments.flatten().filter { it.size >= 2 }
+    if (pts.size < 2) return null
+    fun dist(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Double {
+        val r = 6_371_000.0
+        val dLat = Math.toRadians(bLat - aLat)
+        val dLon = Math.toRadians(bLon - aLon)
+        val h = kotlin.math.sin(dLat / 2).let { it * it } +
+            kotlin.math.cos(Math.toRadians(aLat)) * kotlin.math.cos(Math.toRadians(bLat)) * kotlin.math.sin(dLon / 2).let { it * it }
+        return 2 * r * kotlin.math.asin(kotlin.math.sqrt(h.coerceIn(0.0, 1.0)))
+    }
+    val start = pts.indices.minByOrNull { dist(lat, lon, pts[it][1], pts[it][0]) } ?: return null
+    if (dist(lat, lon, pts[start][1], pts[start][0]) > 150) return null
+    val out = mutableListOf(pts[start])
+    var left = metres
+    var i = start
+    while (i + 1 < pts.size && left > 0) {
+        val a = pts[i]
+        val b = pts[i + 1]
+        val d = dist(a[1], a[0], b[1], b[0])
+        if (d >= left && d > 0) {
+            val f = left / d
+            out += listOf(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)
+            left = 0.0
+        } else {
+            out += b
+            left -= d
+        }
+        i++
+    }
+    return out.takeIf { it.size >= 2 }
 }

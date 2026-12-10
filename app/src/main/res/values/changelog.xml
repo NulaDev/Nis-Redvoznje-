@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_94_3">
+        <item>[look] Stop map: every line is drawn only a short way onward from the stop, with its number at the end, so you see where each bus heads; tap a line for its whole route</item>
+    </string-array>
     <string-array name="changelog_3_94_2">
         <item>[look] Stop map: the map draws only the next 3 buses (not every line), so the street can be seen again</item>
         <item>[look] Stop map: the lines are in the order their buses come, in one row; +N shows the rest, tap a line to see its route</item>

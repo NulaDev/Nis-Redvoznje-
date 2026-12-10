@@ -71,6 +71,7 @@ fun TripScreen(
     val from by vm.tripFrom.collectAsStateWithLifecycle()
     val to by vm.tripTo.collectAsStateWithLifecycle()
     val chosen by vm.tripTime.collectAsStateWithLifecycle()
+    val arriveBy by vm.tripArriveBy.collectAsStateWithLifecycle()
     val now by rememberNowMinutes()
     var picking by rememberSaveable { mutableStateOf<Boolean?>(null) } // true = from, false = to
     var pickTime by rememberSaveable { mutableStateOf(false) }
@@ -83,13 +84,13 @@ fun TripScreen(
     val start = chosen?.let { if (it < now) it + 1440 else it } ?: now
 
     // Other places: don't show the old trips while working out the new ones
-    LaunchedEffect(from, to, chosen) { trips = null }
-    LaunchedEffect(from, to, start, lines) {
+    LaunchedEffect(from, to, chosen, arriveBy) { trips = null }
+    LaunchedEffect(from, to, start, lines, arriveBy) {
         val a = from
         val b = to
         if (a == null || b == null || lines == null) trips = null
         else {
-            trips = vm.planTrip(a, b, start, lines)
+            trips = vm.planFor(a, b, start, now, arriveBy && chosen != null, lines)
             RecentTrips.add(ctx, a, b)
         }
     }
@@ -181,10 +182,10 @@ fun TripScreen(
     }
     // The next bus to each saved place, from where you are (worked out again every few minutes)
     var nextTo by remember { mutableStateOf<Map<String, Trip?>>(emptyMap()) }
-    LaunchedEffect(order, from, lines, now / 3, chosen, fields, setupStep) {
+    LaunchedEffect(order, from, lines, now / 3, chosen, arriveBy, fields, setupStep) {
         val a = from
         if (a == null || lines == null || fields || setupStep != null) return@LaunchedEffect
-        nextTo = order.associate { (k, p) -> k to vm.planTrip(a, TripPlace(p.name, p.lat, p.lon), start, lines).firstOrNull() }
+        nextTo = order.associate { (k, p) -> k to vm.planFor(a, TripPlace(p.name, p.lat, p.lon), start, now, arriveBy && chosen != null, lines).firstOrNull() }
     }
 
     Scaffold(topBar = {
@@ -286,8 +287,10 @@ fun TripScreen(
                     item(key = "when") {
                         LeaveChip(
                             time = chosen?.let { TimeUtils.format(it) },
-                            onNow = { vm.tripTime.value = null },
-                            onPickTime = { pickTime = true },
+                            arriveBy = arriveBy,
+                            onNow = { vm.tripTime.value = null; vm.tripArriveBy.value = false },
+                            onPickTime = { vm.tripArriveBy.value = false; pickTime = true },
+                            onPickArrive = { vm.tripArriveBy.value = true; pickTime = true },
                         )
                     }
                     // Your places as one row of chips, each with its next bus; the place you're at is greyed out
@@ -385,10 +388,12 @@ fun TripScreen(
                         }
                     }
                     item(key = "when-pill") {
-                        PillToggle(
-                            options = listOf(stringResource(R.string.trip_leave_now), chosen?.let { TimeUtils.format(it) } ?: stringResource(R.string.trip_schedule)),
-                            selected = if (chosen == null) 0 else 1,
-                            onSelect = { if (it == 0) vm.tripTime.value = null else pickTime = true },
+                        LeaveChip(
+                            time = chosen?.let { TimeUtils.format(it) },
+                            arriveBy = arriveBy,
+                            onNow = { vm.tripTime.value = null; vm.tripArriveBy.value = false },
+                            onPickTime = { vm.tripArriveBy.value = false; pickTime = true },
+                            onPickArrive = { vm.tripArriveBy.value = true; pickTime = true },
                         )
                     }
                     val a = from
@@ -1041,7 +1046,7 @@ private fun BigField(dot: androidx.compose.ui.graphics.Color, label: String, nam
 
 /** "Leave now ⌄" chip: tap for Now / Pick a time. */
 @Composable
-private fun LeaveChip(time: String?, onNow: () -> Unit, onPickTime: () -> Unit) {
+private fun LeaveChip(time: String?, arriveBy: Boolean, onNow: () -> Unit, onPickTime: () -> Unit, onPickArrive: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
     Box {
@@ -1049,14 +1054,21 @@ private fun LeaveChip(time: String?, onNow: () -> Unit, onPickTime: () -> Unit) 
             Row(Modifier.padding(start = 12.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Schedule, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(if (time == null) stringResource(R.string.trip_leave_now) else stringResource(R.string.trip_leave_at, time),
-                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text(
+                    when {
+                        time == null -> stringResource(R.string.trip_leave_now)
+                        arriveBy -> stringResource(R.string.trip_arrive_by, time)
+                        else -> stringResource(R.string.trip_leave_at, time)
+                    },
+                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                )
                 Icon(Icons.Rounded.ExpandMore, null, Modifier.size(20.dp))
             }
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.trip_leave_now)) }, onClick = { menu = false; onNow() })
-            DropdownMenuItem(text = { Text(stringResource(R.string.trip_pick_time)) }, onClick = { menu = false; onPickTime() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.trip_menu_leave_at)) }, onClick = { menu = false; onPickTime() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.trip_menu_arrive_by)) }, onClick = { menu = false; onPickArrive() })
         }
     }
 }

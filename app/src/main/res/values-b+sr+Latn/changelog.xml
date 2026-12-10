@@ -9,6 +9,12 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_88_0">
+        <item>[new] Linija prikazuje karticu kada je pomene skorašnja vest sa jgpnis.rs (izmena trase, dodatni polasci): dodirnite da je pročitate</item>
+        <item>[new@trip] Planer puta: Dolazak do. Dodirnite čip sa vremenom, izaberite Dolazak do… i dobićete autobuse koji vas dovode na vreme, sa što kasnijim polaskom</item>
+        <item>[new] Pločica u brzim podešavanjima: dodajte Sledeći autobus u meni koji se povlači odozgo i videćete sledeće autobuse na prvoj omiljenoj stanici</item>
+        <item>[fix] Moje stanice rade glađe: vremena autobusa se više ne računaju iznova svakog minuta dok gledate</item>
+    </string-array>
     <string-array name="changelog_3_87_0">
         <item>[new@trip] Planer puta je jednostavniji: Od i Do u jednoj kutiji sa dugmetom za zamenu, čip Polazak sada i sačuvana mesta kao red čipova sa sledećim autobusom (mesto gde ste je posivljeno)</item>
     </string-array>

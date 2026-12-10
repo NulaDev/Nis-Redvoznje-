@@ -486,7 +486,7 @@ fun LinesScreen(
                                         }
                                         FavoriteStopCard(
                                             stop = stop,
-                                            towards = sideSubtitle(remember(stop.key) { vm.choiceOf(stop) }),
+                                            towards = sideSubtitle(com.nisredvoznje.app.ui.rememberArrivalsAsync(stop.key, Unit, cached = { vm.cachedChoice(stop) }) { vm.choiceOf(stop) }),
                                             arrivals = rememberArrivals(vm, stop, now, s.data),
                                             now = now,
                                             lineColors = lineColors,

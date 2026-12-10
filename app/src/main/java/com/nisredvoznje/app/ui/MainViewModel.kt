@@ -183,10 +183,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Full info for a saved stop (direction toward/away from the centre, next stop). */
     fun choiceOf(stop: FavoriteStop): com.nisredvoznje.app.data.StopChoice? =
-        stopArrivals.allStops.firstOrNull { it.key == stop.key }
+        (stopArrivals.allStops.firstOrNull { it.key == stop.key }
             // Saved from a slightly different spot (older versions, map taps): the same stop within ~8 m
             ?: stopArrivals.allStops.minByOrNull { metres(it.lat, it.lon, stop.lat, stop.lon) }
-                ?.takeIf { metres(it.lat, it.lon, stop.lat, stop.lon) <= 8.0 }
+                ?.takeIf { metres(it.lat, it.lon, stop.lat, stop.lon) <= 8.0 })
+            ?.also { choices[stop.key] = it }
+
+    /** [choiceOf] results already found (so My stops never searches every stop on the main thread). */
+    private val choices = java.util.concurrent.ConcurrentHashMap<String, com.nisredvoznje.app.data.StopChoice>()
+    fun cachedChoice(stop: FavoriteStop): com.nisredvoznje.app.data.StopChoice? = choices[stop.key]
 
     private fun metres(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
         val dLat = (lat2 - lat1) * 111_320.0
@@ -234,12 +239,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun warmArrivals(lines: List<BusLine>) {
         val now = com.nisredvoznje.app.data.TimeUtils.nowMinutes()
         runCatching {
-            prefs.favoriteStops.value.forEach { stop -> lastArrivals[stop.key] = now to stopArrivals.arrivals(stop, lines, now) }
+            prefs.favoriteStops.value.forEach { stop ->
+                lastArrivals[stop.key] = now to stopArrivals.arrivals(stop, lines, now)
+                choiceOf(stop) // which side of the street, ready before My stops opens
+            }
         }
     }
 
     /** Only times worked out this same minute: older ones could show buses that already left as "Now". */
-    fun lastArrivals(stop: FavoriteStop, now: Int): List<Arrival>? = lastArrivals[stop.key]?.takeIf { it.first == now }?.second
+    /**
+     * The last times worked out for this stop, up to 10 minutes old, without buses that already left.
+     * Shown at once while the new ones are worked out in the background (before: only from the same minute,
+     * so every minute My stops worked everything out again on the main thread — the stutter).
+     */
+    fun lastArrivals(stop: FavoriteStop, now: Int): List<Arrival>? = lastArrivals[stop.key]
+        ?.takeIf { (at, _) -> ((now - at) + 1440) % 1440 <= 10 }
+        ?.second?.filter { com.nisredvoznje.app.data.TimeUtils.waitMinutes(it.minutes, now) >= 0 }
 
     /** Same as [scheduledArrivals], but worked out off the main thread (no hitch while scrolling). */
     suspend fun arrivalsInBackground(stop: FavoriteStop, now: Int): List<Arrival> =
@@ -277,6 +292,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val tripTo = MutableStateFlow<com.nisredvoznje.app.data.TripPlace?>(null)
     /** Chosen departure time (minutes since midnight), null = now. */
     val tripTime = MutableStateFlow<Int?>(null)
+    /** True: [tripTime] is when you want to ARRIVE, not when you leave. */
+    val tripArriveBy = MutableStateFlow(false)
     val tripPlaces: List<com.nisredvoznje.app.data.TripPlace> get() = stopArrivals.tripPlaces
 
     suspend fun planTrip(
@@ -290,6 +307,41 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 from, to, stopArrivals.tripPatterns(lines, com.nisredvoznje.app.data.AppClock.today()), start,
             )
         }
+
+    /**
+     * Trips that get you there by [target] (minutes from today's midnight), leaving as late as possible
+     * and never before [earliest] (now). Searches back from the target in steps until it has a few.
+     */
+    suspend fun planArriveBy(
+        from: com.nisredvoznje.app.data.TripPlace,
+        to: com.nisredvoznje.app.data.TripPlace,
+        target: Int,
+        earliest: Int,
+        lines: List<BusLine>,
+    ): List<com.nisredvoznje.app.data.Trip> =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val patterns = stopArrivals.tripPatterns(lines, com.nisredvoznje.app.data.AppClock.today())
+            val found = ArrayList<com.nisredvoznje.app.data.Trip>()
+            for (back in listOf(40, 70, 100, 140, 190)) {
+                val start = (target - back).coerceAtLeast(earliest)
+                found += com.nisredvoznje.app.data.TripPlanner.plan(from, to, patterns, start).filter { it.arrive <= target }
+                if (found.size >= 3 || start == earliest) break
+            }
+            found.distinctBy { t -> t.rides.map { listOf(it.pattern.lineId, it.pattern.dirIndex, it.board) } }
+                .sortedWith(compareByDescending<com.nisredvoznje.app.data.Trip> { it.leave }.thenBy { it.rides.size })
+                .take(3)
+        }
+
+    /** Leave at [start], or (arrive-by) get there by [start]. */
+    suspend fun planFor(
+        from: com.nisredvoznje.app.data.TripPlace,
+        to: com.nisredvoznje.app.data.TripPlace,
+        start: Int,
+        now: Int,
+        arriveBy: Boolean,
+        lines: List<BusLine>,
+    ): List<com.nisredvoznje.app.data.Trip> =
+        if (arriveBy) planArriveBy(from, to, start, now, lines) else planTrip(from, to, start, lines)
 
 
 

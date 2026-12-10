@@ -736,4 +736,13 @@
     <string name="tr_spring">Ekspresivna opruga</string>
     <string name="tr_spring_desc">Uklizava uz blago odskakanje</string>
     <string name="trip_chip_here">Ovde ste</string>
+    <string name="line_news_label">Vest o ovoj liniji</string>
+    <string name="trip_arrive_by">Dolazak do %1$s</string>
+    <string name="trip_menu_leave_at">Polazak u…</string>
+    <string name="trip_menu_arrive_by">Dolazak do…</string>
+    <string name="tile_label">Sledeći autobus</string>
+    <string name="tile_no_stop">Dodajte stanicu u Moje stanice</string>
+    <string name="tile_no_buses">Nema autobusa uskoro</string>
+    <string name="tile_now">sada</string>
+    <string name="tile_min">%1$d min</string>
 </resources>

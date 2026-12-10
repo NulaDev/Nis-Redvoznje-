@@ -43,6 +43,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.outlined.PushPin as OutlinedPushPin
 import androidx.compose.material.icons.rounded.PushPin
@@ -125,6 +126,14 @@ fun LineDetailScreen(
     val ready = (state as? UiState.Ready)?.takeIf { it.data.id == lineId }
     val line = ready?.data
     val isFav = lineId in favorites
+    val newsState by vm.news.collectAsStateWithLifecycle()
+    val allLines by vm.lines.collectAsStateWithLifecycle()
+    val openRoute = com.nisredvoznje.app.ui.LocalOpenRoute.current
+    val lineNews = remember(newsState, allLines, line?.number) {
+        val news = (newsState as? UiState.Ready)?.data.orEmpty()
+        val numbers = (allLines as? UiState.Ready)?.data.orEmpty().map { it.number }.toSet()
+        line?.number?.let { com.nisredvoznje.app.data.LineNews.forLine(news, it, numbers + it) }
+    }
 
     var dirIndex by rememberSaveable(lineId) { mutableIntStateOf(startDir.coerceAtLeast(0)) }
     // Times at the stop you came from (on by default when opened from a stop)
@@ -209,6 +218,8 @@ fun LineDetailScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item { ready?.let { OriginBanner(it.origin, it.error) } }
+            // A fresh jgpnis.rs news post about this line (detour, extra buses…): tap to read it
+            lineNews?.let { n -> item(key = "line-news") { LineNewsCard(n.title) { openRoute?.invoke("newsItem/${android.net.Uri.encode(n.id)}") } } }
             item {
                 DirectionHeader(
                     line = line,
@@ -731,4 +742,28 @@ private fun ReminderDialog(
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+
+/** "News about this line" card at the top of a line (tap: the post). */
+@Composable
+private fun LineNewsCard(title: String, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = cs.tertiaryContainer,
+        contentColor = cs.onTertiaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Campaign, contentDescription = null, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.line_news_label), style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Text(title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+        }
+    }
 }

@@ -731,4 +731,13 @@
     <string name="tr_spring">Expressive spring</string>
     <string name="tr_spring_desc">Slides in with a soft bounce</string>
     <string name="trip_chip_here">You\'re here</string>
+    <string name="line_news_label">News about this line</string>
+    <string name="trip_arrive_by">Arrive by %1$s</string>
+    <string name="trip_menu_leave_at">Leave at…</string>
+    <string name="trip_menu_arrive_by">Arrive by…</string>
+    <string name="tile_label">Next bus</string>
+    <string name="tile_no_stop">Add a stop in My stops</string>
+    <string name="tile_no_buses">No buses soon</string>
+    <string name="tile_now">now</string>
+    <string name="tile_min">%1$d min</string>
 </resources>

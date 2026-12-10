@@ -9,6 +9,12 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_88_0">
+        <item>[new] A line shows a card when a recent jgpnis.rs news post mentions it (detour, extra buses): tap to read it</item>
+        <item>[new@trip] Plan a trip: Arrive by. Tap the time chip, choose Arrive by… and you get the buses that get you there in time, leaving as late as possible</item>
+        <item>[new] Quick settings tile: add Next bus to your phone\'s pull-down menu to see the next buses at your first favorite stop</item>
+        <item>[fix] My stops runs smoother: bus times are no longer worked out again every minute while you watch</item>
+    </string-array>
     <string-array name="changelog_3_87_0">
         <item>[new@trip] Plan a trip looks simpler: From and To in one box with a swap button, a Leave now chip, and your saved places as a row of chips with their next bus (the place you\'re at is greyed out)</item>
     </string-array>

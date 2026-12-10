@@ -610,16 +610,16 @@
     <string name="trip_menu_arrive_by">Arrive by…</string>
     <string name="welcome_map_title">Faster maps</string>
     <string name="welcome_map_text">Download the map of Niš once, so maps open right away and work without internet. It uses some space on your phone.</string>
-    <string name="map_dl_wifi">On Wi-Fi only</string>
-    <string name="map_dl_wifi_desc">Recommended. Downloads the next time you\'re on Wi-Fi.</string>
-    <string name="map_dl_any">Mobile data</string>
-    <string name="map_dl_any_desc">Starts right away and uses your data.</string>
-    <string name="map_dl_off">Manual</string>
-    <string name="map_dl_off_desc">Download it yourself when you want: tap Download in Settings → Advanced.</string>
+    <string name="map_dl_wifi">On Wi-Fi</string>
+    <string name="map_dl_wifi_desc">Recommended. Downloads by itself the next time you\'re on Wi-Fi.</string>
+    <string name="map_dl_any">On Wi-Fi or mobile data</string>
+    <string name="map_dl_any_desc">Starts as soon as you\'re online and can use your data.</string>
+    <string name="map_dl_off">Only when I tap Download</string>
+    <string name="map_dl_off_desc">Tap Download now below, or later in Settings → Advanced.</string>
     <string name="map_dl_now">Download now</string>
     <string name="map_dl_done">Map downloaded</string>
-    <string name="offline_auto_switch">Download by itself</string>
-    <string name="offline_auto_switch_desc">When the phone is online; carries on if it was stopped. Off: only when you tap Download.</string>
-    <string name="offline_mobile">Also on mobile data</string>
-    <string name="offline_mobile_desc">Off: waits for Wi-Fi.</string>
+    <string name="when_title">When to download</string>
+    <string name="when_off_desc">Nothing happens by itself</string>
+    <string name="when_wifi_desc">Recommended · no mobile data used</string>
+    <string name="when_any_desc">Starts as soon as you\'re online</string>
 </resources>

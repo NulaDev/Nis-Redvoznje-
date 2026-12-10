@@ -229,7 +229,7 @@
     <string name="guide_map_auto_what">Neka se mapa Niša za rad bez interneta preuzme sama, pa se mape brže otvaraju.</string>
     <string-array name="guide_map_auto_steps">
         <item>Otvorite Podešavanja, pa Napredno.</item>
-        <item>Uključite Preuzmi sama (i I preko mobilnih podataka, ako je želite odmah).</item>
+        <item>Pod Kada preuzeti izaberite Na Wi-Fi mreži (ili Na Wi-Fi mreži ili mobilnim podacima).</item>
         <item>Mapa se preuzima sledeći put kad je telefon na mreži; aplikaciju možete koristiti normalno.</item>
     </string-array>
 </resources>

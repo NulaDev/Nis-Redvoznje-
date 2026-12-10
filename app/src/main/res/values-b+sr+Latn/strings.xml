@@ -613,16 +613,16 @@
     <string name="trip_menu_arrive_by">Dolazak do…</string>
     <string name="welcome_map_title">Brže mape</string>
     <string name="welcome_map_text">Preuzmite mapu Niša jednom, pa se mape otvaraju odmah i rade bez interneta. Zauzima malo mesta na telefonu.</string>
-    <string name="map_dl_wifi">Samo na Wi-Fi mreži</string>
-    <string name="map_dl_wifi_desc">Preporučeno. Preuzima se sledeći put kad ste na Wi-Fi mreži.</string>
-    <string name="map_dl_any">Mobilni podaci</string>
-    <string name="map_dl_any_desc">Počinje odmah i troši vaše podatke.</string>
-    <string name="map_dl_off">Ručno</string>
-    <string name="map_dl_off_desc">Preuzmite je sami kad želite: dodirnite Preuzmi u Podešavanja → Napredno.</string>
+    <string name="map_dl_wifi">Na Wi-Fi mreži</string>
+    <string name="map_dl_wifi_desc">Preporučeno. Preuzima se sama sledeći put kad ste na Wi-Fi mreži.</string>
+    <string name="map_dl_any">Na Wi-Fi mreži ili mobilnim podacima</string>
+    <string name="map_dl_any_desc">Počinje čim ste na mreži i može da troši vaše podatke.</string>
+    <string name="map_dl_off">Samo kad dodirnem Preuzmi</string>
+    <string name="map_dl_off_desc">Dodirnite Preuzmi sada ispod, ili kasnije u Podešavanja → Napredno.</string>
     <string name="map_dl_now">Preuzmi sada</string>
     <string name="map_dl_done">Mapa je preuzeta</string>
-    <string name="offline_auto_switch">Preuzmi sama</string>
-    <string name="offline_auto_switch_desc">Kad je telefon na mreži; nastavlja ako je prekinuto. Isključeno: samo kad dodirnete Preuzmi.</string>
-    <string name="offline_mobile">I preko mobilnih podataka</string>
-    <string name="offline_mobile_desc">Isključeno: čeka Wi-Fi mrežu.</string>
+    <string name="when_title">Kada preuzeti</string>
+    <string name="when_off_desc">Ništa se ne dešava samo od sebe</string>
+    <string name="when_wifi_desc">Preporučeno · bez mobilnih podataka</string>
+    <string name="when_any_desc">Počinje čim ste na mreži</string>
 </resources>

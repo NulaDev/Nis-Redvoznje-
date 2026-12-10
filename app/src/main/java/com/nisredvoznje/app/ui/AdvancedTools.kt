@@ -1,5 +1,7 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.background
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
@@ -146,6 +148,7 @@ fun DataSaverAndOfflineMap() {
         Switch(checked = saver, onCheckedChange = { saver = it; DataSaver.setEnabled(context, it) })
     }
 
+    // Offline map: status + one button, then "When to download" with three plain choices (one tile)
     LaunchedEffect(Unit) { OfflineMap.refresh(context) }
     var autoMode by remember { mutableStateOf(com.nisredvoznje.app.data.OfflineMapAuto.mode(context)) }
     val progress by OfflineMap.progress.collectAsStateWithLifecycle()
@@ -153,45 +156,57 @@ fun DataSaverAndOfflineMap() {
     val failed by OfflineMap.failed.collectAsStateWithLifecycle()
     val size = android.text.format.Formatter.formatShortFileSize(context, bytes)
     val p = progress
-    ToolRow(
-        stringResource(R.string.offline_map),
-        when {
-            failed -> stringResource(R.string.offline_map_failed)
-            p == null -> stringResource(R.string.offline_map_desc)
-            p >= 1f -> stringResource(R.string.offline_map_ready, size)
-            else -> stringResource(R.string.offline_map_downloading, (p * 100).toInt())
-        },
-    ) {
-        when {
-            p == null || failed -> FilledTonalButton(onClick = { OfflineMap.download(context) }) { Text(stringResource(R.string.download)) }
-            p >= 1f -> TextButton(onClick = {
-                // Deleted on purpose: don't download it again by itself
-                com.nisredvoznje.app.data.OfflineMapAuto.set(context, com.nisredvoznje.app.data.OfflineMapAuto.OFF)
-                autoMode = com.nisredvoznje.app.data.OfflineMapAuto.OFF
-                OfflineMap.delete(context)
-            }) { Text(stringResource(R.string.delete)) }
-            else -> CircularProgressIndicator(progress = { p }, modifier = Modifier.size(28.dp))
+    val cs = MaterialTheme.colorScheme
+    Column {
+        ToolRow(
+            stringResource(R.string.offline_map),
+            when {
+                failed -> stringResource(R.string.offline_map_failed)
+                p == null -> stringResource(R.string.offline_map_desc)
+                p >= 1f -> stringResource(R.string.offline_map_ready, size)
+                else -> stringResource(R.string.offline_map_downloading, (p * 100).toInt())
+            },
+        ) {
+            when {
+                p == null || failed -> FilledTonalButton(onClick = { OfflineMap.download(context) }) { Text(stringResource(R.string.download)) }
+                p >= 1f -> OutlinedButton(onClick = {
+                    // Deleted on purpose: don't download it again by itself
+                    com.nisredvoznje.app.data.OfflineMapAuto.set(context, com.nisredvoznje.app.data.OfflineMapAuto.OFF)
+                    autoMode = com.nisredvoznje.app.data.OfflineMapAuto.OFF
+                    OfflineMap.delete(context)
+                }) { Text(stringResource(R.string.delete)) }
+                else -> CircularProgressIndicator(progress = { p }, modifier = Modifier.size(28.dp))
+            }
         }
-    }
-    // A bar while it downloads (the circle on the right is small)
-    if (p != null && p < 1f && !failed) {
-        LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
-    }
-    // Download by itself (when the phone is online); off = only when you tap Download
-    val auto = autoMode != com.nisredvoznje.app.data.OfflineMapAuto.OFF
-    ToolRow(stringResource(R.string.offline_auto_switch), stringResource(R.string.offline_auto_switch_desc)) {
-        Switch(checked = auto, onCheckedChange = { on ->
-            autoMode = if (on) com.nisredvoznje.app.data.OfflineMapAuto.WIFI else com.nisredvoznje.app.data.OfflineMapAuto.OFF
-            com.nisredvoznje.app.data.OfflineMapAuto.set(context, autoMode)
-        })
-    }
-    // Also on mobile data (only when "by itself" is on); off = Wi-Fi only
-    androidx.compose.animation.AnimatedVisibility(auto) {
-        ToolRow(stringResource(R.string.offline_mobile), stringResource(R.string.offline_mobile_desc)) {
-            Switch(checked = autoMode == com.nisredvoznje.app.data.OfflineMapAuto.ANY, onCheckedChange = { on ->
-                autoMode = if (on) com.nisredvoznje.app.data.OfflineMapAuto.ANY else com.nisredvoznje.app.data.OfflineMapAuto.WIFI
-                com.nisredvoznje.app.data.OfflineMapAuto.set(context, autoMode)
-            })
+        if (p != null && p < 1f && !failed) {
+            LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+        }
+        Text(stringResource(R.string.when_title), style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+        listOf(
+            Triple(com.nisredvoznje.app.data.OfflineMapAuto.OFF, R.string.map_dl_off, R.string.when_off_desc),
+            Triple(com.nisredvoznje.app.data.OfflineMapAuto.WIFI, R.string.map_dl_wifi, R.string.when_wifi_desc),
+            Triple(com.nisredvoznje.app.data.OfflineMapAuto.ANY, R.string.map_dl_any, R.string.when_any_desc),
+        ).forEach { (key, title, desc) ->
+            val on = key == autoMode
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                    .background(if (on) cs.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
+                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                        autoMode = key
+                        com.nisredvoznje.app.data.OfflineMapAuto.set(context, key)
+                    }
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = on, onClick = null)
+                Column(Modifier.padding(start = 12.dp)) {
+                    Text(stringResource(title), style = MaterialTheme.typography.bodyLarge,
+                        color = if (on) cs.onSecondaryContainer else cs.onSurface)
+                    Text(stringResource(desc), style = MaterialTheme.typography.bodySmall,
+                        color = if (on) cs.onSecondaryContainer else cs.onSurfaceVariant)
+                }
+            }
         }
     }
 }

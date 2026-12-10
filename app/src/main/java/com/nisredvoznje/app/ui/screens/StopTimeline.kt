@@ -1,6 +1,7 @@
 package com.nisredvoznje.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +67,8 @@ fun StopTimeline(
     val rail = cs.outlineVariant
     // Only the first row of the picked line is lit (the bus whose route is drawn)
     val litIndex = rows.indexOfFirst { it.badge == picked }
-    Column(modifier.fillMaxWidth()) {
+    // Rows slide when the first bus leaves and the rest move up
+    Column(modifier.fillMaxWidth().then(if (com.nisredvoznje.app.ui.LocalAnimations.current) Modifier.animateContentSize() else Modifier)) {
         rows.forEachIndexed { i, a ->
             if (i > 0) {
                 val wait = a.minutes - rows[i - 1].minutes
@@ -94,7 +96,7 @@ fun StopTimeline(
                         drawRail(rail, top = if (i == 0) size.height / 2 else 0f, bottom = if (i == rows.lastIndex) size.height / 2 else size.height)
                     }
                     .clip(RoundedCornerShape(14.dp))
-                    .background(if (lit) cs.secondaryContainer.copy(alpha = 0.7f) else Color.Transparent)
+                    .background(litBg(lit, cs.secondaryContainer.copy(alpha = 0.7f)))
                     .clickable { if (lit) onOpen(a) else onPick(a.badge) }
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -141,3 +143,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRail(color: Col
     val x = RAIL_X.toPx()
     drawLine(color, Offset(x, top), Offset(x, bottom), strokeWidth = 2.dp.toPx())
 }
+
+/** The lit row's background fades in and out as the picked bus changes. */
+@Composable
+private fun litBg(lit: Boolean, on: Color): Color =
+    androidx.compose.animation.animateColorAsState(if (lit) on else Color.Transparent, label = "litRow").value

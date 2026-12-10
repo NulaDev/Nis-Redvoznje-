@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_97_0">
+        <item>[new] Stop map follows the next bus by itself: its route, and a dot where the bus about is now (from the timetable) moving toward the stop with "9 · 4 min". When it leaves, the map moves on to the next one</item>
+        <item>[look] Stop screen: the new route fades in, the lit row moves smoothly and the list slides up when a bus leaves</item>
+    </string-array>
     <string-array name="changelog_3_96_1">
         <item>[fix] Stop map: shows only the picked bus again (it drew every line), and its row is lit</item>
     </string-array>

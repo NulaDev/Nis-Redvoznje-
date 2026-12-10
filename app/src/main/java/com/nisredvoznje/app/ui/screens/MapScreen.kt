@@ -1309,6 +1309,11 @@ fun NearbyMap(
      *  before the stop thin and grey, only the stops still ahead. The map moves to fit them if needed. */
     splitAtStop: Boolean = false,
     endWord: String = "",
+    /** The picked bus, roughly where it is now: minutes since it left its first stop (with seconds),
+     *  and minutes until it reaches this stop (for its tag). null = no bus shown. From the timetable, not live. */
+    busElapsed: Double? = null,
+    busWait: Int? = null,
+    minWord: String = "min",
     /** Walking route from you to the picked stop, once it's known (null while there is none). */
     onWalk: ((WalkRoute?) -> Unit)? = null,
     /** You started / stopped moving at vehicle speed. */
@@ -1518,6 +1523,7 @@ fun NearbyMap(
     // Selected stop: glowing ring, map glides to it
     // The camera glides to a stop once when it is picked, not again each time the drawn lines change
     var glidedTo by remember { mutableStateOf<String?>(null) }
+    val fadeRoutes = com.nisredvoznje.app.ui.LocalAnimations.current
     LaunchedEffect(style, selectedKey, stops, onlyRoute, focusLabels, onwardMeters, splitAtStop) {
         val s = style ?: return@LaunchedEffect
         if (selectedKey == null) shownRoutes = emptyList()
@@ -1620,6 +1626,7 @@ fun NearbyMap(
             s.addLayerBelow(
                 LineLayer(LAYER_NEAR_ROUTES_CASING, SRC_NEAR_ROUTES).withProperties(
                     PropertyFactory.lineColor(ringColor),
+                    PropertyFactory.lineOpacity(if (split.isNotEmpty() && fadeRoutes) 0f else 1f),
                     PropertyFactory.lineWidth(Expression.get("cw")),
                     PropertyFactory.lineOffset(Expression.get("off")),
                     PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
@@ -1632,7 +1639,7 @@ fun NearbyMap(
                     PropertyFactory.lineColor(Expression.toColor(Expression.get("color"))),
                     PropertyFactory.lineWidth(Expression.get("w")),
                     PropertyFactory.lineOffset(Expression.get("off")),
-                    PropertyFactory.lineOpacity(0.95f),
+                    PropertyFactory.lineOpacity(if (split.isNotEmpty() && fadeRoutes) 0f else 0.95f),
                     PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                     PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
                 ),
@@ -1662,6 +1669,15 @@ fun NearbyMap(
                     ),
                     LAYER_NEAR,
                 )
+            }
+            // Split: the new bus's route fades in (it changes by itself when a bus leaves, or when you tap a row)
+            if (split.isNotEmpty() && fadeRoutes) {
+                val lines = listOfNotNull(s.getLayer(LAYER_NEAR_ROUTES), s.getLayer(LAYER_NEAR_ROUTES_CASING))
+                for (k in 1..12) {
+                    val a = k / 12f * 0.95f
+                    lines.forEach { it.setProperties(PropertyFactory.lineOpacity(a)) }
+                    kotlinx.coroutines.delay(28)
+                }
             }
             // Split: if the stop or its next few stops are off screen, move the map gently so they fit
             if (split.isNotEmpty()) map?.let { m ->
@@ -1835,6 +1851,48 @@ fun NearbyMap(
                 }
             }
         }
+    }
+
+    // The picked bus, roughly where it is now (from the timetable): a dot in the line's colour on its route,
+    // with "9 · 4 min" next to it. Moves a little every second toward the stop; gone once it has passed.
+    val busColor = shownRoutes.firstOrNull { it.first == onlyRoute }?.second
+    LaunchedEffect(style, selectedKey, onlyRoute, busElapsed, busWait, busColor) {
+        val s = style ?: return@LaunchedEffect
+        val sel = (stops + allStops).firstOrNull { it.key == selectedKey }
+        val route = sel?.let { routeCache[it.key] }?.firstOrNull { it.label == onlyRoute }?.route
+        val pos = if (sel != null && route != null && busElapsed != null && busColor != null) busPosition(route, busElapsed, sel.lat, sel.lon) else null
+        val src = s.getSource(SRC_BUS) as? GeoJsonSource
+        if (pos == null) {
+            src?.setGeoJson("""{"type":"FeatureCollection","features":[]}""")
+            return@LaunchedEffect
+        }
+        val tag = "${onlyRoute.orEmpty().replace("\"", "")} · ${busWait ?: 0} $minWord"
+        val json = """{"type":"Feature","properties":{"tag":"$tag"},"geometry":{"type":"Point","coordinates":[${pos[0]},${pos[1]}]}}"""
+        if (src != null) src.setGeoJson(json) else {
+            s.addSource(GeoJsonSource(SRC_BUS, json))
+            s.addLayer(
+                CircleLayer(LAYER_BUS, SRC_BUS).withProperties(
+                    PropertyFactory.circleRadius(9f),
+                    PropertyFactory.circleColor(busColor),
+                    PropertyFactory.circleStrokeColor(ringColor),
+                    PropertyFactory.circleStrokeWidth(3f),
+                ),
+            )
+            s.addLayer(
+                SymbolLayer(LAYER_BUS_TAG, SRC_BUS).withProperties(
+                    PropertyFactory.textField(Expression.get("tag")),
+                    PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
+                    PropertyFactory.textSize(12f),
+                    PropertyFactory.textColor(ringColor),
+                    PropertyFactory.textHaloColor(busColor),
+                    PropertyFactory.textHaloWidth(4f),
+                    PropertyFactory.textOffset(arrayOf(0f, -1.8f)),
+                    PropertyFactory.textAllowOverlap(true),
+                ),
+            )
+        }
+        (s.getLayer(LAYER_BUS) as? CircleLayer)?.setProperties(PropertyFactory.circleColor(busColor))
+        (s.getLayer(LAYER_BUS_TAG) as? SymbolLayer)?.setProperties(PropertyFactory.textHaloColor(busColor))
     }
 
     Box(modifier) {
@@ -2330,4 +2388,53 @@ private fun nearestIndex(pts: List<List<Double>>, lat: Double, lon: Double, maxM
     }
     val i = pts.indices.minByOrNull { dist(lat, lon, pts[it][1], pts[it][0]) } ?: return null
     return i.takeIf { dist(lat, lon, pts[i][1], pts[i][0]) <= maxMetres }
+}
+
+private const val SRC_BUS = "picked-bus"
+private const val LAYER_BUS = "picked-bus-dot"
+private const val LAYER_BUS_TAG = "picked-bus-tag"
+
+/**
+ * Where a bus about is on [route], [elapsed] minutes after it left the first stop: between the two stops whose
+ * timetable minutes it is between, part way along the road. Before it leaves: at the first stop.
+ * null once it is past this stop ([lat], [lon]) or when the route has no times. [lon, lat].
+ */
+internal fun busPosition(route: com.nisredvoznje.app.data.OsmRoute, elapsed: Double, lat: Double, lon: Double): List<Double>? {
+    val pts = route.segments.flatten().filter { it.size >= 2 }
+    if (pts.size < 2) return null
+    val timed = route.stops.filter { it.lat != null && it.lon != null && it.offset != null }
+    if (timed.size < 2) return null
+    val here = nearestIndex(pts, lat, lon) ?: return null
+    fun idx(st: com.nisredvoznje.app.data.Stop) = nearestIndex(pts, st.lat!!, st.lon!!, maxMetres = 200.0)
+    if (elapsed <= 0) return idx(timed.first())?.let { pts[it] }
+    for (k in 0 until timed.size - 1) {
+        val a = timed[k]
+        val b = timed[k + 1]
+        val ta = a.offset!!.toDouble()
+        val tb = b.offset!!.toDouble()
+        if (elapsed < ta || elapsed > tb) continue
+        val ia = idx(a) ?: return null
+        val ib = idx(b) ?: return null
+        if (ia >= here) return null // already at or past this stop
+        val f = if (tb > ta) (elapsed - ta) / (tb - ta) else 0.0
+        // Walk along the road between the two stops by distance
+        val seg = pts.subList(ia, maxOf(ib, ia + 1) + 1)
+        fun d(p: List<Double>, q: List<Double>): Double {
+            val dx = (q[0] - p[0]) * kotlin.math.cos(Math.toRadians(p[1]))
+            val dy = q[1] - p[1]
+            return kotlin.math.sqrt(dx * dx + dy * dy)
+        }
+        val total = seg.zipWithNext().sumOf { (p, q) -> d(p, q) }
+        var left = total * f
+        for ((p, q) in seg.zipWithNext()) {
+            val len = d(p, q)
+            if (len >= left && len > 0) {
+                val t = left / len
+                return listOf(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+            }
+            left -= len
+        }
+        return seg.last()
+    }
+    return null
 }

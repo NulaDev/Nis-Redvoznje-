@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_97_0">
+        <item>[new] Mapa stanice sama prati sledeći autobus: njegovu trasu i tačku gde je autobus otprilike sada (po redu vožnje), koja ide ka stanici sa „9 · 4 min“. Kad ode, mapa prelazi na sledeći</item>
+        <item>[look] Ekran stanice: nova trasa se pojavljuje postepeno, istaknut red se glatko pomera i lista klizi gore kad autobus ode</item>
+    </string-array>
     <string-array name="changelog_3_96_1">
         <item>[fix] Mapa stanice: opet pokazuje samo izabrani autobus (crtala je sve linije), i njegov red je istaknut</item>
     </string-array>

@@ -1305,6 +1305,10 @@ fun NearbyMap(
     /** While no line is picked alone: draw every line only this far onward from the stop (metres), with its
      *  number at the end, so you see where each bus heads. null = the whole routes. */
     onwardMeters: Double? = null,
+    /** The picked line drawn from this stop on: bold to its end (with [endWord] on a tag there), the part
+     *  before the stop thin and grey, only the stops still ahead. The map moves to fit them if needed. */
+    splitAtStop: Boolean = false,
+    endWord: String = "",
     /** Walking route from you to the picked stop, once it's known (null while there is none). */
     onWalk: ((WalkRoute?) -> Unit)? = null,
     /** You started / stopped moving at vehicle speed. */
@@ -1512,7 +1516,7 @@ fun NearbyMap(
     // Selected stop: glowing ring, map glides to it
     // The camera glides to a stop once when it is picked, not again each time the drawn lines change
     var glidedTo by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(style, selectedKey, stops, onlyRoute, focusLabels, onwardMeters) {
+    LaunchedEffect(style, selectedKey, stops, onlyRoute, focusLabels, onwardMeters, splitAtStop) {
         val s = style ?: return@LaunchedEffect
         if (selectedKey == null) shownRoutes = emptyList()
         listOf(
@@ -1580,12 +1584,27 @@ fun NearbyMap(
         val arms = if (onward == null) emptyList() else visible.mapNotNull { (r, c) ->
             onwardPart(r.route.segments, sel.lat, sel.lon, onward)?.let { Triple(r.label, c, it) }
         }
+        // Picked line split at this stop: ahead (bold), behind (thin grey)
+        val split = if (splitAtStop && onlyRoute != null) visible.mapNotNull { (r, c) ->
+            splitAt(r.route.segments, sel.lat, sel.lon)?.let { Triple(r, c, it) }
+        } else emptyList()
         if (routes.isNotEmpty()) {
-            val lineFeats = if (onward != null) arms.withIndex().joinToString(",") { (n, a) ->
+            val lineFeats = if (split.isNotEmpty()) split.joinToString(",") { (_, c, parts) ->
+                val (behind, ahead) = parts
+                fun line(pts: List<List<Double>>) = pts.joinToString(",") { "[${it[0]},${it[1]}]" }
+                listOfNotNull(
+                    behind.takeIf { it.size >= 2 }?.let {
+                        """{"type":"Feature","properties":{"color":"${hex(fadedColor)}","off":0,"w":2.5,"cw":0},"geometry":{"type":"LineString","coordinates":[${line(it)}]}}"""
+                    },
+                    ahead.takeIf { it.size >= 2 }?.let {
+                        """{"type":"Feature","properties":{"color":"${hex(c)}","off":0,"w":5.5,"cw":9.5},"geometry":{"type":"LineString","coordinates":[${line(it)}]}}"""
+                    },
+                ).joinToString(",")
+            } else if (onward != null) arms.withIndex().joinToString(",") { (n, a) ->
                 val (_, c, pts) = a
                 val off = (n - (arms.size - 1) / 2f) * 5f
                 val coords = pts.joinToString(",") { "[${it[0]},${it[1]}]" }
-                """{"type":"Feature","properties":{"color":"${hex(c)}","off":$off},"geometry":{"type":"LineString","coordinates":[$coords]}}"""
+                """{"type":"Feature","properties":{"color":"${hex(c)}","off":$off,"w":4.5,"cw":8},"geometry":{"type":"LineString","coordinates":[$coords]}}"""
             } else visible.withIndex().joinToString(",") { (n, rc) ->
                 val (r, c) = rc
                 // Next to each other where they share a street (2 and 4)
@@ -1593,13 +1612,13 @@ fun NearbyMap(
                 val segs = r.route.segments.filter { it.size >= 2 }.joinToString(",") { seg ->
                     "[" + seg.joinToString(",") { "[${it[0]},${it[1]}]" } + "]"
                 }
-                """{"type":"Feature","properties":{"color":"${hex(c)}","off":$off},"geometry":{"type":"MultiLineString","coordinates":[$segs]}}"""
+                """{"type":"Feature","properties":{"color":"${hex(c)}","off":$off,"w":4.5,"cw":8},"geometry":{"type":"MultiLineString","coordinates":[$segs]}}"""
             }
             s.addSource(GeoJsonSource(SRC_NEAR_ROUTES, """{"type":"FeatureCollection","features":[$lineFeats]}"""))
             s.addLayerBelow(
                 LineLayer(LAYER_NEAR_ROUTES_CASING, SRC_NEAR_ROUTES).withProperties(
                     PropertyFactory.lineColor(ringColor),
-                    PropertyFactory.lineWidth(8f),
+                    PropertyFactory.lineWidth(Expression.get("cw")),
                     PropertyFactory.lineOffset(Expression.get("off")),
                     PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                     PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
@@ -1609,7 +1628,7 @@ fun NearbyMap(
             s.addLayerBelow(
                 LineLayer(LAYER_NEAR_ROUTES, SRC_NEAR_ROUTES).withProperties(
                     PropertyFactory.lineColor(Expression.toColor(Expression.get("color"))),
-                    PropertyFactory.lineWidth(4.5f),
+                    PropertyFactory.lineWidth(Expression.get("w")),
                     PropertyFactory.lineOffset(Expression.get("off")),
                     PropertyFactory.lineOpacity(0.95f),
                     PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
@@ -1617,9 +1636,13 @@ fun NearbyMap(
                 ),
                 LAYER_NEAR,
             )
-            // Short arms: the line number at the end of each, on a pill in the line's colour
-            if (onward != null && arms.isNotEmpty()) {
-                val labelFeats = arms.joinToString(",") { (label, c, pts) ->
+            // Short arms: the line number at the end of each, on a pill in the line's colour.
+            // Split: one tag at the end of the picked line ("9 · kraj")
+            val tags = if (split.isNotEmpty()) split.mapNotNull { (r, c, parts) ->
+                parts.second.takeIf { it.size >= 2 }?.let { Triple(if (endWord.isBlank()) r.label else "${r.label} · $endWord", c, it) }
+            } else arms.map { (label, c, pts) -> Triple(label, c, pts) }
+            if ((onward != null || split.isNotEmpty()) && tags.isNotEmpty()) {
+                val labelFeats = tags.joinToString(",") { (label, c, pts) ->
                     val end = pts.last()
                     """{"type":"Feature","properties":{"label":"${label.replace("\"", "")}","color":"${hex(c)}"},"geometry":{"type":"Point","coordinates":[${end[0]},${end[1]}]}}"""
                 }
@@ -1638,9 +1661,37 @@ fun NearbyMap(
                     LAYER_NEAR,
                 )
             }
+            // Split: if the stop or its next few stops are off screen, move the map gently so they fit
+            if (split.isNotEmpty()) map?.let { m ->
+                val next = split.flatMap { (r, _, parts) -> stopsAhead(r.route, parts.second).take(4) }
+                    .mapNotNull { st -> st.lat?.let { la -> st.lon?.let { lo -> LatLng(la, lo) } } } + LatLng(sel.lat, sel.lon)
+                runCatching {
+                    val seen = m.projection.visibleRegion.latLngBounds
+                    if (next.size >= 2 && next.any { !seen.contains(it) }) {
+                        m.getCameraForLatLngBounds(
+                            LatLngBounds.Builder().includes(next).build(),
+                            intArrayOf(
+                                (40 * density).toInt(), ((40 + topInsetDp) * density).toInt(),
+                                (40 * density).toInt(), ((40 + bottomInset.value) * density).toInt(),
+                            ),
+                        )?.let { fit ->
+                            m.easeCamera(
+                                CameraUpdateFactory.newCameraPosition(
+                                    CameraPosition.Builder().target(fit.target).zoom(fit.zoom.coerceAtMost(16.5)).build(),
+                                ),
+                                600,
+                            )
+                        }
+                    }
+                }
+            }
             // The stops along those routes (only while a stop is picked; not with short arms)
             val nearKeys = stops.map { it.key }.toSet()
-            val routeStops = (if (onward != null) emptyList() else routes).flatMap { it.stops }
+            val routeStops = when {
+                split.isNotEmpty() -> split.flatMap { (r, _, parts) -> stopsAhead(r.route, parts.second) }
+                onward != null -> emptyList()
+                else -> routes.flatMap { it.stops }
+            }
                 .filter { it.lat != null && it.lon != null }
                 .distinctBy { "%.5f,%.5f".format(java.util.Locale.ROOT, it.lat, it.lon) }
                 .filter { "%.5f,%.5f".format(java.util.Locale.ROOT, it.lat, it.lon) !in nearKeys }
@@ -1676,7 +1727,7 @@ fun NearbyMap(
                 )
             }
             // First (green, glowing) and last (red) station of each route (not with short arms)
-            val ends = (if (onward != null) emptyList() else routes).flatMap { r ->
+            val ends = (if (onward != null || split.isNotEmpty()) emptyList() else routes).flatMap { r ->
                 val withPos = r.stops.filter { it.lat != null && it.lon != null }
                 val first = withPos.firstOrNull()
                 val last = withPos.lastOrNull()
@@ -2245,4 +2296,36 @@ internal fun onwardPart(segments: List<List<List<Double>>>, lat: Double, lon: Do
         i++
     }
     return out.takeIf { it.size >= 2 }
+}
+
+/**
+ * A route split where it passes the stop: (the part before it, the part from it to the end), as [lon, lat] points.
+ * null if the stop isn't on the route (more than 150 m away).
+ */
+internal fun splitAt(segments: List<List<List<Double>>>, lat: Double, lon: Double): Pair<List<List<Double>>, List<List<Double>>>? {
+    val pts = segments.flatten().filter { it.size >= 2 }
+    if (pts.size < 2) return null
+    val i = nearestIndex(pts, lat, lon) ?: return null
+    return pts.subList(0, i + 1) to pts.subList(i, pts.size)
+}
+
+/** The route's stops that come after the start of [ahead] (the stops still to come), in order. */
+internal fun stopsAhead(route: com.nisredvoznje.app.data.OsmRoute, ahead: List<List<Double>>): List<com.nisredvoznje.app.data.Stop> {
+    if (ahead.size < 2) return emptyList()
+    return route.stops.filter { st ->
+        val la = st.lat ?: return@filter false
+        val lo = st.lon ?: return@filter false
+        val i = nearestIndex(ahead, la, lo, maxMetres = 60.0) ?: return@filter false
+        i > 0
+    }
+}
+
+private fun nearestIndex(pts: List<List<Double>>, lat: Double, lon: Double, maxMetres: Double = 150.0): Int? {
+    fun dist(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Double {
+        val dLat = Math.toRadians(bLat - aLat)
+        val dLon = Math.toRadians(bLon - aLon) * kotlin.math.cos(Math.toRadians((aLat + bLat) / 2))
+        return 6_371_000.0 * kotlin.math.sqrt(dLat * dLat + dLon * dLon)
+    }
+    val i = pts.indices.minByOrNull { dist(lat, lon, pts[it][1], pts[it][0]) } ?: return null
+    return i.takeIf { dist(lat, lon, pts[i][1], pts[i][0]) <= maxMetres }
 }

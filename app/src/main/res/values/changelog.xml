@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_96_0">
+        <item>[new] Stop screen, new look: the buses as a timeline down the card (clock time, line, where it goes, minutes), long waits marked between them</item>
+        <item>[look] Stop map: only the picked bus is drawn, bold from the stop to its end with its stops ahead; the first bus at the start. Tap a bus to switch, tap it again to open the line</item>
+        <item>[look] Stop screen: no more line chips or the time strip; Add reminder and More side by side</item>
+    </string-array>
     <string-array name="changelog_3_95_0">
         <item>[new] Stop map: the next half hour as a line, each bus where it comes, clock times under it and a warning where nothing comes for a long time. Tap a bus to see its line</item>
     </string-array>

@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_96_0">
+        <item>[new] Ekran stanice, novi izgled: autobusi kao vremenska linija niz karticu (vreme, linija, kuda ide, minuti), duga čekanja označena između njih</item>
+        <item>[look] Mapa stanice: crta se samo izabrani autobus, podebljano od stanice do kraja sa stanicama ispred; na početku prvi autobus. Dodirnite autobus da ga promenite, ponovo da otvorite liniju</item>
+        <item>[look] Ekran stanice: nema više čipova linija ni trake vremena; Dodaj podsetnik i Još jedno pored drugog</item>
+    </string-array>
     <string-array name="changelog_3_95_0">
         <item>[new] Mapa stanice: sledećih pola sata kao linija, svaki autobus kad dolazi, vreme ispod i upozorenje gde dugo ništa ne dolazi. Dodirnite autobus da vidite njegovu liniju</item>
     </string-array>

@@ -1717,16 +1717,20 @@ fun StationMapScreen(
     // Lines in the order their buses come (the chips follow it)
     val busOrder = remember(arrivals) { arrivals.sortedBy { it.minutes }.map { it.badge }.distinct() }
 
-    // The lines through this stop: chips in the card (not over the map), they pick which route the map shows
+    // The picked line: its route is the only one on the map. At first the next bus; a tap on a row picks another
     val onlyLine = remember { mutableStateOf<String?>(null) }
     var stopLines by remember { mutableStateOf(emptyList<Pair<String, Int>>()) }
+    LaunchedEffect(onlyLine.value, busOrder) {
+        if (onlyLine.value == null || onlyLine.value !in busOrder) onlyLine.value = busOrder.firstOrNull()
+    }
     Box(Modifier.fillMaxSize()) {
         NearbyMap(
             chipsOnMap = false,
             onRoutes = { stopLines = it },
             onlyRouteState = onlyLine,
-            // M2: every line, only its next ~800 m from here, with its number at the end (tap a chip: whole route)
-            onwardMeters = 800.0,
+            // Only the picked bus: bold from here to its end ("9 · kraj"), the part before grey, the stops ahead
+            splitAtStop = true,
+            endWord = stringResource(R.string.route_end_word),
             stops = listOf(choice),
             here = here,
             selectedKey = key, // always picked: routes + walk show right away
@@ -1734,7 +1738,7 @@ fun StationMapScreen(
             routesFor = { c -> vm.routesAt(FavoriteStop(c.name, c.lat, c.lon)) },
             fullScreen = true,
             legendTop = 64.dp,
-            bottomInset = 340.dp,
+            bottomInset = 440.dp,
             onWalk = { w -> walk = w; walkLoading = false }, // also when it failed (no internet): no endless spinner
             onRiding = { riding = it },
             recenterTick = recenter,
@@ -1767,7 +1771,7 @@ fun StationMapScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = if (expanded) 540.dp else 470.dp), // room for the time strip
+                .heightIn(max = if (expanded) 600.dp else 500.dp), // room for the timeline
         ) {
             Column(
                 Modifier
@@ -1824,44 +1828,39 @@ fun StationMapScreen(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                // Lines through this stop, soonest bus first, one row + "+N": tap one to see only its route
-                LineChipsRow(
-                    stopLines, busOrder, onlyLine.value, { onlyLine.value = it },
-                    Modifier.padding(top = 10.dp, end = 12.dp),
+                // The buses as a timeline: clock time, dot, badge, where it goes, minutes; long waits between rows.
+                // Tap a row: its route on the map; tap the lit row again: open the line
+                val timeColors = remember(stopLines) { stopLines.associate { (l, c) -> l to androidx.compose.ui.graphics.Color(c) } }
+                StopTimeline(
+                    arrivals, now, { timeColors[it] }, onlyLine.value,
+                    onPick = { onlyLine.value = it },
+                    onOpen = { a -> onOpenLineAt(a.lineId, a.dirIndex, choice.name, a.offset) },
+                    maxRows = if (expanded) 30 else 7,
+                    modifier = Modifier.padding(top = 10.dp, end = 12.dp),
                 )
-                // The next half hour as a line: when each bus comes, and where nothing comes for a long time
-                val stripColors = remember(stopLines) { stopLines.associate { (l, c) -> l to androidx.compose.ui.graphics.Color(c) } }
-                com.nisredvoznje.app.ui.TimeStrip(
-                    arrivals, now, { stripColors[it] }, onlyLine.value,
-                    { b -> onlyLine.value = if (onlyLine.value == b) null else b },
-                    Modifier.padding(top = 12.dp, end = 12.dp),
-                )
-                androidx.compose.material3.TextButton(onClick = { onNewAlert(choice.lat, choice.lon) }) {
-                    Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.alert_add))
-                }
-                // Compact: the 3 soonest lines; a button shows how many more there are
-                val total = remember(arrivals) { arrivals.map { it.rowKey }.distinct().size }
-                ArrivalRows(
-                    arrivals,
-                    now,
-                    lineColors,
-                    { a -> onOpenLineAt(a.lineId, a.dirIndex, choice.name, a.offset) },
-                    MaterialTheme.colorScheme.onSurface,
-                    maxRows = if (expanded) 20 else 3,
-                )
-                if (total > 3) {
-                    androidx.compose.material3.TextButton(
-                        onClick = { expanded = !expanded },
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                // Walk alert and more departures, side by side
+                val total = remember(arrivals, now) { arrivals.filter { it.minutes >= now }.distinctBy { it.badge to it.minutes }.size }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 10.dp, end = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    androidx.compose.material3.FilledTonalButton(
+                        onClick = { onNewAlert(choice.lat, choice.lon) },
+                        modifier = Modifier.weight(1f),
                     ) {
-                        Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
+                        Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.alert_add), maxLines = 1)
+                    }
+                    if (total > 7) androidx.compose.material3.FilledTonalButton(
+                        onClick = { expanded = !expanded },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            if (expanded) stringResource(R.string.show_less)
-                            else stringResource(R.string.more_lines, total - 3),
-                            fontWeight = FontWeight.Bold,
+                            if (expanded) stringResource(R.string.show_less) else stringResource(R.string.more_departures, (total - 7).coerceAtMost(23)),
+                            maxLines = 1,
                         )
                     }
                 }

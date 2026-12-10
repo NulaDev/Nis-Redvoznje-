@@ -730,4 +730,5 @@
     <string name="tr_push_desc">New screen pushes the old one aside</string>
     <string name="tr_spring">Expressive spring</string>
     <string name="tr_spring_desc">Slides in with a soft bounce</string>
+    <string name="trip_chip_here">You\'re here</string>
 </resources>

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_87_0">
+        <item>[new@trip] Planer puta je jednostavniji: Od i Do u jednoj kutiji sa dugmetom za zamenu, čip Polazak sada i sačuvana mesta kao red čipova sa sledećim autobusom (mesto gde ste je posivljeno)</item>
+    </string-array>
     <string-array name="changelog_3_86_1">
         <item>[fix] Traka sa karticama se vrati u punu veličinu čim skrolujete nagore, ne samo na vrhu</item>
         <item>[fix] Red vožnje linije posle ponoći: sledeći autobus se sada uzima iz noćnih polazaka od prethodne noći (petkovi u subotu u 00:20), a ne iz večerašnjih</item>

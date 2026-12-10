@@ -735,4 +735,5 @@
     <string name="tr_push_desc">Novi ekran gura stari u stranu</string>
     <string name="tr_spring">Ekspresivna opruga</string>
     <string name="tr_spring_desc">Uklizava uz blago odskakanje</string>
+    <string name="trip_chip_here">Ovde ste</string>
 </resources>

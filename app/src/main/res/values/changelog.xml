@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_87_0">
+        <item>[new@trip] Plan a trip looks simpler: From and To in one box with a swap button, a Leave now chip, and your saved places as a row of chips with their next bus (the place you\'re at is greyed out)</item>
+    </string-array>
     <string-array name="changelog_3_86_1">
         <item>[fix] The tab bar comes back to full size as soon as you scroll up, not only at the top</item>
         <item>[fix] Line timetable just after midnight: the next bus now comes from last night\'s night buses (Friday\'s on Saturday 00:20), not tonight\'s</item>

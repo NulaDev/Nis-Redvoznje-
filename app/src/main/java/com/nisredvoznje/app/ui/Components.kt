@@ -78,8 +78,13 @@ import java.time.LocalDate
 fun LoadingBox(modifier: Modifier = Modifier) {
     // Rows shaped like the list that is coming (lines, buses, news), instead of a spinner in the middle:
     // the screen looks ready at once and the real rows simply fill in
+    // Only when it really takes a while: a quick load shows the list straight away, without a flash of grey rows
+    var slow by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(400); slow = true }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        SkeletonRows(count = 8)
+        androidx.compose.animation.AnimatedVisibility(slow, enter = androidx.compose.animation.fadeIn()) {
+            SkeletonRows(count = 8)
+        }
     }
 }
 

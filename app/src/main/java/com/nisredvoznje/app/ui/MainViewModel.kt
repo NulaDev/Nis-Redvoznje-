@@ -90,8 +90,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshLines(force: Boolean) {
         viewModelScope.launch {
             _linesRefreshing.value = true
-            // First launch: show the built-in timetable right away, then the downloaded one
-            if (_lines.value is UiState.Loading) repo.firstLines()?.let { _lines.value = UiState.Ready(it, DataOrigin.CACHE) }
+            // App start: show the saved timetable right away (or the built-in one on a first launch),
+            // then the downloaded one. Before, an old saved timetable (over 12 h) waited for the download.
+            if (_lines.value is UiState.Loading) repo.firstLines()?.let { first ->
+                _lines.value = UiState.Ready(first, DataOrigin.CACHE)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { warmArrivals(first) }
+            }
             val r = repo.loadLines(force)
             // My stops' bus times worked out now, in the background, before the screen draws them
             // (the first time is the slow one: it matches every line's route to your stops; ~250 ms on the main thread)

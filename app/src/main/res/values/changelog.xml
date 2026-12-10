@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_92_1">
+        <item>[fix] Linije opens at once with the saved timetable, then updates in the background (it used to wait for the internet)</item>
+    </string-array>
     <string-array name="changelog_3_92_0">
         <item>[look] Bus times roll like a counter when a minute passes</item>
         <item>[look] While times load you see the rows taking shape, not a spinner</item>

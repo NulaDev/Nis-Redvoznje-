@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_92_1">
+        <item>[fix] Linije se otvaraju odmah sa sačuvanim redom vožnje, pa se osvežavaju u pozadini (ranije su čekale internet)</item>
+    </string-array>
     <string-array name="changelog_3_92_0">
         <item>[look] Vremena autobusa se okreću kao brojač kad prođe minut</item>
         <item>[look] Dok se vremena učitavaju vidite redove kako nastaju, a ne kružić</item>

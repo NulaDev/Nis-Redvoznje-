@@ -59,10 +59,14 @@ class TransitRepository(
         // Off the main thread: the first time this reads the bundled routes (~850 KB), which held up the first screen
         withContext(Dispatchers.Default) { loadLinesRaw(force).let { r -> r.copy(data = WeekdayModes.apply(r.data, gtfsRoutes)) } }
 
-    /** The timetable built into the app, for a first launch before (or without) the download; null once one is saved. */
-    suspend fun firstLines(): List<BusLine>? = withContext(Dispatchers.IO) {
-        if (linesFile.exists() || prefs.settings.value.customDataUrl.isNotBlank()) null
-        else WeekdayModes.apply(bundled, gtfsRoutes).takeIf { it.isNotEmpty() }
+    /**
+     * Lines to show at once when the app opens: the saved timetable (even if it is old), or on a first launch the
+     * one built into the app. The fresh download comes after and replaces it, so Linije never waits for the internet.
+     */
+    suspend fun firstLines(): List<BusLine>? = withContext(Dispatchers.Default) {
+        val saved = runCatching { json.decodeFromString(linesSerializer, linesFile.readText()) }.getOrNull()
+        val first = saved ?: if (prefs.settings.value.customDataUrl.isNotBlank()) null else bundled
+        first?.let { WeekdayModes.apply(it, gtfsRoutes) }?.takeIf { it.isNotEmpty() }
     }
 
     private suspend fun loadLinesRaw(force: Boolean): LoadResult<List<BusLine>> = withContext(Dispatchers.IO) {

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_95_0">
+        <item>[new] Mapa stanice: sledećih pola sata kao linija, svaki autobus kad dolazi, vreme ispod i upozorenje gde dugo ništa ne dolazi. Dodirnite autobus da vidite njegovu liniju</item>
+    </string-array>
     <string-array name="changelog_3_94_3">
         <item>[look] Mapa stanice: svaka linija se crta samo kratko od stanice dalje, sa brojem na kraju, pa se vidi kuda koji autobus ide; dodirnite liniju za celu trasu</item>
     </string-array>

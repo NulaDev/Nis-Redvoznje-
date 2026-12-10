@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_95_0">
+        <item>[new] Stop map: the next half hour as a line, each bus where it comes, clock times under it and a warning where nothing comes for a long time. Tap a bus to see its line</item>
+    </string-array>
     <string-array name="changelog_3_94_3">
         <item>[look] Stop map: every line is drawn only a short way onward from the stop, with its number at the end, so you see where each bus heads; tap a line for its whole route</item>
     </string-array>

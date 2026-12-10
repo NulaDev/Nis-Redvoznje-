@@ -674,4 +674,6 @@
     </string-array>
     <string name="chips_more">+%1$d</string>
     <string name="chips_less">Manje</string>
+    <string name="strip_title">Sledećih %1$d min</string>
+    <string name="strip_gap">%1$d min ništa</string>
 </resources>

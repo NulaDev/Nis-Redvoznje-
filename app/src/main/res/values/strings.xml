@@ -671,4 +671,6 @@
     </string-array>
     <string name="chips_more">+%1$d</string>
     <string name="chips_less">Less</string>
+    <string name="strip_title">Next %1$d min</string>
+    <string name="strip_gap">%1$d min nothing</string>
 </resources>

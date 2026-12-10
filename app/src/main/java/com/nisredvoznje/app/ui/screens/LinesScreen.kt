@@ -1767,7 +1767,7 @@ fun StationMapScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = if (expanded) 460.dp else 370.dp),
+                .heightIn(max = if (expanded) 540.dp else 470.dp), // room for the time strip
         ) {
             Column(
                 Modifier
@@ -1828,6 +1828,13 @@ fun StationMapScreen(
                 LineChipsRow(
                     stopLines, busOrder, onlyLine.value, { onlyLine.value = it },
                     Modifier.padding(top = 10.dp, end = 12.dp),
+                )
+                // The next half hour as a line: when each bus comes, and where nothing comes for a long time
+                val stripColors = remember(stopLines) { stopLines.associate { (l, c) -> l to androidx.compose.ui.graphics.Color(c) } }
+                com.nisredvoznje.app.ui.TimeStrip(
+                    arrivals, now, { stripColors[it] }, onlyLine.value,
+                    { b -> onlyLine.value = if (onlyLine.value == b) null else b },
+                    Modifier.padding(top = 12.dp, end = 12.dp),
                 )
                 androidx.compose.material3.TextButton(onClick = { onNewAlert(choice.lat, choice.lon) }) {
                     Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, modifier = Modifier.size(20.dp))

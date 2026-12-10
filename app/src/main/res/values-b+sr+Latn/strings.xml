@@ -655,4 +655,21 @@
     <string name="when_short_any">Uvek</string>
     <string name="set_data_card">Podaci</string>
     <string name="cache_title">Keš</string>
+    <string name="bell_new_in">Novo u %1$s</string>
+    <string name="bell_all_changes">Sve promene ›</string>
+    <string name="bell_all_changes_more">Sve promene (još %1$d) ›</string>
+    <string-array name="months_short">
+        <item>jan</item>
+        <item>feb</item>
+        <item>mar</item>
+        <item>apr</item>
+        <item>maj</item>
+        <item>jun</item>
+        <item>jul</item>
+        <item>avg</item>
+        <item>sep</item>
+        <item>okt</item>
+        <item>nov</item>
+        <item>dec</item>
+    </string-array>
 </resources>

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_94_0">
+        <item>[look] The bell: what\'s new in your version on top with its first changes, then jgpnis.rs news as a short list with the date on the left, titles in Latin</item>
+    </string-array>
     <string-array name="changelog_3_93_1">
         <item>[look] Map and data: a big answer on top (does the map work without internet?), Manually / Wi-Fi / Always in one switch, and a clear button for the cache</item>
         <item>[fix] The timetable source (for experts) shows again, at the bottom of Map and data</item>

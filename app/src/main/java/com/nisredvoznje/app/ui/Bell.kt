@@ -3,6 +3,7 @@ package com.nisredvoznje.app.ui
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -110,60 +111,144 @@ fun BellButton() {
 
     if (sheet) ModalBottomSheet(onDismissRequest = { sheet = false }) {
         fun go(route: String) { sheet = false; open(route) }
+        val cs = MaterialTheme.colorScheme
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)
                 .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 stringResource(R.string.bell_title),
                 style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 8.dp, bottom = 12.dp),
+                modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
             )
-            val rows = buildList<@Composable (Boolean, Boolean) -> Unit> {
-                offer?.let { r ->
-                    add { f, l -> InboxRow(Icons.Rounded.SystemUpdate, stringResource(R.string.update_title, r.version),
-                        stringResource(R.string.bell_update_sub), "update" in dots, f, l) { go("settings/updates") } }
+            // 1. An app update waiting: first, it needs you
+            offer?.let { r ->
+                AccentCard(Icons.Rounded.SystemUpdate, stringResource(R.string.update_title, r.version), dot = "update" in dots,
+                    onClick = { go("settings/updates") }) {
+                    Text(stringResource(R.string.bell_update_sub), style = MaterialTheme.typography.bodySmall, color = cs.onPrimaryContainer)
                 }
-                news.take(5).forEach { n ->
-                    add { f, l -> InboxRow(Icons.Rounded.Newspaper, n.title, stringResource(R.string.bell_news_sub, n.date.take(10)),
-                        n.id in dots, f, l) { go("newsItem/${Uri.encode(n.id)}") } }
-                }
-                add { f, l -> InboxRow(Icons.Rounded.Newspaper, stringResource(R.string.bell_all_news), null, false, f, l) { go("news") } }
-                add { f, l -> InboxRow(Icons.Rounded.AutoAwesome, stringResource(R.string.bell_whats_new, BuildConfig.VERSION_NAME),
-                    null, "version" in dots, f, l) { go("settings/news") } }
             }
-            rows.forEachIndexed { i, row -> row(i == 0, i == rows.lastIndex) }
+            // 2. What's new in the version you just got: its first changes right here, until you've seen them once
+            val (highlights, total) = currentVersionHighlights(3)
+            if ("version" in dots && highlights.isNotEmpty()) {
+                Surface(
+                    onClick = { go("settings/news") },
+                    shape = RoundedCornerShape(24.dp),
+                    color = cs.primaryContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.AutoAwesome, null, tint = cs.onPrimaryContainer, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                stringResource(R.string.bell_new_in, BuildConfig.VERSION_NAME),
+                                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                                color = cs.onPrimaryContainer, modifier = Modifier.weight(1f),
+                            )
+                            Box(Modifier.size(10.dp).clip(CircleShape).background(cs.error))
+                        }
+                        highlights.forEach { h ->
+                            Text("·  $h", style = MaterialTheme.typography.bodySmall, color = cs.onPrimaryContainer,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                        Text(
+                            if (total > highlights.size) stringResource(R.string.bell_all_changes_more, total - highlights.size)
+                            else stringResource(R.string.bell_all_changes),
+                            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = cs.onPrimaryContainer,
+                        )
+                    }
+                }
+            }
+            // 3. News from jgpnis.rs as a short timeline: the day on the left, the title in Latin
+            if (news.isNotEmpty()) Surface(shape = RoundedCornerShape(24.dp), color = cs.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    val shown = news.take(5)
+                    shown.forEachIndexed { i, n ->
+                        NewsLine(n, dot = n.id in dots) { go("newsItem/${Uri.encode(n.id)}") }
+                        if (i < shown.lastIndex) androidx.compose.material3.HorizontalDivider(
+                            Modifier.padding(start = 72.dp, end = 16.dp), color = cs.outlineVariant.copy(alpha = 0.5f),
+                        )
+                    }
+                }
+            }
+            // 4. The rest: all news; What's new stays here after you've seen it
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                SmallLink(stringResource(R.string.bell_all_news), Modifier.weight(1f)) { go("news") }
+                if ("version" !in dots || highlights.isEmpty()) {
+                    SmallLink(stringResource(R.string.bell_whats_new, BuildConfig.VERSION_NAME), Modifier.weight(1f)) { go("settings/news") }
+                }
+            }
         }
     }
 }
 
+/** A colored card on top (an app update): icon, title, a line under it; tap opens it. */
 @Composable
-private fun InboxRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String, sub: String?, dot: Boolean, first: Boolean, last: Boolean, onClick: () -> Unit,
+private fun AccentCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, dot: Boolean,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val big = 24.dp
-    val small = 6.dp
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(
-            topStart = if (first) big else small, topEnd = if (first) big else small,
-            bottomStart = if (last) big else small, bottomEnd = if (last) big else small,
-        ),
-        color = cs.surfaceContainerHigh,
+        shape = RoundedCornerShape(24.dp),
+        color = cs.primaryContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(16.dp))
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = cs.onPrimaryContainer)
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant) }
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = cs.onPrimaryContainer)
+                content()
             }
-            if (dot) Box(Modifier.padding(start = 8.dp).size(10.dp).clip(CircleShape).background(cs.error))
-            else Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = cs.onSurfaceVariant)
+            if (dot) Box(Modifier.size(10.dp).clip(CircleShape).background(cs.error))
         }
+    }
+}
+
+/** One news row: day and month on the left, the title (Cyrillic → Latin) on the right, a dot if new. */
+@Composable
+private fun NewsLine(n: NewsItem, dot: Boolean, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val months = androidx.compose.ui.res.stringArrayResource(R.array.months_short)
+    val d = runCatching { java.time.LocalDate.parse(n.date.take(10)) }.getOrNull()
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.width(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(d?.dayOfMonth?.toString() ?: "–", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(d?.let { months[it.monthValue - 1] } ?: "", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(16.dp))
+        Text(
+            com.nisredvoznje.app.data.Translit.toLatin(n.title),
+            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+        )
+        if (dot) Box(Modifier.padding(start = 10.dp).size(10.dp).clip(CircleShape).background(cs.error))
+    }
+}
+
+/** A small rounded button under the list ("All news", "What's new in …"). */
+@Composable
+private fun SmallLink(text: String, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(vertical = 14.dp, horizontal = 12.dp),
+        )
     }
 }

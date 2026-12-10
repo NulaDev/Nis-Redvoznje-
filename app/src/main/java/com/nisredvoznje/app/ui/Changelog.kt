@@ -27,6 +27,7 @@ import com.nisredvoznje.app.R
  * Older entries cover several versions: they come from comparing the saved copies of the code.
  */
 val changelog: List<Pair<String, Int>> = listOf(
+    "3.94.0" to R.array.changelog_3_94_0,
     "3.93.1" to R.array.changelog_3_93_1,
     "3.93.0" to R.array.changelog_3_93_0,
     "3.92.3" to R.array.changelog_3_92_3,
@@ -298,4 +299,13 @@ private fun ChangeRow(kind: ChangeKind, text: String, onClick: (() -> Unit)? = n
             )
         }
     }
+}
+
+/** The first [max] changes of the version you have now, as plain text (for the bell's What's new card). */
+@Composable
+fun currentVersionHighlights(max: Int = 3): Pair<List<String>, Int> {
+    val res = changelog.firstOrNull { it.first == com.nisredvoznje.app.BuildConfig.VERSION_NAME }?.second
+        ?: return emptyList<String>() to 0
+    val all = stringArrayResource(res).map(::parseChange).filter { HAS_CHANNEL_PANEL || it.kind != ChangeKind.MASTER }
+    return all.take(max).map { it.text } to all.size
 }

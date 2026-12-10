@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_94_0">
+        <item>[look] Zvonce: novo u vašoj verziji na vrhu sa prvim promenama, pa vesti sa jgpnis.rs kao kratka lista sa datumom levo, naslovi latinicom</item>
+    </string-array>
     <string-array name="changelog_3_93_1">
         <item>[look] Mapa i podaci: veliki odgovor na vrhu (radi li mapa bez interneta?), Ručno / Wi-Fi / Uvek u jednom prekidaču i jasno dugme za keš</item>
         <item>[fix] Izvor reda vožnje (za stručnjake) se ponovo vidi, na dnu stranice Mapa i podaci</item>

@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import androidx.activity.compose.setContent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import android.content.res.Configuration
@@ -79,7 +80,7 @@ class MainActivity : AppCompatActivity() {
         // New install: Serbian by default
         com.nisredvoznje.app.ui.Welcome.applyDefaultLanguage(this)
         // Start screen (app icon) until the first frame; then it fades out instead of cutting away
-        androidx.core.splashscreen.SplashScreen.installSplashScreen(this).setOnExitAnimationListener { splash ->
+        installSplashScreen().setOnExitAnimationListener { splash ->
             splash.view.animate().alpha(0f).setDuration(180L).withEndAction { splash.remove() }.start()
         }
         super.onCreate(savedInstanceState)

@@ -612,13 +612,15 @@
     <string name="welcome_map_text">Download the map of Niš once, so maps open right away and work without internet. It uses some space on your phone.</string>
     <string name="map_dl_wifi">On Wi-Fi only</string>
     <string name="map_dl_wifi_desc">Recommended. Downloads the next time you\'re on Wi-Fi.</string>
-    <string name="map_dl_any">Now, also on mobile data</string>
+    <string name="map_dl_any">Mobile data</string>
     <string name="map_dl_any_desc">Starts right away and uses your data.</string>
-    <string name="map_dl_off">No thanks</string>
-    <string name="map_dl_off_desc">You can download it later in Settings → Advanced.</string>
-    <string name="offline_auto">Download by itself</string>
-    <string name="offline_auto_desc">Gets the map when the phone is online, and carries on if it was stopped.</string>
-    <string name="auto_off">Off</string>
+    <string name="map_dl_off">Manual</string>
+    <string name="map_dl_off_desc">Download it yourself when you want: tap Download in Settings → Advanced.</string>
+    <string name="offline_auto">How to download</string>
+    <string name="offline_auto_desc">Manual: tap Download yourself. Wi-Fi or Mobile data: the map downloads by itself when the phone is online, and carries on if it was stopped.</string>
+    <string name="auto_off">Manual</string>
     <string name="auto_wifi">Wi-Fi</string>
-    <string name="auto_any">Any network</string>
+    <string name="auto_any">Mobile data</string>
+    <string name="map_dl_now">Download now</string>
+    <string name="map_dl_done">Map downloaded</string>
 </resources>

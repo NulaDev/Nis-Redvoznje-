@@ -9,8 +9,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_90_1">
+        <item>[fix] Mapa bez interneta: izbori se sada zovu Ručno, Wi-Fi i Mobilni podaci</item>
+    </string-array>
     <string-array name="changelog_3_90_0">
-        <item>[new] Mapa bez interneta sama od sebe: prvo podešavanje pita da li želite da se mapa Niša preuzme na Wi-Fi mreži, i preko mobilnih podataka, ili ne. Možete promeniti u Podešavanja → Napredno → Preuzmi sama</item>
+        <item>[new] Brže mape: prvo podešavanje pita kako da se preuzme mapa Niša: na Wi-Fi mreži, preko mobilnih podataka ili ručno. Možete promeniti u Podešavanja → Napredno → Način preuzimanja</item>
     </string-array>
     <string-array name="changelog_3_89_4">
         <item>[fix] Mape se brže otvaraju: stil mape se čuva na telefonu (nema čekanja interneta pre crtanja) i više delova mape ostaje sačuvano</item>

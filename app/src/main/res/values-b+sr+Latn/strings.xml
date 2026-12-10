@@ -615,13 +615,15 @@
     <string name="welcome_map_text">Preuzmite mapu Niša jednom, pa se mape otvaraju odmah i rade bez interneta. Zauzima malo mesta na telefonu.</string>
     <string name="map_dl_wifi">Samo na Wi-Fi mreži</string>
     <string name="map_dl_wifi_desc">Preporučeno. Preuzima se sledeći put kad ste na Wi-Fi mreži.</string>
-    <string name="map_dl_any">Sada, i preko mobilnih podataka</string>
+    <string name="map_dl_any">Mobilni podaci</string>
     <string name="map_dl_any_desc">Počinje odmah i troši vaše podatke.</string>
-    <string name="map_dl_off">Ne, hvala</string>
-    <string name="map_dl_off_desc">Možete je preuzeti kasnije u Podešavanja → Napredno.</string>
-    <string name="offline_auto">Preuzmi sama</string>
-    <string name="offline_auto_desc">Preuzima mapu kad je telefon na mreži, i nastavlja ako je prekinuto.</string>
-    <string name="auto_off">Isključeno</string>
+    <string name="map_dl_off">Ručno</string>
+    <string name="map_dl_off_desc">Preuzmite je sami kad želite: dodirnite Preuzmi u Podešavanja → Napredno.</string>
+    <string name="offline_auto">Način preuzimanja</string>
+    <string name="offline_auto_desc">Ručno: sami dodirnete Preuzmi. Wi-Fi ili Mobilni podaci: mapa se preuzima sama kad je telefon na mreži, i nastavlja ako je prekinuto.</string>
+    <string name="auto_off">Ručno</string>
     <string name="auto_wifi">Wi-Fi</string>
-    <string name="auto_any">Bilo koja mreža</string>
+    <string name="auto_any">Mobilni podaci</string>
+    <string name="map_dl_now">Preuzmi sada</string>
+    <string name="map_dl_done">Mapa je preuzeta</string>
 </resources>

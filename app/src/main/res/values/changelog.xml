@@ -9,8 +9,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_90_1">
+        <item>[fix] Offline map: the choices are now called Manual, Wi-Fi and Mobile data</item>
+    </string-array>
     <string-array name="changelog_3_90_0">
-        <item>[new] Offline map by itself: the first-time setup asks if you want the map of Niš downloaded on Wi-Fi, also on mobile data, or not. You can change it in Settings → Advanced → Download by itself</item>
+        <item>[new] Faster maps: the first-time setup asks how to get the map of Niš: on Wi-Fi, on mobile data, or manually. Change it in Settings → Advanced → How to download</item>
     </string-array>
     <string-array name="changelog_3_89_4">
         <item>[fix] Maps open faster: the map style is kept on your phone (no waiting for the internet before drawing) and more map tiles stay saved</item>

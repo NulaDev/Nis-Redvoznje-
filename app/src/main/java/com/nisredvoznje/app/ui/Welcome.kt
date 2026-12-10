@@ -410,6 +410,28 @@ private fun MapStep(choice: String, onChoice: (String) -> Unit) {
             }
         }
     }
+    // Manual: a button to start it right here (or later in Settings → Advanced)
+    if (choice == com.nisredvoznje.app.data.OfflineMapAuto.OFF) {
+        val ctx = LocalContext.current
+        val progress by com.nisredvoznje.app.data.OfflineMap.progress.collectAsStateWithLifecycle()
+        val failed by com.nisredvoznje.app.data.OfflineMap.failed.collectAsStateWithLifecycle()
+        LaunchedEffect(Unit) { com.nisredvoznje.app.data.OfflineMap.refresh(ctx) }
+        val p = progress
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            when {
+                p == null || failed -> FilledTonalButton(onClick = { com.nisredvoznje.app.data.OfflineMap.download(ctx) }) {
+                    Text(stringResource(R.string.map_dl_now), fontWeight = FontWeight.Bold)
+                }
+                p >= 1f -> Text(stringResource(R.string.map_dl_done), style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                else -> {
+                    CircularProgressIndicator(progress = { p }, modifier = Modifier.size(28.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(stringResource(R.string.offline_map_downloading, (p * 100).toInt()), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
 }
 
 // ⑦ Ready: light / dark / like the phone, and a look (the same cards as Settings → Appearance)

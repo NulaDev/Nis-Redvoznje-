@@ -33,7 +33,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.using
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -146,9 +145,11 @@ private fun rollSpec(down: Boolean): ContentTransform {
     val dir = if (down) -1 else 1
     val move = tween<IntOffset>(300, easing = FastOutSlowInEasing)
     val fade = tween<Float>(220)
-    return (slideInVertically(move) { h -> dir * h } + fadeIn(fade))
-        .togetherWith(slideOutVertically(move) { h -> -dir * h } + fadeOut(fade))
-        .using(SizeTransform(clip = true))
+    return ContentTransform(
+        slideInVertically(move) { h -> dir * h } + fadeIn(fade),
+        slideOutVertically(move) { h -> -dir * h } + fadeOut(fade),
+        sizeTransform = SizeTransform(clip = true),
+    )
 }
 
 /** A soft light that sweeps across loading placeholders (a still grey when animations are off). */

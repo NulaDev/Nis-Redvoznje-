@@ -675,4 +675,6 @@
     <string name="strip_gap">%1$d min nothing</string>
     <string name="route_end_word">end</string>
     <string name="more_departures">%1$d more</string>
+    <string name="plan_trip_short">Plan trip</string>
+    <string name="reminders_short">Reminders</string>
 </resources>

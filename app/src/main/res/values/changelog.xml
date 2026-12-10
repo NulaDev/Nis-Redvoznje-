@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_98_0">
+        <item>[look] My stops, new look: one big Add stop button on top, Plan trip and Reminders next to each other, and calmer stop cards: grey line numbers, the next bus in the main colour, 3 buses per stop</item>
+        <item>[look] My stops: the big walk reminder card is now the Reminders button; Add stop at the end shows only while you have no stops</item>
+    </string-array>
     <string-array name="changelog_3_97_0">
         <item>[new] Stop map follows the next bus by itself: its route, and a dot where the bus about is now (from the timetable) moving toward the stop with "9 · 4 min". When it leaves, the map moves on to the next one</item>
         <item>[look] Stop screen: the new route fades in, the lit row moves smoothly and the list slides up when a bus leaves</item>

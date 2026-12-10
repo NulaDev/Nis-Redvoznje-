@@ -46,6 +46,7 @@ import com.nisredvoznje.app.data.StopChoice
 import com.nisredvoznje.app.data.Arrival
 import com.nisredvoznje.app.data.FavoriteStop
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -355,7 +356,38 @@ fun LinesScreen(
                         }
                         // First thing on My stops
                         if (favoritesOnly && !editMode && key.isBlank()) {
-                            item(key = "walk-alerts") { com.nisredvoznje.app.ui.AlertsCard(onOpenAlerts) }
+                            // One clear place to add a stop (big, filled), then Plan a trip and Reminders side by side
+                            item(key = "top-actions") {
+                                val openTrip = com.nisredvoznje.app.ui.LocalOpenPlanner.current
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    androidx.compose.material3.Button(
+                                        onClick = { showPicker = true },
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.AddLocationAlt, null, Modifier.size(24.dp))
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(stringResource(R.string.add_stop_short), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        FilledTonalButton(
+                                            onClick = { openTrip?.invoke() },
+                                            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                                        ) {
+                                            Icon(Icons.Rounded.Route, null, Modifier.size(22.dp))
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(stringResource(R.string.plan_trip_short), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                                        }
+                                        FilledTonalButton(
+                                            onClick = onOpenAlerts,
+                                            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                                        ) {
+                                            Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null, Modifier.size(22.dp))
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(stringResource(R.string.reminders_short), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                                        }
+                                    }
+                                }
+                            }
                             // Saved places: one tap to plan the trip from here
                             if (!simpleView) item(key = "saved-places") {
                                 val openTrip = com.nisredvoznje.app.ui.LocalOpenPlanner.current
@@ -370,20 +402,9 @@ fun LinesScreen(
                                     // Home and Work always (tap to set them up); School only once it's saved
                                     always = setOf("home", "work"),
                                     showName = false,
-                                    // Adding a stop sits next to Kuća / Posao (no header with a big gap above the stops)
-                                    extra = {
-                                        AddTile(stringResource(R.string.add_stop_tile)) { showPicker = true }
-                                        PlanTile { openTrip?.invoke() }
-                                    },
+                                    // (Add stop and Plan a trip are the buttons above)
+                                    extra = {},
                                 )
-                            }
-                            if (simpleView) item(key = "plan-simple") {
-                                val openTrip = com.nisredvoznje.app.ui.LocalOpenPlanner.current
-                                FilledTonalButton(onClick = { openTrip?.invoke() }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                                    Icon(Icons.Rounded.Route, null)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(R.string.plan_trip_button), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                }
                             }
                         }
                         if (favoritesOnly && editMode) {
@@ -507,8 +528,8 @@ fun LinesScreen(
                             }
                         }
 
-                        // Adding a stop: always at the end of My stops
-                        if (favoritesOnly && key.isBlank()) {
+                        // No stops yet: a big add card (with stops, the button at the top is the one place)
+                        if (favoritesOnly && key.isBlank() && favoriteStops.isEmpty()) {
                             item(key = "fav-add") {
                                 AddStopCard(onClick = { showPicker = true })
                             }
@@ -828,7 +849,10 @@ internal fun SearchBarField(
     )
 }
 
-/** A favorite stop with the next buses of every line that stops there. */
+/**
+ * A favorite stop (N1): the name (tap: the stop on the map), which way buses go, then the next buses as clean rows:
+ * a grey line badge, where it goes, the minutes (the first bus in the main colour) with the clock time under it.
+ */
 @Composable
 private fun FavoriteStopCard(
     stop: FavoriteStop,
@@ -843,61 +867,92 @@ private fun FavoriteStopCard(
     onOpenMap: () -> Unit = {},
     towards: String? = null,
 ) {
+    val cs = MaterialTheme.colorScheme
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerLow),
     ) {
-        Column(Modifier.padding(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 12.dp)) {
-            // Tap the station name: opens it on the map with the walking path from you.
-            // A filled pill in its own color, so it's clear it can be tapped.
-            // (tertiary: a different color from the line number badges)
-            val pill = MaterialTheme.colorScheme.tertiaryContainer
-            val onPill = MaterialTheme.colorScheme.onTertiaryContainer
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .padding(end = 12.dp, top = 4.dp, bottom = 2.dp)
+                    .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .then(if (editMode) Modifier else Modifier.background(pill).clickable(onClick = onOpenMap))
-                    .heightIn(min = 48.dp)
+                    .then(if (editMode) Modifier else Modifier.clickable(onClick = onOpenMap))
+                    .heightIn(min = 52.dp)
                     .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
-                Icon(
-                    Icons.Rounded.Star,
-                    null,
-                    tint = if (editMode) MaterialTheme.colorScheme.primary else onPill,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(8.dp))
+                Icon(Icons.Rounded.Star, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(26.dp))
+                Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        stop.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (editMode) MaterialTheme.colorScheme.onSecondaryContainer else onPill,
-                        maxLines = 1,
+                    Text(stop.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    if (towards != null) Text(
+                        towards, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
-                    // Which way buses leave from this side of the street
-                    if (towards != null) {
-                        Text(
-                            towards,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (editMode) MaterialTheme.colorScheme.primary else onPill.copy(alpha = 0.8f),
-                            maxLines = 1,
-                        )
-                    }
                 }
-                if (!editMode) com.nisredvoznje.app.ui.AlertBell(stop.lat, stop.lon, onPill)
+                if (!editMode) com.nisredvoznje.app.ui.AlertBell(stop.lat, stop.lon, cs.onSurfaceVariant)
                 if (editMode) {
                     IconButton(onClick = onRemove) {
-                        Icon(Icons.Rounded.Delete, stringResource(R.string.remove_favorite_stop), tint = MaterialTheme.colorScheme.error)
+                        Icon(Icons.Rounded.Delete, stringResource(R.string.remove_favorite_stop), tint = cs.error)
                     }
                     dragHandle()
                 }
             }
-            Column(Modifier.padding(end = 12.dp)) {
-                ArrivalRows(arrivals, now, lineColors, onOpenArrival, MaterialTheme.colorScheme.onSecondaryContainer, maxRows = 4)
+            CalmArrivalRows(arrivals, now, onOpenArrival, maxRows = 3)
+        }
+    }
+}
+
+/** The next buses at a stop, one row per line and way (its soonest bus), soonest first. */
+@Composable
+private fun CalmArrivalRows(arrivals: List<Arrival>, now: Int, onOpen: (Arrival) -> Unit, maxRows: Int) {
+    val cs = MaterialTheme.colorScheme
+    val rows = remember(arrivals, now) {
+        arrivals.filter { it.minutes >= now }.groupBy { it.rowKey }.values
+            .mapNotNull { g -> g.minByOrNull { it.minutes } }.sortedBy { it.minutes }
+    }.take(maxRows)
+    if (rows.isEmpty()) {
+        Text(
+            stringResource(R.string.no_more_today),
+            style = MaterialTheme.typography.bodyMedium,
+            color = cs.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+        )
+        return
+    }
+    rows.forEachIndexed { i, a ->
+        if (i > 0) androidx.compose.material3.HorizontalDivider(
+            Modifier.padding(horizontal = 12.dp), color = cs.outlineVariant.copy(alpha = 0.5f),
+        )
+        val wait = a.minutes - now
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onOpen(a) }
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.widthIn(min = 48.dp).heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
+                    .background(cs.surfaceContainerHighest).padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(a.badge, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = cs.onSurface, maxLines = 1)
+            }
+            Spacer(Modifier.width(14.dp))
+            com.nisredvoznje.app.ui.BusTowards(
+                a.towards, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                com.nisredvoznje.app.ui.RollingText(
+                    if (wait <= 0) stringResource(R.string.due_now) else com.nisredvoznje.app.ui.durationText(wait),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = when { a.live -> cs.tertiary; i == 0 -> cs.primary; else -> cs.onSurface },
+                )
+                Text(TimeUtils.format(a.minutes), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
             }
         }
     }

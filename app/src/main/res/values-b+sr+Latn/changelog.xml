@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_89_4">
+        <item>[fix] Mape se brže otvaraju: stil mape se čuva na telefonu (nema čekanja interneta pre crtanja) i više delova mape ostaje sačuvano</item>
+    </string-array>
     <string-array name="changelog_3_89_3">
         <item>[fix] Prelaz između kartica: oba ekrana sada klize zajedno, pa nijedan deo mape U blizini ne ostaje vidljiv na ivici</item>
     </string-array>

@@ -142,8 +142,6 @@ import org.maplibre.android.style.sources.GeoJsonSource
 
 // Free OpenFreeMap styles, no API key. Both are OpenMapTiles styles:
 // Positron (light, muted) and Dark Matter (dark).
-private const val STYLE_LIGHT = "https://tiles.openfreemap.org/styles/positron"
-private const val STYLE_DARK = "https://tiles.openfreemap.org/styles/dark"
 private val NIS_CENTER = LatLng(43.3209, 21.8958)
 
 private const val SRC_ROUTE = "nisredvoznje-route"
@@ -358,7 +356,7 @@ fun MapScreen(
             // Map credits are shown as text just above the bottom card (not a tiny (i) next to the ✕)
             m.uiSettings.isLogoEnabled = false
             m.uiSettings.isAttributionEnabled = false
-            m.setStyle(Style.Builder().fromUri(if (dark) STYLE_DARK else STYLE_LIGHT)) { s ->
+            m.setStyle(com.nisredvoznje.app.data.MapStyleCache.builder(context, dark)) { s ->
                 hideClutter(s)
                 style = s
             }
@@ -1389,7 +1387,7 @@ fun NearbyMap(
             m.uiSettings.isTiltGesturesEnabled = false
             m.uiSettings.isLogoEnabled = false
             m.uiSettings.isAttributionEnabled = false
-            m.setStyle(Style.Builder().fromUri(if (dark) STYLE_DARK else STYLE_LIGHT)) { s ->
+            m.setStyle(com.nisredvoznje.app.data.MapStyleCache.builder(context, dark)) { s ->
                 hideClutter(s)
                 style = s
             }
@@ -2014,7 +2012,7 @@ fun SpotPicker(title: String, start: Pair<Double, Double>?, onPick: (Double, Dou
                 m.uiSettings.isTiltGesturesEnabled = false
                 m.uiSettings.isLogoEnabled = false
                 m.uiSettings.isAttributionEnabled = false
-                m.setStyle(Style.Builder().fromUri(if (dark) STYLE_DARK else STYLE_LIGHT))
+                m.setStyle(com.nisredvoznje.app.data.MapStyleCache.builder(context, dark))
                 // Tap: that spot goes under the pin
                 m.addOnMapClickListener { p -> m.easeCamera(CameraUpdateFactory.newLatLng(p), 300); true }
                 map = m

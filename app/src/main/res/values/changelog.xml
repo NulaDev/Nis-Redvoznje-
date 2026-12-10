@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_89_4">
+        <item>[fix] Maps open faster: the map style is kept on your phone (no waiting for the internet before drawing) and more map tiles stay saved</item>
+    </string-array>
     <string-array name="changelog_3_89_3">
         <item>[fix] Switching tabs: both screens now slide together, so no part of the Nearby map stays visible at the edge</item>
     </string-array>

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_89_3">
+        <item>[fix] Prelaz između kartica: oba ekrana sada klize zajedno, pa nijedan deo mape U blizini ne ostaje vidljiv na ivici</item>
+    </string-array>
     <string-array name="changelog_3_89_2">
         <item>[fix] Prelaz između kartica sada uvek kliza, i ka U blizini i iz nje (ranije je skakao)</item>
     </string-array>

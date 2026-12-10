@@ -81,3 +81,20 @@ fun TransitionStyle.exit(dir: Int): ExitTransition = when (this) {
         else slideOutHorizontally(pushI) { w -> w }
     TransitionStyle.SPRING -> slideOutHorizontally(springOutI) { w -> if (dir > 0) -w / 4 else w }
 }
+
+/**
+ * Switching bottom tabs: both screens move together like a carousel (same speed, no gap),
+ * so nothing of the old tab is left showing at the edge (it was visible with U blizini's map).
+ * [dir] = 1 to a tab on the right, -1 to the left.
+ */
+fun TransitionStyle.tabEnter(dir: Int): EnterTransition = when (this) {
+    TransitionStyle.SPRING -> slideInHorizontally(springI) { w -> w * dir }
+    TransitionStyle.PUSH -> slideInHorizontally(pushI) { w -> w * dir }
+    else -> enter(dir)
+}
+
+fun TransitionStyle.tabExit(dir: Int): ExitTransition = when (this) {
+    TransitionStyle.SPRING -> slideOutHorizontally(springI) { w -> -w * dir }
+    TransitionStyle.PUSH -> slideOutHorizontally(pushI) { w -> -w * dir }
+    else -> exit(dir)
+}

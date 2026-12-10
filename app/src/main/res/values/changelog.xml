@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_89_3">
+        <item>[fix] Switching tabs: both screens now slide together, so no part of the Nearby map stays visible at the edge</item>
+    </string-array>
     <string-array name="changelog_3_89_2">
         <item>[fix] Switching between the tabs now always slides, also to and from Nearby (it used to jump)</item>
     </string-array>

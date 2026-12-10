@@ -270,7 +270,7 @@ fun NisRedvoznjeApp(
                     !animate -> androidx.compose.animation.EnterTransition.None
                     // A live map can't move smoothly with the screen: it only fades
                     (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeIn(fade)
-                    trStyle != TransitionStyle.CLASSIC -> trStyle.enter(if (tabSwitch(from, to)) tabDir(from, to) else 1)
+                    trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabEnter(tabDir(from, to)) else trStyle.enter(1)
                     tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
                     else -> slideInHorizontally(slide) { it } + fadeIn(fade)
                 }
@@ -281,7 +281,7 @@ fun NisRedvoznjeApp(
                 when {
                     !animate -> androidx.compose.animation.ExitTransition.None
                     (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeOut(fade)
-                    trStyle != TransitionStyle.CLASSIC -> trStyle.exit(if (tabSwitch(from, to)) tabDir(from, to) else 1)
+                    trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabExit(tabDir(from, to)) else trStyle.exit(1)
                     tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
                     else -> slideOutHorizontally(slide) { -it / 4 } + fadeOut(slideF, targetAlpha = 0.4f)
                 }
@@ -292,7 +292,7 @@ fun NisRedvoznjeApp(
                 when {
                     !animate -> androidx.compose.animation.EnterTransition.None
                     (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeIn(fade)
-                    trStyle != TransitionStyle.CLASSIC -> trStyle.enter(if (tabSwitch(from, to)) tabDir(from, to) else -1)
+                    trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabEnter(tabDir(from, to)) else trStyle.enter(-1)
                     tabSwitch(from, to) -> slideInHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) w else -w } + fadeIn(fade)
                     else -> slideInHorizontally(slide) { -it / 4 } + fadeIn(slideF, initialAlpha = 0.4f)
                 }
@@ -303,7 +303,7 @@ fun NisRedvoznjeApp(
                 when {
                     !animate -> androidx.compose.animation.ExitTransition.None
                     (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeOut(fade)
-                    trStyle != TransitionStyle.CLASSIC -> trStyle.exit(if (tabSwitch(from, to)) tabDir(from, to) else -1)
+                    trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabExit(tabDir(from, to)) else trStyle.exit(-1)
                     tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
                     else -> slideOutHorizontally(slide) { it } + fadeOut(fade)
                 }

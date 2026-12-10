@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Link
@@ -504,21 +505,33 @@ fun SettingsScreen(
                 )
             }
             }
-            // Offline map and data
+            // Map and data: first a big answer to "does my map work without internet?", then when it downloads,
+            // then data (data saver, cache) and, last, the timetable source for experts
             if (page == "maps") {
-            SettingsCard(stringResource(R.string.adv_offline), Icons.Rounded.CloudOff) {
-                com.nisredvoznje.app.ui.DataSaverAndOfflineMap()
-                // Clear cache, with how much is saved; says so after clearing
+            var mapMode by remember { mutableStateOf(com.nisredvoznje.app.data.OfflineMapAuto.mode(ctx)) }
+            com.nisredvoznje.app.ui.OfflineMapHero(onDeleted = { mapMode = com.nisredvoznje.app.data.OfflineMapAuto.OFF })
+            SettingsCard(stringResource(R.string.when_title), Icons.Rounded.Download) {
+                com.nisredvoznje.app.ui.OfflineMapWhen(mapMode) { mapMode = it }
+            }
+            SettingsCard(stringResource(R.string.set_data_card), Icons.Rounded.Storage) {
+                com.nisredvoznje.app.ui.DataSaverRow()
+                // Cache: how much is saved, and a clear button (says so after clearing)
                 var cleared by remember { mutableIntStateOf(0) }
                 val cacheBytes = remember(cleared) {
                     ctx.filesDir.listFiles { f -> f.name.endsWith(".json") }?.sumOf { it.length() } ?: 0L
                 }
-                com.nisredvoznje.app.ui.FoldRow(
-                    stringResource(R.string.clear_cache),
-                    if (cleared > 0) stringResource(R.string.cache_cleared)
-                    else stringResource(R.string.cache_size, android.text.format.Formatter.formatShortFileSize(ctx, cacheBytes)),
-                    open = null,
-                ) { vm.clearCacheAndRefresh(); cleared++ }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(stringResource(R.string.cache_title), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (cleared > 0) stringResource(R.string.cache_cleared)
+                            else stringResource(R.string.cache_size, android.text.format.Formatter.formatShortFileSize(ctx, cacheBytes)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    OutlinedButton(onClick = { vm.clearCacheAndRefresh(); cleared++ }) { Text(stringResource(R.string.delete)) }
+                }
             }
 
             }
@@ -638,6 +651,7 @@ fun SettingsScreen(
                     }
                 }
             }
+            } // end of Help and about
             // For experts, last on Offline map and data: where the timetables come from (before: under Help)
             if (page == "maps") {
             // For experts: folded rows, one open at a time
@@ -674,7 +688,6 @@ fun SettingsScreen(
                 }
             }
 
-            }
             }
         }
     }

@@ -108,7 +108,7 @@
     <string name="guide_offline_title">Offline map and backup</string>
     <string name="guide_offline_what">Download the Niš map to use maps without internet, and keep a backup of your stops and settings.</string>
     <string-array name="guide_offline_steps">
-        <item>Open Settings → Offline map and data</item>
+        <item>Open Settings → Map and data</item>
         <item>Offline map: tap Download (best on Wi-Fi)</item>
         <item>Your data: Save makes a backup file</item>
         <item>Restore brings it back on a new phone</item>
@@ -228,8 +228,8 @@
     <string name="guide_map_auto_title">Map by itself</string>
     <string name="guide_map_auto_what">Have the offline map of Niš download on its own, so maps open faster.</string>
     <string-array name="guide_map_auto_steps">
-        <item>Open Settings, then Offline map and data.</item>
-        <item>Under When to download, pick On Wi-Fi (or On Wi-Fi or mobile data).</item>
+        <item>Open Settings, then Map and data.</item>
+        <item>Under When to download, pick Wi-Fi (or Always, which can use mobile data).</item>
         <item>The map downloads the next time the phone is online; you can keep using the app.</item>
     </string-array>
 </resources>

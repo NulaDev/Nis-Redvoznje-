@@ -607,7 +607,7 @@
     <string name="map_dl_any">Na Wi-Fi mreži ili mobilnim podacima</string>
     <string name="map_dl_any_desc">Počinje čim ste na mreži i može da troši vaše podatke.</string>
     <string name="map_dl_off">Samo kad dodirnem Preuzmi</string>
-    <string name="map_dl_off_desc">Dodirnite Preuzmi sada ispod, ili kasnije u Podešavanja → Mapa bez interneta i podaci.</string>
+    <string name="map_dl_off_desc">Dodirnite Preuzmi sada ispod, ili kasnije u Podešavanja → Mapa i podaci.</string>
     <string name="map_dl_now">Preuzmi sada</string>
     <string name="map_dl_done">Mapa je preuzeta</string>
     <string name="when_title">Kada preuzeti</string>
@@ -619,7 +619,7 @@
     <string name="set_look">Izgled</string>
     <string name="set_look_desc">Svetla ili tamna, boje, animacije</string>
     <string name="set_language_desc">Engleski ili srpski</string>
-    <string name="set_maps">Mapa bez interneta i podaci</string>
+    <string name="set_maps">Mapa i podaci</string>
     <string name="set_maps_desc">Mapa bez interneta, ušteda podataka, keš, izvor reda vožnje</string>
     <string name="set_a11y_desc">Veći tekst, veći kontrast, detaljan prikaz</string>
     <string name="set_data">Rezervna kopija i reset</string>
@@ -646,4 +646,13 @@
     <string name="tip_notif_btn">Dozvoli obaveštenja</string>
     <string name="tip_battery">Ušteda baterije je uključena. Da uključite i Lagani režim, za manje rada u pozadini?</string>
     <string name="tip_battery_btn">Uključi Lagani režim</string>
+    <string name="offline_hero_ready">Mapa radi i bez interneta</string>
+    <string name="offline_hero_none">Mapa radi samo uz internet</string>
+    <string name="offline_hero_none_desc">Preuzmite je jednom da vidite trase i stanice svuda, i bez signala</string>
+    <string name="offline_hero_failed">Preuzimanje je stalo</string>
+    <string name="when_short_off">Ručno</string>
+    <string name="when_short_wifi">Wi-Fi</string>
+    <string name="when_short_any">Uvek</string>
+    <string name="set_data_card">Podaci</string>
+    <string name="cache_title">Keš</string>
 </resources>

@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -139,75 +142,121 @@ private fun isUnrestricted(context: Context): Boolean {
     return pm.isIgnoringBatteryOptimizations(context.packageName)
 }
 
-/** Data: data saver switch and the offline map. */
+/**
+ * Map and data, top card: does the map work without internet? A big ✓ (or what is missing),
+ * its size, and the one button that fits (Download / Delete), with progress while it downloads.
+ */
 @Composable
-fun DataSaverAndOfflineMap() {
+fun OfflineMapHero(onDeleted: () -> Unit = {}) {
     val context = LocalContext.current
-    var saver by remember { mutableStateOf(DataSaver.enabled(context)) }
-    ToolRow(stringResource(R.string.data_saver), stringResource(R.string.data_saver_desc)) {
-        Switch(checked = saver, onCheckedChange = { saver = it; DataSaver.setEnabled(context, it) })
-    }
-
-    // Offline map: status + one button, then "When to download" with three plain choices (one tile)
     LaunchedEffect(Unit) { OfflineMap.refresh(context) }
-    var autoMode by remember { mutableStateOf(com.nisredvoznje.app.data.OfflineMapAuto.mode(context)) }
     val progress by OfflineMap.progress.collectAsStateWithLifecycle()
     val bytes by OfflineMap.bytes.collectAsStateWithLifecycle()
     val failed by OfflineMap.failed.collectAsStateWithLifecycle()
     val size = android.text.format.Formatter.formatShortFileSize(context, bytes)
     val p = progress
     val cs = MaterialTheme.colorScheme
-    Column {
-        ToolRow(
-            stringResource(R.string.offline_map),
-            when {
-                failed -> stringResource(R.string.offline_map_failed)
-                p == null -> stringResource(R.string.offline_map_desc)
-                p >= 1f -> stringResource(R.string.offline_map_ready, size)
-                else -> stringResource(R.string.offline_map_downloading, (p * 100).toInt())
-            },
+    val ready = p != null && p >= 1f && !failed
+    val loading = p != null && p < 1f && !failed
+    Surface(shape = RoundedCornerShape(28.dp), color = cs.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             when {
-                p == null || failed -> FilledTonalButton(onClick = { OfflineMap.download(context) }) { Text(stringResource(R.string.download)) }
-                p >= 1f -> OutlinedButton(onClick = {
+                loading -> CircularProgressIndicator(progress = { p ?: 0f }, modifier = Modifier.size(40.dp))
+                else -> Icon(
+                    when {
+                        ready -> Icons.Rounded.CheckCircle
+                        failed -> Icons.Rounded.ErrorOutline
+                        else -> Icons.Rounded.CloudOff
+                    },
+                    null,
+                    tint = when { ready -> cs.primary; failed -> cs.error; else -> cs.onSurfaceVariant },
+                    modifier = Modifier.size(40.dp),
+                )
+            }
+            Text(
+                stringResource(
+                    when {
+                        ready -> R.string.offline_hero_ready
+                        loading -> R.string.offline_map
+                        failed -> R.string.offline_hero_failed
+                        else -> R.string.offline_hero_none
+                    },
+                ),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Text(
+                when {
+                    ready -> stringResource(R.string.offline_map_ready, size)
+                    loading -> stringResource(R.string.offline_map_downloading, ((p ?: 0f) * 100).toInt())
+                    failed -> stringResource(R.string.offline_map_failed)
+                    else -> stringResource(R.string.offline_hero_none_desc)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = cs.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            if (loading) LinearProgressIndicator(progress = { p ?: 0f }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+            Spacer(Modifier.height(4.dp))
+            when {
+                ready -> OutlinedButton(onClick = {
                     // Deleted on purpose: don't download it again by itself
                     com.nisredvoznje.app.data.OfflineMapAuto.set(context, com.nisredvoznje.app.data.OfflineMapAuto.OFF)
-                    autoMode = com.nisredvoznje.app.data.OfflineMapAuto.OFF
                     OfflineMap.delete(context)
+                    onDeleted()
                 }) { Text(stringResource(R.string.delete)) }
-                else -> CircularProgressIndicator(progress = { p }, modifier = Modifier.size(28.dp))
+                !loading -> Button(onClick = { OfflineMap.download(context) }) { Text(stringResource(R.string.download)) }
             }
         }
-        if (p != null && p < 1f && !failed) {
-            LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
-        }
-        Text(stringResource(R.string.when_title), style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
-        listOf(
-            Triple(com.nisredvoznje.app.data.OfflineMapAuto.OFF, R.string.map_dl_off, R.string.when_off_desc),
-            Triple(com.nisredvoznje.app.data.OfflineMapAuto.WIFI, R.string.map_dl_wifi, R.string.when_wifi_desc),
-            Triple(com.nisredvoznje.app.data.OfflineMapAuto.ANY, R.string.map_dl_any, R.string.when_any_desc),
-        ).forEach { (key, title, desc) ->
-            val on = key == autoMode
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(if (on) cs.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
-                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) {
-                        autoMode = key
-                        com.nisredvoznje.app.data.OfflineMapAuto.set(context, key)
-                    }
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = on, onClick = null)
-                Column(Modifier.padding(start = 12.dp)) {
-                    Text(stringResource(title), style = MaterialTheme.typography.bodyLarge,
-                        color = if (on) cs.onSecondaryContainer else cs.onSurface)
-                    Text(stringResource(desc), style = MaterialTheme.typography.bodySmall,
-                        color = if (on) cs.onSecondaryContainer else cs.onSurfaceVariant)
-                }
-            }
-        }
+    }
+}
+
+/** When the map downloads by itself: Manually / Wi-Fi / Always in one switch, what it means under it. */
+@Composable
+fun OfflineMapWhen(mode: String, onMode: (String) -> Unit) {
+    val keys = listOf(
+        com.nisredvoznje.app.data.OfflineMapAuto.OFF,
+        com.nisredvoznje.app.data.OfflineMapAuto.WIFI,
+        com.nisredvoznje.app.data.OfflineMapAuto.ANY,
+    )
+    val context = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PillToggle(
+            options = listOf(R.string.when_short_off, R.string.when_short_wifi, R.string.when_short_any).map { stringResource(it) },
+            selected = keys.indexOf(mode).coerceAtLeast(0),
+            onSelect = { i ->
+                com.nisredvoznje.app.data.OfflineMapAuto.set(context, keys[i])
+                onMode(keys[i])
+            },
+            pill = MaterialTheme.colorScheme.secondary,
+            onPill = MaterialTheme.colorScheme.onSecondary,
+        )
+        Text(
+            stringResource(
+                when (mode) {
+                    com.nisredvoznje.app.data.OfflineMapAuto.WIFI -> R.string.when_wifi_desc
+                    com.nisredvoznje.app.data.OfflineMapAuto.ANY -> R.string.when_any_desc
+                    else -> R.string.when_off_desc
+                },
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Data saver on mobile data: use the saved timetable and news instead of downloading. */
+@Composable
+fun DataSaverRow() {
+    val context = LocalContext.current
+    var saver by remember { mutableStateOf(DataSaver.enabled(context)) }
+    ToolRow(stringResource(R.string.data_saver), stringResource(R.string.data_saver_desc)) {
+        Switch(checked = saver, onCheckedChange = { saver = it; DataSaver.setEnabled(context, it) })
     }
 }
 

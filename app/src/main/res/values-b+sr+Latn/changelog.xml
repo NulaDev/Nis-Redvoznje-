@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_93_1">
+        <item>[look] Mapa i podaci: veliki odgovor na vrhu (radi li mapa bez interneta?), Ručno / Wi-Fi / Uvek u jednom prekidaču i jasno dugme za keš</item>
+        <item>[fix] Izvor reda vožnje (za stručnjake) se ponovo vidi, na dnu stranice Mapa i podaci</item>
+    </string-array>
     <string-array name="changelog_3_93_0">
         <item>[new] Podešavanja: Zvuk i vibracija, jedna stranica za tihe sate, vibraciju pri dodiru i jaku vibraciju podsetnika</item>
         <item>[look] Podešavanja: Linije i red vožnje počinju sa početnom karticom i samo gradskim linijama</item>

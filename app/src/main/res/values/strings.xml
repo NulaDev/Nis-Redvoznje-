@@ -604,7 +604,7 @@
     <string name="map_dl_any">On Wi-Fi or mobile data</string>
     <string name="map_dl_any_desc">Starts as soon as you\'re online and can use your data.</string>
     <string name="map_dl_off">Only when I tap Download</string>
-    <string name="map_dl_off_desc">Tap Download now below, or later in Settings → Offline map and data.</string>
+    <string name="map_dl_off_desc">Tap Download now below, or later in Settings → Map and data.</string>
     <string name="map_dl_now">Download now</string>
     <string name="map_dl_done">Map downloaded</string>
     <string name="when_title">When to download</string>
@@ -616,7 +616,7 @@
     <string name="set_look">Look</string>
     <string name="set_look_desc">Light or dark, colors, animations</string>
     <string name="set_language_desc">English or Serbian</string>
-    <string name="set_maps">Offline map and data</string>
+    <string name="set_maps">Map and data</string>
     <string name="set_maps_desc">Map without internet, data saver, cache, timetable source</string>
     <string name="set_a11y_desc">Bigger text, more contrast, detailed view</string>
     <string name="set_data">Backup and reset</string>
@@ -643,4 +643,13 @@
     <string name="tip_notif_btn">Allow notifications</string>
     <string name="tip_battery">Battery saver is on. Turn on Light mode too, for less work in the background?</string>
     <string name="tip_battery_btn">Turn on Light mode</string>
+    <string name="offline_hero_ready">The map works without internet</string>
+    <string name="offline_hero_none">The map needs internet</string>
+    <string name="offline_hero_none_desc">Download it once to see routes and stops anywhere, even without a signal</string>
+    <string name="offline_hero_failed">The download stopped</string>
+    <string name="when_short_off">Manually</string>
+    <string name="when_short_wifi">Wi-Fi</string>
+    <string name="when_short_any">Always</string>
+    <string name="set_data_card">Data</string>
+    <string name="cache_title">Cache</string>
 </resources>

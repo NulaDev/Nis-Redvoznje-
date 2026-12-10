@@ -1866,6 +1866,7 @@ fun NearbyMap(
             src?.setGeoJson("""{"type":"FeatureCollection","features":[]}""")
             return@LaunchedEffect
         }
+        val col: Int = busColor ?: return@LaunchedEffect
         val tag = "${onlyRoute.orEmpty().replace("\"", "")} · ${busWait ?: 0} $minWord"
         val json = """{"type":"Feature","properties":{"tag":"$tag"},"geometry":{"type":"Point","coordinates":[${pos[0]},${pos[1]}]}}"""
         if (src != null) src.setGeoJson(json) else {
@@ -1873,7 +1874,7 @@ fun NearbyMap(
             s.addLayer(
                 CircleLayer(LAYER_BUS, SRC_BUS).withProperties(
                     PropertyFactory.circleRadius(9f),
-                    PropertyFactory.circleColor(busColor),
+                    PropertyFactory.circleColor(col),
                     PropertyFactory.circleStrokeColor(ringColor),
                     PropertyFactory.circleStrokeWidth(3f),
                 ),
@@ -1884,15 +1885,15 @@ fun NearbyMap(
                     PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
                     PropertyFactory.textSize(12f),
                     PropertyFactory.textColor(ringColor),
-                    PropertyFactory.textHaloColor(busColor),
+                    PropertyFactory.textHaloColor(col),
                     PropertyFactory.textHaloWidth(4f),
                     PropertyFactory.textOffset(arrayOf(0f, -1.8f)),
                     PropertyFactory.textAllowOverlap(true),
                 ),
             )
         }
-        (s.getLayer(LAYER_BUS) as? CircleLayer)?.setProperties(PropertyFactory.circleColor(busColor))
-        (s.getLayer(LAYER_BUS_TAG) as? SymbolLayer)?.setProperties(PropertyFactory.textHaloColor(busColor))
+        (s.getLayer(LAYER_BUS) as? CircleLayer)?.setProperties(PropertyFactory.circleColor(col))
+        (s.getLayer(LAYER_BUS_TAG) as? SymbolLayer)?.setProperties(PropertyFactory.textHaloColor(col))
     }
 
     Box(modifier) {

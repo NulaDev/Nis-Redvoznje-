@@ -9,6 +9,13 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_93_0">
+        <item>[new] Settings: Sound and vibration, one page for quiet hours, tap vibration and the strong walk alert vibration</item>
+        <item>[look] Settings: Lines and timetable starts with what opens first and city lines only</item>
+        <item>[look] Animations show why they are off (Light mode or your phone\'s settings), and follow the phone\'s Remove animations</item>
+        <item>[new] Settings shows a tip when notifications are off or battery saver is on, with a button to fix it</item>
+        <item>[look] Timetable source moved from Help to Offline map and data</item>
+    </string-array>
     <string-array name="changelog_3_92_3">
         <item>[fix] No spinner over Linije at start while the new timetable downloads in the background</item>
     </string-array>

@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.MyLocation
@@ -171,11 +172,20 @@ fun SettingsScreen(
                     checked = settings.amoled,
                     onChange = vm::setAmoled,
                 )
+                // Light mode or the phone's "Remove animations" switch them off: show that, instead of a switch that does nothing
+                val sysOff = com.nisredvoznje.app.ui.LocalSystemAnimOff.current
                 SwitchRow(
                     title = stringResource(R.string.animations),
                     icon = Icons.Rounded.Animation,
-                    subtitle = stringResource(R.string.animations_desc),
-                    checked = settings.animations,
+                    subtitle = stringResource(
+                        when {
+                            settings.lightMode -> R.string.anim_off_light
+                            sysOff -> R.string.anim_off_system
+                            else -> R.string.animations_desc
+                        },
+                    ),
+                    checked = settings.animations && !settings.lightMode && !sysOff,
+                    enabled = !settings.lightMode && !sysOff,
                     onChange = vm::setAnimations,
                 )
                 // Which screen transition to use (only while animations are on)
@@ -229,6 +239,36 @@ fun SettingsScreen(
                         )
                     }
                 }
+                // The phone's own Do Not Disturb already silences the app; say so (and when it is on right now)
+                val dndOn = remember { com.nisredvoznje.app.data.QuietHours.phoneDnd(context) }
+                Text(
+                    stringResource(if (dndOn) R.string.quiet_dnd_now else R.string.quiet_dnd_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 40.dp),
+                )
+            }
+            // Vibration, all in one place (before: taps under Phone and battery, walk alerts under Accessibility)
+            SettingsCard(stringResource(R.string.set_vibration_card), Icons.Rounded.Vibration) {
+                SwitchRow(
+                    title = stringResource(R.string.gen_haptics),
+                    icon = Icons.Rounded.TouchApp,
+                    subtitle = stringResource(R.string.gen_haptics_desc),
+                    checked = settings.haptics,
+                    onChange = vm::setHaptics,
+                )
+                // Stronger walk-alert vibration, with a button to feel it
+                SwitchRow(
+                    title = stringResource(R.string.a11y_vibration),
+                    icon = Icons.Rounded.Vibration,
+                    subtitle = stringResource(R.string.a11y_vibration_desc),
+                    checked = settings.strongVibration,
+                    focusKey = "strong_vibration",
+                    onChange = vm::setStrongVibration,
+                )
+                OutlinedButton(onClick = { com.nisredvoznje.app.reminder.WalkAlerts.vibrateStrong(context) }) {
+                    Text(stringResource(R.string.a11y_vibration_try))
+                }
             }
             }
             // Accessibility: its own page (More → Accessibility)
@@ -267,43 +307,10 @@ fun SettingsScreen(
                     checked = settings.detailedView,
                     onChange = vm::setDetailedView,
                 )
-                // 4. Stronger walk-alert vibration, with a button to feel it
-                SwitchRow(
-                    title = stringResource(R.string.a11y_vibration),
-                    icon = Icons.Rounded.Vibration,
-                    subtitle = stringResource(R.string.a11y_vibration_desc),
-                    checked = settings.strongVibration,
-                    onChange = vm::setStrongVibration,
-                )
-                OutlinedButton(onClick = { com.nisredvoznje.app.reminder.WalkAlerts.vibrateStrong(context) }) {
-                    Text(stringResource(R.string.a11y_vibration_try))
-                }
             }
             }
             if (page == "timetable") {
-            // Weekday timetable (Zimski / Letnji): a countdown to the next change, three big buttons, all periods folded
-            SettingsCard(stringResource(R.string.weekday_timetable), Icons.Rounded.CalendarMonth) {
-                com.nisredvoznje.app.ui.TimetableTiles(vm)
-            }
-            // What line timetables show
-            SettingsCard(stringResource(R.string.tt_view), Icons.Rounded.Schedule) {
-                SwitchRow(
-                    title = stringResource(R.string.tt_hide_night),
-                    icon = Icons.Rounded.Bedtime,
-                    subtitle = stringResource(R.string.tt_hide_night_desc),
-                    checked = settings.hideNight,
-                    focusKey = "hide_night",
-                    onChange = vm::setHideNight,
-                )
-                SwitchRow(
-                    title = stringResource(R.string.tt_show_missed),
-                    icon = Icons.Rounded.History,
-                    subtitle = stringResource(R.string.tt_show_missed_desc),
-                    checked = settings.showMissed,
-                    focusKey = "show_missed",
-                    onChange = vm::setShowMissed,
-                )
-            }
+            // Lines first: which tab opens, city lines only, recent searches; then the timetable choices
             SettingsCard(stringResource(R.string.tab_lines), Icons.Rounded.DirectionsBus) {
                 // 2. Which tab opens first
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -347,6 +354,29 @@ fun SettingsScreen(
                         onClick = { com.nisredvoznje.app.data.RecentSearches.clear(context); searches = 0 },
                     ) { Text(stringResource(R.string.gen_clear)) }
                 }
+            }
+            // Weekday timetable (Zimski / Letnji): a countdown to the next change, three big buttons, all periods folded
+            SettingsCard(stringResource(R.string.weekday_timetable), Icons.Rounded.CalendarMonth) {
+                com.nisredvoznje.app.ui.TimetableTiles(vm)
+            }
+            // What line timetables show
+            SettingsCard(stringResource(R.string.tt_view), Icons.Rounded.Schedule) {
+                SwitchRow(
+                    title = stringResource(R.string.tt_hide_night),
+                    icon = Icons.Rounded.Bedtime,
+                    subtitle = stringResource(R.string.tt_hide_night_desc),
+                    checked = settings.hideNight,
+                    focusKey = "hide_night",
+                    onChange = vm::setHideNight,
+                )
+                SwitchRow(
+                    title = stringResource(R.string.tt_show_missed),
+                    icon = Icons.Rounded.History,
+                    subtitle = stringResource(R.string.tt_show_missed_desc),
+                    checked = settings.showMissed,
+                    focusKey = "show_missed",
+                    onChange = vm::setShowMissed,
+                )
             }
 
             }
@@ -456,14 +486,6 @@ fun SettingsScreen(
             }
 
             SettingsCard(stringResource(R.string.set_app_card), Icons.Rounded.Tune) {
-                // 7. Vibration on taps
-                SwitchRow(
-                    title = stringResource(R.string.gen_haptics),
-                    icon = Icons.Rounded.Vibration,
-                    subtitle = stringResource(R.string.gen_haptics_desc),
-                    checked = settings.haptics,
-                    onChange = vm::setHaptics,
-                )
                 // Light mode for older phones (on by itself on a weak phone)
                 SwitchRow(
                     title = stringResource(R.string.gen_light),
@@ -616,8 +638,8 @@ fun SettingsScreen(
                     }
                 }
             }
-            // For experts, last: where the timetables come from
-            if (page == "help") {
+            // For experts, last on Offline map and data: where the timetables come from (before: under Help)
+            if (page == "maps") {
             // For experts: folded rows, one open at a time
             SettingsCard(stringResource(R.string.adv_connections), Icons.Rounded.Link) {
                 var opened by rememberSaveable { mutableStateOf("") }
@@ -783,6 +805,8 @@ internal fun TileGroup(content: @Composable () -> Unit) {
 @Composable
 private fun SwitchRow(
     title: String, subtitle: String, checked: Boolean, icon: ImageVector? = null,
+    /** false = greyed out (the subtitle says why). */
+    enabled: Boolean = true,
     /** Name for What's new links ("settings/timetable?focus=hide_night"). */
     focusKey: String? = null,
     onChange: (Boolean) -> Unit,
@@ -800,7 +824,7 @@ private fun SwitchRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 

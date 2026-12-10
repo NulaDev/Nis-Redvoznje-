@@ -102,7 +102,14 @@ fun NisRedvoznjeApp(
     onRouteOpened: () -> Unit = {},
 ) {
     val nav = rememberNavController()
-    val animate = vm.settings.collectAsStateWithLifecycle().value.animate // off in light mode too
+    // Off in light mode too, and when the phone itself has "Remove animations" on (checked again on every return)
+    val ctxAnim = androidx.compose.ui.platform.LocalContext.current
+    var sysAnimOff by remember { mutableStateOf(systemAnimationsOff(ctxAnim)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        sysAnimOff = systemAnimationsOff(ctxAnim)
+        onPauseOrDispose { }
+    }
+    val animate = vm.settings.collectAsStateWithLifecycle().value.animate && !sysAnimOff
     // Beta can try every style (Settings → Appearance); the public app always uses the default one
     val trStyleKey = vm.settings.collectAsStateWithLifecycle().value.transitionStyle
     val trStyle = if (com.nisredvoznje.app.update.Updater.isMaster) TransitionStyle.of(trStyleKey) else TransitionStyle.SPRING
@@ -110,6 +117,7 @@ fun NisRedvoznjeApp(
     val realHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     androidx.compose.runtime.CompositionLocalProvider(
         LocalAnimations provides animate,
+        LocalSystemAnimOff provides sysAnimOff,
         // Settings → General → Vibration off: every tap, wheel tick and drag stays silent
         androidx.compose.ui.platform.LocalHapticFeedback provides if (haptics) realHaptics else NoHaptics,
     ) {

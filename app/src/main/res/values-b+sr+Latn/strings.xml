@@ -320,8 +320,8 @@
     <string name="less">Manje</string>
     <string name="more">Više</string>
     <string name="alert_card_hint">Saznajte kada da krenete na autobus. Dodirnite da podesite.</string>
-    <string name="set_timetable">Red vožnje i linije</string>
-    <string name="set_timetable_desc">Zimski i letnji, noćni autobusi, početna kartica</string>
+    <string name="set_timetable">Linije i red vožnje</string>
+    <string name="set_timetable_desc">Početna kartica, gradske linije, zimski i letnji, noćni autobusi</string>
     <string name="set_updates_desc">Nove verzije aplikacije</string>
     <string name="set_news_desc">Sve promene, najnovije prve</string>
     <string name="set_sources_desc">Odakle su redovi vožnje i mape</string>
@@ -620,12 +620,12 @@
     <string name="set_look_desc">Svetla ili tamna, boje, animacije</string>
     <string name="set_language_desc">Engleski ili srpski</string>
     <string name="set_maps">Mapa bez interneta i podaci</string>
-    <string name="set_maps_desc">Mapa bez interneta, ušteda podataka, keš</string>
+    <string name="set_maps_desc">Mapa bez interneta, ušteda podataka, keš, izvor reda vožnje</string>
     <string name="set_a11y_desc">Veći tekst, veći kontrast, detaljan prikaz</string>
     <string name="set_data">Rezervna kopija i reset</string>
     <string name="set_data_desc">Sačuvajte stanice i podešavanja u fajl, ili počnite iznova</string>
     <string name="set_phone">Telefon i baterija</string>
-    <string name="set_phone_desc">Baterija, lokacija, vidžeti, vibracija</string>
+    <string name="set_phone_desc">Baterija, lokacija, vidžeti, Lagani režim</string>
     <string name="set_help">Pomoć i o aplikaciji</string>
     <string name="set_help_desc">Vodič, novosti, ažuriranja, prijava problema</string>
     <string name="set_beta_desc">Alati za testiranje: lažni datum, lažna lokacija, glatkoća</string>
@@ -634,4 +634,16 @@
     <string name="set_app_card">Aplikacija</string>
     <string name="set_help_card">Pomoć</string>
     <string name="update_more">Podešavanja ažuriranja</string>
+    <string name="set_sound">Zvuk i vibracija</string>
+    <string name="set_sound_desc">Tihi sati, vibracija za upozorenja i dodire</string>
+    <string name="set_vibration_card">Vibracija</string>
+    <string name="quiet_value">Tihi sati %1$s</string>
+    <string name="anim_off_light">Isključeno jer je uključen Lagani režim za starije telefone (Telefon i baterija)</string>
+    <string name="anim_off_system">Isključeno jer su animacije isključene u podešavanjima telefona</string>
+    <string name="quiet_dnd_note">Režim Ne uznemiravaj na telefonu već utišava aplikaciju dok je uključen. Tihi sati su za noći bez njega.</string>
+    <string name="quiet_dnd_now">Ne uznemiravaj je sada uključen, pa je aplikacija ionako tiha.</string>
+    <string name="tip_notif">Obaveštenja su isključena, pa upozorenja za polazak i podsetnici ne mogu da stignu.</string>
+    <string name="tip_notif_btn">Dozvoli obaveštenja</string>
+    <string name="tip_battery">Ušteda baterije je uključena. Da uključite i Lagani režim, za manje rada u pozadini?</string>
+    <string name="tip_battery_btn">Uključi Lagani režim</string>
 </resources>

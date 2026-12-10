@@ -22,6 +22,13 @@ object QuietHours {
         else -> now >= from || now < until
     }
 
+    /** The phone's own Do Not Disturb is on now (it already keeps the app's notifications quiet). */
+    fun phoneDnd(context: Context): Boolean = runCatching {
+        val nm = context.getSystemService(android.app.NotificationManager::class.java)
+        nm.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL &&
+            nm.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+    }.getOrDefault(false)
+
     /** True when quiet hours are on and it is now inside them. */
     fun now(context: Context): Boolean {
         val sp = PinStore.prefs(context)

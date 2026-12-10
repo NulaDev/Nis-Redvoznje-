@@ -130,15 +130,15 @@
     <string name="guide_a11y_title">Pristupačnost</string>
     <string name="guide_a11y_what">Veći tekst, visok kontrast, kratke ili detaljne Moje stanice i jaka vibracija podsetnika.</string>
     <string-array name="guide_a11y_steps">
-        <item>Otvorite Podešavanja, pa Izgled, i spustite se do Pristupačnost.</item>
+        <item>Otvorite Podešavanja, pa Pristupačnost.</item>
         <item>Izaberite veličinu teksta ili uključite Visok kontrast ili Detaljan prikaz.</item>
-        <item>Uključite Jaku vibraciju podsetnika i dodirnite Probaj.</item>
+        <item>Za jaku vibraciju podsetnika otvorite Podešavanja, pa Zvuk i vibracija, i dodirnite Probaj.</item>
     </string-array>
     <string name="guide_general_title">Opšta podešavanja</string>
     <string name="guide_general_what">Izaberite šta se prvo otvara, prikažite samo gradske linije, isključite vibraciju i obrišite istoriju pretrage.</string>
     <string-array name="guide_general_steps">
-        <item>Otvorite Podešavanja, pa Red vožnje i linije.</item>
-        <item>Izaberite početni ekran i uključite ili isključite Samo gradske linije ili Vibraciju pri dodiru.</item>
+        <item>Otvorite Podešavanja, pa Linije i red vožnje.</item>
+        <item>Izaberite početni ekran i uključite ili isključite Samo gradske linije. Vibracija pri dodiru je u Zvuk i vibracija.</item>
     </string-array>
     <string name="guide_walk_widget_title">Vidžet za podsetnik</string>
     <string name="guide_walk_widget_what">Stavite jedan podsetnik na početni ekran: pokazuje kada da krenete na autobus.</string>
@@ -150,7 +150,7 @@
     <string name="guide_start_last_title">Otvori gde ste stali</string>
     <string name="guide_start_last_what">Aplikacija može da se otvori na kartici koju ste poslednju koristili: Linije, Moje stanice ili U blizini.</string>
     <string-array name="guide_start_last_steps">
-        <item>Otvorite Podešavanja, pa Red vožnje i linije.</item>
+        <item>Otvorite Podešavanja, pa Linije i red vožnje.</item>
         <item>Pod Početni ekran dodirnite Poslednji.</item>
         <item>Sledeći put aplikacija se otvara na kartici na kojoj ste bili.</item>
     </string-array>
@@ -185,8 +185,8 @@
     <string name="guide_quiet_title">Tihe noći, jednostavniji red vožnje</string>
     <string name="guide_quiet_what">Tihi sati drže obaveštenja bez zvuka noću; red vožnje može da sakrije noćne autobuse i one koji su već otišli.</string>
     <string-array name="guide_quiet_steps">
-        <item>Otvorite Podešavanja i uključite Tihe sate prekidačem. Dodirnite red, pa Od / Do da promenite vreme.</item>
-        <item>Otvorite Podešavanja, pa Red vožnje, za Sakrij noćne autobuse i Prikaži propuštene autobuse.</item>
+        <item>Otvorite Podešavanja, pa Zvuk i vibracija, i uključite Tihe sate. Dodirnite Od / Do da promenite vreme.</item>
+        <item>Otvorite Podešavanja, pa Linije i red vožnje, za Sakrij noćne autobuse i Prikaži propuštene autobuse.</item>
         <item>Podsetnici za polazak na stanicu i dalje zvone tokom tihih sati.</item>
     </string-array>
     <string name="guide_news_links_title">Pravo do novih podešavanja</string>

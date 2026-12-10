@@ -9,6 +9,13 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_93_0">
+        <item>[new] Podešavanja: Zvuk i vibracija, jedna stranica za tihe sate, vibraciju pri dodiru i jaku vibraciju podsetnika</item>
+        <item>[look] Podešavanja: Linije i red vožnje počinju sa početnom karticom i samo gradskim linijama</item>
+        <item>[look] Animacije pokazuju zašto su isključene (Lagani režim ili podešavanja telefona) i prate opciju telefona Ukloni animacije</item>
+        <item>[new] Podešavanja pokazuju savet kad su obaveštenja isključena ili je uključena ušteda baterije, sa dugmetom da se to sredi</item>
+        <item>[look] Izvor reda vožnje premešten iz Pomoći u Mapa bez interneta i podaci</item>
+    </string-array>
     <string-array name="changelog_3_92_3">
         <item>[fix] Nema kružića iznad Linija na početku dok se novi red vožnje preuzima u pozadini</item>
     </string-array>

@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -51,7 +52,8 @@ val settingsPages = listOfNotNull(
     SettingsPage("appearance", Icons.Outlined.Palette, R.string.set_look, R.string.set_look_desc, R.string.set_group_everyday),
     SettingsPage("language", Icons.Outlined.Language, R.string.language, R.string.set_language_desc, R.string.set_group_everyday),
     SettingsPage("timetable", Icons.Outlined.CalendarMonth, R.string.set_timetable, R.string.set_timetable_desc, R.string.set_group_everyday),
-    SettingsPage("quiet", Icons.Outlined.NotificationsPaused, R.string.quiet_title_card, R.string.quiet_hours_desc, R.string.set_group_everyday),
+    // Sound and vibration (id stays "quiet" so old links still open it): quiet hours + every vibration
+    SettingsPage("quiet", Icons.AutoMirrored.Outlined.VolumeUp, R.string.set_sound, R.string.set_sound_desc, R.string.set_group_everyday),
     SettingsPage("maps", Icons.Outlined.Map, R.string.set_maps, R.string.set_maps_desc, R.string.set_group_everyday),
     SettingsPage("accessibility", Icons.Outlined.Accessibility, R.string.set_a11y, R.string.set_a11y_desc, R.string.set_group_more),
     SettingsPage("data", Icons.Outlined.Folder, R.string.set_data, R.string.set_data_desc, R.string.set_group_more),
@@ -110,9 +112,10 @@ private fun settingValue(id: String, s: AppSettings): String? {
         "timetable" -> stringResource(
             if (com.nisredvoznje.app.data.SchoolCalendar.isSchoolFree()) R.string.mode_today_break else R.string.mode_today_school,
         )
-        "quiet" -> if (s.quietHours)
-            com.nisredvoznje.app.data.TimeUtils.format(s.quietFrom) + "–" + com.nisredvoznje.app.data.TimeUtils.format(s.quietUntil)
-        else stringResource(R.string.set_value_off)
+        "quiet" -> if (s.quietHours) stringResource(
+            R.string.quiet_value,
+            com.nisredvoznje.app.data.TimeUtils.format(s.quietFrom) + "–" + com.nisredvoznje.app.data.TimeUtils.format(s.quietUntil),
+        ) else null
         "maps" -> {
             LaunchedEffect(Unit) { com.nisredvoznje.app.data.OfflineMap.refresh(ctx) }
             val p by com.nisredvoznje.app.data.OfflineMap.progress.collectAsState()
@@ -183,6 +186,8 @@ fun SettingsList(vm: MainViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                         }
                     }
                 }
+                // A smart tip when something needs you (notifications off, battery saver); ✕ hides it for good
+                if (key.isEmpty()) item(key = "tip") { SmartTip(vm, settings) }
                 shown.groupBy { it.group }.forEach { (group, pages) ->
                     item(key = "g$group") {
                         Text(
@@ -221,12 +226,6 @@ fun SettingsList(vm: MainViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                                         maxLines = 2,
                                     )
                                 }
-                                // Quiet hours: switch it on or off right here
-                                if (p.id == "quiet") Switch(
-                                    checked = settings.quietHours,
-                                    onCheckedChange = vm::setQuietHours,
-                                    modifier = Modifier.padding(start = 12.dp),
-                                )
                             }
                         }
                     }
@@ -339,3 +338,71 @@ private fun ThemeCard(label: String, c: ColorScheme, selected: Boolean, onClick:
 
 @Composable
 private fun Bar(color: Color, modifier: Modifier) = Box(modifier.clip(RoundedCornerShape(8.dp)).background(color))
+
+/**
+ * One tip at the top of Settings, only when it helps:
+ *  - notifications are off → walk alerts and reminders can't reach you (Allow opens Android's page for the app)
+ *  - battery saver is on and Light mode is off → turn on Light mode too
+ * Checked again every time you come back to the app; ✕ hides that tip for good.
+ */
+@Composable
+private fun SmartTip(vm: MainViewModel, settings: AppSettings) {
+    val ctx = LocalContext.current
+    var check by remember { mutableStateOf(0) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { check++; onPauseOrDispose { } }
+    val sp = remember { com.nisredvoznje.app.data.PinStore.prefs(ctx) }
+    var hidden by remember { mutableStateOf(sp.getStringSet(TIPS_HIDDEN, emptySet()).orEmpty().toSet()) }
+    val notifOff = remember(check) { !androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled() }
+    val saver = remember(check) {
+        runCatching { ctx.getSystemService(android.os.PowerManager::class.java).isPowerSaveMode }.getOrDefault(false)
+    }
+    val tip = when {
+        notifOff && "notif" !in hidden -> "notif"
+        saver && !settings.lightMode && "battery" !in hidden -> "battery"
+        else -> null
+    }
+    androidx.compose.animation.AnimatedVisibility(tip != null) {
+        val t = tip ?: return@AnimatedVisibility
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.tertiaryContainer,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        ) {
+            Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    if (t == "notif") Icons.Outlined.NotificationsOff else Icons.Outlined.BatterySaver,
+                    null,
+                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(if (t == "notif") R.string.tip_notif else R.string.tip_battery),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                    FilledTonalButton(
+                        onClick = {
+                            if (t == "notif") runCatching {
+                                ctx.startActivity(
+                                    android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            } else vm.setLightMode(true)
+                        },
+                        modifier = Modifier.padding(top = 6.dp),
+                    ) { Text(stringResource(if (t == "notif") R.string.tip_notif_btn else R.string.tip_battery_btn)) }
+                }
+                IconButton(onClick = {
+                    hidden = hidden + t
+                    sp.edit().putStringSet(TIPS_HIDDEN, hidden).apply()
+                }) {
+                    Icon(Icons.Rounded.Close, stringResource(R.string.close), tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                }
+            }
+        }
+    }
+}
+
+private const val TIPS_HIDDEN = "settings_tips_hidden"

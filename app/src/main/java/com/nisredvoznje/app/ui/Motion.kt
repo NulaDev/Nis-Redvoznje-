@@ -229,3 +229,13 @@ fun Modifier.sharedLineBadge(lineId: String): Modifier {
         )
     }
 }
+
+/** The phone's "Remove animations" (Accessibility / Developer options) is on: the app doesn't move either. */
+val LocalSystemAnimOff = staticCompositionLocalOf { false }
+
+/** Android's animator speed is 0 ("Remove animations"). */
+fun systemAnimationsOff(context: android.content.Context): Boolean = runCatching {
+    android.provider.Settings.Global.getFloat(
+        context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+    ) == 0f
+}.getOrDefault(false)

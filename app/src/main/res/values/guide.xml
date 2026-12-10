@@ -130,15 +130,15 @@
     <string name="guide_a11y_title">Accessibility</string>
     <string name="guide_a11y_what">Bigger text, high contrast, a short or detailed My stops and a strong vibration for walk alerts.</string>
     <string-array name="guide_a11y_steps">
-        <item>Open Settings, then Appearance, and scroll down to Accessibility.</item>
+        <item>Open Settings, then Accessibility.</item>
         <item>Pick a text size, or turn on High contrast or Detailed view.</item>
-        <item>Turn on Strong walk alert vibration and tap Feel it to try it.</item>
+        <item>For a strong walk alert vibration, open Settings, then Sound and vibration, and tap Feel it to try it.</item>
     </string-array>
     <string name="guide_general_title">General settings</string>
     <string name="guide_general_what">Pick what opens first, show only city lines, turn tap vibration off and clear your search history.</string>
     <string-array name="guide_general_steps">
-        <item>Open Settings, then Timetable and lines.</item>
-        <item>Choose the start screen, and turn City lines only or Vibration on taps on or off.</item>
+        <item>Open Settings, then Lines and timetable.</item>
+        <item>Choose the start screen, and turn City lines only on or off. Vibration on taps is under Sound and vibration.</item>
     </string-array>
     <string name="guide_walk_widget_title">Walk alert widget</string>
     <string name="guide_walk_widget_what">Put one walk alert on your home screen: it shows when to leave for your bus.</string>
@@ -150,7 +150,7 @@
     <string name="guide_start_last_title">Open where you left off</string>
     <string name="guide_start_last_what">The app can start on the tab you used last time: Lines, My stops or Nearby.</string>
     <string-array name="guide_start_last_steps">
-        <item>Open Settings, then Timetable and lines.</item>
+        <item>Open Settings, then Lines and timetable.</item>
         <item>Under Start screen, tap Last used.</item>
         <item>Next time the app opens on the tab you were on.</item>
     </string-array>
@@ -185,8 +185,8 @@
     <string name="guide_quiet_title">Quiet nights, simpler timetables</string>
     <string name="guide_quiet_what">Quiet hours keep notifications silent at night; timetables can hide night buses and buses that already left.</string>
     <string-array name="guide_quiet_steps">
-        <item>Open Settings and turn on Quiet hours with its switch. Tap the row, then From / Until to change the times.</item>
-        <item>Open Settings, then Timetable, for Hide night buses and Show missed buses.</item>
+        <item>Open Settings, then Sound and vibration, and turn on Quiet hours. Tap From / Until to change the times.</item>
+        <item>Open Settings, then Lines and timetable, for Hide night buses and Show missed buses.</item>
         <item>Walk alerts still ring during quiet hours.</item>
     </string-array>
     <string name="guide_news_links_title">Jump to new settings</string>

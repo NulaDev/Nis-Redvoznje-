@@ -320,8 +320,8 @@
     <string name="less">Less</string>
     <string name="more">More</string>
     <string name="alert_card_hint">Know when to leave for your bus. Tap to set it up.</string>
-    <string name="set_timetable">Timetable and lines</string>
-    <string name="set_timetable_desc">Winter and summer, night buses, start tab</string>
+    <string name="set_timetable">Lines and timetable</string>
+    <string name="set_timetable_desc">Start tab, city lines, winter and summer, night buses</string>
     <string name="set_updates_desc">New versions of the app</string>
     <string name="set_news_desc">Every change, newest first</string>
     <string name="set_sources_desc">Where the timetables and maps come from</string>
@@ -617,12 +617,12 @@
     <string name="set_look_desc">Light or dark, colors, animations</string>
     <string name="set_language_desc">English or Serbian</string>
     <string name="set_maps">Offline map and data</string>
-    <string name="set_maps_desc">Map without internet, data saver, cache</string>
+    <string name="set_maps_desc">Map without internet, data saver, cache, timetable source</string>
     <string name="set_a11y_desc">Bigger text, more contrast, detailed view</string>
     <string name="set_data">Backup and reset</string>
     <string name="set_data_desc">Save your stops and settings to a file, or start over</string>
     <string name="set_phone">Phone and battery</string>
-    <string name="set_phone_desc">Battery, location, widgets, vibration</string>
+    <string name="set_phone_desc">Battery, location, widgets, Light mode</string>
     <string name="set_help">Help and about</string>
     <string name="set_help_desc">Guide, what\'s new, updates, report a problem</string>
     <string name="set_beta_desc">Test tools: pretend date, fake location, smoothness</string>
@@ -631,4 +631,16 @@
     <string name="set_app_card">App</string>
     <string name="set_help_card">Help</string>
     <string name="update_more">Update settings</string>
+    <string name="set_sound">Sound and vibration</string>
+    <string name="set_sound_desc">Quiet hours, walk alert and tap vibration</string>
+    <string name="set_vibration_card">Vibration</string>
+    <string name="quiet_value">Quiet hours %1$s</string>
+    <string name="anim_off_light">Off because Light mode for older phones is on (Phone and battery)</string>
+    <string name="anim_off_system">Off because animations are turned off in your phone\'s settings</string>
+    <string name="quiet_dnd_note">Your phone\'s Do Not Disturb already keeps the app quiet while it is on. Quiet hours are for nights without it.</string>
+    <string name="quiet_dnd_now">Do Not Disturb is on right now, so the app is quiet anyway.</string>
+    <string name="tip_notif">Notifications are off, so walk alerts and reminders can\'t reach you.</string>
+    <string name="tip_notif_btn">Allow notifications</string>
+    <string name="tip_battery">Battery saver is on. Turn on Light mode too, for less work in the background?</string>
+    <string name="tip_battery_btn">Turn on Light mode</string>
 </resources>

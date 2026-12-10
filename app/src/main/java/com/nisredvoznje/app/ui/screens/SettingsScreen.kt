@@ -2,6 +2,7 @@ package com.nisredvoznje.app.ui.screens
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.CloudOff
@@ -112,8 +113,15 @@ fun SettingsScreen(
     /** Opens any screen by route (What's new: tap a change). */
     onOpenFeature: (String) -> Unit = {},
 ) {
+    // Old page names (guide, changelog, notifications) → the new pages
+    val page = when (page) {
+        "general" -> if (focus == "quiet") "quiet" else "timetable"
+        "advanced" -> if (focus == "report") "help" else "maps"
+        "about" -> "help"
+        else -> page
+    }
     if (page.isEmpty()) {
-        SettingsList(onBack) { id ->
+        SettingsList(vm, onBack) { id ->
             when (id) { "guide" -> onOpenGuide(); "welcome" -> onOpenWelcome(); else -> onOpenPage(id) }
         }
         return
@@ -178,6 +186,8 @@ fun SettingsScreen(
 
 
 
+            }
+            if (page == "language") {
             // Language
             SettingsCard(stringResource(R.string.language), Icons.Rounded.Language) {
                 val tags = listOf("", "en", "sr")
@@ -205,75 +215,7 @@ fun SettingsScreen(
             }
 
             }
-            if (page == "general") {
-            SettingsCard(stringResource(R.string.set_general), Icons.Rounded.Tune) {
-                // 2. Which tab opens first
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.gen_start), style = MaterialTheme.typography.titleSmall)
-                    Text(stringResource(R.string.gen_start_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val starts = listOf("auto", "lines", "favorites", "nearby", "last")
-                    com.nisredvoznje.app.ui.PillToggle(
-                        options = listOf(R.string.gen_start_auto, R.string.tab_lines, R.string.tab_favorites, R.string.tab_nearby, R.string.gen_start_last)
-                            .map { stringResource(it) },
-                        icons = listOf(Icons.Rounded.AutoAwesome, Icons.Rounded.DirectionsBus, Icons.Rounded.Star, Icons.Rounded.Place, Icons.Rounded.History),
-                        selected = starts.indexOf(settings.startScreen).coerceAtLeast(0),
-                        onSelect = { vm.setStartScreen(starts[it]) },
-                        pill = MaterialTheme.colorScheme.secondary,
-                        onPill = MaterialTheme.colorScheme.onSecondary,
-                    )
-                }
-                // 3. City lines only
-                SwitchRow(
-                    title = stringResource(R.string.gen_hide_suburban),
-                    icon = Icons.Rounded.LocationCity,
-                    subtitle = stringResource(R.string.gen_hide_suburban_desc),
-                    checked = settings.hideSuburban,
-                    onChange = vm::setHideSuburban,
-                )
-                // 7. Vibration on taps
-                SwitchRow(
-                    title = stringResource(R.string.gen_haptics),
-                    icon = Icons.Rounded.Vibration,
-                    subtitle = stringResource(R.string.gen_haptics_desc),
-                    checked = settings.haptics,
-                    onChange = vm::setHaptics,
-                )
-                // Light mode for older phones (on by itself on a weak phone)
-                SwitchRow(
-                    title = stringResource(R.string.gen_light),
-                    icon = Icons.Rounded.Speed,
-                    subtitle = stringResource(R.string.gen_light_desc),
-                    checked = settings.lightMode,
-                    onChange = vm::setLightMode,
-                )
-                // Back on Lines: "Exit the app?" (turned off by "Don't show this again" in that dialog)
-                SwitchRow(
-                    title = stringResource(R.string.gen_confirm_exit),
-                    icon = Icons.AutoMirrored.Rounded.Logout,
-                    subtitle = stringResource(R.string.gen_confirm_exit_desc),
-                    checked = settings.confirmExit,
-                    onChange = vm::setConfirmExit,
-                )
-                // 8. Forget recent searches
-                var searches by remember { mutableIntStateOf(com.nisredvoznje.app.data.RecentSearches.count(context)) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.History, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.gen_search_history), style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            if (searches == 0) stringResource(R.string.gen_search_history_empty)
-                            else androidx.compose.ui.res.pluralStringResource(R.plurals.gen_search_history_count, searches, searches),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    OutlinedButton(
-                        enabled = searches > 0,
-                        onClick = { com.nisredvoznje.app.data.RecentSearches.clear(context); searches = 0 },
-                    ) { Text(stringResource(R.string.gen_clear)) }
-                }
-            }
+            if (page == "quiet") {
             // Quiet hours: notifications without sound at night (walk alerts still ring)
             SettingsCard(stringResource(R.string.quiet_title_card), Icons.Rounded.NotificationsPaused) {
                 SwitchRow(
@@ -312,8 +254,8 @@ fun SettingsScreen(
                 }
             }
             }
-            // Accessibility now lives on the Appearance page (its own page is gone)
-            if (page == "appearance" || page == "accessibility") {
+            // Accessibility: its own page (More → Accessibility)
+            if (page == "accessibility") {
             // Everything here is off until you turn it on
             SettingsCard(stringResource(R.string.set_a11y), Icons.Rounded.Accessibility) {
                 Text(stringResource(R.string.a11y_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -385,6 +327,50 @@ fun SettingsScreen(
                     onChange = vm::setShowMissed,
                 )
             }
+            SettingsCard(stringResource(R.string.tab_lines), Icons.Rounded.DirectionsBus) {
+                // 2. Which tab opens first
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.gen_start), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.gen_start_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val starts = listOf("auto", "lines", "favorites", "nearby", "last")
+                    com.nisredvoznje.app.ui.PillToggle(
+                        options = listOf(R.string.gen_start_auto, R.string.tab_lines, R.string.tab_favorites, R.string.tab_nearby, R.string.gen_start_last)
+                            .map { stringResource(it) },
+                        icons = listOf(Icons.Rounded.AutoAwesome, Icons.Rounded.DirectionsBus, Icons.Rounded.Star, Icons.Rounded.Place, Icons.Rounded.History),
+                        selected = starts.indexOf(settings.startScreen).coerceAtLeast(0),
+                        onSelect = { vm.setStartScreen(starts[it]) },
+                        pill = MaterialTheme.colorScheme.secondary,
+                        onPill = MaterialTheme.colorScheme.onSecondary,
+                    )
+                }
+                // 3. City lines only
+                SwitchRow(
+                    title = stringResource(R.string.gen_hide_suburban),
+                    icon = Icons.Rounded.LocationCity,
+                    subtitle = stringResource(R.string.gen_hide_suburban_desc),
+                    checked = settings.hideSuburban,
+                    onChange = vm::setHideSuburban,
+                )
+                // 8. Forget recent searches
+                var searches by remember { mutableIntStateOf(com.nisredvoznje.app.data.RecentSearches.count(context)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.History, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(stringResource(R.string.gen_search_history), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (searches == 0) stringResource(R.string.gen_search_history_empty)
+                            else androidx.compose.ui.res.pluralStringResource(R.plurals.gen_search_history_count, searches, searches),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    OutlinedButton(
+                        enabled = searches > 0,
+                        onClick = { com.nisredvoznje.app.data.RecentSearches.clear(context); searches = 0 },
+                    ) { Text(stringResource(R.string.gen_clear)) }
+                }
+            }
 
             }
             if (page == "updates") {
@@ -442,24 +428,15 @@ fun SettingsScreen(
             }
 
             }
-            if (page == "advanced") {
-            // Advanced: problems first (only when there are any), then everyday choices, then expert things.
             val ctx = LocalContext.current
-            com.nisredvoznje.app.ui.TestModeBanner() // Beta: pretend date / fake location still on
-            // Beta: two tabs, so the everyday settings look exactly like the public app's and the tools stay apart
-            var betaTab by rememberSaveable { mutableIntStateOf(0) }
-            if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) com.nisredvoznje.app.ui.PillToggle(
-                options = listOf(stringResource(R.string.adv_tab_settings), stringResource(R.string.adv_tab_beta)),
-                selected = betaTab,
-                onSelect = { betaTab = it },
-                pill = if (betaTab == 1) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
-                onPill = if (betaTab == 1) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSecondary,
-            )
-            if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS && betaTab == 1) {
-                com.nisredvoznje.app.ui.MasterTools()
-            } else {
+            // Beta only: the tools for testing (pretend date, fake location, smoothness, logs…)
+            if (page == "beta") {
+            com.nisredvoznje.app.ui.TestModeBanner()
+            if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) com.nisredvoznje.app.ui.MasterTools()
+            }
+            // Phone and battery: Android's battery rules, location, widgets, and how the app behaves
+            if (page == "phone") {
             com.nisredvoznje.app.ui.BatteryAlertCard() // Android may delay walk alerts
-
             SettingsCard(stringResource(R.string.adv_battery_location), Icons.Rounded.BatteryChargingFull) {
                 // Precise location on maps
                 var precise by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.preciseLocation(ctx)) }
@@ -501,6 +478,35 @@ fun SettingsScreen(
                 com.nisredvoznje.app.ui.BatteryCheckRow() // a quiet ✓ when all is fine
             }
 
+            SettingsCard(stringResource(R.string.set_app_card), Icons.Rounded.Tune) {
+                // 7. Vibration on taps
+                SwitchRow(
+                    title = stringResource(R.string.gen_haptics),
+                    icon = Icons.Rounded.Vibration,
+                    subtitle = stringResource(R.string.gen_haptics_desc),
+                    checked = settings.haptics,
+                    onChange = vm::setHaptics,
+                )
+                // Light mode for older phones (on by itself on a weak phone)
+                SwitchRow(
+                    title = stringResource(R.string.gen_light),
+                    icon = Icons.Rounded.Speed,
+                    subtitle = stringResource(R.string.gen_light_desc),
+                    checked = settings.lightMode,
+                    onChange = vm::setLightMode,
+                )
+                // Back on Lines: "Exit the app?" (turned off by "Don't show this again" in that dialog)
+                SwitchRow(
+                    title = stringResource(R.string.gen_confirm_exit),
+                    icon = Icons.AutoMirrored.Rounded.Logout,
+                    subtitle = stringResource(R.string.gen_confirm_exit_desc),
+                    checked = settings.confirmExit,
+                    onChange = vm::setConfirmExit,
+                )
+            }
+            }
+            // Offline map and data
+            if (page == "maps") {
             SettingsCard(stringResource(R.string.adv_offline), Icons.Rounded.CloudOff) {
                 com.nisredvoznje.app.ui.DataSaverAndOfflineMap()
                 // Clear cache, with how much is saved; says so after clearing
@@ -516,44 +522,23 @@ fun SettingsScreen(
                 ) { vm.clearCacheAndRefresh(); cleared++ }
             }
 
+            }
+            // Backup and reset
+            if (page == "data") {
             SettingsCard(stringResource(R.string.your_data), Icons.Rounded.Folder) {
                 com.nisredvoznje.app.ui.YourDataTools()
             }
 
-            // For experts: folded rows, one open at a time
-            SettingsCard(stringResource(R.string.adv_connections), Icons.Rounded.Link) {
-                var opened by rememberSaveable { mutableStateOf("") }
-                fun toggle(id: String) { opened = if (opened == id) "" else id }
-                // (Live bus data: no key field until it's decided how live data will work; LiveBus.kt stays ready)
-                // Timetable source: the link field, and a way back to jgpnis.rs
-                com.nisredvoznje.app.ui.FoldRow(
-                    stringResource(R.string.data_source),
-                    settings.customDataUrl.ifBlank { stringResource(R.string.source_default) },
-                    open = opened == "source",
-                ) { toggle("source") }
-                androidx.compose.animation.AnimatedVisibility(opened == "source") {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(stringResource(R.string.data_source_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedTextField(
-                            value = url,
-                            onValueChange = { url = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            shape = RoundedCornerShape(20.dp),
-                            label = { Text(stringResource(R.string.custom_url)) },
-                            placeholder = { Text("https://…/timetable.json") },
-                        )
-                        Button(onClick = { vm.setCustomUrl(url); opened = "" }, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.save_refresh))
-                        }
-                        if (settings.customDataUrl.isNotBlank()) OutlinedButton(
-                            onClick = { url = ""; vm.setCustomUrl(""); opened = "" },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text(stringResource(R.string.source_back_default)) }
-                    }
-                }
             }
-
+            // Help and about: guide, setup again, what's new, updates, sources; report a problem
+            if (page == "help") {
+            SettingsCard(stringResource(R.string.set_help_card), Icons.AutoMirrored.Rounded.HelpOutline) {
+                com.nisredvoznje.app.ui.FoldRow(stringResource(R.string.guide_open), stringResource(R.string.set_guide_desc), open = null) { onOpenGuide() }
+                com.nisredvoznje.app.ui.FoldRow(stringResource(R.string.welcome_again), stringResource(R.string.set_welcome_desc), open = null) { onOpenWelcome() }
+                com.nisredvoznje.app.ui.FoldRow(stringResource(R.string.changelog_title), stringResource(R.string.set_news_desc), open = null) { onOpenPage("news") }
+                com.nisredvoznje.app.ui.FoldRow(stringResource(R.string.update_settings), stringResource(R.string.set_updates_desc), open = null) { onOpenPage("updates") }
+                com.nisredvoznje.app.ui.FoldRow(stringResource(R.string.sources_title), stringResource(R.string.set_sources_desc), open = null) { onOpenPage("sources") }
+            }
             // Public app: send a ready bug report to GitHub (Beta has its own Send log on the Beta tab)
             if (!com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) {
                 SettingsCard(stringResource(R.string.report_title), Icons.Rounded.BugReport, focusKey = "report") {
@@ -571,10 +556,8 @@ fun SettingsScreen(
                     }
                 }
             }
-            } // end of the Settings tab
-
             }
-            if (page == "about") {
+            if (page == "help") {
             // About this app: what it does, in a few lines (also for showing it to the city's bus company)
             SettingsCard(stringResource(R.string.pitch_title), Icons.Rounded.DirectionsBus) {
                 Text(stringResource(R.string.pitch_intro), style = MaterialTheme.typography.bodyLarge)
@@ -656,6 +639,43 @@ fun SettingsScreen(
                         uriHandler.openUri(GITHUB_REPO)
                     }
                 }
+            }
+            // For experts, last: where the timetables come from
+            if (page == "help") {
+            // For experts: folded rows, one open at a time
+            SettingsCard(stringResource(R.string.adv_connections), Icons.Rounded.Link) {
+                var opened by rememberSaveable { mutableStateOf("") }
+                fun toggle(id: String) { opened = if (opened == id) "" else id }
+                // (Live bus data: no key field until it's decided how live data will work; LiveBus.kt stays ready)
+                // Timetable source: the link field, and a way back to jgpnis.rs
+                com.nisredvoznje.app.ui.FoldRow(
+                    stringResource(R.string.data_source),
+                    settings.customDataUrl.ifBlank { stringResource(R.string.source_default) },
+                    open = opened == "source",
+                ) { toggle("source") }
+                androidx.compose.animation.AnimatedVisibility(opened == "source") {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(stringResource(R.string.data_source_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedTextField(
+                            value = url,
+                            onValueChange = { url = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(20.dp),
+                            label = { Text(stringResource(R.string.custom_url)) },
+                            placeholder = { Text("https://…/timetable.json") },
+                        )
+                        Button(onClick = { vm.setCustomUrl(url); opened = "" }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.save_refresh))
+                        }
+                        if (settings.customDataUrl.isNotBlank()) OutlinedButton(
+                            onClick = { url = ""; vm.setCustomUrl(""); opened = "" },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.source_back_default)) }
+                    }
+                }
+            }
+
             }
             }
         }

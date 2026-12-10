@@ -108,7 +108,7 @@
     <string name="guide_offline_title">Offline map and backup</string>
     <string name="guide_offline_what">Download the Niš map to use maps without internet, and keep a backup of your stops and settings.</string>
     <string-array name="guide_offline_steps">
-        <item>Open Settings → Advanced</item>
+        <item>Open Settings → Offline map and data</item>
         <item>Offline map: tap Download (best on Wi-Fi)</item>
         <item>Your data: Save makes a backup file</item>
         <item>Restore brings it back on a new phone</item>
@@ -137,7 +137,7 @@
     <string name="guide_general_title">General settings</string>
     <string name="guide_general_what">Pick what opens first, show only city lines, turn tap vibration off and clear your search history.</string>
     <string-array name="guide_general_steps">
-        <item>Open Settings, then General.</item>
+        <item>Open Settings, then Timetable and lines.</item>
         <item>Choose the start screen, and turn City lines only or Vibration on taps on or off.</item>
     </string-array>
     <string name="guide_walk_widget_title">Walk alert widget</string>
@@ -150,7 +150,7 @@
     <string name="guide_start_last_title">Open where you left off</string>
     <string name="guide_start_last_what">The app can start on the tab you used last time: Lines, My stops or Nearby.</string>
     <string-array name="guide_start_last_steps">
-        <item>Open Settings, then General.</item>
+        <item>Open Settings, then Timetable and lines.</item>
         <item>Under Start screen, tap Last used.</item>
         <item>Next time the app opens on the tab you were on.</item>
     </string-array>
@@ -171,7 +171,7 @@
     <string name="guide_light_title">Light mode for older phones</string>
     <string name="guide_light_what">Makes the app lighter on older phones: no animations, simpler cards, lighter maps.</string>
     <string-array name="guide_light_steps">
-        <item>Open Settings, then General.</item>
+        <item>Open Settings, then Phone and battery.</item>
         <item>Turn on Light mode for older phones.</item>
         <item>On older phones it is already on.</item>
     </string-array>
@@ -185,7 +185,7 @@
     <string name="guide_quiet_title">Quiet nights, simpler timetables</string>
     <string name="guide_quiet_what">Quiet hours keep notifications silent at night; timetables can hide night buses and buses that already left.</string>
     <string-array name="guide_quiet_steps">
-        <item>Open Settings, then General, and turn on Quiet hours. Tap From / Until to change the times.</item>
+        <item>Open Settings and turn on Quiet hours with its switch. Tap the row, then From / Until to change the times.</item>
         <item>Open Settings, then Timetable, for Hide night buses and Show missed buses.</item>
         <item>Walk alerts still ring during quiet hours.</item>
     </string-array>
@@ -200,13 +200,13 @@
     <string name="guide_welcome_what">A short tour: language, location, notifications, your places, pinned lines and the look.</string>
     <string-array name="guide_welcome_steps">
         <item>Open Settings.</item>
-        <item>Under Help and updates, tap Start tour again.</item>
+        <item>Open Help and about, then tap Start tour again.</item>
         <item>Go through the steps, or tap Skip any time.</item>
     </string-array>
     <string name="guide_report_title">Report a problem</string>
     <string name="guide_report_what">Something wrong in the app? Save a ready report and share it by email, Viber or any app.</string>
     <string-array name="guide_report_steps">
-        <item>Open Settings, then Advanced.</item>
+        <item>Open Settings, then Help and about.</item>
         <item>At the bottom, tap Save and share report.</item>
         <item>Pick an app (email, Viber …), write what happened and send it. A copy stays in Downloads.</item>
     </string-array>
@@ -228,7 +228,7 @@
     <string name="guide_map_auto_title">Map by itself</string>
     <string name="guide_map_auto_what">Have the offline map of Niš download on its own, so maps open faster.</string>
     <string-array name="guide_map_auto_steps">
-        <item>Open Settings, then Advanced.</item>
+        <item>Open Settings, then Offline map and data.</item>
         <item>Under When to download, pick On Wi-Fi (or On Wi-Fi or mobile data).</item>
         <item>The map downloads the next time the phone is online; you can keep using the app.</item>
     </string-array>

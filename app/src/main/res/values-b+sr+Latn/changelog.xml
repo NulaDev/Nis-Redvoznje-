@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_91_0">
+        <item>[new] Podešavanja su jednostavnija: Svakodnevno (Izgled, Jezik, Red vožnje i linije, Tihi sati sa prekidačem, Mapa bez interneta) pokazuje trenutne vrednosti, a Više ima Pristupačnost, Rezervnu kopiju i reset, Telefon i bateriju, Pomoć i o aplikaciji. Nema više Naprednog</item>
+    </string-array>
     <string-array name="changelog_3_90_3">
         <item>[fix] Mapa bez interneta u Podešavanja → Napredno je jasnija: jedno dugme Preuzmi ili Obriši, i Kada preuzeti sa tri jasna izbora</item>
     </string-array>

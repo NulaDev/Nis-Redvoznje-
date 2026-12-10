@@ -108,7 +108,7 @@
     <string name="guide_offline_title">Mapa bez interneta i rezervna kopija</string>
     <string name="guide_offline_what">Preuzmite mapu Niša da mape rade bez interneta, i sačuvajte kopiju stanica i podešavanja.</string>
     <string-array name="guide_offline_steps">
-        <item>Otvorite Podešavanja → Napredno</item>
+        <item>Otvorite Podešavanja → Mapa bez interneta i podaci</item>
         <item>Mapa bez interneta: dodirnite Preuzmi (najbolje na Wi-Fi mreži)</item>
         <item>Vaši podaci: Sačuvaj pravi fajl sa kopijom</item>
         <item>Vrati iz kopije je vraća na novom telefonu</item>
@@ -137,7 +137,7 @@
     <string name="guide_general_title">Opšta podešavanja</string>
     <string name="guide_general_what">Izaberite šta se prvo otvara, prikažite samo gradske linije, isključite vibraciju i obrišite istoriju pretrage.</string>
     <string-array name="guide_general_steps">
-        <item>Otvorite Podešavanja, pa Opšte.</item>
+        <item>Otvorite Podešavanja, pa Red vožnje i linije.</item>
         <item>Izaberite početni ekran i uključite ili isključite Samo gradske linije ili Vibraciju pri dodiru.</item>
     </string-array>
     <string name="guide_walk_widget_title">Vidžet za podsetnik</string>
@@ -150,7 +150,7 @@
     <string name="guide_start_last_title">Otvori gde ste stali</string>
     <string name="guide_start_last_what">Aplikacija može da se otvori na kartici koju ste poslednju koristili: Linije, Moje stanice ili U blizini.</string>
     <string-array name="guide_start_last_steps">
-        <item>Otvorite Podešavanja, pa Opšte.</item>
+        <item>Otvorite Podešavanja, pa Red vožnje i linije.</item>
         <item>Pod Početni ekran dodirnite Poslednji.</item>
         <item>Sledeći put aplikacija se otvara na kartici na kojoj ste bili.</item>
     </string-array>
@@ -171,7 +171,7 @@
     <string name="guide_light_title">Lagani režim</string>
     <string name="guide_light_what">Aplikacija je lakša na starijim telefonima: bez animacija, jednostavnije kartice, lakše mape.</string>
     <string-array name="guide_light_steps">
-        <item>Otvorite Podešavanja, pa Opšte.</item>
+        <item>Otvorite Podešavanja, pa Telefon i baterija.</item>
         <item>Uključite Lagani režim za starije telefone.</item>
         <item>Na starijim telefonima je već uključen.</item>
     </string-array>
@@ -185,7 +185,7 @@
     <string name="guide_quiet_title">Tihe noći, jednostavniji red vožnje</string>
     <string name="guide_quiet_what">Tihi sati drže obaveštenja bez zvuka noću; red vožnje može da sakrije noćne autobuse i one koji su već otišli.</string>
     <string-array name="guide_quiet_steps">
-        <item>Otvorite Podešavanja, pa Opšte, i uključite Tihi sati. Dodirnite Od / Do da promenite vreme.</item>
+        <item>Otvorite Podešavanja i uključite Tihe sate prekidačem. Dodirnite red, pa Od / Do da promenite vreme.</item>
         <item>Otvorite Podešavanja, pa Red vožnje, za Sakrij noćne autobuse i Prikaži propuštene autobuse.</item>
         <item>Podsetnici za polazak na stanicu i dalje zvone tokom tihih sati.</item>
     </string-array>
@@ -200,13 +200,13 @@
     <string name="guide_welcome_what">Kratko upoznavanje: jezik, lokacija, obaveštenja, vaša mesta, zakačene linije i izgled.</string>
     <string-array name="guide_welcome_steps">
         <item>Otvorite Podešavanja.</item>
-        <item>Pod Pomoć i ažuriranja dodirnite Ponovi upoznavanje.</item>
+        <item>Otvorite Pomoć i o aplikaciji, pa dodirnite Ponovi upoznavanje.</item>
         <item>Prođite kroz korake ili bilo kad dodirnite Preskoči.</item>
     </string-array>
     <string name="guide_report_title">Prijavi problem</string>
     <string name="guide_report_what">Nešto ne radi kako treba? Sačuvajte spreman izveštaj i podelite ga imejlom, preko Vibera ili bilo koje aplikacije.</string>
     <string-array name="guide_report_steps">
-        <item>Otvorite Podešavanja, pa Napredno.</item>
+        <item>Otvorite Podešavanja, pa Pomoć i o aplikaciji.</item>
         <item>Na dnu dodirnite Sačuvaj i podeli izveštaj.</item>
         <item>Izaberite aplikaciju (imejl, Viber …), napišite šta se desilo i pošaljite. Kopija ostaje u Preuzimanjima.</item>
     </string-array>
@@ -228,7 +228,7 @@
     <string name="guide_map_auto_title">Mapa sama od sebe</string>
     <string name="guide_map_auto_what">Neka se mapa Niša za rad bez interneta preuzme sama, pa se mape brže otvaraju.</string>
     <string-array name="guide_map_auto_steps">
-        <item>Otvorite Podešavanja, pa Napredno.</item>
+        <item>Otvorite Podešavanja, pa Mapa bez interneta i podaci.</item>
         <item>Pod Kada preuzeti izaberite Na Wi-Fi mreži (ili Na Wi-Fi mreži ili mobilnim podacima).</item>
         <item>Mapa se preuzima sledeći put kad je telefon na mreži; aplikaciju možete koristiti normalno.</item>
     </string-array>

@@ -42,25 +42,72 @@ import com.nisredvoznje.app.ui.AppTopBar
 import com.nisredvoznje.app.ui.MainViewModel
 import com.nisredvoznje.app.ui.theme.appColorScheme
 
-class SettingsPage(val id: String, val icon: ImageVector, val title: Int, val desc: Int, val group: Int)
+/** [listed] false = opened from another page (Help and about), not a row on the first screen. */
+class SettingsPage(val id: String, val icon: ImageVector, val title: Int, val desc: Int, val group: Int, val listed: Boolean = true)
 
-// Order: what you change most first (App), then help and updates, then rarely needed things (More)
-val settingsPages = listOf(
-    SettingsPage("general", Icons.Outlined.Tune, R.string.set_general, R.string.set_general_desc, R.string.set_group_app),
-    SettingsPage("timetable", Icons.Outlined.CalendarMonth, R.string.set_timetable, R.string.set_timetable_desc, R.string.set_group_app),
-    SettingsPage("appearance", Icons.Outlined.Palette, R.string.set_appearance, R.string.set_appearance_desc, R.string.set_group_app),
-    SettingsPage("guide", Icons.AutoMirrored.Outlined.HelpOutline, R.string.guide_open, R.string.set_guide_desc, R.string.set_group_info),
-    SettingsPage("welcome", Icons.Outlined.WavingHand, R.string.welcome_again, R.string.set_welcome_desc, R.string.set_group_info),
-    SettingsPage("news", Icons.Outlined.Lightbulb, R.string.changelog_title, R.string.set_news_desc, R.string.set_group_info),
-    SettingsPage("updates", Icons.Outlined.SystemUpdate, R.string.update_settings, R.string.set_updates_desc, R.string.set_group_info),
-    SettingsPage("advanced", Icons.Outlined.Code, R.string.advanced, R.string.set_advanced_desc, R.string.set_group_data),
-    SettingsPage("sources", Icons.Outlined.Storage, R.string.sources_title, R.string.set_sources_desc, R.string.set_group_data),
-    SettingsPage("about", Icons.Outlined.Info, R.string.about, R.string.set_about_desc, R.string.set_group_data),
+// Two levels: everyday things first (each row shows its current value), then the rest under More
+val settingsPages = listOfNotNull(
+    SettingsPage("appearance", Icons.Outlined.Palette, R.string.set_look, R.string.set_look_desc, R.string.set_group_everyday),
+    SettingsPage("language", Icons.Outlined.Language, R.string.language, R.string.set_language_desc, R.string.set_group_everyday),
+    SettingsPage("timetable", Icons.Outlined.CalendarMonth, R.string.set_timetable, R.string.set_timetable_desc, R.string.set_group_everyday),
+    SettingsPage("quiet", Icons.Outlined.NotificationsPaused, R.string.quiet_title_card, R.string.quiet_hours_desc, R.string.set_group_everyday),
+    SettingsPage("maps", Icons.Outlined.Map, R.string.set_maps, R.string.set_maps_desc, R.string.set_group_everyday),
+    SettingsPage("accessibility", Icons.Outlined.Accessibility, R.string.set_a11y, R.string.set_a11y_desc, R.string.set_group_more),
+    SettingsPage("data", Icons.Outlined.Folder, R.string.set_data, R.string.set_data_desc, R.string.set_group_more),
+    SettingsPage("phone", Icons.Outlined.PhoneAndroid, R.string.set_phone, R.string.set_phone_desc, R.string.set_group_more),
+    SettingsPage("help", Icons.AutoMirrored.Outlined.HelpOutline, R.string.set_help, R.string.set_help_desc, R.string.set_group_more),
+    SettingsPage("beta", Icons.Outlined.Science, R.string.adv_tab_beta, R.string.set_beta_desc, R.string.set_group_more)
+        .takeIf { com.nisredvoznje.app.ui.HAS_MASTER_TOOLS },
+    // Opened from Help and about
+    SettingsPage("news", Icons.Outlined.Lightbulb, R.string.changelog_title, R.string.set_news_desc, R.string.set_group_more, listed = false),
+    SettingsPage("updates", Icons.Outlined.SystemUpdate, R.string.update_settings, R.string.set_updates_desc, R.string.set_group_more, listed = false),
+    SettingsPage("sources", Icons.Outlined.Storage, R.string.sources_title, R.string.set_sources_desc, R.string.set_group_more, listed = false),
 )
 
-/** Settings: one row per category, with search. */
+/** The value shown under an everyday row ("Dark", "Srpski", "Ready · 17 MB"…); null = its description. */
 @Composable
-fun SettingsList(onBack: () -> Unit, onOpen: (String) -> Unit) {
+private fun settingValue(id: String, s: AppSettings): String? {
+    val ctx = LocalContext.current
+    return when (id) {
+        "appearance" -> stringResource(
+            when (s.themeMode) {
+                com.nisredvoznje.app.data.ThemeMode.LIGHT -> R.string.theme_light
+                com.nisredvoznje.app.data.ThemeMode.DARK -> R.string.theme_dark
+                else -> R.string.theme_system
+            },
+        )
+        "language" -> {
+            val tags = remember(androidx.compose.ui.platform.LocalConfiguration.current) {
+                androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()
+            }
+            stringResource(when { tags.startsWith("sr") -> R.string.lang_serbian; tags.startsWith("en") -> R.string.lang_english; else -> R.string.lang_system })
+        }
+        "timetable" -> stringResource(
+            if (com.nisredvoznje.app.data.SchoolCalendar.isSchoolFree()) R.string.mode_today_break else R.string.mode_today_school,
+        )
+        "quiet" -> if (s.quietHours)
+            com.nisredvoznje.app.data.TimeUtils.format(s.quietFrom) + "–" + com.nisredvoznje.app.data.TimeUtils.format(s.quietUntil)
+        else stringResource(R.string.set_value_off)
+        "maps" -> {
+            LaunchedEffect(Unit) { com.nisredvoznje.app.data.OfflineMap.refresh(ctx) }
+            val p by com.nisredvoznje.app.data.OfflineMap.progress.collectAsState()
+            val bytes by com.nisredvoznje.app.data.OfflineMap.bytes.collectAsState()
+            val pp = p
+            when {
+                pp == null -> stringResource(R.string.set_map_none)
+                pp >= 1f -> stringResource(R.string.offline_map_ready, android.text.format.Formatter.formatShortFileSize(ctx, bytes))
+                else -> stringResource(R.string.offline_map_downloading, (pp * 100).toInt())
+            }
+        }
+        "help" -> stringResource(R.string.version, BuildConfig.VERSION_NAME)
+        else -> null
+    }
+}
+
+/** Settings: Everyday (with current values) and More, with search. */
+@Composable
+fun SettingsList(vm: MainViewModel, onBack: () -> Unit, onOpen: (String) -> Unit) {
+    val settings by vm.settings.collectAsState()
     var searching by rememberSaveable { mutableStateOf(false) }
     var q by rememberSaveable { mutableStateOf("") }
     val key = q.searchKey()
@@ -83,9 +130,9 @@ fun SettingsList(onBack: () -> Unit, onOpen: (String) -> Unit) {
                 placeholder = stringResource(R.string.set_search),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
-            // Pages in groups, each group a stack of rounded tiles (like Android's own settings)
             val shown = settingsPages.filter { p ->
-                key.isEmpty() || key in (stringResource(p.title) + " " + stringResource(p.desc)).searchKey()
+                (p.listed || key.isNotEmpty()) &&
+                    (key.isEmpty() || key in (stringResource(p.title) + " " + stringResource(p.desc)).searchKey())
             }
             LazyColumn(
                 Modifier.fillMaxSize(),
@@ -105,6 +152,7 @@ fun SettingsList(onBack: () -> Unit, onOpen: (String) -> Unit) {
                         val i = pages.indexOf(p)
                         val big = 24.dp
                         val small = 6.dp
+                        val value = settingValue(p.id, settings)
                         Surface(
                             onClick = { onOpen(p.id) },
                             shape = RoundedCornerShape(
@@ -114,17 +162,25 @@ fun SettingsList(onBack: () -> Unit, onOpen: (String) -> Unit) {
                             color = MaterialTheme.colorScheme.surfaceContainer,
                             modifier = Modifier.fillMaxWidth().padding(bottom = 3.dp),
                         ) {
-                            Row(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(p.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
-                                Spacer(Modifier.width(22.dp))
-                                Column {
+                                Spacer(Modifier.width(20.dp))
+                                Column(Modifier.weight(1f)) {
                                     Text(stringResource(p.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    // Everyday rows: the current value in the accent color; More: what's inside
                                     Text(
-                                        if (p.id == "about") stringResource(R.string.version, BuildConfig.VERSION_NAME) else stringResource(p.desc),
+                                        value ?: stringResource(p.desc),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (value != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
                                     )
                                 }
+                                // Quiet hours: switch it on or off right here
+                                if (p.id == "quiet") Switch(
+                                    checked = settings.quietHours,
+                                    onCheckedChange = vm::setQuietHours,
+                                    modifier = Modifier.padding(start = 12.dp),
+                                )
                             }
                         }
                     }

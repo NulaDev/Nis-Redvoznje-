@@ -107,7 +107,7 @@ object SourceHealth {
         val open = PendingIntent.getActivity(
             context, 7201,
             Intent(context, MainActivity::class.java)
-                .putExtra(com.nisredvoznje.app.widget.EXTRA_ROUTE, "settings/advanced")
+                .putExtra(com.nisredvoznje.app.widget.EXTRA_ROUTE, "settings/help")
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

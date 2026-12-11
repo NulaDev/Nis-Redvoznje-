@@ -287,7 +287,7 @@
     <string name="update_installed">Instalirana verzija: %1$s</string>
     <string name="update_installed_latest">Instalirana verzija: %1$s · najnovija</string>
     <string name="update_installed_new">Instalirana: %1$s · Nova: %2$s</string>
-    <string name="alerts_title">Podsetnici za polazak na stanicu</string>
+    <string name="alerts_title">Polazak do stanice</string>
     <string name="alert_add">Dodaj podsetnik</string>
     <string name="alerts_empty">Dobijte obaveštenje kada treba da krenete na stanicu. Dodirnite + da dodate.</string>
     <string name="alerts_note">Vremena su procena iz reda vožnje, ne uživo.</string>
@@ -348,7 +348,7 @@
     <string name="adv_offline">Bez interneta i mobilni podaci</string>
     <string name="adv_connections">Veze (za napredne)</string>
     <string name="cache_cleared">Obrisano · preuzimaju se sveži podaci</string>
-    <string name="battery_alert">Podsetnici mogu da kasne</string>
+    <string name="battery_alert">Polazak do stanice može da kasni</string>
     <string name="source_back_default">Nazad na jgpnis.rs</string>
     <string name="recent_searches">Nedavne pretrage</string>
     <string name="recent_remove">Ukloni %1$s</string>
@@ -361,7 +361,7 @@
     <string name="a11y_vibration">Jaka vibracija podsetnika</string>
     <string name="a11y_vibration_desc">Duga, jaka vibracija za podsetnike za polazak, da je osetite u džepu</string>
     <string name="a11y_vibration_try">Probaj</string>
-    <string name="alerts_title_strong">Podsetnici za polazak (jaka vibracija)</string>
+    <string name="alerts_title_strong">Polazak do stanice (jaka vibracija)</string>
     <string name="a11y_preview">Pregled: linije kao na Linijama</string>
     <string name="update_size_of">%1$s od %2$s</string>
     <string name="update_secs_left">još oko %1$d s</string>
@@ -380,7 +380,7 @@
     <string name="pitch_lines">Svaka linija i stanica, sa redom vožnje sa jgpnis.rs. Zimski i letnji red vožnje, vikendi i praznici biraju se sami.</string>
     <string name="pitch_stops">Moje stanice: vaše stanice sa odbrojavanjem do sledećih autobusa, vidžet za podsetnik i prečice na ikonici.</string>
     <string name="pitch_map">Mape svih trasa, stanice u blizini i pešačka putanja do stanice koja vas prati.</string>
-    <string name="pitch_alerts">Podsetnici za polazak: obaveštenje kada je vreme da krenete na stanicu za vaš autobus.</string>
+    <string name="pitch_alerts">Polazak do stanice: obaveštenje kada je vreme da krenete na stanicu za vaš autobus.</string>
     <string name="pitch_trip">Planer putovanja: od mesta gde ste do mesta gde idete, sa presedanjem između linija.</string>
     <string name="pitch_offline">Radi bez interneta: sačuvani red vožnje i mapa bez interneta. Besplatno, bez reklama, bez naloga.</string>
     <string name="pitch_access">Na srpskom i engleskom, sa većim tekstom, visokim kontrastom i kratkim ili detaljnim prikazom vaših stanica.</string>
@@ -405,7 +405,7 @@
         <item quantity="few">%1$d nedavne pretrage</item>
         <item quantity="other">%1$d nedavnih pretraga</item>
     </plurals>
-    <string name="walk_widget_name">Podsetnik za polazak</string>
+    <string name="walk_widget_name">Polazak do stanice</string>
     <string name="walk_widget_description">Kada da krenete na autobus, za podsetnik koji izaberete</string>
     <string name="walk_widget_choose_title">Koji podsetnik vidžet da pokazuje?</string>
     <string name="walk_widget_none">Još nemate podsetnike. Prvo napravite jedan u aplikaciji, pa ponovo dodajte vidžet.</string>
@@ -508,7 +508,7 @@
     <string name="trip_pick_hint">dodirnite da izaberete</string>
     <string name="trip_your_places">Vaša mesta</string>
     <string name="plan_put">Put</string>
-    <string name="plan_trip_button">Planiraj put</string>
+    <string name="plan_trip_button">Planer puta</string>
     <string name="update_failed_title">Ažuriranje nije uspelo</string>
     <string name="update_try_again">Pokušaj ponovo</string>
     <string name="update_installing_v">Instaliram %1$s…</string>
@@ -537,7 +537,7 @@
     <string name="quiet_hours_desc">Noću ostala obaveštenja (polasci, ažuriranja, promene) stižu bez zvuka i vibracije</string>
     <string name="quiet_from">Od</string>
     <string name="quiet_until">Do</string>
-    <string name="quiet_walk_note">Podsetnici za polazak na stanicu i dalje zvone: njih sami podesite za određeno vreme.</string>
+    <string name="quiet_walk_note">Polazak do stanice i dalje zvoni: to sami podesite za određeno vreme.</string>
     <!-- Settings → Advanced → Report a problem (public app) -->
     <string name="report_title">Prijavi problem</string>
     <string name="report_desc">Čuva izveštaj (verzija aplikacije, model telefona i nedavne greške, ništa lično) kao fajl u Preuzimanjima i daje vam da ga podelite: imejl, Viber, WhatsApp ili bilo koja aplikacija. Nalog nije potreban.</string>
@@ -678,14 +678,11 @@
     <string name="strip_gap">%1$d min ništa</string>
     <string name="route_end_word">kraj</string>
     <string name="more_departures">Još %1$d</string>
-    <string name="plan_trip_short">Planiraj put</string>
-    <string name="reminders_short">Podsetnici</string>
+    <string name="plan_trip_short">Planer puta</string>
+    <string name="reminders_short">Polazak</string>
     <string name="place_mark_home">Ovo je moja Kuća</string>
     <string name="place_mark_work">Ovo je moj Posao</string>
     <string name="place_unmark">Ukloni oznaku</string>
-    <string name="beta_topbar_card">Isprobajte novu ideju</string>
-    <string name="beta_topbar_title">Traka na vrhu ostaje na mestu</string>
-    <string name="beta_topbar_desc">Linije i Moje stanice: naslov, zvonce i podešavanja ostaju na mestu kada prelazite. Isključuje se kad zatvorite aplikaciju; ako se sruši, kopirajte log u Pošalji log</string>
     <string name="sounds_card">Zvuci obaveštenja</string>
     <string name="sounds_app">Zvuci aplikacije</string>
     <string name="sounds_app_on">Kratak poseban zvuk za svaku vrstu obaveštenja</string>

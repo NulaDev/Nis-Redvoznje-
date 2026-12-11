@@ -1,5 +1,9 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
@@ -229,20 +233,15 @@ fun LineDetailScreen(
             item { MapCard(onOpenMap = { onOpenMap(safeIndex) }) }
             if (atStopHere) {
                 item {
-                    // Times at your stop (≈, from the city's data) or the official times at the first station
-                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        androidx.compose.material3.FilterChip(
-                            selected = showAtStop,
-                            onClick = { showAtStop = true },
-                            label = { Text(stringResource(R.string.times_at_stop, atStop), maxLines = 1) },
-                        )
-                        androidx.compose.material3.FilterChip(
-                            selected = !showAtStop,
-                            onClick = { showAtStop = false },
-                            label = { Text(stringResource(R.string.times_at_start), maxLines = 1) },
-                        )
-                    }
+                    // Times at your stop (≈, from the city's data) or the official times at the first station: a pill
+                    com.nisredvoznje.app.ui.PillToggle(
+                        options = listOf(stringResource(R.string.times_at_stop, atStop), stringResource(R.string.times_at_start)),
+                        selected = if (showAtStop) 0 else 1,
+                        onSelect = { showAtStop = it == 0 },
+                        pill = MaterialTheme.colorScheme.secondary,
+                        onPill = MaterialTheme.colorScheme.onSecondary,
+                        icons = listOf(Icons.Rounded.Place, Icons.Rounded.Flag),
+                    )
                 }
             }
             if (dir == null) {
@@ -267,18 +266,15 @@ fun LineDetailScreen(
                     DaySelector(day) { day = it }
                     // Weekdays have two timetables: with school and during school breaks
                     if (day == DayType.WEEKDAY && dir.hasTwoWeekdayModes) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            androidx.compose.material3.FilterChip(
-                                selected = !schoolFree,
-                                onClick = { schoolFree = false },
-                                label = { Text(stringResource(R.string.mode_school), maxLines = 1) },
-                            )
-                            androidx.compose.material3.FilterChip(
-                                selected = schoolFree,
-                                onClick = { schoolFree = true },
-                                label = { Text(stringResource(R.string.mode_break), maxLines = 1) },
-                            )
-                        }
+                        // Winter / summer weekday timetable: the same pill (and colours) as in Settings
+                        com.nisredvoznje.app.ui.PillToggle(
+                            options = listOf(stringResource(R.string.mode_school), stringResource(R.string.mode_break)),
+                            selected = if (schoolFree) 1 else 0,
+                            onSelect = { schoolFree = it == 1 },
+                            pill = if (schoolFree) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                            onPill = if (schoolFree) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimary,
+                            icons = listOf(Icons.Rounded.AcUnit, Icons.Rounded.WbSunny),
+                        )
                         val note = buildList {
                             add(stringResource(if (todaySchoolFree) R.string.mode_today_break else R.string.mode_today_school))
                             // The other mode comes from the city's data (jgpnis.rs shows one at a time)

@@ -344,8 +344,6 @@ fun AppTopBar(
         title = {
             // Shrinks until it fits next to the buttons
             var size by remember(title) { mutableIntStateOf(28) }
-            // Main tabs: the title stays put and only fades to the new name (full width, so nothing resizes)
-            Box(if (onOpenSettings != null) Modifier.fillMaxWidth().sharedTopBar("title", fade = true) else Modifier) {
             Text(
                 title,
                 style = MaterialTheme.typography.headlineMedium,
@@ -356,7 +354,6 @@ fun AppTopBar(
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { if (it.hasVisualOverflow && size > 16) size -= 2 },
             )
-            }
         },
         navigationIcon = {
             if (onBack != null) {
@@ -369,9 +366,8 @@ fun AppTopBar(
             actions()
             // (The trip planner is the "Put" button in the Lines search bar and a tile on My stops, not an icon here)
             // Main screens: 🔔 with a number (update, jgpnis.rs news, what's new); news lives inside it
-            // Main tabs: 🔔 ⚙ stay in place when you switch between Lines and My stops
-            if (onOpenSettings != null) Row(Modifier.sharedTopBar("actions"), verticalAlignment = Alignment.CenterVertically) {
-                BellButton()
+            if (onOpenSettings != null) BellButton()
+            if (onOpenSettings != null) {
                 BouncyIconButton(onClick = onOpenSettings) {
                     Icon(Icons.Rounded.Settings, stringResource(R.string.tab_settings))
                 }
@@ -488,6 +484,8 @@ fun PillToggle(
     onPill: Color = MaterialTheme.colorScheme.onPrimary,
     modifier: Modifier = Modifier,
     icons: List<ImageVector?>? = null,
+    /** Shown instead of the full name while a choice without an icon isn't picked (e.g. "EN" for English). */
+    short: List<String?>? = null,
 ) {
     val current by androidx.compose.runtime.rememberUpdatedState(selected)
     val pick by androidx.compose.runtime.rememberUpdatedState(onSelect)
@@ -537,7 +535,7 @@ fun PillToggle(
                         // Long words get a little smaller instead of being cut
                         val style = MaterialTheme.typography.titleSmall.copy(fontWeight = if (on) FontWeight.Bold else null, color = fg)
                         androidx.compose.foundation.text.BasicText(
-                            label, style = style, maxLines = 1,
+                            if (on) label else short?.getOrNull(i) ?: label, style = style, maxLines = 1,
                             modifier = Modifier.padding(start = if (icon != null) 6.dp else 0.dp),
                             autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
                                 minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp,

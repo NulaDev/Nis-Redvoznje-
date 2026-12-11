@@ -635,43 +635,26 @@ fun MapScreen(
                         val next = remember(choices, pillNow) { vm.nextOf(line, choices, pillNow) }
                         com.nisredvoznje.app.ui.RoutePills(choices, choiceIndex, next, pillNow, ::pick)
                     } else if (line != null && dirs.size > 1) {
-                        // Switch direction without leaving the map: each side shows where the bus goes
-                        // An exact height (its buttons fill whatever they get): 60 dp, more only for bigger text
-                        val dirH = 60.dp + (with(androidx.compose.ui.platform.LocalDensity.current) {
-                            MaterialTheme.typography.titleMedium.lineHeight.toDp()
-                        } - 24.dp).coerceAtLeast(0.dp)
-                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(dirH)) {
-                            dirs.forEachIndexed { i, _ ->
-                                val info = remember(line, i) { vm.describeDirection(line, i) }
-                                SegmentedButton(
-                                    selected = i == dirIndex,
-                                    onClick = {
-                                        if (i != dirIndex) {
-                                            // Other direction: pick ITS stop closest to you (where you'd catch it);
-                                            // without your location, the one closest to the stop you had picked
-                                            reselectAt = selectedStop?.let { st ->
-                                                if (st.lat != null && st.lon != null) st.lat to st.lon else null
-                                            }
-                                            dirIndex = i
-                                            choiceIndex = choices.indexOfFirst { it.dirIndex == i }
-                                        }
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(i, dirs.size),
-                                    icon = {},
-                                    modifier = Modifier.fillMaxHeight(),
-                                ) {
-                                    // Where the bus goes (its last station); loop lines keep 34A / 34B
-                                    Text(
-                                        if (info.badge != line.number) info.badge
-                                        else ends(i).second.ifEmpty { ('A' + i).toString() },
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                    )
+                        // Switch direction without leaving the map: each side shows where the bus goes (the app's pill)
+                        com.nisredvoznje.app.ui.PillToggle(
+                            options = dirs.indices.map { i ->
+                                val info = vm.describeDirection(line, i)
+                                // Where the bus goes (its last station); loop lines keep 34A / 34B
+                                if (info.badge != line.number) info.badge else ends(i).second.ifEmpty { ('A' + i).toString() }
+                            },
+                            selected = dirIndex.coerceIn(0, dirs.lastIndex),
+                            onSelect = { i ->
+                                if (i != dirIndex) {
+                                    // Other direction: pick ITS stop closest to you (where you'd catch it);
+                                    // without your location, the one closest to the stop you had picked
+                                    reselectAt = selectedStop?.let { st ->
+                                        if (st.lat != null && st.lon != null) st.lat to st.lon else null
+                                    }
+                                    dirIndex = i
+                                    choiceIndex = choices.indexOfFirst { it.dirIndex == i }
                                 }
-                            }
-                        }
+                            },
+                        )
                     }
                     // Line number + first and last station, nothing else
                     Row(verticalAlignment = Alignment.CenterVertically) {

@@ -676,13 +676,10 @@
     <string name="route_end_word">end</string>
     <string name="more_departures">%1$d more</string>
     <string name="plan_trip_short">Plan trip</string>
-    <string name="reminders_short">Reminders</string>
+    <string name="reminders_short">Walk alerts</string>
     <string name="place_mark_home">This is my Home</string>
     <string name="place_mark_work">This is my Work</string>
     <string name="place_unmark">Remove the label</string>
-    <string name="beta_topbar_card">Try a new idea</string>
-    <string name="beta_topbar_title">Top bar stays in place</string>
-    <string name="beta_topbar_desc">Lines and My stops: the title, bell and settings stay put when you switch. Turns off when the app closes; if it crashes, copy the log in Send log</string>
     <string name="sounds_card">Notification sounds</string>
     <string name="sounds_app">App sounds</string>
     <string name="sounds_app_on">A short sound of its own for each kind of notice</string>

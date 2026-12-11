@@ -327,7 +327,7 @@ fun NisRedvoznjeApp(
                 },
             ) {
                 composable(Routes.FAVORITES) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalTabScope provides this) {
+                run {
                     LinesScreen(
                         vm,
                         onOpenLine = openLine,
@@ -341,7 +341,7 @@ fun NisRedvoznjeApp(
                 }
                 }
                 composable(Routes.LINES) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalNavScope provides this, LocalTabScope provides this) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalNavScope provides this) {
                     LinesScreen(
                         vm,
                         onOpenLine = openLine,

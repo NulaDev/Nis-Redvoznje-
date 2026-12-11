@@ -234,6 +234,8 @@ fun Modifier.snowCap(on: Boolean): Modifier = if (!on) this else drawWithContent
     var i = 0
     while (x < size.width - h * 0.55f) {
         val rr = r * (0.75f + 0.35f * ((i * 37) % 7) / 7f)
+        // A soft shadow under each lump, so the snow also shows on a light tab bar
+        drawCircle(Color(0x33000000), rr, Offset(x, rr * 0.35f + 1.5f * density))
         drawCircle(snow, rr, Offset(x, rr * 0.35f))
         x += rr * 1.5f
         i++

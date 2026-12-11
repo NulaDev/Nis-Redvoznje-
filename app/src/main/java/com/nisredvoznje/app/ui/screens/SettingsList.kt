@@ -84,6 +84,7 @@ private fun LanguageRow(p: SettingsPage) {
         com.nisredvoznje.app.ui.PillToggle(
             options = listOf(R.string.lang_system, R.string.lang_english, R.string.lang_serbian).map { stringResource(it) },
             icons = com.nisredvoznje.app.ui.PillIcons.language,
+            short = listOf(null, "EN", "SR"),
             selected = selected,
             onSelect = { i ->
                 androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(

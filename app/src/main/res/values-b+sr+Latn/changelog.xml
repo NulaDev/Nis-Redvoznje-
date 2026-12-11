@@ -9,6 +9,14 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_7_3">
+        <item>[look] Ekran linije: Zimski / Letnji i Na vašoj stanici / Na početnoj stanici su sada pilule, kao u ostatku aplikacije</item>
+        <item>[look] Mapa linije: izbor smera je ista pilula</item>
+        <item>[fix] Jasniji nazivi: Polazak do stanice i Podsetnici za polazak više nemaju skoro isto ime, a Planer puta se svuda isto zove</item>
+        <item>[fix] Vidžet za polazak do stanice i napomena o tihim satima bili su na pogrešnom jeziku</item>
+        <item>[look] Pilula za jezik: EN i SR pored ikonice telefona; Božić: sneg na traci sa karticama se vidi i u svetlom režimu</item>
+        <item>[master] Beta alati: test trake na vrhu je uklonjen</item>
+    </string-array>
     <string-array name="changelog_4_7_2">
         <item>[look@settings/timetable] Linije i red vožnje: Automatski / Zimski / Letnji je sada pilula kao u ostatku aplikacije</item>
     </string-array>

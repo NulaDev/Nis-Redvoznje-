@@ -17,10 +17,10 @@
         <item>Dodirnite Kako se koristi aplikacija.</item>
         <item>Dodirnite funkciju da vidite korake.</item>
     </string-array>
-    <string name="guide_alerts_title">Podsetnici za polazak na stanicu</string>
+    <string name="guide_alerts_title">Polazak do stanice</string>
     <string name="guide_alerts_what">Dobijte obaveštenje kada treba da krenete na stanicu i kada stiže autobus.</string>
     <string-array name="guide_alerts_steps">
-        <item>Dodirnite zvono na stanici ili Podsetnici za polazak na stanicu na vrhu Mojih stanica.</item>
+        <item>Dodirnite zvono na stanici ili Polazak na vrhu Mojih stanica.</item>
         <item>Ako ste otvorili spisak podsetnika, dodirnite + i izaberite stanicu.</item>
         <item>Dodirnite autobus koji želite da uhvatite. Autobusi za subotu i nedelju se biraju sami, a možete ih promeniti.</item>
         <item>Podesite dane i vreme hoda, pa dodirnite dugme za čuvanje.</item>
@@ -89,8 +89,8 @@
         <item>Dodirnite ponovo da isplanirate put odavde.</item>
         <item>Dugo pritisnite da promenite ili uklonite.</item>
     </string-array>
-    <string name="guide_adapt_title">Podsetnici koji se prilagođavaju</string>
-    <string name="guide_adapt_what">Podsetnik se pomera kada ste bliže stanici ili dalje od nje.</string>
+    <string name="guide_adapt_title">Polazak do stanice koji se prilagođava</string>
+    <string name="guide_adapt_what">Obaveštenje se pomera kada ste bliže stanici ili dalje od nje.</string>
     <string-array name="guide_adapt_steps">
         <item>Otvorite podsetnik za polazak na stanicu.</item>
         <item>Uključite Prilagodi mestu gde sam.</item>
@@ -180,7 +180,7 @@
     <string-array name="guide_myplaces_steps">
         <item>Otvorite Moje stanice.</item>
         <item>Držite stanicu kod kuće (ili posla) i izaberite Ovo je moja Kuća (ili Posao).</item>
-        <item>Otvorite Planiraj put: dodirnite Kuća ili Posao i autobusi se odmah prikažu.</item>
+        <item>Otvorite Planer puta: dodirnite Kuća ili Posao i autobusi se odmah prikažu.</item>
     </string-array>
     <string name="guide_quiet_title">Tihe noći, jednostavniji red vožnje</string>
     <string name="guide_quiet_what">Tihi sati drže obaveštenja bez zvuka noću; red vožnje može da sakrije noćne autobuse i one koji su već otišli.</string>

@@ -9,6 +9,14 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_7_3">
+        <item>[look] Line screen: Winter / Summer and At your stop / At the first station are pills now, like the rest of the app</item>
+        <item>[look] Line map: the direction switch is the same pill too</item>
+        <item>[fix] Clearer names: walk alerts and departure reminders no longer have almost the same name, and the trip planner has one name everywhere</item>
+        <item>[fix] The walk alert widget and the quiet hours note were in the wrong language</item>
+        <item>[look] Language pill: EN and SR next to the phone icon; Christmas: the snow on the tab bar shows in light mode too</item>
+        <item>[master] Beta tools: the top bar test is gone</item>
+    </string-array>
     <string-array name="changelog_4_7_2">
         <item>[look@settings/timetable] Lines and timetable: Automatic / Winter / Summer is now a pill like the rest of the app</item>
     </string-array>

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_1">
+        <item>[look] Preuzimanje ažuriranja: opet normalnom brzinom (sporija traka iz 4.8.9 je uklonjena)</item>
+    </string-array>
     <string-array name="changelog_4_9_0">
         <item>[new@settings/data] Podešavanja se sama čuvaju pre svakog ažuriranja. Podešavanja → Vaši podaci → Vrati podešavanja ih vraća (čuvaju se poslednje 3)</item>
     </string-array>

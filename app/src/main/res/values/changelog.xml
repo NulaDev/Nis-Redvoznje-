@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_1">
+        <item>[look] Update download: back to its normal speed (the slower bar from 4.8.9 is gone)</item>
+    </string-array>
     <string-array name="changelog_4_9_0">
         <item>[new@settings/data] Your settings are saved by themselves before every update. Settings → Your data → Restore settings brings them back (the last 3 are kept)</item>
     </string-array>

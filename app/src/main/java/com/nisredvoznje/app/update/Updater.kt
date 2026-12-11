@@ -244,9 +244,6 @@ object Updater {
     val progress = MutableStateFlow<Float?>(null)
     const val INSTALLING = 2f
     const val VERIFYING = 3f
-    /** Shortest time the bar takes to fill, and how long Check and Install each stay on screen. */
-    private const val SHOW_DOWNLOAD_MS = 2500L
-    private const val SHOW_STEP_MS = 1200L
 
     /** What went wrong last time (shown red in the update card, with "Try again"); null = nothing. */
     val error = MutableStateFlow<Int?>(null)
@@ -279,35 +276,16 @@ object Updater {
         }
         progress.value = 0f
         return try {
-            // The bar never runs faster than SHOW_DOWNLOAD_MS from empty to full (on fast Wi-Fi the real download
-            // takes under a second), so you can see it fill; on slow internet it simply follows the download.
-            val started = android.os.SystemClock.elapsedRealtime()
-            // Real progress in thousandths: written by the download thread, read by the bar
-            val real = java.util.concurrent.atomic.AtomicInteger(0)
-            fun paced() = minOf(real.get() / 1000f, (android.os.SystemClock.elapsedRealtime() - started) / SHOW_DOWNLOAD_MS.toFloat())
-            val pacer = scope.launch {
-                while (true) {
-                    progress.value = paced()
-                    kotlinx.coroutines.delay(32)
-                }
+            // Once per percent, not every 64 KB (that redrew the bar hundreds of times a second)
+            var lastPct = -1
+            val apk = download(context, r, onVerify = { progress.value = VERIFYING }) { f ->
+                val pct = (f * 100).toInt()
+                if (pct != lastPct) { lastPct = pct; progress.value = f }
             }
-            val apk = try {
-                val file = download(context, r, onVerify = {}) { f -> real.set((f * 1000).toInt()) }
-                real.set(1000)
-                // Let the bar finish filling, then each step stays on screen long enough to see
-                while (paced() < 1f) kotlinx.coroutines.delay(32)
-                file
-            } finally {
-                pacer.cancel() // also on Cancel or an error, so it can't bring the bar back
-            }
-            progress.value = 1f
-            kotlinx.coroutines.delay(250)
-            progress.value = VERIFYING
-            kotlinx.coroutines.delay(SHOW_STEP_MS)
             progress.value = INSTALLING
             // Downloaded: its sound (Settings → Sound and vibration), heard before Android closes the app to update
             val ms = com.nisredvoznje.app.reminder.AppSounds.playIfOn(context, com.nisredvoznje.app.reminder.AppSounds.Kind.DOWNLOADED)
-            kotlinx.coroutines.delay(maxOf(ms, SHOW_STEP_MS))
+            if (ms > 0) kotlinx.coroutines.delay(ms)
             // A copy of the settings, so they can be brought back if the new version messes them up
             com.nisredvoznje.app.data.AutoBackup.save(context, r.version)
             install(context, apk, r.version)

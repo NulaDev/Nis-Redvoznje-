@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_7_2">
+        <item>[look@settings/timetable] Lines and timetable: Automatic / Winter / Summer is now a pill like the rest of the app</item>
+    </string-array>
     <string-array name="changelog_4_7_1">
         <item>[fix] Christmas look: shaking the phone is only watched while the app is open, not in the background</item>
         <item>[fix] Christmas look: the snow uses less battery, and stops in battery saver</item>

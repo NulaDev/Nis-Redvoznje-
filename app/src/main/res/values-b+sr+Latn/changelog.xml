@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_7_2">
+        <item>[look@settings/timetable] Linije i red vožnje: Automatski / Zimski / Letnji je sada pilula kao u ostatku aplikacije</item>
+    </string-array>
     <string-array name="changelog_4_7_1">
         <item>[fix] Božićni izgled: protresanje telefona se prati samo dok je aplikacija otvorena, ne u pozadini</item>
         <item>[fix] Božićni izgled: sneg troši manje baterije i staje u režimu uštede baterije</item>

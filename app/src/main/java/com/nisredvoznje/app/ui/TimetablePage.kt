@@ -95,25 +95,22 @@ fun TimetableTiles(vm: MainViewModel) {
         }
     }
 
-    // 2 · Automatic / Winter / Summer as three big buttons
+    // 2 · Automatic / Winter / Summer in one pill, like the rest of the app (the pill takes the mode's colour)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                Triple(SchoolCalendar.Mode.AUTO, R.string.mode_auto, Icons.Rounded.AutoFixHigh),
-                Triple(SchoolCalendar.Mode.SCHOOL, R.string.mode_school, Icons.Rounded.AcUnit),
-                Triple(SchoolCalendar.Mode.BREAK, R.string.mode_break, Icons.Rounded.WbSunny),
-            ).forEach { (m, label, icon) ->
-                val (bg, fg) = when (m) {
-                    SchoolCalendar.Mode.AUTO -> cs.surfaceContainerHighest to cs.onSurface
-                    SchoolCalendar.Mode.SCHOOL -> cs.primaryContainer to cs.onPrimaryContainer
-                    SchoolCalendar.Mode.BREAK -> cs.tertiaryContainer to cs.onTertiaryContainer
-                }
-                ModeButton(label, icon, bg, fg, selected = mode == m, modifier = Modifier.weight(1f)) {
-                    mode = m
-                    vm.setWeekdayMode(ctx, m)
-                }
-            }
+        val modes = listOf(SchoolCalendar.Mode.AUTO, SchoolCalendar.Mode.SCHOOL, SchoolCalendar.Mode.BREAK)
+        val (pillBg, pillFg) = when (mode) {
+            SchoolCalendar.Mode.SCHOOL -> cs.primary to cs.onPrimary
+            SchoolCalendar.Mode.BREAK -> cs.tertiary to cs.onTertiary
+            else -> cs.secondary to cs.onSecondary
         }
+        PillToggle(
+            options = listOf(R.string.mode_auto, R.string.mode_school, R.string.mode_break).map { stringResource(it) },
+            selected = modes.indexOf(mode).coerceAtLeast(0),
+            onSelect = { i -> mode = modes[i]; vm.setWeekdayMode(ctx, modes[i]) },
+            pill = pillBg,
+            onPill = pillFg,
+            icons = listOf(Icons.Rounded.AutoFixHigh, Icons.Rounded.AcUnit, Icons.Rounded.WbSunny),
+        )
         Text(
             stringResource(R.string.school_calendar_source),
             style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,

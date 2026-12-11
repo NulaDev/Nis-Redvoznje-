@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_9">
+        <item>[master] Pošalji log: novi dugmići Kopiraj i QR kod, da log nalepite (ili pošaljete snimak koda) Claude-u; GitHub je i dalje tu</item>
+    </string-array>
     <string-array name="changelog_3_99_8">
         <item>[master] Beta alati: vremena kao „pre 3 h“ više nisu na ćirilici, a Glatkoća imenuje ekrane kao u aplikaciji (Linije, Moje stanice…)</item>
     </string-array>

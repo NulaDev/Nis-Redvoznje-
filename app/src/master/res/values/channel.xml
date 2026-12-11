@@ -95,4 +95,9 @@
     <string name="mt_ago_min">%1$d min ago</string>
     <string name="mt_ago_h">%1$d h ago</string>
     <string name="mt_ago_d">%1$d days ago</string>
+    <string name="mt_copy_log">Copy</string>
+    <string name="mt_log_copied">Copied: paste it to Claude</string>
+    <string name="mt_show_qr">QR code</string>
+    <string name="mt_hide_qr">Hide QR</string>
+    <string name="mt_qr_hint">Take a screenshot of this code and send it to Claude (or scan it on another phone)</string>
 </resources>

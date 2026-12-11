@@ -94,4 +94,9 @@
     <string name="mt_ago_min">pre %1$d min</string>
     <string name="mt_ago_h">pre %1$d h</string>
     <string name="mt_ago_d">pre %1$d dana</string>
+    <string name="mt_copy_log">Kopiraj</string>
+    <string name="mt_log_copied">Kopirano: nalepite Claude-u</string>
+    <string name="mt_show_qr">QR kod</string>
+    <string name="mt_hide_qr">Sakrij QR</string>
+    <string name="mt_qr_hint">Napravite snimak ekrana ovog koda i pošaljite Claude-u (ili ga skenirajte drugim telefonom)</string>
 </resources>

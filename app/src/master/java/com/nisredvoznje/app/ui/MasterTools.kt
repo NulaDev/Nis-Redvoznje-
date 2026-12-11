@@ -529,25 +529,81 @@ private fun FakePosition() {
     }
 }
 
-/** One tap: a GitHub issue with the version, phone, test settings, last crash and recent warnings. */
+/** The report text: version, phone, test settings, last crash and recent warnings. */
+private suspend fun buildReport(crash: String?, forGithub: Boolean): String {
+    val log = withContext(Dispatchers.IO) { CrashLog.recentLog() }
+    return buildString {
+        append("Version ${BuildConfig.VERSION_NAME} (Beta) · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n")
+        if (AppClock.offsetDays != 0L) append("Pretend date: ${AppClock.today()}\n")
+        FakeLocation.point?.let { append("Fake location: ${it.first}, ${it.second}\n") }
+        if (forGithub) append("\n**What happened?**\n\n\n")
+        crash?.let { append(if (forGithub) "**Last crash**\n```\n${it.take(2500)}\n```\n" else "\nLast crash:\n${it.take(6000)}\n") }
+        if (log.isNotBlank()) append(if (forGithub) "**Recent warnings**\n```\n${log.takeLast(2500)}\n```\n" else "\nRecent warnings:\n${log.takeLast(6000)}\n")
+    }
+}
+
+/** A plain black-on-white QR (low error correction, so a long log still fits; at most ~2.8 KB of text). */
+@Composable
+private fun LogQr(text: String) {
+    val matrix = remember(text) {
+        var t = text
+        while (t.toByteArray().size > 2800) t = t.dropLast(100)
+        runCatching {
+            com.google.zxing.qrcode.QRCodeWriter().encode(
+                t, com.google.zxing.BarcodeFormat.QR_CODE, 0, 0,
+                mapOf(
+                    com.google.zxing.EncodeHintType.ERROR_CORRECTION to com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.L,
+                    com.google.zxing.EncodeHintType.MARGIN to 4,
+                    com.google.zxing.EncodeHintType.CHARACTER_SET to "UTF-8",
+                ),
+            )
+        }.getOrNull()
+    }
+    if (matrix == null) return
+    androidx.compose.foundation.Canvas(
+        Modifier.fillMaxWidth().aspectRatio(1f).background(androidx.compose.ui.graphics.Color.White),
+    ) {
+        val n = matrix.width
+        val m = size.minDimension / n
+        for (y in 0 until n) for (x in 0 until n) if (matrix[x, y]) {
+            drawRect(
+                androidx.compose.ui.graphics.Color.Black,
+                topLeft = androidx.compose.ui.geometry.Offset(x * m, y * m),
+                size = androidx.compose.ui.geometry.Size(m + 0.5f, m + 0.5f),
+            )
+        }
+    }
+}
+
+/** Send the report: copy it (paste it to Claude), show it as a QR code, or open a GitHub issue. */
 @Composable
 private fun SendLog() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val crash = remember { CrashLog.read(context) }
+    var qr by remember { mutableStateOf<String?>(null) }
     Small(if (crash != null) stringResource(R.string.mt_crash_found) else stringResource(R.string.mt_send_log_desc))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilledTonalButton(onClick = {
             scope.launch {
-                val log = withContext(Dispatchers.IO) { CrashLog.recentLog() }
-                val body = buildString {
-                    append("Version ${BuildConfig.VERSION_NAME} (Beta) · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n")
-                    if (AppClock.offsetDays != 0L) append("Pretend date: ${AppClock.today()}\n")
-                    FakeLocation.point?.let { append("Fake location: ${it.first}, ${it.second}\n") }
-                    append("\n**What happened?**\n\n\n")
-                    crash?.let { append("**Last crash**\n```\n${it.take(2500)}\n```\n") }
-                    if (log.isNotBlank()) append("**Recent warnings**\n```\n${log.takeLast(2500)}\n```\n")
-                }
+                val text = buildReport(crash, forGithub = false)
+                val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("Nis Redvoznje log", text))
+                android.widget.Toast.makeText(context, R.string.mt_log_copied, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }) { Text(stringResource(R.string.mt_copy_log)) }
+        FilledTonalButton(onClick = {
+            if (qr != null) qr = null else scope.launch { qr = buildReport(crash, forGithub = false) }
+        }) { Text(stringResource(if (qr == null) R.string.mt_show_qr else R.string.mt_hide_qr)) }
+    }
+    qr?.let { text ->
+        Small(stringResource(R.string.mt_qr_hint))
+        LogQr(text)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = {
+            scope.launch {
+                val body = buildReport(crash, forGithub = true)
                 val url = Uri.parse("https://github.com/NulaDev/Nis-Redvoznje-/issues/new").buildUpon()
                     .appendQueryParameter("title", "Beta ${BuildConfig.VERSION_NAME}: ")
                     .appendQueryParameter("body", body)

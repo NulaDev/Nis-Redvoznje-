@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_1">
+        <item>[fix] Mapa stanice: sigurnija kad se otvori odmah po pokretanju aplikacije (mapa sačeka da bude spremna)</item>
+        <item>[fix] Prijavi problem sada beleži i padove unutar mape i „ne reaguje“, sa verzijom u kojoj su se desili</item>
+    </string-array>
     <string-array name="changelog_3_99_0">
         <item>[new] Kuća i Posao su sada vaše sačuvane stanice: držite stanicu u Mojim stanicama i izaberite Ovo je moja Kuća (ili Posao). Dobija kućicu (ili torbu) i oznaku, a Planiraj put pokazuje sledeći autobus do tamo</item>
         <item>[look] Nema više koraka Vaša mesta, ni u upoznavanju (već sačuvana mesta i dalje rade)</item>

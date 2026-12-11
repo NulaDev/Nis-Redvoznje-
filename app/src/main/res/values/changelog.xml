@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_1">
+        <item>[fix] Stop map: safer when opened right after the app starts (the map waits until it is ready)</item>
+        <item>[fix] Report a problem now also catches crashes inside the map engine and "not responding", with the version they happened in</item>
+    </string-array>
     <string-array name="changelog_3_99_0">
         <item>[new] Home and Work are now your saved stops: hold a stop in My stops and pick This is my Home (or Work). It shows a house (or bag) and a label, and Plan a trip shows the next bus there</item>
         <item>[look] No more Your places setup steps, also gone from the tour (places you already saved keep working)</item>

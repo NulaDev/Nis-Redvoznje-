@@ -1675,9 +1675,11 @@ fun NearbyMap(
                 val lines = listOfNotNull(s.getLayer(LAYER_NEAR_ROUTES), s.getLayer(LAYER_NEAR_ROUTES_CASING))
                 for (k in 1..12) {
                     val a = k / 12f * 0.95f
-                    lines.forEach { it.setProperties(PropertyFactory.lineOpacity(a)) }
+                    if (!s.isFullyLoaded) break
+                    runCatching { lines.forEach { it.setProperties(PropertyFactory.lineOpacity(a)) } }
                     kotlinx.coroutines.delay(28)
                 }
+                if (s.isFullyLoaded) runCatching { lines.forEach { it.setProperties(PropertyFactory.lineOpacity(0.95f)) } }
             }
             // Split: if the stop or its next few stops are off screen, move the map gently so they fit
             if (split.isNotEmpty()) map?.let { m ->
@@ -1858,6 +1860,7 @@ fun NearbyMap(
     val busColor = shownRoutes.firstOrNull { it.first == onlyRoute }?.second
     LaunchedEffect(style, selectedKey, onlyRoute, busElapsed, busWait, busColor) {
         val s = style ?: return@LaunchedEffect
+        if (!s.isFullyLoaded) return@LaunchedEffect // cold start: the map isn't ready yet (next second it is)
         val sel = (stops + allStops).firstOrNull { it.key == selectedKey }
         val route = sel?.let { routeCache[it.key] }?.firstOrNull { it.label == onlyRoute }?.route
         val pos = if (sel != null && route != null && busElapsed != null && busColor != null) busPosition(route, busElapsed, sel.lat, sel.lon) else null

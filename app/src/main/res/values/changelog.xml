@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_9">
+        <item>[look] Update download: the bar takes its time now (about 5 seconds in all), so you can watch Download, Check and Install, with a ✓ on each finished part</item>
+    </string-array>
     <string-array name="changelog_4_8_8">
         <item>[fix@settings/maps] Map and data: the choices are Manual, Wi-Fi and Data; Settings shows only the one you picked. With Data saver on, Data waits for Wi-Fi</item>
     </string-array>

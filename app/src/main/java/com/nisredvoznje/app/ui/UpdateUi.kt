@@ -150,7 +150,7 @@ fun UpdateCard(
                         )
                     }
                     val shown by androidx.compose.animation.core.animateFloatAsState(
-                        if (downloading) p.coerceIn(0f, 1f) else 1f, androidx.compose.animation.core.tween(350), label = "updateBar",
+                        if (downloading) p.coerceIn(0f, 1f) else 1f, androidx.compose.animation.core.tween(120), label = "updateBar",
                     )
                     WavyStepsBar(
                         step = step,
@@ -278,7 +278,7 @@ private fun WavyStepsBar(
                     }
                 }
                 Text(
-                    label,
+                    if (i < step) "✓ $label" else label,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (i == step) androidx.compose.ui.text.font.FontWeight.ExtraBold else null,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,

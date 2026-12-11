@@ -926,45 +926,59 @@ private fun Modifier.settingFocus(key: String?): Modifier {
 }
 
 
-/** One row per screen transition; the choice applies at once, so going back to Settings shows it. */
+/**
+ * Screen transitions as pills, like the other choices on this page (Theme, Bottom tabs): all names in one
+ * rounded tray, the chosen one filled; what it does is written under it. Applies at once.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun TransitionPicker(
     selected: com.nisredvoznje.app.ui.TransitionStyle,
     onSelect: (com.nisredvoznje.app.ui.TransitionStyle) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val cs = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.tr_title), style = MaterialTheme.typography.titleSmall)
-        Text(
-            stringResource(R.string.tr_title_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        com.nisredvoznje.app.ui.TransitionStyle.entries.forEach { style ->
-            val on = style == selected
-            androidx.compose.foundation.layout.Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                    .background(if (on) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
-                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(style) }
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        androidx.compose.material3.Surface(shape = RoundedCornerShape(28.dp), color = cs.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                androidx.compose.material3.RadioButton(selected = on, onClick = null)
-                Column(Modifier.padding(start = 12.dp)) {
-                    Text(
-                        stringResource(style.title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                com.nisredvoznje.app.ui.TransitionStyle.entries.forEach { style ->
+                    val on = style == selected
+                    val bg by androidx.compose.animation.animateColorAsState(
+                        if (on) cs.secondary else androidx.compose.ui.graphics.Color.Transparent, label = "trBg",
                     )
-                    Text(
-                        stringResource(style.desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    val fg by androidx.compose.animation.animateColorAsState(
+                        if (on) cs.onSecondary else cs.onSurfaceVariant, label = "trFg",
                     )
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(bg)
+                            .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(style) }
+                            .padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            stringResource(style.short),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = if (on) FontWeight.Bold else null,
+                            color = fg,
+                        )
+                    }
                 }
             }
         }
+        // What the chosen one does (and a hint to try it)
+        Text(
+            stringResource(selected.desc) + " · " + stringResource(R.string.tr_try),
+            style = MaterialTheme.typography.bodySmall,
+            color = cs.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
     }
 }
 

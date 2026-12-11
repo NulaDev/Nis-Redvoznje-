@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_4">
+        <item>[look@settings/appearance] Look is called Appearance again; screen transitions are pills like the other choices; Backup and reset describes the new restore</item>
+    </string-array>
     <string-array name="changelog_4_9_3">
         <item>[fix@settings/appearance] Look: Pure black dark mode can only be turned on while the app is dark</item>
     </string-array>

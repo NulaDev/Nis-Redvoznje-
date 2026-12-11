@@ -623,7 +623,7 @@
     <string name="set_maps_desc">Mapa bez interneta, ušteda podataka, keš, izvor reda vožnje</string>
     <string name="set_a11y_desc">Veći tekst, veći kontrast, detaljan prikaz</string>
     <string name="set_data">Rezervna kopija i reset</string>
-    <string name="set_data_desc">Sačuvajte stanice i podešavanja u fajl, ili počnite iznova</string>
+    <string name="set_data_desc">Podešavanja sačuvana pre svakog ažuriranja, ili počnite iznova</string>
     <string name="set_phone">Telefon i baterija</string>
     <string name="set_phone_desc">Baterija, lokacija, vidžeti, Lagani režim</string>
     <string name="set_help">Pomoć i o aplikaciji</string>
@@ -754,4 +754,12 @@
     <string name="restore_confirm_title">Vratiti na stanje pre %1$s?</string>
     <string name="restore_confirm_text">Podešavanja, stanice i podsetnici biće kao tada (%1$s). Sve što ste promenili posle toga se gubi. Aplikacija će se ponovo pokrenuti.</string>
     <string name="amoled_needs_dark">Samo u tamnom režimu. Izaberite Tamna iznad da biste ga koristili</string>
+    <string name="tr_classic_short">Klasičan</string>
+    <string name="tr_fade_short">Pretapanje</string>
+    <string name="tr_axis_x_short">Osa X</string>
+    <string name="tr_axis_y_short">Osa Y</string>
+    <string name="tr_axis_z_short">Osa Z</string>
+    <string name="tr_push_short">Klizanje</string>
+    <string name="tr_spring_short">Opruga</string>
+    <string name="tr_try">isprobajte krećući se kroz aplikaciju</string>
 </resources>

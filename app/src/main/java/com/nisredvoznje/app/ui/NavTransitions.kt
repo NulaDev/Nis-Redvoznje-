@@ -25,14 +25,14 @@ import com.nisredvoznje.app.R
  * [CLASSIC] is the app's original look; the rest are Material motion patterns to try out.
  * Screens with a live map always just fade (the map can't move smoothly with the screen).
  */
-enum class TransitionStyle(val key: String, @StringRes val title: Int, @StringRes val desc: Int) {
-    CLASSIC("classic", R.string.tr_classic, R.string.tr_classic_desc),
-    FADE_THROUGH("fade", R.string.tr_fade, R.string.tr_fade_desc),
-    AXIS_X("axis_x", R.string.tr_axis_x, R.string.tr_axis_x_desc),
-    AXIS_Y("axis_y", R.string.tr_axis_y, R.string.tr_axis_y_desc),
-    AXIS_Z("axis_z", R.string.tr_axis_z, R.string.tr_axis_z_desc),
-    PUSH("push", R.string.tr_push, R.string.tr_push_desc),
-    SPRING("spring", R.string.tr_spring, R.string.tr_spring_desc);
+enum class TransitionStyle(val key: String, @StringRes val title: Int, @StringRes val desc: Int, @StringRes val short: Int) {
+    CLASSIC("classic", R.string.tr_classic, R.string.tr_classic_desc, R.string.tr_classic_short),
+    FADE_THROUGH("fade", R.string.tr_fade, R.string.tr_fade_desc, R.string.tr_fade_short),
+    AXIS_X("axis_x", R.string.tr_axis_x, R.string.tr_axis_x_desc, R.string.tr_axis_x_short),
+    AXIS_Y("axis_y", R.string.tr_axis_y, R.string.tr_axis_y_desc, R.string.tr_axis_y_short),
+    AXIS_Z("axis_z", R.string.tr_axis_z, R.string.tr_axis_z_desc, R.string.tr_axis_z_short),
+    PUSH("push", R.string.tr_push, R.string.tr_push_desc, R.string.tr_push_short),
+    SPRING("spring", R.string.tr_spring, R.string.tr_spring_desc, R.string.tr_spring_short);
 
     companion object {
         fun of(key: String?): TransitionStyle = entries.firstOrNull { it.key == key } ?: SPRING

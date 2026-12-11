@@ -402,6 +402,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshWidget() // widgets use the same colors
     }
 
+    fun setAutoChristmas(on: Boolean) {
+        prefs.setAutoChristmas(on)
+        refreshWidget()
+    }
+
     fun setDynamicColor(enabled: Boolean) {
         prefs.setDynamicColor(enabled)
         viewModelScope.launch { WalkAlertWidget.refreshAll(getApplication()) } // widget follows this setting

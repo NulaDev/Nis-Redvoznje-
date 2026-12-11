@@ -9,7 +9,8 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
-    <string-array name="changelog_4_6_0">
+    <string-array name="changelog_4_7_0">
+        <item>[new@settings/appearance?focus=xmas_auto] The Christmas look comes on by itself from 15 December to 15 January. Pick another look to keep yours, or switch it off in Look</item>
         <item>[new@settings/quiet?focus=app_sounds] Update sounds: two sparkly notes when an update has downloaded, and a small jingle when the new version is installed</item>
         <item>[new@settings/appearance] Christmas look: pine green, berry red, gold and snow white, with falling snow, blinking lights, a snowy tab bar, and a few surprises to find</item>
         <item>[new@settings/quiet?focus=app_sounds] Notification sounds: walk alerts, the bus almost here, reminders and news each have their own short sound and vibration. In Sound and vibration, pick a profile (Normal, Important only, Vibration only, Silent) and turn single ones off, with ▶ to hear them</item>
@@ -26,6 +27,9 @@
         <item>[master] Beta tools: Try a new idea, Top bar stays in place (off after the app closes, so a crash can\'t lock you out)</item>
         <item>[fix] Line screen: the last text (notes, interval) no longer hides behind the tab bar; you can scroll it above</item>
         <item>[fix] Many fixes, among them maps that are safer right after the app starts</item>
+    </string-array>
+    <string-array name="changelog_4_6_0">
+        <item>[look] New pills across the app</item>
     </string-array>
     <string-array name="changelog_4_5_0">
         <item>[new@settings/appearance] Christmas decorations, and a few surprises</item>
@@ -73,7 +77,7 @@
         <item>[master] Top bar staying put between tabs: crashed at start, taken back in 4.0.2</item>
     </string-array>
     <string-array name="changelog_4_0_0">
-        <item>[master] First 4.0 build (the summary is now under 4.6.0)</item>
+        <item>[master] First 4.0 build (the summary is now under 4.7.0)</item>
     </string-array>
     <string-array name="changelog_3_99_10">
         <item>[fix] Nearby map: a line you pick on the chips no longer jumps back to the next bus every minute</item>

@@ -83,7 +83,10 @@ data class AppSettings(
     val customDataUrl: String = "",
     /** Pure black dark mode (OLED screens). */
     val amoled: Boolean = false,
+    /** The look in use now: the chosen one, or Christmas in the Christmas season (see [ChristmasSeason]). */
     val style: AppStyle = AppStyle.MATERIAL,
+    /** Settings → Look: the Christmas look by itself from 15 December to 15 January. */
+    val autoChristmas: Boolean = true,
     /** Moving screens and buttons; off = everything changes at once. */
     val animations: Boolean = true,
     /** How screens change, a TransitionStyle key (default: the expressive spring). */
@@ -166,7 +169,8 @@ class Prefs(context: Context) {
         dynamicColor = sp.getBoolean(KEY_DYNAMIC, false),
         customDataUrl = sp.getString(KEY_URL, "").orEmpty(),
         amoled = sp.getBoolean(KEY_AMOLED, false),
-        style = AppStyle.read(sp),
+        style = ChristmasSeason.effective(sp, AppStyle.read(sp)),
+        autoChristmas = sp.getBoolean(ChristmasSeason.KEY_AUTO, true),
         animations = sp.getBoolean(KEY_ANIMATIONS, true),
         transitionStyle = sp.getString(KEY_TRANSITION, "spring") ?: "spring",
         textScale = sp.getFloat(A11yPrefs.TEXT_SCALE, 1f),
@@ -319,8 +323,23 @@ class Prefs(context: Context) {
     }
 
     fun setStyle(style: AppStyle) {
-        sp.edit { putString(AppStyle.KEY, style.name) }
-        _settings.value = _settings.value.copy(style = style)
+        val season = ChristmasSeason.season()
+        val auto = sp.getBoolean(ChristmasSeason.KEY_AUTO, true)
+        sp.edit {
+            when {
+                // In the season, picking Christmas (already on by itself) keeps your own look for after the season
+                season != null && auto && style == AppStyle.CHRISTMAS -> remove(ChristmasSeason.KEY_SKIP)
+                // Picking another look in the season: that look, and no Christmas look again until next season
+                season != null && style != AppStyle.CHRISTMAS -> { putString(AppStyle.KEY, style.name); putInt(ChristmasSeason.KEY_SKIP, season) }
+                else -> putString(AppStyle.KEY, style.name)
+            }
+        }
+        _settings.value = _settings.value.copy(style = ChristmasSeason.effective(sp, AppStyle.read(sp)))
+    }
+
+    fun setAutoChristmas(on: Boolean) {
+        sp.edit { putBoolean(ChristmasSeason.KEY_AUTO, on); if (on) remove(ChristmasSeason.KEY_SKIP) }
+        _settings.value = _settings.value.copy(autoChristmas = on, style = ChristmasSeason.effective(sp, AppStyle.read(sp)))
     }
 
     fun setDynamicColor(enabled: Boolean) {
@@ -341,5 +360,30 @@ class Prefs(context: Context) {
         const val KEY_ANIMATIONS = "animations"
         const val KEY_TRANSITION = "transition_style"
         const val KEY_LINE_COLOR = "line_color_"
+    }
+}
+
+/**
+ * The Christmas season, 15 December to 15 January (both Christmases and both New Years): the Christmas look comes
+ * on by itself, unless that is switched off in Settings → Look, or another look was picked during this season.
+ * Uses the app's date, so Beta's pretend date can test it.
+ */
+object ChristmasSeason {
+    const val KEY_AUTO = "xmas_auto"
+    /** The season (its December's year) in which another look was picked. */
+    const val KEY_SKIP = "xmas_skip"
+
+    /** This season's year (the December it starts in), or null outside the season. */
+    fun season(d: java.time.LocalDate = AppClock.today()): Int? = when {
+        d.month == java.time.Month.DECEMBER && d.dayOfMonth >= 15 -> d.year
+        d.month == java.time.Month.JANUARY && d.dayOfMonth <= 15 -> d.year - 1
+        else -> null
+    }
+
+    /** The look to use: Christmas in the season (unless turned off or skipped), else the chosen one. */
+    fun effective(sp: android.content.SharedPreferences, chosen: AppStyle): AppStyle {
+        val s = season() ?: return chosen
+        if (!sp.getBoolean(KEY_AUTO, true) || sp.getInt(KEY_SKIP, -1) == s) return chosen
+        return AppStyle.CHRISTMAS
     }
 }

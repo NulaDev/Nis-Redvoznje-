@@ -170,7 +170,7 @@ fun styleScheme(style: AppStyle, dark: Boolean): ColorScheme? = schemes[style]?.
 
 /** Widget colors that match the chosen theme (Material falls back to the normal palette). */
 fun widgetColorsFor(context: Context): androidx.glance.color.ColorProviders {
-    val style = AppStyle.read(PinStore.prefs(context))
+    val style = com.nisredvoznje.app.data.ChristmasSeason.effective(PinStore.prefs(context), AppStyle.read(PinStore.prefs(context)))
     return ColorProviders(
         light = styleScheme(style, false) ?: LightColors,
         dark = styleScheme(style, true) ?: DarkColors,

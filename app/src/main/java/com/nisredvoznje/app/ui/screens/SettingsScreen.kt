@@ -168,6 +168,15 @@ fun SettingsScreen(
                     icons = com.nisredvoznje.app.ui.PillIcons.theme,
                 )
                 ThemeCards(vm, settings)
+                // The Christmas look by itself in the Christmas season
+                SwitchRow(
+                    title = stringResource(R.string.xmas_auto),
+                    icon = Icons.Rounded.AutoAwesome,
+                    subtitle = stringResource(R.string.xmas_auto_desc),
+                    checked = settings.autoChristmas,
+                    focusKey = "xmas_auto",
+                    onChange = vm::setAutoChristmas,
+                )
                 SwitchRow(
                     title = stringResource(R.string.amoled),
                     icon = Icons.Rounded.DarkMode,

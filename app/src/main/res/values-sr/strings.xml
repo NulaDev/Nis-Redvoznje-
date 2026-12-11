@@ -744,4 +744,5 @@
     <string name="maps_on_auto_any">Uvek preuzima</string>
     <string name="maps_on_custom">Svoj izvor reda vožnje</string>
     <string name="maps_on_none">Ništa nije uključeno</string>
+    <string name="update_almost_done">Još malo</string>
 </resources>

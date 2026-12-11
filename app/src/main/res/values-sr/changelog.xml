@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_6">
+        <item>[look] Preuzimanje ažuriranja: veće, i jedna talasasta traka u tri dela (Preuzimanje, Provera, Instalacija) umesto trake i tri oznake</item>
+    </string-array>
     <string-array name="changelog_4_8_5">
         <item>[fix] Kartica za ažuriranje: prva slova u „Verzija…“ su bila odsečena; u Podešavanjima se sada spaja sa redom Podešavanja ažuriranja</item>
     </string-array>

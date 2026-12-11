@@ -741,4 +741,5 @@
     <string name="maps_on_auto_any">Downloads always</string>
     <string name="maps_on_custom">Own timetable source</string>
     <string name="maps_on_none">Nothing turned on</string>
+    <string name="update_almost_done">Almost done</string>
 </resources>

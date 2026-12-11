@@ -112,83 +112,59 @@ fun UpdateCard(
                     ) { Text(stringResource(R.string.update_try_again), fontWeight = bold) }
                     if (onHide != null) IconButton(onClick = onHide) { Icon(Icons.Rounded.Close, stringResource(R.string.update_later)) }
                 }
-                // ② ③ Downloading, checking, installing
-                p != null -> {
+                // ② ③ Downloading, checking, installing (option 3): big title and %, one wavy bar in three parts
+                // (Download long, Check, Install) with the names under it, and a wide Cancel button
+                p != null -> Column(Modifier.padding(top = 6.dp, bottom = 4.dp, end = 8.dp)) {
                     val installing = p == Updater.INSTALLING
                     val verifying = p == Updater.VERIFYING
                     val downloading = !installing && !verifying
+                    val step = when { installing -> 2; verifying -> 1; else -> 0 }
                     val version = release?.version.orEmpty()
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(
-                                when { installing -> R.string.update_installing_v; verifying -> R.string.update_verifying_v; else -> R.string.update_downloading_v },
-                                version,
-                            ),
-                            style = MaterialTheme.typography.titleSmall, fontWeight = bold, modifier = Modifier.weight(1f),
-                        )
-                        if (downloading) {
-                            Text("${(p * 100).toInt()}%", style = MaterialTheme.typography.titleLarge, fontWeight = bold)
-                            Spacer(Modifier.width(8.dp))
-                            OutlinedButton(
-                                onClick = { Updater.cancel() },
-                                contentPadding = PaddingValues(horizontal = 14.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.5.dp, fg),
-                            ) { Text(stringResource(R.string.update_cancel), color = fg, fontWeight = bold) }
+                    Row(verticalAlignment = Alignment.Top) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                stringResource(
+                                    when { installing -> R.string.update_installing_v; verifying -> R.string.update_verifying_v; else -> R.string.update_downloading_v },
+                                    version,
+                                ),
+                                style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                            )
+                            val sub = if (downloading) {
+                                val size = release?.let { Updater.downloadSize(it) } ?: 0L
+                                val left = rememberSecondsLeft(p)?.let {
+                                    if (it < 60) stringResource(R.string.update_secs_left, it.coerceAtLeast(1)) else stringResource(R.string.update_mins_left, (it + 59) / 60)
+                                }
+                                val of = if (size > 0) stringResource(
+                                    R.string.update_size_of,
+                                    android.text.format.Formatter.formatShortFileSize(context, (size * p).toLong()),
+                                    android.text.format.Formatter.formatShortFileSize(context, size),
+                                ) else null
+                                listOfNotNull(of, left).joinToString(" · ")
+                            } else stringResource(R.string.update_almost_done)
+                            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
                         }
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            if (downloading) "${(p * 100).toInt()}%" else "${step + 1}/3",
+                            style = MaterialTheme.typography.headlineMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                        )
                     }
-                    // Thick bar: fills while downloading; full and gently pulsing while checking / installing
                     val shown by androidx.compose.animation.core.animateFloatAsState(
                         if (downloading) p.coerceIn(0f, 1f) else 1f, androidx.compose.animation.core.tween(350), label = "updateBar",
                     )
-                    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "updatePulse").animateFloat(
-                        0.45f, 1f,
-                        androidx.compose.animation.core.infiniteRepeatable(
-                            androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse,
-                        ),
-                        label = "updatePulseA",
+                    WavyStepsBar(
+                        step = step,
+                        progress = shown,
+                        labels = listOf(R.string.update_step_download, R.string.update_step_check, R.string.update_step_install).map { stringResource(it) },
+                        fill = cs.primary,
+                        track = cs.surface,
+                        modifier = Modifier.padding(top = 14.dp, bottom = 12.dp),
                     )
-                    Box(
-                        Modifier.padding(top = 10.dp, bottom = 6.dp, end = 8.dp).fillMaxWidth().height(12.dp)
-                            .clip(RoundedCornerShape(50)).background(cs.surface),
-                    ) {
-                        Box(
-                            Modifier.fillMaxHeight().fillMaxWidth(shown).clip(RoundedCornerShape(50))
-                                .graphicsLayer { alpha = if (downloading) 1f else pulse }
-                                .background(cs.primary),
-                        )
-                    }
-                    if (downloading) {
-                        val size = release?.let { Updater.downloadSize(it) } ?: 0L
-                        val left = rememberSecondsLeft(p)?.let {
-                            if (it < 60) stringResource(R.string.update_secs_left, it.coerceAtLeast(1)) else stringResource(R.string.update_mins_left, (it + 59) / 60)
-                        }
-                        val of = if (size > 0) stringResource(
-                            R.string.update_size_of,
-                            android.text.format.Formatter.formatShortFileSize(context, (size * p).toLong()),
-                            android.text.format.Formatter.formatShortFileSize(context, size),
-                        ) else null
-                        listOfNotNull(of, left).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
-                            Text(it, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                    // The three steps
-                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val step = when { installing -> 3; verifying -> 2; else -> 1 }
-                        listOf(R.string.update_step_download, R.string.update_step_check, R.string.update_step_install).forEachIndexed { i, label ->
-                            val n = i + 1
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = if (n == step) cs.primary else cs.surface,
-                                contentColor = if (n == step) cs.onPrimary else if (n < step) cs.tertiary else cs.onSurfaceVariant,
-                            ) {
-                                Text(
-                                    (if (n < step) "✓ " else "$n ") + stringResource(label),
-                                    style = MaterialTheme.typography.labelMedium, fontWeight = if (n == step) bold else null,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                )
-                            }
-                        }
-                    }
+                    if (downloading) OutlinedButton(
+                        onClick = { Updater.cancel() },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.5.dp, fg),
+                    ) { Text(stringResource(R.string.update_cancel), color = fg, fontWeight = bold, style = MaterialTheme.typography.titleSmall) }
                 }
                 // ① Found
                 release != null -> {
@@ -242,6 +218,71 @@ fun UpdateCard(
                     }
                     Spacer(Modifier.width(8.dp))
                 }
+            }
+        }
+    }
+}
+
+/**
+ * One bar in three parts: Download (long), Check, Install, with the names under it.
+ * Done parts are a full straight line; the part running now is a moving wave (Material 3 Expressive);
+ * Check and Install don't know how long they take, so their whole part waves.
+ */
+@Composable
+private fun WavyStepsBar(
+    step: Int,
+    progress: Float,
+    labels: List<String>,
+    fill: androidx.compose.ui.graphics.Color,
+    track: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+) {
+    val phase by androidx.compose.animation.core.rememberInfiniteTransition(label = "wave").animateFloat(
+        0f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.LinearEasing),
+        ),
+        label = "wavePhase",
+    )
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        labels.forEachIndexed { i, label ->
+            val part = when {
+                i < step -> 1f
+                i > step -> 0f
+                i == 0 -> progress
+                else -> 1f
+            }
+            val waving = i == step && !(i == 0 && progress >= 1f)
+            Column(Modifier.weight(if (i == 0) 2f else 1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(22.dp)) {
+                    val stroke = 8.dp.toPx()
+                    val half = stroke / 2
+                    val mid = size.height / 2
+                    val cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    drawLine(track, androidx.compose.ui.geometry.Offset(half, mid), androidx.compose.ui.geometry.Offset(size.width - half, mid), stroke, cap)
+                    if (part <= 0f) return@Canvas
+                    val end = half + (size.width - stroke) * part
+                    if (!waving) {
+                        drawLine(fill, androidx.compose.ui.geometry.Offset(half, mid), androidx.compose.ui.geometry.Offset(end, mid), stroke, cap)
+                    } else {
+                        val amp = 4.dp.toPx()
+                        val length = 24.dp.toPx()
+                        val path = androidx.compose.ui.graphics.Path()
+                        var x = half
+                        path.moveTo(x, mid + amp * kotlin.math.sin(((x / length) - phase) * 2 * Math.PI).toFloat())
+                        while (x < end) {
+                            x = (x + 2f).coerceAtMost(end)
+                            path.lineTo(x, mid + amp * kotlin.math.sin(((x / length) - phase) * 2 * Math.PI).toFloat())
+                        }
+                        drawPath(path, fill, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = cap))
+                    }
+                }
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (i == step) androidx.compose.ui.text.font.FontWeight.ExtraBold else null,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
             }
         }
     }

@@ -291,55 +291,56 @@ fun YourDataTools() {
         }
     }
 
-    Text(
-        stringResource(R.string.restore_settings),
-        style = MaterialTheme.typography.labelLarge, color = cs.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 8.dp),
-    )
-    if (copies.isEmpty()) {
+    // One part: the title, the copies and the note under them (each top-level piece here becomes its own box)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            stringResource(R.string.restore_none),
-            style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp),
+            stringResource(R.string.restore_settings),
+            style = MaterialTheme.typography.labelLarge, color = cs.primary,
+            modifier = Modifier.padding(start = 4.dp),
         )
-    } else Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        copies.forEachIndexed { i, copy ->
-            val big = 24.dp
-            val small = 6.dp
-            val shape = when {
-                copies.size == 1 -> RoundedCornerShape(big)
-                i == 0 -> RoundedCornerShape(big, big, small, small)
-                i == copies.lastIndex -> RoundedCornerShape(small, small, big, big)
-                else -> RoundedCornerShape(small)
-            }
-            Surface(onClick = { picked = copy }, shape = shape, color = cs.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(cs.surfaceContainerHighest),
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Rounded.History, null, Modifier.size(22.dp)) }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.restore_before, copy.version), style = MaterialTheme.typography.titleSmall, fontWeight = bold)
-                        val whenText = backupTime(copy.at)
-                        Text(
-                            if (i == 0) stringResource(R.string.restore_newest, whenText) else whenText,
-                            style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
-                        )
+        if (copies.isEmpty()) {
+            Text(
+                stringResource(R.string.restore_none),
+                style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        } else Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            copies.forEachIndexed { i, copy ->
+                val big = 24.dp
+                val small = 6.dp
+                val shape = when {
+                    copies.size == 1 -> RoundedCornerShape(big)
+                    i == 0 -> RoundedCornerShape(big, big, small, small)
+                    i == copies.lastIndex -> RoundedCornerShape(small, small, big, big)
+                    else -> RoundedCornerShape(small)
+                }
+                Surface(onClick = { picked = copy }, shape = shape, color = cs.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(cs.surfaceContainerHighest),
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(Icons.Rounded.History, null, Modifier.size(22.dp)) }
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.restore_before, copy.version), style = MaterialTheme.typography.titleSmall, fontWeight = bold)
+                            val whenText = backupTime(copy.at)
+                            Text(
+                                if (i == 0) stringResource(R.string.restore_newest, whenText) else whenText,
+                                style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
+                            )
+                        }
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = cs.onSurfaceVariant)
                     }
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = cs.onSurfaceVariant)
                 }
             }
         }
+        if (copies.isNotEmpty()) Text(
+            stringResource(R.string.restore_keep_note, com.nisredvoznje.app.data.AutoBackup.KEEP),
+            style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+        if (failed) Text(stringResource(R.string.restore_failed), style = MaterialTheme.typography.bodyMedium, color = cs.error)
     }
-    if (copies.isNotEmpty()) Text(
-        stringResource(R.string.restore_keep_note, com.nisredvoznje.app.data.AutoBackup.KEEP),
-        style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp),
-    )
-    if (failed) Text(stringResource(R.string.restore_failed), style = MaterialTheme.typography.bodyMedium, color = cs.error)
-
-    Spacer(Modifier.height(8.dp))
     ToolRow(stringResource(R.string.reset_app), stringResource(R.string.reset_app_desc)) {
         OutlinedButton(
             onClick = { confirmReset = true },

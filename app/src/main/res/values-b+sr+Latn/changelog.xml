@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_2">
+        <item>[fix@settings/data] Rezervna kopija: uklonjena prazna traka iznad Resetuj; lista za vraćanje je jedan uredan deo</item>
+    </string-array>
     <string-array name="changelog_4_9_1">
         <item>[look] Preuzimanje ažuriranja: opet normalnom brzinom (sporija traka iz 4.8.9 je uklonjena)</item>
     </string-array>

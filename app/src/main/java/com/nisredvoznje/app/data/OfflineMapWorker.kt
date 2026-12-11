@@ -66,18 +66,21 @@ object OfflineMapAuto {
         val wm = WorkManager.getInstance(context)
         val mode = mode(context)
         if (mode == OFF) { wm.cancelUniqueWork(WORK); return }
+        // "Data" uses mobile data too, unless Data saver is on: then it waits for Wi-Fi like the rest of the app
+        val onData = mode == ANY && !DataSaver.enabled(context)
+        val rule = if (onData) "any" else "wifi"
         val request = OneTimeWorkRequestBuilder<OfflineMapWorker>()
             .setConstraints(
                 Constraints.Builder()
-                    .setRequiredNetworkType(if (mode == ANY) NetworkType.CONNECTED else NetworkType.UNMETERED)
+                    .setRequiredNetworkType(if (onData) NetworkType.CONNECTED else NetworkType.UNMETERED)
                     .setRequiresStorageNotLow(true)
                     .build(),
             )
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .build()
         // REPLACE when the rule changed (Wi-Fi ↔ any), otherwise leave a waiting one alone
-        val changed = prefs(context).getString("scheduled", null) != mode
+        val changed = prefs(context).getString("scheduled", null) != rule
         wm.enqueueUniqueWork(WORK, if (changed) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
-        prefs(context).edit { putString("scheduled", mode) }
+        prefs(context).edit { putString("scheduled", rule) }
     }
 }

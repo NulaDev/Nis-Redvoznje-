@@ -613,7 +613,7 @@
     <string name="when_title">Kada preuzeti</string>
     <string name="when_off_desc">Ništa se ne dešava samo od sebe</string>
     <string name="when_wifi_desc">Preporučeno · bez mobilnih podataka</string>
-    <string name="when_any_desc">Počinje čim ste na mreži</string>
+    <string name="when_any_desc">I na mobilnim podacima, čim ste na mreži (čeka Wi-Fi dok je Štednja podataka uključena)</string>
     <string name="set_group_everyday">Svakodnevno</string>
     <string name="set_group_more">Više</string>
     <string name="set_look">Izgled</string>
@@ -652,7 +652,7 @@
     <string name="offline_hero_failed">Preuzimanje je stalo</string>
     <string name="when_short_off">Ručno</string>
     <string name="when_short_wifi">Wi-Fi</string>
-    <string name="when_short_any">Uvek</string>
+    <string name="when_short_any">Podaci</string>
     <string name="set_data_card">Podaci</string>
     <string name="cache_title">Keš</string>
     <string name="bell_new_in">Novo u %1$s</string>
@@ -739,10 +739,6 @@
     <string name="update_up_to_date">Ažurirano</string>
     <string name="update_status_checked">Verzija %1$s · provereno upravo sada</string>
     <string name="update_more_desc">Kada i kako se proverava</string>
-    <string name="maps_on_offline">Bez interneta</string>
     <string name="maps_on_custom">Svoj izvor reda vožnje</string>
-    <string name="maps_on_none">Ništa nije uključeno</string>
     <string name="update_almost_done">Još malo</string>
-    <string name="maps_on_mobile">Mobilni podaci</string>
-    <string name="maps_on_wifi">Wi-Fi</string>
 </resources>

@@ -610,7 +610,7 @@
     <string name="when_title">When to download</string>
     <string name="when_off_desc">Nothing happens by itself</string>
     <string name="when_wifi_desc">Recommended · no mobile data used</string>
-    <string name="when_any_desc">Starts as soon as you\'re online</string>
+    <string name="when_any_desc">Also on mobile data, as soon as you\'re online (waits for Wi-Fi while Data saver is on)</string>
     <string name="set_group_everyday">Everyday</string>
     <string name="set_group_more">More</string>
     <string name="set_look">Look</string>
@@ -647,9 +647,9 @@
     <string name="offline_hero_none">The map needs internet</string>
     <string name="offline_hero_none_desc">Download it once to see routes and stops anywhere, even without a signal</string>
     <string name="offline_hero_failed">The download stopped</string>
-    <string name="when_short_off">Manually</string>
+    <string name="when_short_off">Manual</string>
     <string name="when_short_wifi">Wi-Fi</string>
-    <string name="when_short_any">Always</string>
+    <string name="when_short_any">Data</string>
     <string name="set_data_card">Data</string>
     <string name="cache_title">Cache</string>
     <string name="bell_new_in">New in %1$s</string>
@@ -736,10 +736,6 @@
     <string name="update_up_to_date">Up to date</string>
     <string name="update_status_checked">Version %1$s · checked just now</string>
     <string name="update_more_desc">When and how to check</string>
-    <string name="maps_on_offline">Offline</string>
     <string name="maps_on_custom">Own timetable source</string>
-    <string name="maps_on_none">Nothing turned on</string>
     <string name="update_almost_done">Almost done</string>
-    <string name="maps_on_mobile">Mobile data</string>
-    <string name="maps_on_wifi">Wi-Fi</string>
 </resources>

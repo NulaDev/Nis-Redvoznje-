@@ -10,8 +10,10 @@ object DataSaver {
 
     fun enabled(context: Context): Boolean = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY, false)
 
-    fun setEnabled(context: Context, on: Boolean) =
+    fun setEnabled(context: Context, on: Boolean) {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(KEY, on).apply()
+        OfflineMapAuto.schedule(context) // the map download follows it ("Data" waits for Wi-Fi while it's on)
+    }
 
     /** True when the saver is on and the phone is on mobile data (a metered network). */
     fun holdDownloads(context: Context): Boolean {

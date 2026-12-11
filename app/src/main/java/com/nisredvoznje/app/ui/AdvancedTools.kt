@@ -216,7 +216,7 @@ fun OfflineMapHero(onDeleted: () -> Unit = {}) {
     }
 }
 
-/** When the map downloads by itself: Manually / Wi-Fi / Always in one switch, what it means under it. */
+/** When the map downloads by itself: Manual / Wi-Fi / Data in one switch, what it means under it. */
 @Composable
 fun OfflineMapWhen(mode: String, onMode: (String) -> Unit) {
     val keys = listOf(

@@ -265,9 +265,8 @@ fun NisRedvoznjeApp(
             },
             onCancel = { askExit = false },
         )
-        // Shared elements: the top bar stays put between Lines and My stops; the line badge flight (Beta only).
-        // Off with animations off.
-        val sharedOn = animate
+        // Beta: the line badge flies from Linije into the line screen (shared element). Off with animations off.
+        val sharedOn = animate && com.nisredvoznje.app.update.Updater.isMaster
         androidx.compose.animation.SharedTransitionLayout {
         androidx.compose.runtime.CompositionLocalProvider(LocalSharedScope provides (if (sharedOn) this else null)) {
             NavHost(
@@ -325,7 +324,6 @@ fun NisRedvoznjeApp(
                 },
             ) {
                 composable(Routes.FAVORITES) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalTabScope provides this) {
                     LinesScreen(
                         vm,
                         onOpenLine = openLine,
@@ -337,9 +335,8 @@ fun NisRedvoznjeApp(
                         onOpenLineAt = openLineAt,
                     )
                 }
-                }
                 composable(Routes.LINES) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalNavScope provides this, LocalTabScope provides this) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalNavScope provides this) {
                     LinesScreen(
                         vm,
                         onOpenLine = openLine,

@@ -212,9 +212,6 @@ val LocalSharedScope = androidx.compose.runtime.compositionLocalOf<androidx.comp
 /** The screen's own enter/exit animation, so shared elements know when they come and go. */
 val LocalNavScope = androidx.compose.runtime.compositionLocalOf<androidx.compose.animation.AnimatedVisibilityScope?> { null }
 
-/** Lines and My stops only: their screen animation, for the top bar that stays put between them. */
-val LocalTabScope = androidx.compose.runtime.compositionLocalOf<androidx.compose.animation.AnimatedVisibilityScope?> { null }
-
 /**
  * The line number badge flies from the row in Linije into the title of the line screen (and back).
  * Does nothing where there is no shared scope (Settings preview, widgets, animations off).
@@ -222,7 +219,6 @@ val LocalTabScope = androidx.compose.runtime.compositionLocalOf<androidx.compose
 @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
 fun Modifier.sharedLineBadge(lineId: String): Modifier {
-    if (!com.nisredvoznje.app.update.Updater.isMaster) return this // the badge flight is still Beta-only
     val shared = LocalSharedScope.current ?: return this
     val screen = LocalNavScope.current ?: return this
     return with(shared) {
@@ -231,21 +227,6 @@ fun Modifier.sharedLineBadge(lineId: String): Modifier {
             screen,
             resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.RemeasureToBounds,
         )
-    }
-}
-
-/**
- * Lines ↔ My stops: the top bar's title and 🔔 ⚙ stay where they are while the list slides under them
- * (the title only fades to the new name). Does nothing where there is no shared scope (animations off).
- */
-@OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
-@Composable
-fun Modifier.sharedTopBar(part: String, fade: Boolean = false): Modifier {
-    val shared = LocalSharedScope.current ?: return this
-    val screen = LocalTabScope.current ?: return this
-    return with(shared) {
-        if (fade) this@sharedTopBar.sharedBounds(rememberSharedContentState("topBar-$part"), screen)
-        else this@sharedTopBar.sharedElement(rememberSharedContentState("topBar-$part"), screen)
     }
 }
 

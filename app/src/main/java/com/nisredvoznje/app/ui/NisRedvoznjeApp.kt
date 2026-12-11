@@ -609,7 +609,7 @@ private fun PillBar(
                     androidx.compose.foundation.layout.Box(
                         Modifier.padding(vertical = 6.dp).offset(x = x).width(slot - 4.dp).fillMaxHeight()
                             .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                            .background(MaterialTheme.colorScheme.secondary), // same as the pill switches
                     )
                 }
                 androidx.compose.foundation.layout.Row(
@@ -648,10 +648,11 @@ private fun androidx.compose.foundation.layout.RowScope.PillTab(
         spring, label = "tabGrow",
     )
     val bg by androidx.compose.animation.animateColorAsState(
-        if (selected && style != "slide") MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+        if (selected && style != "slide") MaterialTheme.colorScheme.secondary else androidx.compose.ui.graphics.Color.Transparent,
         label = "tabBg",
     )
-    val fg = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    // Like the pill switches and menu icons: chosen tab solid secondary with its text colour, the others secondary icons
+    val fg = if (selected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.secondary
     val sideways = style == "side" && selected
     val iconScale by androidx.compose.animation.core.animateFloatAsState(
         if (selected && style != "side") 1.12f else 1f, spring, label = "tabIcon",

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_11">
+        <item>[look] Donji meni: Linije, Moje stanice i U blizini u istoj boji kao prekidači i ikonice menija</item>
+    </string-array>
     <string-array name="changelog_4_9_10">
         <item>[look] Podešavanja: ikonice u menijima imaju istu boju kao prekidači</item>
     </string-array>

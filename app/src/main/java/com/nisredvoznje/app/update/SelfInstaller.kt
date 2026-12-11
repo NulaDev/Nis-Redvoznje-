@@ -63,11 +63,11 @@ object SelfInstaller {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
-        // With app sounds: the "updated" jingle (and its buzz); without: quiet as before
+        // Its sound and vibration as chosen in Settings (no sound: a quiet notice, as before)
         val sounds = com.nisredvoznje.app.reminder.AppSounds
         val channel = sounds.channel(
             context, CHANNEL_DONE, context.getString(R.string.update_done_channel),
-            if (sounds.appSounds(context)) NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_LOW,
+            if (sounds.sound(context, com.nisredvoznje.app.reminder.AppSounds.Kind.UPDATED) == com.nisredvoznje.app.reminder.AppSounds.Sound.NONE) NotificationManager.IMPORTANCE_LOW else NotificationManager.IMPORTANCE_DEFAULT,
             com.nisredvoznje.app.reminder.AppSounds.Kind.UPDATED,
         )
         val open = PendingIntent.getActivity(

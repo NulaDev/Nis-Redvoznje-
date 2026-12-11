@@ -702,4 +702,17 @@
     <string name="sound_downloaded">Update downloaded</string>
     <string name="sound_updated">New version installed</string>
     <string name="update_done_channel">App updated</string>
+    <string name="snd_sound">Sound</string>
+    <string name="snd_vibration">Vibration</string>
+    <string name="snd_app">App sound</string>
+    <string name="snd_phone">Phone\'s sound</string>
+    <string name="snd_none">No sound</string>
+    <string name="snd_app_short">App</string>
+    <string name="snd_phone_short">Phone</string>
+    <string name="buzz_two">2 short</string>
+    <string name="buzz_three">3 short</string>
+    <string name="buzz_long">1 long</string>
+    <string name="buzz_tiny">1 tiny</string>
+    <string name="buzz_phone">Phone\'s vibration</string>
+    <string name="buzz_none">No vibration</string>
 </resources>

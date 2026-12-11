@@ -705,4 +705,17 @@
     <string name="sound_downloaded">Ažuriranje preuzeto</string>
     <string name="sound_updated">Nova verzija instalirana</string>
     <string name="update_done_channel">Aplikacija ažurirana</string>
+    <string name="snd_sound">Zvuk</string>
+    <string name="snd_vibration">Vibracija</string>
+    <string name="snd_app">Zvuk aplikacije</string>
+    <string name="snd_phone">Zvuk telefona</string>
+    <string name="snd_none">Bez zvuka</string>
+    <string name="snd_app_short">Aplikacija</string>
+    <string name="snd_phone_short">Telefon</string>
+    <string name="buzz_two">2 kratke</string>
+    <string name="buzz_three">3 kratke</string>
+    <string name="buzz_long">1 duga</string>
+    <string name="buzz_tiny">1 kratka</string>
+    <string name="buzz_phone">Vibracija telefona</string>
+    <string name="buzz_none">Bez vibracije</string>
 </resources>

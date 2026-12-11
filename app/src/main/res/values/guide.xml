@@ -233,10 +233,10 @@
         <item>The map downloads the next time the phone is online; you can keep using the app.</item>
     </string-array>
     <string name="guide_strip_title">Buses at a stop as a timeline</string>
-    <string name="guide_strip_what">Each bus with its clock time down a line, where it goes and in how many minutes; long waits are marked. The map shows the route of the bus you pick.</string>
+    <string name="guide_strip_what">Each bus with its clock time down a line, where it goes and in how many minutes; long waits are marked. The map shows the line of the bus you pick.</string>
     <string-array name="guide_strip_steps">
         <item>Open U blizini and tap a stop, or open a stop from My stops.</item>
-        <item>The first bus is lit and its route is on the map, to where it ends.</item>
+        <item>The first bus is lit; the map shows its line with its first (green) and last (red) station.</item>
         <item>Tap another bus to see its route; tap the lit one again to open the line.</item>
     </string-array>
 </resources>

@@ -236,7 +236,7 @@
     <string name="guide_strip_what">Svaki autobus sa vremenom niz liniju, kuda ide i za koliko minuta; duga čekanja su označena. Mapa pokazuje trasu autobusa koji izaberete.</string>
     <string-array name="guide_strip_steps">
         <item>Otvorite U blizini i dodirnite stanicu, ili otvorite stanicu iz Mojih stanica.</item>
-        <item>Prvi autobus je istaknut i njegova trasa je na mapi, do kraja.</item>
-        <item>Dodirnite drugi autobus da vidite njegovu trasu; ponovo istaknuti da otvorite liniju.</item>
+        <item>Prvi autobus je istaknut; mapa prikazuje njegovu liniju sa prvom (zelenom) i poslednjom (crvenom) stanicom.</item>
+        <item>Dodirnite drugi autobus da vidite njegovu trasu; dodirnite istaknuti ponovo da otvorite liniju.</item>
     </string-array>
 </resources>

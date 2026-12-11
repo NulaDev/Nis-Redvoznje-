@@ -9,6 +9,16 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_0_0">
+        <item>[new@nearby] Stop screen, new look: the buses as a timeline (clock time, where it goes, minutes). The map shows the next bus\'s line with its first (green) and last (red) station</item>
+        <item>[new@favorites] Home and Work: hold a stop in My stops and pick This is my Home (or Work). Plan a trip then shows the next bus there</item>
+        <item>[new@trip] Plan a trip: Arrive by, and From and To in one box with a swap button</item>
+        <item>[new] A line shows a card when a recent jgpnis.rs news post mentions it (route change, extra buses)</item>
+        <item>[new@settings/maps] Faster maps: the map of Niš can download by itself and stays on your phone</item>
+        <item>[look@settings] Simpler Settings: updates on top, the language right on its row, fewer pages</item>
+        <item>[look] Smoother app: screens slide in with a soft bounce, bus times roll when a minute passes, and the tab bar shrinks while you scroll</item>
+        <item>[fix] Many fixes, among them maps that are safer right after the app starts</item>
+    </string-array>
     <string-array name="changelog_3_99_10">
         <item>[fix] Nearby map: a line you pick on the chips no longer jumps back to the next bus every minute</item>
         <item>[fix] Nearby map: a new stop (or no bus coming late at night) no longer shows the line from the stop before</item>

@@ -11,8 +11,8 @@ import com.nisredvoznje.app.R
 /**
  * The app's own notification sounds and vibration patterns (Settings → Sound and vibration).
  *
- * Each kind of notice has its own sound (the app's, the phone's, or none) and vibration (a pattern, the phone's,
- * or none), chosen per kind in Settings → Sound and vibration.
+ * Each kind of notice has its own sound and vibration. A profile (Normal, Important only, Vibration only, Silent)
+ * decides how they behave, and a switch per kind can turn one off (Settings → Sound and vibration).
  */
 object AppSounds {
     /** Which sound a kind of notice makes. */
@@ -46,25 +46,39 @@ object AppSounds {
 
     private fun prefs(c: Context) = c.getSharedPreferences("sounds", Context.MODE_PRIVATE)
 
-    /** The sound for [kind]. Without a choice yet: from the old switches (4.1–4.2), else the app's sound. */
-    fun sound(c: Context, kind: Kind): Sound {
-        val p = prefs(c)
-        p.getString("sound_${kind.key}", null)?.let { k -> Sound.entries.firstOrNull { it.key == k }?.let { return it } }
-        return when {
-            !p.getBoolean("app", true) -> Sound.PHONE
-            kind == Kind.INFO && !p.getBoolean("tick", true) -> Sound.NONE
-            else -> Sound.APP
+    /** The sound profile picked with the pill in Settings: how every kind of notice behaves. */
+    enum class Profile(val key: String) { NORMAL("normal"), IMPORTANT("important"), VIBRATE("vibrate"), SILENT("silent") }
+
+    /** Kinds that still ring in "Important only": the ones about catching a bus. */
+    private val important = setOf(Kind.WALK, Kind.BUS, Kind.REMINDER)
+
+    fun profile(c: Context): Profile =
+        prefs(c).getString("profile", null)?.let { k -> Profile.entries.firstOrNull { it.key == k } } ?: Profile.NORMAL
+    fun setProfile(c: Context, v: Profile) = prefs(c).edit().putString("profile", v.key).apply()
+
+    /** The switch per kind in Settings (off = no sound and no vibration for it, whatever the profile). */
+    fun enabled(c: Context, kind: Kind): Boolean = prefs(c).getBoolean("on_${kind.key}", true)
+    fun setEnabled(c: Context, kind: Kind, on: Boolean) = prefs(c).edit().putBoolean("on_${kind.key}", on).apply()
+
+    /** The sound [kind] makes now: from its switch and the profile. */
+    fun sound(c: Context, kind: Kind): Sound = when {
+        !enabled(c, kind) -> Sound.NONE
+        else -> when (profile(c)) {
+            Profile.NORMAL -> Sound.APP
+            Profile.IMPORTANT -> if (kind in important) Sound.APP else Sound.NONE
+            Profile.VIBRATE, Profile.SILENT -> Sound.NONE
         }
     }
-    fun setSound(c: Context, kind: Kind, v: Sound) = prefs(c).edit().putString("sound_${kind.key}", v.key).apply()
 
-    /** The vibration for [kind]. Without a choice yet: the old switch (4.1–4.2), else the kind's own pattern. */
-    fun buzz(c: Context, kind: Kind): Buzz {
-        val p = prefs(c)
-        p.getString("buzz_${kind.key}", null)?.let { k -> Buzz.entries.firstOrNull { it.key == k }?.let { return it } }
-        return if (!p.getBoolean("vib", true)) Buzz.PHONE else kind.buzz
+    /** The vibration [kind] makes now: from its switch and the profile. */
+    fun buzz(c: Context, kind: Kind): Buzz = when {
+        !enabled(c, kind) -> Buzz.NONE
+        else -> when (profile(c)) {
+            Profile.NORMAL, Profile.VIBRATE -> kind.buzz
+            Profile.IMPORTANT -> if (kind in important) kind.buzz else Buzz.NONE
+            Profile.SILENT -> Buzz.NONE
+        }
     }
-    fun setBuzz(c: Context, kind: Kind, v: Buzz) = prefs(c).edit().putString("buzz_${kind.key}", v.key).apply()
 
     fun uri(c: Context, raw: Int): Uri = Uri.parse("android.resource://${c.packageName}/$raw")
 
@@ -85,15 +99,16 @@ object AppSounds {
         val nm = c.getSystemService(NotificationManager::class.java)
         val sound = sound(c, kind)
         val buzz = buzz(c, kind)
-        val id = if (sound == Sound.PHONE && buzz == Buzz.PHONE && strongPattern == null) base
-            else "$base~${kind.key}~s${sound.key}b${buzz.key}" + (if (strongPattern != null) "s" else "")
+        val strong = strongPattern != null && buzz != Buzz.NONE
+        val id = if (sound == Sound.PHONE && buzz == Buzz.PHONE && !strong) base
+            else "$base~${kind.key}~s${sound.key}b${buzz.key}" + (if (strong) "s" else "")
         val ch = NotificationChannel(id, name, importance)
         when (sound) {
             Sound.APP -> ch.setSound(uri(c, kind.raw), attrs)
             Sound.NONE -> ch.setSound(null, null)
             Sound.PHONE -> Unit
         }
-        val pattern = strongPattern ?: buzz.pattern
+        val pattern = if (buzz == Buzz.NONE) null else strongPattern ?: buzz.pattern
         when {
             pattern != null -> { ch.enableVibration(true); ch.vibrationPattern = pattern }
             buzz == Buzz.NONE -> ch.enableVibration(false)
@@ -119,14 +134,10 @@ object AppSounds {
         return 700
     }
 
-    /** The ▶ button in Settings: [kind]'s chosen sound and vibration, once. */
+    /** The ▶ button in Settings: [kind]'s sound and its vibration once, whatever the profile (to hear what it is). */
     fun preview(c: Context, kind: Kind) {
-        when (sound(c, kind)) {
-            Sound.APP -> play(c, uri(c, kind.raw))
-            Sound.PHONE -> android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)?.let { play(c, it) }
-            Sound.NONE -> Unit
-        }
-        buzz(c, kind).pattern?.let { pattern ->
+        play(c, uri(c, kind.raw))
+        kind.buzz.pattern?.let { pattern ->
             runCatching {
                 val v = if (Build.VERSION.SDK_INT >= 31) c.getSystemService(android.os.VibratorManager::class.java).defaultVibrator
                 else @Suppress("DEPRECATION") c.getSystemService(android.os.Vibrator::class.java)

@@ -715,4 +715,17 @@
     <string name="buzz_tiny">1 tiny</string>
     <string name="buzz_phone">Phone\'s vibration</string>
     <string name="buzz_none">No vibration</string>
+    <string name="prof_normal">Normal</string>
+    <string name="prof_normal_desc">Everything has its own sound and vibration</string>
+    <string name="prof_important">Important only</string>
+    <string name="prof_important_desc">Walk, bus and reminders ring; the rest is silent</string>
+    <string name="prof_vibrate">Vibration only</string>
+    <string name="prof_vibrate_desc">No sound, only vibration</string>
+    <string name="prof_silent">Silent</string>
+    <string name="prof_silent_desc">No sound and no vibration; notices still come</string>
+    <string name="snd_each">One by one</string>
+    <string name="snd_state_sound">Sound</string>
+    <string name="snd_state_vibrate">Vibration only</string>
+    <string name="snd_state_off">Silent</string>
+    <string name="snd_each_count">%1$d of %2$d on</string>
 </resources>

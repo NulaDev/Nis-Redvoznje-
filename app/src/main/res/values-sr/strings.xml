@@ -686,4 +686,19 @@
     <string name="beta_topbar_card">Isprobajte novu ideju</string>
     <string name="beta_topbar_title">Traka na vrhu ostaje na mestu</string>
     <string name="beta_topbar_desc">Linije i Moje stanice: naslov, zvonce i podešavanja ostaju na mestu kada prelazite. Isključuje se kad zatvorite aplikaciju; ako se sruši, kopirajte log u Pošalji log</string>
+    <string name="sounds_card">Zvuci obaveštenja</string>
+    <string name="sounds_app">Zvuci aplikacije</string>
+    <string name="sounds_app_on">Kratak poseban zvuk za svaku vrstu obaveštenja</string>
+    <string name="sounds_app_off">Zvuk obaveštenja vašeg telefona</string>
+    <string name="sound_walk">Vreme je da krenete do stanice</string>
+    <string name="sound_bus">Autobus samo što nije stigao</string>
+    <string name="sound_reminder">Podsetnik za polazak</string>
+    <string name="sound_info">Vesti i ažuriranja</string>
+    <string name="sounds_play">Pusti</string>
+    <string name="sounds_none">Bez zvuka</string>
+    <string name="sounds_tick">Tihi zvuk za vesti i ažuriranja</string>
+    <string name="sounds_tick_desc">Isključeno: vesti i ažuriranja stižu bez zvuka</string>
+    <string name="sounds_vib">Obrasci vibracije</string>
+    <string name="sounds_vib_desc">Dve kratke kad treba krenuti, tri kad autobus stiže, jedna duga za podsetnik</string>
+    <string name="sounds_note">Ako ste promenili zvuk u podešavanjima obaveštenja telefona, promena ovih prekidača ga vraća na izbor aplikacije.</string>
 </resources>

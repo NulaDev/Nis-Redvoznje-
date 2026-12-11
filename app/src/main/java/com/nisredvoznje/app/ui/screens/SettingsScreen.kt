@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.NotificationsPaused
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Schedule
@@ -244,6 +245,62 @@ fun SettingsScreen(
                 val dndOn = remember { com.nisredvoznje.app.data.QuietHours.phoneDnd(context) }
                 Text(
                     stringResource(if (dndOn) R.string.quiet_dnd_now else R.string.quiet_dnd_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 40.dp),
+                )
+            }
+            // Notification sounds: the app's own short sounds (with ▶ to hear them), a quiet tick for news, vibration patterns
+            SettingsCard(stringResource(R.string.sounds_card), Icons.Rounded.NotificationsActive) {
+                val S = com.nisredvoznje.app.reminder.AppSounds
+                var appOn by remember { mutableStateOf(S.appSounds(context)) }
+                var tickOn by remember { mutableStateOf(S.infoTick(context)) }
+                var vibOn by remember { mutableStateOf(S.patterns(context)) }
+                SwitchRow(
+                    title = stringResource(R.string.sounds_app),
+                    icon = Icons.Rounded.NotificationsActive,
+                    subtitle = stringResource(if (appOn) R.string.sounds_app_on else R.string.sounds_app_off),
+                    checked = appOn,
+                    focusKey = "app_sounds",
+                    onChange = { appOn = it; S.setAppSounds(context, it) },
+                )
+                if (appOn) {
+                    listOf(
+                        S.Kind.WALK to R.string.sound_walk,
+                        S.Kind.BUS to R.string.sound_bus,
+                        S.Kind.REMINDER to R.string.sound_reminder,
+                        S.Kind.INFO to R.string.sound_info,
+                    ).forEach { (kind, label) ->
+                        Row(Modifier.fillMaxWidth().padding(start = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            if (kind != S.Kind.INFO || tickOn) androidx.compose.material3.FilledTonalIconButton(onClick = { S.preview(context, kind) }) {
+                                Icon(Icons.Rounded.PlayArrow, stringResource(R.string.sounds_play))
+                            } else Text(
+                                stringResource(R.string.sounds_none),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(end = 12.dp),
+                            )
+                        }
+                    }
+                    SwitchRow(
+                        title = stringResource(R.string.sounds_tick),
+                        icon = Icons.Rounded.NotificationsPaused,
+                        subtitle = stringResource(R.string.sounds_tick_desc),
+                        checked = tickOn,
+                        onChange = { tickOn = it; S.setInfoTick(context, it) },
+                    )
+                }
+                SwitchRow(
+                    title = stringResource(R.string.sounds_vib),
+                    icon = Icons.Rounded.Vibration,
+                    subtitle = stringResource(R.string.sounds_vib_desc),
+                    checked = vibOn,
+                    focusKey = "vib_patterns",
+                    onChange = { vibOn = it; S.setPatterns(context, it) },
+                )
+                Text(
+                    stringResource(R.string.sounds_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 40.dp),

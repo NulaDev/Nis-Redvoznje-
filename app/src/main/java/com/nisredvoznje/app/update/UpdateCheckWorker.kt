@@ -51,16 +51,14 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL, ctx.getString(R.string.update_channel), NotificationManager.IMPORTANCE_DEFAULT),
-            )
-        }
+        val channel = com.nisredvoznje.app.reminder.AppSounds.channel(
+            ctx, CHANNEL, ctx.getString(R.string.update_channel), NotificationManager.IMPORTANCE_DEFAULT, com.nisredvoznje.app.reminder.AppSounds.Kind.INFO,
+        )
         val open = PendingIntent.getActivity(
             ctx, NOTIFICATION_ID, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val n = NotificationCompat.Builder(ctx, CHANNEL)
+        val n = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_notification_bus)
             .setContentTitle(ctx.getString(R.string.update_title, version))
             .setContentText(ctx.getString(R.string.update_notify_text))

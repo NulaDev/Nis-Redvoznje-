@@ -346,12 +346,13 @@ object WalkAlerts {
         if (!mayNotify(context)) return
         // Accessibility → stronger vibration: its own channel (Android fixes a channel's vibration once made)
         val strong = com.nisredvoznje.app.data.A11yPrefs.strongVibration(context)
-        val channel = if (strong) CHANNEL_STRONG else CHANNEL
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            if (strong) NotificationChannel(CHANNEL_STRONG, context.getString(R.string.alerts_title_strong), NotificationManager.IMPORTANCE_HIGH).apply {
-                enableVibration(true)
-                vibrationPattern = STRONG_PATTERN
-            } else NotificationChannel(CHANNEL, context.getString(R.string.alerts_title), NotificationManager.IMPORTANCE_HIGH),
+        // Walk (and the early heads-up) and "bus almost here" each have their own sound (Settings → Sound and vibration)
+        val sound = if (kind == KIND_BUS) AppSounds.Kind.BUS else AppSounds.Kind.WALK
+        val name = context.getString(if (strong) R.string.alerts_title_strong else R.string.alerts_title) +
+            (if (sound == AppSounds.Kind.BUS) " · " + context.getString(R.string.sound_bus) else "")
+        val channel = AppSounds.channel(
+            context, if (strong) CHANNEL_STRONG else CHANNEL, name, NotificationManager.IMPORTANCE_HIGH, sound,
+            strongPattern = if (strong) STRONG_PATTERN else null,
         )
         val open = PendingIntent.getActivity(
             context,
@@ -374,7 +375,7 @@ object WalkAlerts {
         runCatching { NotificationManagerCompat.from(context).notify("$kind-${alert.id}", 1, n) }
         // Also vibrate directly, in case the phone's notification settings mute the channel's vibration
         // The channel vibrates by itself; vibrate directly only if the phone's settings turned that off
-        if (strong && context.getSystemService(NotificationManager::class.java).getNotificationChannel(CHANNEL_STRONG)?.shouldVibrate() != true) {
+        if (strong && context.getSystemService(NotificationManager::class.java).getNotificationChannel(channel)?.shouldVibrate() != true) {
             vibrateStrong(context)
         }
     }

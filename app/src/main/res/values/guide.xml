@@ -239,4 +239,11 @@
         <item>The first bus is lit; the map shows its line with its first (green) and last (red) station.</item>
         <item>Tap another bus to see its route; tap the lit one again to open the line.</item>
     </string-array>
+    <string name="guide_sounds_title">Notification sounds</string>
+    <string name="guide_sounds_what">Each kind of notice has its own short sound and vibration, so you know what it is without looking.</string>
+    <string-array name="guide_sounds_steps">
+        <item>Open Settings, then Sound and vibration.</item>
+        <item>Under Notification sounds, tap ▶ to hear each sound.</item>
+        <item>Turn off App sounds, the quiet tick or Vibration patterns if you prefer.</item>
+    </string-array>
 </resources>

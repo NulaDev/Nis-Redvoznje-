@@ -683,4 +683,19 @@
     <string name="beta_topbar_card">Try a new idea</string>
     <string name="beta_topbar_title">Top bar stays in place</string>
     <string name="beta_topbar_desc">Lines and My stops: the title, bell and settings stay put when you switch. Turns off when the app closes; if it crashes, copy the log in Send log</string>
+    <string name="sounds_card">Notification sounds</string>
+    <string name="sounds_app">App sounds</string>
+    <string name="sounds_app_on">A short sound of its own for each kind of notice</string>
+    <string name="sounds_app_off">Your phone\'s notification sound</string>
+    <string name="sound_walk">Time to walk to the stop</string>
+    <string name="sound_bus">Bus almost here</string>
+    <string name="sound_reminder">Departure reminder</string>
+    <string name="sound_info">News and updates</string>
+    <string name="sounds_play">Play</string>
+    <string name="sounds_none">No sound</string>
+    <string name="sounds_tick">Quiet tick for news and updates</string>
+    <string name="sounds_tick_desc">Off: news and updates come without sound</string>
+    <string name="sounds_vib">Vibration patterns</string>
+    <string name="sounds_vib_desc">Two short buzzes to walk, three when the bus is near, one long for a reminder</string>
+    <string name="sounds_note">If you changed a sound in your phone\'s own notification settings, changing these switches sets it back to the app\'s choice.</string>
 </resources>

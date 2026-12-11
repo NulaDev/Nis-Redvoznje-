@@ -48,11 +48,9 @@ class ChangeCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
 
     private fun notify(ctx: Context, lines: List<String>) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            nm.createNotificationChannel(
-                NotificationChannel(CHANNEL, ctx.getString(R.string.changes_channel), NotificationManager.IMPORTANCE_DEFAULT),
-            )
-        }
+        val channel = com.nisredvoznje.app.reminder.AppSounds.channel(
+            ctx, CHANNEL, ctx.getString(R.string.changes_channel), NotificationManager.IMPORTANCE_DEFAULT, com.nisredvoznje.app.reminder.AppSounds.Kind.INFO,
+        )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -60,7 +58,7 @@ class ChangeCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
             ctx, 7001, Intent(ctx, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val n = NotificationCompat.Builder(ctx, CHANNEL)
+        val n = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_notification_bus)
             .setContentTitle(ctx.getString(R.string.changes_title))
             .setContentText(ctx.getString(R.string.changes_text, lines.joinToString(", ")))

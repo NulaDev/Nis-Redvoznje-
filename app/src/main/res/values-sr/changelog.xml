@@ -9,7 +9,8 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
-    <string-array name="changelog_4_0_9">
+    <string-array name="changelog_4_1_0">
+        <item>[new@settings/quiet?focus=app_sounds] Zvuci obaveštenja: poseban kratak zvuk za polazak do stanice, autobus koji stiže, podsetnike i tihi zvuk za vesti, svaki sa svojom vibracijom. Prekidači i ▶ za slušanje u Zvuk i vibracija</item>
         <item>[new@nearby] Stanica, novi izgled: autobusi kao vremenska linija (vreme polaska, kuda ide, minuti). Mapa prikazuje liniju sledećeg autobusa sa prvom (zelenom) i poslednjom (crvenom) stanicom</item>
         <item>[new@favorites] Kuća i Posao: držite stanicu u Mojim stanicama i izaberite Ovo je moja Kuća (ili Posao). Planer puta onda pokazuje sledeći autobus do tamo</item>
         <item>[new@trip] Planer puta: Dolazak do, a Od i Do u jednom polju sa dugmetom za zamenu</item>
@@ -21,6 +22,9 @@
         <item>[look@nearby] U blizini: mapa se pojavljuje postepeno kad je potpuno iscrtana, umesto da se ulice pojavljuju jedna po jedna</item>
         <item>[master] Beta alati: Isprobajte novu ideju, Traka na vrhu ostaje na mestu (isključuje se kad zatvorite aplikaciju, pa vas pad ne može zaključati)</item>
         <item>[fix] Mnogo ispravki, između ostalog mape su sigurnije odmah po pokretanju aplikacije</item>
+    </string-array>
+    <string-array name="changelog_4_0_9">
+        <item>[look@nearby] U blizini: mapa se pojavljuje postepeno kad je potpuno iscrtana, umesto da se ulice pojavljuju jedna po jedna</item>
     </string-array>
     <string-array name="changelog_4_0_8">
         <item>[fix] Pregled 4.0: jedan red je bio naveden dvaput</item>
@@ -47,7 +51,7 @@
         <item>[master] Traka na vrhu ostaje na mestu između kartica: rušila se na pokretanju, povučeno u 4.0.2</item>
     </string-array>
     <string-array name="changelog_4_0_0">
-        <item>[master] Prva verzija 4.0 (pregled je sada pod 4.0.9)</item>
+        <item>[master] Prva verzija 4.0 (pregled je sada pod 4.1.0)</item>
     </string-array>
     <string-array name="changelog_3_99_10">
         <item>[fix] Mapa U blizini: linija koju izaberete na čipovima više ne skače nazad na sledeći autobus svakog minuta</item>

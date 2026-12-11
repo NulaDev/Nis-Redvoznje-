@@ -140,7 +140,7 @@ object Reminders {
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val n = NotificationCompat.Builder(context, CHANNEL)
+        val n = NotificationCompat.Builder(context, channelId(context))
             .setSmallIcon(R.drawable.ic_notification_bus)
             .setContentTitle(context.getString(R.string.reminder_title, lineNumber, TimeUtils.format(departure)))
             .setContentText(direction)
@@ -160,13 +160,12 @@ object Reminders {
 
     private const val LIVE_ID = 4242
 
-    private fun ensureChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_HIGH),
-            )
-        }
-    }
+    private fun ensureChannel(context: Context) { channelId(context) }
+
+    /** The reminder channel with the chosen sound and vibration (Settings → Sound and vibration). */
+    private fun channelId(context: Context): String = AppSounds.channel(
+        context, CHANNEL, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_HIGH, AppSounds.Kind.REMINDER,
+    )
 
     fun canRemindExactly(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
@@ -174,12 +173,7 @@ object Reminders {
 
     internal fun show(context: Context, intent: Intent) {
         ReminderStore.remove(context, intent.getIntExtra(EXTRA_ID, 0))
-        val nm = context.getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            nm.createNotificationChannel(
-                NotificationChannel(CHANNEL, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_HIGH),
-            )
-        }
+        val channel = channelId(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -194,7 +188,7 @@ object Reminders {
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL)
+        val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification_bus)
             .setContentTitle(context.getString(R.string.reminder_title, number, intent.getStringExtra(EXTRA_TIME).orEmpty()))
             .setContentText(

@@ -9,7 +9,8 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
-    <string-array name="changelog_4_0_9">
+    <string-array name="changelog_4_1_0">
+        <item>[new@settings/quiet?focus=app_sounds] Notification sounds: a short sound of its own for walk alerts, the bus almost here, reminders, and a quiet tick for news, each with its own vibration. Switches and ▶ to hear them in Sound and vibration</item>
         <item>[new@nearby] Stop screen, new look: the buses as a timeline (clock time, where it goes, minutes). The map shows the next bus\'s line with its first (green) and last (red) station</item>
         <item>[new@favorites] Home and Work: hold a stop in My stops and pick This is my Home (or Work). Plan a trip then shows the next bus there</item>
         <item>[new@trip] Plan a trip: Arrive by, and From and To in one box with a swap button</item>
@@ -21,6 +22,9 @@
         <item>[look@nearby] U blizini: the map fades in once it is fully drawn, instead of streets popping in one by one</item>
         <item>[master] Beta tools: Try a new idea, Top bar stays in place (off after the app closes, so a crash can\'t lock you out)</item>
         <item>[fix] Many fixes, among them maps that are safer right after the app starts</item>
+    </string-array>
+    <string-array name="changelog_4_0_9">
+        <item>[look@nearby] U blizini: the map fades in once it is fully drawn, instead of streets popping in one by one</item>
     </string-array>
     <string-array name="changelog_4_0_8">
         <item>[fix] 4.0 summary: one line was listed twice</item>
@@ -47,7 +51,7 @@
         <item>[master] Top bar staying put between tabs: crashed at start, taken back in 4.0.2</item>
     </string-array>
     <string-array name="changelog_4_0_0">
-        <item>[master] First 4.0 build (the summary is now under 4.0.9)</item>
+        <item>[master] First 4.0 build (the summary is now under 4.1.0)</item>
     </string-array>
     <string-array name="changelog_3_99_10">
         <item>[fix] Nearby map: a line you pick on the chips no longer jumps back to the next bus every minute</item>

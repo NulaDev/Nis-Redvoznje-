@@ -101,8 +101,9 @@ object SourceHealth {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.source_channel), NotificationManager.IMPORTANCE_HIGH),
+        val channel = com.nisredvoznje.app.reminder.AppSounds.channel(
+            context, CHANNEL, context.getString(R.string.source_channel), NotificationManager.IMPORTANCE_HIGH,
+            com.nisredvoznje.app.reminder.AppSounds.Kind.INFO,
         )
         val open = PendingIntent.getActivity(
             context, 7201,
@@ -111,7 +112,7 @@ object SourceHealth {
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val n = NotificationCompat.Builder(context, CHANNEL)
+        val n = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification_bus)
             .setContentTitle(context.getString(R.string.source_problem_title))
             .setContentText(text)

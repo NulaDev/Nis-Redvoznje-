@@ -1597,17 +1597,13 @@ fun NearbyMap(
             splitAt(r.route.segments, sel.lat, sel.lon)?.let { Triple(r, c, it) }
         } else emptyList()
         if (routes.isNotEmpty()) {
-            val lineFeats = if (split.isNotEmpty()) split.joinToString(",") { (_, c, parts) ->
-                val (behind, ahead) = parts
-                fun line(pts: List<List<Double>>) = pts.joinToString(",") { "[${it[0]},${it[1]}]" }
-                listOfNotNull(
-                    behind.takeIf { it.size >= 2 }?.let {
-                        """{"type":"Feature","properties":{"color":"${hex(fadedColor)}","off":0,"w":2.5,"cw":0},"geometry":{"type":"LineString","coordinates":[${line(it)}]}}"""
-                    },
-                    ahead.takeIf { it.size >= 2 }?.let {
-                        """{"type":"Feature","properties":{"color":"${hex(c)}","off":0,"w":5.5,"cw":9.5},"geometry":{"type":"LineString","coordinates":[${line(it)}]}}"""
-                    },
-                ).joinToString(",")
+            // Picked line: the whole route, faded and thin, so it doesn't look like a bus is on it.
+            // Only its first (green) and last (red) station stand out.
+            val lineFeats = if (split.isNotEmpty()) split.joinToString(",") { (r, c, _) ->
+                val segs = r.route.segments.filter { it.size >= 2 }.joinToString(",") { seg ->
+                    "[" + seg.joinToString(",") { "[${it[0]},${it[1]}]" } + "]"
+                }
+                """{"type":"Feature","properties":{"color":"${hex(c)}","off":0,"w":4,"cw":0},"geometry":{"type":"MultiLineString","coordinates":[$segs]}}"""
             } else if (onward != null) arms.withIndex().joinToString(",") { (n, a) ->
                 val (_, c, pts) = a
                 val off = (n - (arms.size - 1) / 2f) * 5f
@@ -1623,6 +1619,7 @@ fun NearbyMap(
                 """{"type":"Feature","properties":{"color":"${hex(c)}","off":$off,"w":4.5,"cw":8},"geometry":{"type":"MultiLineString","coordinates":[$segs]}}"""
             }
             s.addSource(GeoJsonSource(SRC_NEAR_ROUTES, """{"type":"FeatureCollection","features":[$lineFeats]}"""))
+            val lineAlpha = if (split.isNotEmpty()) 0.35f else 0.95f
             s.addLayerBelow(
                 LineLayer(LAYER_NEAR_ROUTES_CASING, SRC_NEAR_ROUTES).withProperties(
                     PropertyFactory.lineColor(ringColor),
@@ -1639,7 +1636,7 @@ fun NearbyMap(
                     PropertyFactory.lineColor(Expression.toColor(Expression.get("color"))),
                     PropertyFactory.lineWidth(Expression.get("w")),
                     PropertyFactory.lineOffset(Expression.get("off")),
-                    PropertyFactory.lineOpacity(if (split.isNotEmpty() && fadeRoutes) 0f else 0.95f),
+                    PropertyFactory.lineOpacity(if (split.isNotEmpty() && fadeRoutes) 0f else lineAlpha),
                     PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                     PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
                 ),
@@ -1647,9 +1644,7 @@ fun NearbyMap(
             )
             // Short arms: the line number at the end of each, on a pill in the line's colour.
             // Split: one tag at the end of the picked line ("9 · kraj")
-            val tags = if (split.isNotEmpty()) split.mapNotNull { (r, c, parts) ->
-                parts.second.takeIf { it.size >= 2 }?.let { Triple(if (endWord.isBlank()) r.label else "${r.label} · $endWord", c, it) }
-            } else arms.map { (label, c, pts) -> Triple(label, c, pts) }
+            val tags = if (split.isNotEmpty()) emptyList() else arms.map { (label, c, pts) -> Triple(label, c, pts) }
             if ((onward != null || split.isNotEmpty()) && tags.isNotEmpty()) {
                 val labelFeats = tags.joinToString(",") { (label, c, pts) ->
                     val end = pts.last()
@@ -1674,20 +1669,19 @@ fun NearbyMap(
             if (split.isNotEmpty() && fadeRoutes) {
                 val lines = listOfNotNull(s.getLayer(LAYER_NEAR_ROUTES), s.getLayer(LAYER_NEAR_ROUTES_CASING))
                 for (k in 1..12) {
-                    val a = k / 12f * 0.95f
+                    val a = k / 12f * lineAlpha
                     if (!s.isFullyLoaded) break
                     runCatching { lines.forEach { it.setProperties(PropertyFactory.lineOpacity(a)) } }
                     kotlinx.coroutines.delay(28)
                 }
-                if (s.isFullyLoaded) runCatching { lines.forEach { it.setProperties(PropertyFactory.lineOpacity(0.95f)) } }
+                if (s.isFullyLoaded) runCatching { lines.forEach { it.setProperties(PropertyFactory.lineOpacity(lineAlpha)) } }
             }
-            // Split: if the stop or its next few stops are off screen, move the map gently so they fit
+            // Split: every time the line changes, fit its whole route (start to end) and this stop on screen
             if (split.isNotEmpty()) map?.let { m ->
-                val next = split.flatMap { (r, _, parts) -> stopsAhead(r.route, parts.second).take(4) }
-                    .mapNotNull { st -> st.lat?.let { la -> st.lon?.let { lo -> LatLng(la, lo) } } } + LatLng(sel.lat, sel.lon)
+                val next = split.flatMap { (r, _, _) -> r.route.segments.flatten() }
+                    .map { LatLng(it[1], it[0]) } + LatLng(sel.lat, sel.lon)
                 runCatching {
-                    val seen = m.projection.visibleRegion.latLngBounds
-                    if (next.size >= 2 && next.any { !seen.contains(it) }) {
+                    if (next.size >= 2) {
                         m.getCameraForLatLngBounds(
                             LatLngBounds.Builder().includes(next).build(),
                             intArrayOf(
@@ -1708,7 +1702,7 @@ fun NearbyMap(
             // The stops along those routes (only while a stop is picked; not with short arms)
             val nearKeys = stops.map { it.key }.toSet()
             val routeStops = when {
-                split.isNotEmpty() -> split.flatMap { (r, _, parts) -> stopsAhead(r.route, parts.second) }
+                split.isNotEmpty() -> emptyList()
                 onward != null -> emptyList()
                 else -> routes.flatMap { it.stops }
             }
@@ -1747,7 +1741,7 @@ fun NearbyMap(
                 )
             }
             // First (green, glowing) and last (red) station of each route (not with short arms)
-            val ends = (if (onward != null || split.isNotEmpty()) emptyList() else routes).flatMap { r ->
+            val ends = (if (onward != null) emptyList() else routes).flatMap { r ->
                 val withPos = r.stops.filter { it.lat != null && it.lon != null }
                 val first = withPos.firstOrNull()
                 val last = withPos.lastOrNull()

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_2">
+        <item>[look] Stop map: the picked line is now faded, with only its first (green) and last (red) station marked, so it no longer looks like a bus is coming along it. The map fits the whole line each time it changes</item>
+    </string-array>
     <string-array name="changelog_3_99_1">
         <item>[fix] Stop map: safer when opened right after the app starts (the map waits until it is ready)</item>
         <item>[fix] Report a problem now also catches crashes inside the map engine and "not responding", with the version they happened in</item>

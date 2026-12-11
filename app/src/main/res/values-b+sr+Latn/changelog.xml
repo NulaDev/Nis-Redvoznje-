@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_2">
+        <item>[look] Mapa stanice: izabrana linija je sada bleda, označene su samo prva (zelena) i poslednja (crvena) stanica, pa više ne izgleda kao da autobus dolazi njom. Mapa prikaže celu liniju svaki put kad se promeni</item>
+    </string-array>
     <string-array name="changelog_3_99_1">
         <item>[fix] Mapa stanice: sigurnija kad se otvori odmah po pokretanju aplikacije (mapa sačeka da bude spremna)</item>
         <item>[fix] Prijavi problem sada beleži i padove unutar mape i „ne reaguje“, sa verzijom u kojoj su se desili</item>

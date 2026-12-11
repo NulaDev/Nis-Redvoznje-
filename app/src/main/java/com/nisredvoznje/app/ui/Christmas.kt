@@ -38,6 +38,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -78,7 +79,8 @@ fun ChristmasOverlay(animate: Boolean, bottomSpace: androidx.compose.ui.unit.Dp)
     }
     if (saver) return
     ShakeListener(context)
-    Snowfall(Modifier.fillMaxSize())
+    // Own drawing layer: the snow redraws alone, not the screens under it
+    Snowfall(Modifier.fillMaxSize().graphicsLayer())
     HolidayBus(context, bottomSpace)
 }
 
@@ -167,7 +169,7 @@ private fun HolidayBus(context: Context, bottomSpace: androidx.compose.ui.unit.D
         val w = 96.dp
         val x = (maxWidth + w) * progress.value - w
         Canvas(
-            Modifier.offset(x = x, y = maxHeight - bottomSpace - 60.dp - (bob * 2).dp).size(w, 56.dp),
+            Modifier.offset(x = x, y = maxHeight - bottomSpace - 60.dp - (bob * 2).dp).size(w, 56.dp).graphicsLayer(),
         ) { drawHolidayBus() }
     }
 }
@@ -206,7 +208,7 @@ fun ChristmasLights(animate: Boolean) {
         t.animateFloat(0f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "blink").value
     } else 1f
     val wire = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
-    Canvas(Modifier.fillMaxWidth().height(14.dp)) {
+    Canvas(Modifier.fillMaxWidth().height(14.dp).graphicsLayer()) { // own layer: blinking doesn't redraw the bar
         val n = 15
         val sag = 5.dp.toPx()
         val path = Path()

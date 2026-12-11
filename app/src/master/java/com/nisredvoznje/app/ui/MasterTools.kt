@@ -1,5 +1,6 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.BugReport
@@ -414,9 +415,11 @@ private fun Smoothness() {
     if (rows.isEmpty()) Small(stringResource(R.string.mt_smooth_none))
     rows.forEach { (name, c) ->
         val p = c.jankPercent
+        // Fixed green / amber / red, readable in light and dark (theme colours can be red, e.g. Christmas)
+        val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         val color = when {
-            p < 1f -> MaterialTheme.colorScheme.primary
-            p < 5f -> MaterialTheme.colorScheme.tertiary
+            p < 1f -> if (dark) androidx.compose.ui.graphics.Color(0xFF81C784) else androidx.compose.ui.graphics.Color(0xFF2E7D32)
+            p < 5f -> if (dark) androidx.compose.ui.graphics.Color(0xFFFFCC80) else androidx.compose.ui.graphics.Color(0xFFB26A00)
             else -> MaterialTheme.colorScheme.error
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -427,6 +430,22 @@ private fun Smoothness() {
                 color = color,
             )
         }
+        // What made the worst frame slow, so Claude knows where to look
+        if (c.worstMs > 0 && c.worstPart.isNotEmpty()) Text(
+            stringResource(
+                R.string.mt_smooth_cause,
+                stringResource(
+                    when (c.worstPart) {
+                        "build" -> R.string.mt_part_build; "layout" -> R.string.mt_part_layout; "draw" -> R.string.mt_part_draw
+                        "gpu" -> R.string.mt_part_gpu; "input" -> R.string.mt_part_input; else -> R.string.mt_part_busy
+                    },
+                ),
+            ) + if (c.worstOnOpen) stringResource(R.string.mt_part_on_open) else "",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+        )
     }
     OutlinedButton(onClick = { FrameMeter.reset(); rows = emptyList(); tick++ }) { Text(stringResource(R.string.reset)) }
 }

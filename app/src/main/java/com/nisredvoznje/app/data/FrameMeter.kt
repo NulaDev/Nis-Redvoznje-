@@ -19,11 +19,19 @@ object FrameMeter {
         val frames = AtomicLong()
         val janky = AtomicLong()
         @Volatile var worstMs = 0L
+        /** What took longest in the worst frame: "build", "layout", "draw", "gpu", "busy", "input". */
+        @Volatile var worstPart = ""
+        /** The worst frame came right after the screen opened (half a second). */
+        @Volatile var worstOnOpen = false
         val jankPercent: Float get() = frames.get().let { if (it == 0L) 0f else janky.get() * 100f / it }
     }
 
     /** Which screen is showing (the navigation route). */
     @Volatile var screen: String = ""
+        set(value) { if (value != field) openedAt = System.nanoTime(); field = value }
+
+    /** When the current screen opened (frames in the next half second count as "opening"). */
+    @Volatile private var openedAt = 0L
 
     val byScreen = ConcurrentHashMap<String, Counts>()
 
@@ -46,7 +54,22 @@ object FrameMeter {
             if (total > slot * 2) {
                 c.janky.incrementAndGet()
                 val ms = total / 1_000_000
-                if (ms > c.worstMs) c.worstMs = ms
+                if (ms > c.worstMs) {
+                    c.worstMs = ms
+                    // The biggest part of that frame: building the screen (Compose runs in the animation step),
+                    // measuring, drawing, the GPU, or the main thread being busy with something else first
+                    val parts = listOf(
+                        "busy" to metrics.getMetric(FrameMetrics.UNKNOWN_DELAY_DURATION),
+                        "input" to metrics.getMetric(FrameMetrics.INPUT_HANDLING_DURATION),
+                        "build" to metrics.getMetric(FrameMetrics.ANIMATION_DURATION),
+                        "layout" to metrics.getMetric(FrameMetrics.LAYOUT_MEASURE_DURATION),
+                        "draw" to metrics.getMetric(FrameMetrics.DRAW_DURATION),
+                        "gpu" to metrics.getMetric(FrameMetrics.SYNC_DURATION) + metrics.getMetric(FrameMetrics.COMMAND_ISSUE_DURATION) +
+                            metrics.getMetric(FrameMetrics.SWAP_BUFFERS_DURATION),
+                    )
+                    c.worstPart = parts.maxBy { it.second }.first
+                    c.worstOnOpen = System.nanoTime() - openedAt < 500_000_000L
+                }
             }
         }
         activity.window.addOnFrameMetricsAvailableListener(l, Handler(t.looper))

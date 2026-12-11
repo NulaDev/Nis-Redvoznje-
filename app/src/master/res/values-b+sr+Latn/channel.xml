@@ -99,4 +99,12 @@
     <string name="mt_show_qr">QR kod</string>
     <string name="mt_hide_qr">Sakrij QR</string>
     <string name="mt_qr_hint">Napravite snimak ekrana ovog koda i pošaljite Claude-u (ili ga skenirajte drugim telefonom)</string>
+    <string name="mt_smooth_cause">najgora: %1$s</string>
+    <string name="mt_part_build">pravljenje ekrana</string>
+    <string name="mt_part_layout">merenje</string>
+    <string name="mt_part_draw">crtanje</string>
+    <string name="mt_part_gpu">grafički čip</string>
+    <string name="mt_part_input">dodir</string>
+    <string name="mt_part_busy">aplikacija zauzeta drugim poslom</string>
+    <string name="mt_part_on_open">, odmah po otvaranju</string>
 </resources>

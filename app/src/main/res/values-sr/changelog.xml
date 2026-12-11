@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_1">
+        <item>[fix] Glađe uz božićni izgled: sneg, lampice i praznični autobus crtaju samo sebe, a ne ceo ekran ispod</item>
+        <item>[master] Glatkoća: dobri brojevi su zeleni (u božićnom izgledu bili su crveni), a svaki ekran kaže šta je usporilo najgoru sličicu</item>
+    </string-array>
     <string-array name="changelog_4_8_0">
         <item>[new@settings/appearance] Traka sa karticama se sada pomera kao pilule, u jednom od tri stila u Izgled: Širi se, Jedno do drugog ili Klizi. Svaka kartica zadržava ime</item>
     </string-array>

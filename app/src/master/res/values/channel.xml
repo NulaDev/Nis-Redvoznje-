@@ -100,4 +100,12 @@
     <string name="mt_show_qr">QR code</string>
     <string name="mt_hide_qr">Hide QR</string>
     <string name="mt_qr_hint">Take a screenshot of this code and send it to Claude (or scan it on another phone)</string>
+    <string name="mt_smooth_cause">worst: %1$s</string>
+    <string name="mt_part_build">building the screen</string>
+    <string name="mt_part_layout">measuring</string>
+    <string name="mt_part_draw">drawing</string>
+    <string name="mt_part_gpu">graphics chip</string>
+    <string name="mt_part_input">a touch</string>
+    <string name="mt_part_busy">app busy with other work</string>
+    <string name="mt_part_on_open">, right after opening</string>
 </resources>

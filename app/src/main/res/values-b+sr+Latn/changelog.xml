@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_3">
+        <item>[fix@settings/appearance] Izgled: Potpuno crni tamni režim može da se uključi samo dok je aplikacija tamna</item>
+    </string-array>
     <string-array name="changelog_4_9_2">
         <item>[fix@settings/data] Rezervna kopija: uklonjena prazna traka iznad Resetuj; lista za vraćanje je jedan uredan deo</item>
     </string-array>

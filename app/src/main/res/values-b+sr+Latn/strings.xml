@@ -753,4 +753,5 @@
     <string name="restore_failed">Ta kopija ne može da se pročita. Probajte drugu.</string>
     <string name="restore_confirm_title">Vratiti na stanje pre %1$s?</string>
     <string name="restore_confirm_text">Podešavanja, stanice i podsetnici biće kao tada (%1$s). Sve što ste promenili posle toga se gubi. Aplikacija će se ponovo pokrenuti.</string>
+    <string name="amoled_needs_dark">Samo u tamnom režimu. Izaberite Tamna iznad da biste ga koristili</string>
 </resources>

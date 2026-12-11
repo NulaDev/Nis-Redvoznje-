@@ -180,11 +180,19 @@ fun SettingsScreen(
                     focusKey = "xmas_auto",
                     onChange = vm::setAutoChristmas,
                 )
+                // Pure black only means something in dark mode: greyed out (and shown off) while the app is light.
+                // Your choice is kept and comes back when you switch to dark.
+                val darkOn = when (settings.themeMode) {
+                    com.nisredvoznje.app.data.ThemeMode.DARK -> true
+                    com.nisredvoznje.app.data.ThemeMode.LIGHT -> false
+                    com.nisredvoznje.app.data.ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
+                }
                 SwitchRow(
                     title = stringResource(R.string.amoled),
                     icon = Icons.Rounded.DarkMode,
-                    subtitle = stringResource(R.string.amoled_desc),
-                    checked = settings.amoled,
+                    subtitle = stringResource(if (darkOn) R.string.amoled_desc else R.string.amoled_needs_dark),
+                    checked = settings.amoled && darkOn,
+                    enabled = darkOn,
                     onChange = vm::setAmoled,
                 )
                 // Light mode or the phone's "Remove animations" switch them off: show that, instead of a switch that does nothing

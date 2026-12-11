@@ -750,4 +750,5 @@
     <string name="restore_failed">That copy couldn\'t be read. Try another one.</string>
     <string name="restore_confirm_title">Go back to before %1$s?</string>
     <string name="restore_confirm_text">Your settings, stops and reminders go back to how they were (%1$s). Anything you changed after that is lost. The app will restart.</string>
+    <string name="amoled_needs_dark">Only in dark mode. Choose Dark above to use it</string>
 </resources>

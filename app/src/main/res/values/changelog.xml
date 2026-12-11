@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_3">
+        <item>[fix@settings/appearance] Look: Pure black dark mode can only be turned on while the app is dark</item>
+    </string-array>
     <string-array name="changelog_4_9_2">
         <item>[fix@settings/data] Backup and reset: removed an empty strip above Reset; the restore list is one tidy part</item>
     </string-array>

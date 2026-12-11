@@ -9,7 +9,7 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
-    <string-array name="changelog_4_0_3">
+    <string-array name="changelog_4_0_4">
         <item>[new@nearby] Stanica, novi izgled: autobusi kao vremenska linija (vreme polaska, kuda ide, minuti). Mapa prikazuje liniju sledećeg autobusa sa prvom (zelenom) i poslednjom (crvenom) stanicom</item>
         <item>[new@favorites] Kuća i Posao: držite stanicu u Mojim stanicama i izaberite Ovo je moja Kuća (ili Posao). Planer puta onda pokazuje sledeći autobus do tamo</item>
         <item>[new@trip] Planer puta: Dolazak do, a Od i Do u jednom polju sa dugmetom za zamenu</item>
@@ -17,8 +17,12 @@
         <item>[new@settings/maps] Brže mape: mapa Niša može sama da se preuzme i ostaje na telefonu</item>
         <item>[look@settings] Jednostavnija podešavanja: ažuriranja na vrhu, jezik odmah u svom redu, manje stranica</item>
         <item>[look] Glađa aplikacija: ekrani uklizavaju uz blago odskakanje, vremena autobusa se okreću kad prođe minut, a traka sa karticama se smanjuje dok listate</item>
+        <item>[look@nearby] U blizini: mapa se prikazuje odmah kada se vratite na karticu, nema više crne mape dok se učitava</item>
         <item>[master] Beta alati: Isprobajte novu ideju, Traka na vrhu ostaje na mestu (isključuje se kad zatvorite aplikaciju, pa vas pad ne može zaključati)</item>
         <item>[fix] Mnogo ispravki, između ostalog mape su sigurnije odmah po pokretanju aplikacije</item>
+    </string-array>
+    <string-array name="changelog_4_0_3">
+        <item>[master] Beta alati: Isprobajte novu ideju, Traka na vrhu ostaje na mestu</item>
     </string-array>
     <string-array name="changelog_4_0_2">
         <item>[master] Isto kao 4.0.3, bez testa trake na vrhu</item>
@@ -27,7 +31,7 @@
         <item>[master] Traka na vrhu ostaje na mestu između kartica: rušila se na pokretanju, povučeno u 4.0.2</item>
     </string-array>
     <string-array name="changelog_4_0_0">
-        <item>[master] Prva verzija 4.0 (pregled je sada pod 4.0.3)</item>
+        <item>[master] Prva verzija 4.0 (pregled je sada pod 4.0.4)</item>
     </string-array>
     <string-array name="changelog_3_99_10">
         <item>[fix] Mapa U blizini: linija koju izaberete na čipovima više ne skače nazad na sledeći autobus svakog minuta</item>

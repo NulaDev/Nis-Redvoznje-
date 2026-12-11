@@ -268,8 +268,14 @@ fun NisRedvoznjeApp(
         // Shared elements: the top bar stays put between Lines and My stops; the line badge flight (Beta only).
         // Off with animations off.
         val sharedOn = animate && com.nisredvoznje.app.update.Updater.isMaster
+        // The U blizini map lives as long as this screen of the app (destroyed with it)
+        val keptMap = remember { com.nisredvoznje.app.ui.screens.KeptMap() }
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { keptMap.destroy() } }
         androidx.compose.animation.SharedTransitionLayout {
-        androidx.compose.runtime.CompositionLocalProvider(LocalSharedScope provides (if (sharedOn) this else null)) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalSharedScope provides (if (sharedOn) this else null),
+            com.nisredvoznje.app.ui.screens.LocalKeptMap provides keptMap,
+        ) {
             NavHost(
                 navController = nav,
                 startDestination = startRoute,

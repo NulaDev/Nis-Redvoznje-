@@ -20,16 +20,21 @@ import kotlinx.serialization.json.put
  */
 object Backup {
     /** Preference files that hold your own choices (not caches, update state or the Master token). */
-    private val FILES = listOf(PinStore.PREFS, "reminders", "walk_alarms", "guide", "battery")
+    private val FILES = listOf(
+        PinStore.PREFS, "reminders", "walk_alarms", "guide", "battery",
+        "sounds", "bell", "christmas", "offline_map", "trip_setup", "welcome", "start",
+    )
     private const val FORMAT = "nis-redvoznje-backup"
 
+    /** All your settings as one JSON text (also used by the automatic copies before updates, [AutoBackup]). */
+    fun toJson(context: Context): String = buildJsonObject {
+        put("format", FORMAT)
+        put("version", 1)
+        put("files", JsonObject(FILES.associateWith { name -> filePrefs(context, name) }))
+    }.toString()
+
     fun write(context: Context, uri: Uri) {
-        val root = buildJsonObject {
-            put("format", FORMAT)
-            put("version", 1)
-            put("files", JsonObject(FILES.associateWith { name -> filePrefs(context, name) }))
-        }
-        context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(root.toString().toByteArray()) }
+        context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(toJson(context).toByteArray()) }
     }
 
     private fun filePrefs(context: Context, name: String): JsonObject {
@@ -51,6 +56,11 @@ object Backup {
     /** Replaces your settings with the ones in the file. Returns false if it isn't a backup of this app. */
     fun restore(context: Context, uri: Uri): Boolean {
         val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } ?: return false
+        return restoreText(context, text)
+    }
+
+    /** Replaces your settings with the ones in [text]. Returns false if it isn't a backup of this app. */
+    fun restoreText(context: Context, text: String): Boolean {
         val root = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return false
         if (root["format"]?.jsonPrimitive?.content != FORMAT) return false
         val files = root["files"]?.jsonObject ?: return false

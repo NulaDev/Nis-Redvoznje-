@@ -246,4 +246,11 @@
         <item>Dodirnite ikonicu u pilu da izaberete profil: Normalno, Samo važno, Samo vibracija ili Tišina.</item>
         <item>Dodirnite Pojedinačno da isključite pojedina obaveštenja, i ▶ da ih čujete.</item>
     </string-array>
+    <string name="guide_restore_title">Vraćanje podešavanja</string>
+    <string name="guide_restore_what">Ako ažuriranje pokvari podešavanja, vratite kopiju sačuvanu pre njega.</string>
+    <string-array name="guide_restore_steps">
+        <item>Otvorite Podešavanja, pa Vaši podaci.</item>
+        <item>Pod Vrati podešavanja dodirnite kopiju od pre ažuriranja.</item>
+        <item>Dodirnite Vrati. Aplikacija se ponovo otvara sa starim podešavanjima.</item>
+    </string-array>
 </resources>

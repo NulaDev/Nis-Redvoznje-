@@ -246,4 +246,11 @@
         <item>Tap an icon in the pill to pick a profile: Normal, Important only, Vibration only or Silent.</item>
         <item>Tap One by one to turn single notices off, and ▶ to hear them.</item>
     </string-array>
+    <string name="guide_restore_title">Restore settings</string>
+    <string name="guide_restore_what">If an update messes up your settings, go back to a copy saved before it.</string>
+    <string-array name="guide_restore_steps">
+        <item>Open Settings, then Your data.</item>
+        <item>Under Restore settings, tap the copy from before the update.</item>
+        <item>Tap Restore. The app opens again with your old settings.</item>
+    </string-array>
 </resources>

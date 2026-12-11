@@ -74,6 +74,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // New version? Save a copy of the settings first, before anything below can change them
+        com.nisredvoznje.app.data.AutoBackup.onAppStart(applicationContext)
         // Follow the phone's light/dark setting by default (or the choice made in Settings),
         // applied before the window is drawn so there's no white flash in dark mode.
         Prefs(this).settings.value.themeMode.applyNightMode()

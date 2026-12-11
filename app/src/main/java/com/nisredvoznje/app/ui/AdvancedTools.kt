@@ -19,6 +19,9 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -33,7 +36,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nisredvoznje.app.R
-import com.nisredvoznje.app.data.Backup
 import com.nisredvoznje.app.data.DataSaver
 import com.nisredvoznje.app.data.OfflineMap
 import com.nisredvoznje.app.reminder.Reminders
@@ -261,34 +263,104 @@ fun DataSaverRow() {
     }
 }
 
-/** Your data: backup to a file, restore from one, and start over. */
+/**
+ * Your data: the copies of your settings saved before each update (tap one to go back to it), and start over.
+ * Option B: a note on top, the last 3 copies as joined rows, Reset at the bottom.
+ */
 @Composable
 fun YourDataTools() {
     val context = LocalContext.current
-    var message by remember { mutableStateOf<Int?>(null) }
+    val cs = MaterialTheme.colorScheme
+    val copies = remember { com.nisredvoznje.app.data.AutoBackup.list(context) }
+    var picked by remember { mutableStateOf<com.nisredvoznje.app.data.AutoBackup.Copy?>(null) }
+    var failed by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) message = if (runCatching { Backup.write(context, uri) }.isSuccess) R.string.backup_saved else R.string.backup_failed
-    }
-    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        if (runCatching { Backup.restore(context, uri) }.getOrDefault(false)) restartApp(context)
-        else message = R.string.backup_not_valid
-    }
-    ToolRow(stringResource(R.string.backup), stringResource(R.string.backup_desc)) {
-        FilledTonalButton(onClick = { save.launch("NisRedvoznje-backup-${java.time.LocalDate.now()}.json") }) { Text(stringResource(R.string.save)) }
-    }
-    ToolRow(stringResource(R.string.restore), stringResource(R.string.restore_desc)) {
-        OutlinedButton(onClick = { open.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }) {
-            Text(stringResource(R.string.restore_open))
+    val bold = androidx.compose.ui.text.font.FontWeight.Bold
+
+    // "Saved by itself"
+    Surface(shape = RoundedCornerShape(24.dp), color = cs.primaryContainer, contentColor = cs.onPrimaryContainer) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
+            Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(cs.primary), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.VerifiedUser, null, Modifier.size(22.dp), tint = cs.onPrimary)
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.restore_auto_title), style = MaterialTheme.typography.titleSmall, fontWeight = bold)
+                Text(stringResource(R.string.restore_auto_desc), style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
-    message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
+
+    Text(
+        stringResource(R.string.restore_settings),
+        style = MaterialTheme.typography.labelLarge, color = cs.primary,
+        modifier = Modifier.padding(start = 16.dp, top = 8.dp),
+    )
+    if (copies.isEmpty()) {
+        Text(
+            stringResource(R.string.restore_none),
+            style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+    } else Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        copies.forEachIndexed { i, copy ->
+            val big = 24.dp
+            val small = 6.dp
+            val shape = when {
+                copies.size == 1 -> RoundedCornerShape(big)
+                i == 0 -> RoundedCornerShape(big, big, small, small)
+                i == copies.lastIndex -> RoundedCornerShape(small, small, big, big)
+                else -> RoundedCornerShape(small)
+            }
+            Surface(onClick = { picked = copy }, shape = shape, color = cs.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(cs.surfaceContainerHighest),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Rounded.History, null, Modifier.size(22.dp)) }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.restore_before, copy.version), style = MaterialTheme.typography.titleSmall, fontWeight = bold)
+                        val whenText = backupTime(copy.at)
+                        Text(
+                            if (i == 0) stringResource(R.string.restore_newest, whenText) else whenText,
+                            style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
+                        )
+                    }
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = cs.onSurfaceVariant)
+                }
+            }
+        }
+    }
+    if (copies.isNotEmpty()) Text(
+        stringResource(R.string.restore_keep_note, com.nisredvoznje.app.data.AutoBackup.KEEP),
+        style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
+    if (failed) Text(stringResource(R.string.restore_failed), style = MaterialTheme.typography.bodyMedium, color = cs.error)
+
+    Spacer(Modifier.height(8.dp))
     ToolRow(stringResource(R.string.reset_app), stringResource(R.string.reset_app_desc)) {
         OutlinedButton(
             onClick = { confirmReset = true },
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
         ) { Text(stringResource(R.string.reset)) }
+    }
+
+    picked?.let { copy ->
+        AlertDialog(
+            onDismissRequest = { picked = null },
+            icon = { Icon(Icons.Rounded.History, null) },
+            title = { Text(stringResource(R.string.restore_confirm_title, copy.version)) },
+            text = { Text(stringResource(R.string.restore_confirm_text, backupTime(copy.at))) },
+            confirmButton = {
+                Button(onClick = {
+                    picked = null
+                    if (com.nisredvoznje.app.data.AutoBackup.restore(context, copy)) restartApp(context) else failed = true
+                }) { Text(stringResource(R.string.restore)) }
+            },
+            dismissButton = { TextButton(onClick = { picked = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
     if (confirmReset) AlertDialog(
         onDismissRequest = { confirmReset = false },
@@ -302,6 +374,21 @@ fun YourDataTools() {
         },
         dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** "Today, 16:40" / "Yesterday, 16:40" / "9 Dec, 16:40" (real clock: when the copy was really made). */
+@Composable
+private fun backupTime(at: Long): String {
+    val zone = java.time.ZoneId.systemDefault()
+    val t = java.time.Instant.ofEpochMilli(at).atZone(zone)
+    val time = t.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+    val today = java.time.LocalDate.now(zone)
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    return when (t.toLocalDate()) {
+        today -> stringResource(R.string.restore_today, time)
+        today.minusDays(1) -> stringResource(R.string.restore_yesterday, time)
+        else -> t.format(java.time.format.DateTimeFormatter.ofPattern("d MMM", locale)) + ", " + time
+    }
 }
 
 /** Opens the app again from the start, so restored settings are read fresh. */

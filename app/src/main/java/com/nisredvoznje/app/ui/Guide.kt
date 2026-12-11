@@ -31,6 +31,7 @@ class GuideItem(val id: String, val version: String, val route: String, val titl
 
 /** Newest first. Texts are in res/values…/guide.xml. */
 val guide: List<GuideItem> = listOf(
+    GuideItem("restore", "4.9.0", "settings/data", R.string.guide_restore_title, R.string.guide_restore_what, R.array.guide_restore_steps),
     GuideItem("sounds", "4.4.0", "settings/quiet?focus=app_sounds", R.string.guide_sounds_title, R.string.guide_sounds_what, R.array.guide_sounds_steps),
     GuideItem("stop_timeline", "3.96.0", "nearby", R.string.guide_strip_title, R.string.guide_strip_what, R.array.guide_strip_steps),
     GuideItem("map_auto", "3.90.0", "settings/maps", R.string.guide_map_auto_title, R.string.guide_map_auto_what, R.array.guide_map_auto_steps),

@@ -741,4 +741,16 @@
     <string name="update_more_desc">Kada i kako se proverava</string>
     <string name="maps_on_custom">Svoj izvor reda vožnje</string>
     <string name="update_almost_done">Još malo</string>
+    <string name="restore_auto_title">Čuva se samo</string>
+    <string name="restore_auto_desc">Pre svakog ažuriranja aplikacija sačuva kopiju vaših podešavanja. Ako nešto ne valja posle ažuriranja, vratite se na nju.</string>
+    <string name="restore_settings">Vrati podešavanja</string>
+    <string name="restore_none">Još nema kopija. Prva se čuva pre sledećeg ažuriranja.</string>
+    <string name="restore_before">Pre %1$s</string>
+    <string name="restore_newest">%1$s · najnovija</string>
+    <string name="restore_today">Danas, %1$s</string>
+    <string name="restore_yesterday">Juče, %1$s</string>
+    <string name="restore_keep_note">Čuvaju se poslednje %1$d. Starije se brišu same.</string>
+    <string name="restore_failed">Ta kopija ne može da se pročita. Probajte drugu.</string>
+    <string name="restore_confirm_title">Vratiti na stanje pre %1$s?</string>
+    <string name="restore_confirm_text">Podešavanja, stanice i podsetnici biće kao tada (%1$s). Sve što ste promenili posle toga se gubi. Aplikacija će se ponovo pokrenuti.</string>
 </resources>

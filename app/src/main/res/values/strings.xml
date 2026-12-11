@@ -738,4 +738,16 @@
     <string name="update_more_desc">When and how to check</string>
     <string name="maps_on_custom">Own timetable source</string>
     <string name="update_almost_done">Almost done</string>
+    <string name="restore_auto_title">Saved by itself</string>
+    <string name="restore_auto_desc">Before every update the app keeps a copy of your settings. If something looks wrong after an update, go back to one.</string>
+    <string name="restore_settings">Restore settings</string>
+    <string name="restore_none">No copies yet. The first one is saved before the next update.</string>
+    <string name="restore_before">Before %1$s</string>
+    <string name="restore_newest">%1$s · newest</string>
+    <string name="restore_today">Today, %1$s</string>
+    <string name="restore_yesterday">Yesterday, %1$s</string>
+    <string name="restore_keep_note">The last %1$d are kept. Older ones are deleted by themselves.</string>
+    <string name="restore_failed">That copy couldn\'t be read. Try another one.</string>
+    <string name="restore_confirm_title">Go back to before %1$s?</string>
+    <string name="restore_confirm_text">Your settings, stops and reminders go back to how they were (%1$s). Anything you changed after that is lost. The app will restart.</string>
 </resources>

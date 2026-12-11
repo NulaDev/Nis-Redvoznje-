@@ -308,6 +308,8 @@ object Updater {
             // Downloaded: its sound (Settings → Sound and vibration), heard before Android closes the app to update
             val ms = com.nisredvoznje.app.reminder.AppSounds.playIfOn(context, com.nisredvoznje.app.reminder.AppSounds.Kind.DOWNLOADED)
             kotlinx.coroutines.delay(maxOf(ms, SHOW_STEP_MS))
+            // A copy of the settings, so they can be brought back if the new version messes them up
+            com.nisredvoznje.app.data.AutoBackup.save(context, r.version)
             install(context, apk, r.version)
             null
         } catch (e: kotlinx.coroutines.CancellationException) {

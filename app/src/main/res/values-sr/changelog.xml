@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_0">
+        <item>[new@settings/data] Podešavanja se sama čuvaju pre svakog ažuriranja. Podešavanja → Vaši podaci → Vrati podešavanja ih vraća (čuvaju se poslednje 3)</item>
+    </string-array>
     <string-array name="changelog_4_8_9">
         <item>[look] Preuzimanje ažuriranja: traka sada ide polako (oko 5 sekundi ukupno), pa se vide Preuzimanje, Provera i Instalacija, sa ✓ na svakom završenom delu</item>
     </string-array>

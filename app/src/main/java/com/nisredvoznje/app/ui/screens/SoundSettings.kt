@@ -94,10 +94,11 @@ fun SoundRows() {
     var sheet by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // The pill: the picked profile widens (icon + name, in the main colour); the others are just icons
+        // The pill: the picked profile widens (icon + name); the others are just icons.
+        // Same colours as every other pill switch in the app (PillToggle): secondary on surfaceContainerHigh
         Row(
-            Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(50))
-                .background(cs.surfaceContainerHighest).padding(4.dp),
+            Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(50))
+                .background(cs.surfaceContainerHigh).padding(4.dp),
         ) {
             profiles.forEach { item ->
                 val on = item.p == profile
@@ -106,8 +107,8 @@ fun SoundRows() {
                     spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
                     label = "pillGrow",
                 )
-                val bg by androidx.compose.animation.animateColorAsState(if (on) cs.primary else cs.surfaceContainerHighest, label = "pillBg")
-                val fg by androidx.compose.animation.animateColorAsState(if (on) cs.onPrimary else cs.onSurfaceVariant, label = "pillFg")
+                val bg by androidx.compose.animation.animateColorAsState(if (on) cs.secondary else cs.surfaceContainerHigh, label = "pillBg")
+                val fg by androidx.compose.animation.animateColorAsState(if (on) cs.onSecondary else cs.onSurfaceVariant, label = "pillFg")
                 Row(
                     Modifier.weight(grow).fillMaxHeight().clip(RoundedCornerShape(50)).background(bg)
                         .clickable(role = Role.RadioButton) { profile = item.p; AppSounds.setProfile(context, item.p); tick++ }

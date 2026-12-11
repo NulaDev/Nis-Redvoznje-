@@ -4,6 +4,9 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.ViewWeek
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.animation.togetherWith
+import com.nisredvoznje.app.ui.previewEnter
+import com.nisredvoznje.app.ui.previewExit
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Lightbulb
@@ -32,6 +35,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -927,58 +931,109 @@ private fun Modifier.settingFocus(key: String?): Modifier {
 
 
 /**
- * Screen transitions as pills, like the other choices on this page (Theme, Bottom tabs): all names in one
- * rounded tray, the chosen one filled; what it does is written under it. Applies at once.
+ * Screen transitions: a little phone that keeps opening and closing a screen with the chosen transition
+ * (like the theme previews), and the same sliding pill switch as Light / Dark under it. Applies at once.
  */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun TransitionPicker(
     selected: com.nisredvoznje.app.ui.TransitionStyle,
     onSelect: (com.nisredvoznje.app.ui.TransitionStyle) -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val styles = com.nisredvoznje.app.ui.TransitionStyle.entries
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.tr_title), style = MaterialTheme.typography.titleSmall)
-        androidx.compose.material3.Surface(shape = RoundedCornerShape(28.dp), color = cs.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-            androidx.compose.foundation.layout.FlowRow(
-                Modifier.padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+        TransitionPreview(selected, Modifier.align(Alignment.CenterHorizontally))
+        com.nisredvoznje.app.ui.PillToggle(
+            options = styles.map { stringResource(it.short) },
+            selected = styles.indexOf(selected),
+            onSelect = { onSelect(styles[it]) },
+            icons = com.nisredvoznje.app.ui.PillIcons.transitions,
+            pill = MaterialTheme.colorScheme.secondary,
+            onPill = MaterialTheme.colorScheme.onSecondary,
+        )
+        Text(
+            stringResource(selected.desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    }
+}
+
+/** A small phone: a list, then a stop opens, then back, over and over, with [style]. */
+@Composable
+private fun TransitionPreview(style: com.nisredvoznje.app.ui.TransitionStyle, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    var page by androidx.compose.runtime.remember(style) { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(style) {
+        kotlinx.coroutines.delay(500)
+        while (true) {
+            page = 1
+            kotlinx.coroutines.delay(1500)
+            page = 0
+            kotlinx.coroutines.delay(1500)
+        }
+    }
+    androidx.compose.material3.Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = cs.surface,
+        border = androidx.compose.foundation.BorderStroke(4.dp, cs.outlineVariant),
+        modifier = modifier.size(width = 132.dp, height = 210.dp),
+    ) {
+        androidx.compose.animation.AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                val dir = if (targetState > initialState) 1 else -1
+                (style.previewEnter(dir) togetherWith style.previewExit(dir))
+                    .apply { targetContentZIndex = if (dir > 0) 1f else 0f }
+            },
+            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)),
+            label = "trPreview",
+        ) { p ->
+            Column(
+                Modifier.fillMaxSize().background(cs.surface).padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp),
             ) {
-                com.nisredvoznje.app.ui.TransitionStyle.entries.forEach { style ->
-                    val on = style == selected
-                    val bg by androidx.compose.animation.animateColorAsState(
-                        if (on) cs.secondary else androidx.compose.ui.graphics.Color.Transparent, label = "trBg",
-                    )
-                    val fg by androidx.compose.animation.animateColorAsState(
-                        if (on) cs.onSecondary else cs.onSurfaceVariant, label = "trFg",
-                    )
+                if (p == 0) {
+                    // Lines: a title, a search bar and three rows with numbers
+                    androidx.compose.foundation.layout.Box(Modifier.size(46.dp, 10.dp).clip(RoundedCornerShape(50)).background(cs.onSurface.copy(alpha = 0.8f)))
+                    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(50)).background(cs.surfaceContainerHigh))
+                    listOf("1", "2", "3").forEach { n ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(cs.surfaceContainer).padding(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.foundation.layout.Box(
+                                Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(cs.primary),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(n, color = cs.onPrimary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) }
+                            Spacer(Modifier.width(6.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                androidx.compose.foundation.layout.Box(Modifier.size(44.dp, 5.dp).clip(RoundedCornerShape(50)).background(cs.onSurface.copy(alpha = 0.7f)))
+                                androidx.compose.foundation.layout.Box(Modifier.size(28.dp, 5.dp).clip(RoundedCornerShape(50)).background(cs.primary.copy(alpha = 0.7f)))
+                            }
+                        }
+                    }
+                } else {
+                    // A line opened: back button, big number, times
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.layout.Box(Modifier.size(14.dp).clip(RoundedCornerShape(50)).background(cs.onSurface.copy(alpha = 0.6f)))
+                        Spacer(Modifier.width(6.dp))
+                        androidx.compose.foundation.layout.Box(Modifier.size(40.dp, 9.dp).clip(RoundedCornerShape(50)).background(cs.onSurface.copy(alpha = 0.8f)))
+                    }
                     androidx.compose.foundation.layout.Box(
-                        Modifier
-                            .heightIn(min = 48.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(bg)
-                            .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(style) }
-                            .padding(horizontal = 16.dp),
+                        Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(12.dp)).background(cs.primaryContainer),
                         contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            stringResource(style.short),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = if (on) FontWeight.Bold else null,
-                            color = fg,
-                        )
+                    ) { Text("14 min", color = cs.onPrimaryContainer, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold) }
+                    repeat(3) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            androidx.compose.foundation.layout.Box(Modifier.size(50.dp, 6.dp).clip(RoundedCornerShape(50)).background(cs.onSurface.copy(alpha = 0.5f)))
+                            androidx.compose.foundation.layout.Box(Modifier.size(22.dp, 6.dp).clip(RoundedCornerShape(50)).background(cs.secondary.copy(alpha = 0.7f)))
+                        }
                     }
                 }
             }
         }
-        // What the chosen one does (and a hint to try it)
-        Text(
-            stringResource(selected.desc) + " · " + stringResource(R.string.tr_try),
-            style = MaterialTheme.typography.bodySmall,
-            color = cs.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
     }
 }
 

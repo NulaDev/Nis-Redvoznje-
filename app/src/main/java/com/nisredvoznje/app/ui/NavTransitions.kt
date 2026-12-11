@@ -98,3 +98,22 @@ fun TransitionStyle.tabExit(dir: Int): ExitTransition = when (this) {
     TransitionStyle.PUSH -> slideOutHorizontally(pushI) { w -> -w * dir }
     else -> exit(dir)
 }
+
+
+/**
+ * For the little preview in Settings → Appearance: the same motion as between real screens.
+ * Classic lives in NisRedvoznjeApp, so it's copied here (slide + fade).
+ */
+fun TransitionStyle.previewEnter(dir: Int): EnterTransition = when (this) {
+    TransitionStyle.CLASSIC ->
+        if (dir > 0) slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { it } + fadeIn(tween(300))
+        else slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { -it / 4 } + fadeIn(tween(300), initialAlpha = 0.4f)
+    else -> enter(dir)
+}
+
+fun TransitionStyle.previewExit(dir: Int): ExitTransition = when (this) {
+    TransitionStyle.CLASSIC ->
+        if (dir > 0) slideOutHorizontally(tween(300, easing = FastOutSlowInEasing)) { -it / 4 } + fadeOut(tween(300), targetAlpha = 0.4f)
+        else slideOutHorizontally(tween(300, easing = FastOutSlowInEasing)) { it } + fadeOut(tween(300))
+    else -> exit(dir)
+}

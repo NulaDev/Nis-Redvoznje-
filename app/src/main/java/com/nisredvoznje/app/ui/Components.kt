@@ -7,6 +7,13 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material.icons.rounded.Weekend
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.Gradient
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.ZoomIn
+import androidx.compose.material.icons.rounded.ViewCarousel
+import androidx.compose.material.icons.rounded.Waves
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.Wifi
@@ -522,7 +529,8 @@ fun PillToggle(
                     Modifier.weight(grow).fillMaxHeight().clip(RoundedCornerShape(50)).background(bg)
                         // TalkBack: "Saturday, selected, 2 of 3"-style, not just a tap target
                         .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { onSelect(i) }
-                        .padding(horizontal = 8.dp),
+                        // Many choices (screen transitions: 7): less side room, so every icon still fits
+                        .padding(horizontal = if (options.size > 4) 2.dp else 8.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -553,6 +561,11 @@ object PillIcons {
     val theme: List<ImageVector?> get() = listOf(Icons.Rounded.BrightnessAuto, Icons.Rounded.LightMode, Icons.Rounded.DarkMode)
     /** Weekday, Saturday, Sunday / holiday. */
     val days: List<ImageVector?> get() = listOf(Icons.Rounded.Work, Icons.Rounded.Weekend, Icons.Rounded.WbSunny)
+    /** Screen transitions, in TransitionStyle order. */
+    val transitions: List<ImageVector?> get() = listOf(
+        Icons.AutoMirrored.Rounded.ArrowForward, Icons.Rounded.Gradient, Icons.Rounded.SwapHoriz, Icons.Rounded.SwapVert,
+        Icons.Rounded.ZoomIn, Icons.Rounded.ViewCarousel, Icons.Rounded.Waves,
+    )
     val cityOrSuburb: List<ImageVector?> get() = listOf(Icons.Rounded.LocationCity, Icons.Rounded.Park)
     val mapDownload: List<ImageVector?> get() = listOf(Icons.Rounded.CloudOff, Icons.Rounded.Wifi, Icons.Rounded.SignalCellularAlt)
     val changes: List<ImageVector?> get() = listOf(Icons.Rounded.Apps, Icons.Rounded.AutoAwesome, Icons.Rounded.Palette, Icons.Rounded.Build)

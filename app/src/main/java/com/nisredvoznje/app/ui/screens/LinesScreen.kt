@@ -1239,13 +1239,22 @@ fun NearbyScreen(
         // Picked stop: only the line of the next bus there (plain, whole route, green/red ends), like the stop screen
         val nearOnly = remember { mutableStateOf<String?>(null) }
         val pickedChoice = (groups.flatten().map { it.first } + vm.allStops).firstOrNull { it.key == selectedKey }
+        // The line we picked by ourselves last time: if the map still shows it, the next bus may replace it.
+        // A line you picked on the chips stays while that line still has a bus coming.
+        val autoPick = remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(pickedChoice?.key) { autoPick.value = null; nearOnly.value = null } // new stop: start fresh
         LaunchedEffect(pickedChoice?.key, now, state) {
             val c = pickedChoice ?: run { nearOnly.value = null; return@LaunchedEffect }
-            val next = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val coming = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 runCatching { vm.scheduledArrivals(FavoriteStop(c.name, c.lat, c.lon), now) }.getOrDefault(emptyList())
-                    .filter { it.minutes >= now }.minByOrNull { it.minutes }?.badge
+                    .filter { it.minutes >= now }.sortedBy { it.minutes }.map { it.badge }.distinct()
             }
-            if (next != null) nearOnly.value = next
+            val mine = nearOnly.value
+            val chosenByYou = mine != null && mine != autoPick.value
+            // No bus coming any more (late night): no line, not an old one from before
+            val next = if (chosenByYou && mine in coming) mine else coming.firstOrNull()
+            if (!chosenByYou || mine !in coming) autoPick.value = next
+            nearOnly.value = next
         }
         if (hasMap) {
             NearbyMap(

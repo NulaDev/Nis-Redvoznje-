@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_10">
+        <item>[fix] Nearby map: a line you pick on the chips no longer jumps back to the next bus every minute</item>
+        <item>[fix] Nearby map: a new stop (or no bus coming late at night) no longer shows the line from the stop before</item>
+    </string-array>
     <string-array name="changelog_3_99_9">
         <item>[master] Send log: new Copy and QR code buttons, so you can paste the log (or send a screenshot of the code) to Claude; GitHub is still there</item>
     </string-array>

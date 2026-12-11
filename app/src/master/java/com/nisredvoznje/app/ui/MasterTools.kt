@@ -589,7 +589,8 @@ private fun SendLog() {
                 val text = buildReport(crash, forGithub = false)
                 val cm = context.getSystemService(android.content.ClipboardManager::class.java)
                 cm?.setPrimaryClip(android.content.ClipData.newPlainText("Nis Redvoznje log", text))
-                android.widget.Toast.makeText(context, R.string.mt_log_copied, android.widget.Toast.LENGTH_SHORT).show()
+                // Android 13+ shows its own "copied" note; a second one would only cover it
+                if (Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(context, R.string.mt_log_copied, android.widget.Toast.LENGTH_SHORT).show()
             }
         }) { Text(stringResource(R.string.mt_copy_log)) }
         FilledTonalButton(onClick = {

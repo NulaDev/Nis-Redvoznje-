@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_10">
+        <item>[fix] Mapa U blizini: linija koju izaberete na čipovima više ne skače nazad na sledeći autobus svakog minuta</item>
+        <item>[fix] Mapa U blizini: nova stanica (ili kasno noću bez autobusa) više ne prikazuje liniju prethodne stanice</item>
+    </string-array>
     <string-array name="changelog_3_99_9">
         <item>[master] Pošalji log: novi dugmići Kopiraj i QR kod, da log nalepite (ili pošaljete snimak koda) Claude-u; GitHub je i dalje tu</item>
     </string-array>

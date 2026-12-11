@@ -1198,18 +1198,29 @@ fun NearbyScreen(
         // Big map; the stops are a sheet: 2 small pills at the bottom, pull it up for the full cards
         val bottomSpace = com.nisredvoznje.app.ui.LocalBottomBarSpace.current
         // Closed sheet: a big card for the main stop + one small pill; its real height is measured
-        var closedHeight by remember { mutableStateOf(266.dp) }
+        // Starts from the height measured last time (kept while the app is open), so the card doesn't jump
+        var closedHeight by remember { mutableStateOf(NearbySheetMemory.closed ?: 266.dp) }
+        var measured by remember { mutableStateOf(false) }
         val density = androidx.compose.ui.platform.LocalDensity.current
         val peek = 22.dp + closedHeight + 12.dp + bottomSpace // handle + content + gap
         var sheetUp by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(hasMap) { if (!hasMap) sheetUp = false }
         val upTop = statusTop + 64.dp
+        // The sheet only glides when it moves after it has settled (you pull it, or a new stop changes its size).
+        // Getting into place (the stops arrive, the card is measured) is a snap: that glide was the jump down.
+        var settled by remember { mutableStateOf(false) }
+        LaunchedEffect(hasMap, measured) {
+            settled = false
+            if (hasMap && measured) { androidx.compose.runtime.withFrameNanos { }; settled = true }
+        }
         val sheetTop by animateDpAsState(
             when {
                 !hasMap -> 0.dp
                 sheetUp -> upTop
                 else -> (maxHeight - peek).coerceAtLeast(upTop)
             },
+            animationSpec = if (settled) androidx.compose.animation.core.spring(visibilityThreshold = androidx.compose.ui.unit.Dp.VisibilityThreshold)
+                else androidx.compose.animation.core.snap(),
             label = "sheet",
         )
         // Drag the handle (or the pills) up to open, down to close; a tap switches
@@ -1361,7 +1372,11 @@ fun NearbyScreen(
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight(align = Alignment.Top, unbounded = true)
-                        .onSizeChanged { closedHeight = with(density) { it.height.toDp() } }
+                        .onSizeChanged {
+                            closedHeight = with(density) { it.height.toDp() }
+                            NearbySheetMemory.closed = closedHeight
+                            measured = true
+                        }
                         .then(sheetDrag)
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -2023,3 +2038,6 @@ private fun placeOfStop(stop: FavoriteStop, places: Map<String, com.nisredvoznje
     listOf("home", "work").firstOrNull { k ->
         places[k]?.let { p -> com.nisredvoznje.app.data.TripPlanner.metres(p.lat, p.lon, stop.lat, stop.lon) <= 40.0 } == true
     }
+
+/** U blizini: the closed sheet's measured height, kept while the app is open (no guess, no jump next time). */
+private object NearbySheetMemory { var closed: androidx.compose.ui.unit.Dp? = null }

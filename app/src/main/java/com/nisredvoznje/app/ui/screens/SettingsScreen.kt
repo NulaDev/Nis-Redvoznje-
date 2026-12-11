@@ -270,6 +270,8 @@ fun SettingsScreen(
                         com.nisredvoznje.app.reminder.AppSounds.Kind.BUS to R.string.sound_bus,
                         com.nisredvoznje.app.reminder.AppSounds.Kind.REMINDER to R.string.sound_reminder,
                         com.nisredvoznje.app.reminder.AppSounds.Kind.INFO to R.string.sound_info,
+                        com.nisredvoznje.app.reminder.AppSounds.Kind.DOWNLOADED to R.string.sound_downloaded,
+                        com.nisredvoznje.app.reminder.AppSounds.Kind.UPDATED to R.string.sound_updated,
                     ).forEach { (kind, label) ->
                         Row(Modifier.fillMaxWidth().padding(start = 40.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))

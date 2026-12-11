@@ -23,6 +23,11 @@ private fun palette(bg: Int, surface: Int, text: Int, muted: Int, primary: Int, 
 
 /** Popular color themes: dark, light. */
 private val palettes: Map<AppStyle, Pair<Palette, Palette>> = mapOf(
+    // Christmas: dark = night in a pine forest (red, gold, green on deep green); light = snow with red and green
+    AppStyle.CHRISTMAS to (
+        palette(0x0F1F17, 0x1B3326, 0xF4EFE6, 0xB9C7BC, 0xE5484D, 0xE8B84A, 0x5FBF7A) to
+            palette(0xFBF7F0, 0xEDE3D3, 0x1D2B22, 0x4F5E53, 0xB3261E, 0x8A6100, 0x2E7D4F)
+        ),
     AppStyle.CATPPUCCIN to (
         palette(0x1E1E2E, 0x313244, 0xCDD6F4, 0xA6ADC8, 0xCBA6F7, 0x89B4FA, 0xA6E3A1) to
             palette(0xEFF1F5, 0xCCD0DA, 0x4C4F69, 0x6C6F85, 0x8839EF, 0x1E66F5, 0x40A02B)

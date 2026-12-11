@@ -247,7 +247,8 @@ fun ThemeCards(vm: MainViewModel, settings: AppSettings) {
         listOfNotNull(
             Look(AppStyle.MATERIAL, false, R.string.look_default),
             Look(AppStyle.MATERIAL, true, R.string.look_dynamic).takeIf { Build.VERSION.SDK_INT >= 31 },
-        ) + AppStyle.entries.filter { it != AppStyle.MATERIAL }.map { Look(it, false, 0) }
+        ) + AppStyle.entries.filter { it != AppStyle.MATERIAL }
+            .map { Look(it, false, if (it == AppStyle.CHRISTMAS) R.string.look_christmas else 0) }
     }
     fun chosen(l: Look) = l.style == settings.style &&
         (l.style != AppStyle.MATERIAL || l.dynamic == (settings.dynamicColor && Build.VERSION.SDK_INT >= 31))

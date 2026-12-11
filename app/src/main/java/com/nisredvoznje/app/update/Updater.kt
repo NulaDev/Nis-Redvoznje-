@@ -283,6 +283,9 @@ object Updater {
                 if (pct != lastPct) { lastPct = pct; progress.value = f }
             }
             progress.value = INSTALLING
+            // Downloaded: its sound (Settings → Sound and vibration), heard before Android closes the app to update
+            val ms = com.nisredvoznje.app.reminder.AppSounds.playIfOn(context, com.nisredvoznje.app.reminder.AppSounds.Kind.DOWNLOADED)
+            if (ms > 0) kotlinx.coroutines.delay(ms)
             install(context, apk, r.version)
             null
         } catch (e: kotlinx.coroutines.CancellationException) {

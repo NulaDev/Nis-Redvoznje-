@@ -63,16 +63,18 @@ object SelfInstaller {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
-        if (Build.VERSION.SDK_INT >= 26) {
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL_DONE, context.getString(R.string.update_channel), NotificationManager.IMPORTANCE_LOW),
-            )
-        }
+        // With app sounds: the "updated" jingle (and its buzz); without: quiet as before
+        val sounds = com.nisredvoznje.app.reminder.AppSounds
+        val channel = sounds.channel(
+            context, CHANNEL_DONE, context.getString(R.string.update_done_channel),
+            if (sounds.appSounds(context)) NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_LOW,
+            com.nisredvoznje.app.reminder.AppSounds.Kind.UPDATED,
+        )
         val open = PendingIntent.getActivity(
             context, 7102, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val n = NotificationCompat.Builder(context, CHANNEL_DONE)
+        val n = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification_bus)
             .setContentTitle(context.getString(R.string.update_done, version))
             .setContentText(context.getString(R.string.update_done_text))

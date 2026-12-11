@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Color theme: Material (default or wallpaper colors) or a popular palette. Older saved names fall back to Material. */
 enum class AppStyle(val label: String) {
     MATERIAL(""),
+    /** Christmas: pine green, berry red, gold and snow white (label translated in Settings). */
+    CHRISTMAS("Christmas"),
     CATPPUCCIN("Catppuccin"),
     DRACULA("Dracula"),
     NORD("Nord"),

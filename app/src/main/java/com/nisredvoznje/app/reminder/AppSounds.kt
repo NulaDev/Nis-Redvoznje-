@@ -26,6 +26,10 @@ object AppSounds {
         REMINDER("reminder", R.raw.sound_reminder, longArrayOf(0, 400)),
         /** News, updates, timetable changes, source problems: a quiet tick (or nothing), one tiny buzz. */
         INFO("info", R.raw.sound_tick, longArrayOf(0, 40)),
+        /** An update finished downloading (played in the app, just before it installs): two sparkly notes up. */
+        DOWNLOADED("downloaded", R.raw.sound_downloaded, longArrayOf(0, 60, 60, 60)),
+        /** The app updated itself ("Updated to …" notice): a small happy jingle. */
+        UPDATED("updated", R.raw.sound_updated, longArrayOf(0, 60, 60, 60, 60, 200)),
     }
 
     private fun prefs(c: Context) = c.getSharedPreferences("sounds", Context.MODE_PRIVATE)
@@ -80,8 +84,19 @@ object AppSounds {
         return id
     }
 
+    /**
+     * In the app: plays [kind]'s sound if app sounds are on and it isn't quiet hours (or the phone's Do Not Disturb).
+     * Returns how long it lasts (ms), 0 if nothing plays.
+     */
+    fun playIfOn(c: Context, kind: Kind): Long {
+        if (!appSounds(c)) return 0
+        if (runCatching { com.nisredvoznje.app.data.QuietHours.now(c) }.getOrDefault(false)) return 0
+        preview(c, kind, buzz = false)
+        return 700
+    }
+
     /** Plays [kind]'s sound and buzzes its pattern once (the ▶ buttons in Settings). */
-    fun preview(c: Context, kind: Kind) {
+    fun preview(c: Context, kind: Kind, buzz: Boolean = true) {
         kind.raw?.let { raw ->
             runCatching {
                 val p = android.media.MediaPlayer()
@@ -95,7 +110,7 @@ object AppSounds {
                 p.prepareAsync()
             }
         }
-        if (patterns(c)) runCatching {
+        if (buzz && patterns(c)) runCatching {
             val v = if (Build.VERSION.SDK_INT >= 31) c.getSystemService(android.os.VibratorManager::class.java).defaultVibrator
             else @Suppress("DEPRECATION") c.getSystemService(android.os.Vibrator::class.java)
             v.vibrate(android.os.VibrationEffect.createWaveform(kind.pattern, -1))

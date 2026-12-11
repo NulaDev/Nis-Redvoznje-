@@ -701,4 +701,8 @@
     <string name="sounds_vib">Obrasci vibracije</string>
     <string name="sounds_vib_desc">Dve kratke kad treba krenuti, tri kad autobus stiže, jedna duga za podsetnik</string>
     <string name="sounds_note">Ako ste promenili zvuk u podešavanjima obaveštenja telefona, promena ovih prekidača ga vraća na izbor aplikacije.</string>
+    <string name="look_christmas">Božić</string>
+    <string name="sound_downloaded">Ažuriranje preuzeto</string>
+    <string name="sound_updated">Nova verzija instalirana</string>
+    <string name="update_done_channel">Aplikacija ažurirana</string>
 </resources>

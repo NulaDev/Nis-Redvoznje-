@@ -698,4 +698,8 @@
     <string name="sounds_vib">Vibration patterns</string>
     <string name="sounds_vib_desc">Two short buzzes to walk, three when the bus is near, one long for a reminder</string>
     <string name="sounds_note">If you changed a sound in your phone\'s own notification settings, changing these switches sets it back to the app\'s choice.</string>
+    <string name="look_christmas">Christmas</string>
+    <string name="sound_downloaded">Update downloaded</string>
+    <string name="sound_updated">New version installed</string>
+    <string name="update_done_channel">App updated</string>
 </resources>

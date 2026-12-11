@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_7_1">
+        <item>[fix] Božićni izgled: protresanje telefona se prati samo dok je aplikacija otvorena, ne u pozadini</item>
+        <item>[fix] Božićni izgled: sneg troši manje baterije i staje u režimu uštede baterije</item>
+        <item>[fix] Božićni izgled: sneg se sada vidi i u svetlom režimu</item>
+    </string-array>
     <string-array name="changelog_4_7_0">
         <item>[new@settings/appearance?focus=xmas_auto] Božićni izgled se sam uključuje od 15. decembra do 15. januara. Izaberite drugi izgled da zadržite svoj, ili ga isključite u Izgled</item>
         <item>[new@settings/quiet?focus=app_sounds] Zvuci ažuriranja: dve svetlucave note kad se ažuriranje preuzme i mala melodija kad se nova verzija instalira</item>

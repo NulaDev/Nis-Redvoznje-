@@ -38,6 +38,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -69,6 +70,13 @@ private object Blizzard { var until by mutableLongStateOf(0L) }
 fun ChristmasOverlay(animate: Boolean, bottomSpace: androidx.compose.ui.unit.Dp) {
     if (!LocalChristmas.current || !animate) return
     val context = LocalContext.current
+    // Battery saver on: keep the decorations still (no snow, shake or bus)
+    var saver by remember { mutableStateOf(false) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        saver = context.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true
+        onPauseOrDispose { }
+    }
+    if (saver) return
     ShakeListener(context)
     Snowfall(Modifier.fillMaxSize())
     HolidayBus(context, bottomSpace)
@@ -84,7 +92,9 @@ private fun Snowfall(modifier: Modifier) {
     LaunchedEffect(Unit) {
         var last = 0L
         while (true) withFrameNanos { t ->
-            val dt = if (last == 0L) 0f else ((t - last) / 1e9f).coerceAtMost(0.05f)
+            // At most 30 pictures a second: snow looks the same and costs half the battery
+            if (last != 0L && t - last < 33_000_000L) return@withFrameNanos
+            val dt = if (last == 0L) 0f else ((t - last) / 1e9f).coerceAtMost(0.07f)
             last = t
             val storm = System.currentTimeMillis() < Blizzard.until
             flakes.forEach { f ->
@@ -96,6 +106,8 @@ private fun Snowfall(modifier: Modifier) {
             frame = t
         }
     }
+    val light = androidx.compose.material3.MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    val flakeColor = if (light) Color(0xFF8FA6BC).copy(alpha = 0.55f) else snow.copy(alpha = 0.55f)
     Canvas(modifier) {
         val storm = System.currentTimeMillis() < Blizzard.until
         val sec = frame / 1e9f
@@ -103,7 +115,7 @@ private fun Snowfall(modifier: Modifier) {
         for (i in 0 until count) {
             val f = flakes[i]
             val x = (f.x + sin(sec * 0.8f + f.phase) * f.sway) * size.width
-            drawCircle(snow.copy(alpha = 0.55f), radius = f.r * density, center = Offset(x, f.y * size.height))
+            drawCircle(flakeColor, radius = f.r * density, center = Offset(x, f.y * size.height))
         }
     }
 }
@@ -111,7 +123,8 @@ private fun Snowfall(modifier: Modifier) {
 /** Listens for a shake while the Christmas look is on. */
 @Composable
 private fun ShakeListener(context: Context) {
-    DisposableEffect(Unit) {
+    // Only while the app is on screen (resumed): no sensor in the background
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         val sm = context.getSystemService(SensorManager::class.java)
         val acc = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         var lastShake = 0L
@@ -124,7 +137,7 @@ private fun ShakeListener(context: Context) {
             override fun onAccuracyChanged(s: Sensor?, a: Int) = Unit
         }
         if (acc != null) sm.registerListener(listener, acc, SensorManager.SENSOR_DELAY_UI)
-        onDispose { sm?.unregisterListener(listener) }
+        onPauseOrDispose { sm?.unregisterListener(listener) }
     }
 }
 

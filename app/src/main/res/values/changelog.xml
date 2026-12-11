@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_7_1">
+        <item>[fix] Christmas look: shaking the phone is only watched while the app is open, not in the background</item>
+        <item>[fix] Christmas look: the snow uses less battery, and stops in battery saver</item>
+        <item>[fix] Christmas look: snow now shows in light mode too</item>
+    </string-array>
     <string-array name="changelog_4_7_0">
         <item>[new@settings/appearance?focus=xmas_auto] The Christmas look comes on by itself from 15 December to 15 January. Pick another look to keep yours, or switch it off in Look</item>
         <item>[new@settings/quiet?focus=app_sounds] Update sounds: two sparkly notes when an update has downloaded, and a small jingle when the new version is installed</item>

@@ -9,9 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
-    <string-array name="changelog_4_4_0">
+    <string-array name="changelog_4_5_0">
         <item>[new@settings/quiet?focus=app_sounds] Zvuci ažuriranja: dve svetlucave note kad se ažuriranje preuzme i mala melodija kad se nova verzija instalira</item>
-        <item>[new@settings/appearance] Božićni izgled: borovo zelena, crvena, zlatna i snežno bela, u tamnom i svetlom režimu</item>
+        <item>[new@settings/appearance] Božićni izgled: borovo zelena, crvena, zlatna i snežno bela, sa snegom koji pada, svetlucavim lampicama, snežnom trakom sa karticama i par iznenađenja za otkrivanje</item>
         <item>[new@settings/quiet?focus=app_sounds] Zvuci obaveštenja: polazak do stanice, autobus koji stiže, podsetnici i vesti imaju svoj kratak zvuk i vibraciju. U Zvuk i vibracija izaberite profil (Normalno, Samo važno, Samo vibracija, Tišina) i isključite pojedinačne, uz ▶ da ih čujete</item>
         <item>[new@nearby] Stanica, novi izgled: autobusi kao vremenska linija (vreme polaska, kuda ide, minuti). Mapa prikazuje liniju sledećeg autobusa sa prvom (zelenom) i poslednjom (crvenom) stanicom</item>
         <item>[new@favorites] Kuća i Posao: držite stanicu u Mojim stanicama i izaberite Ovo je moja Kuća (ili Posao). Planer puta onda pokazuje sledeći autobus do tamo</item>
@@ -25,6 +25,9 @@
         <item>[master] Beta alati: Isprobajte novu ideju, Traka na vrhu ostaje na mestu (isključuje se kad zatvorite aplikaciju, pa vas pad ne može zaključati)</item>
         <item>[fix] Ekran linije: poslednji tekst (napomene, interval) se više ne krije iza trake sa karticama; može da se skroluje iznad nje</item>
         <item>[fix] Mnogo ispravki, između ostalog mape su sigurnije odmah po pokretanju aplikacije</item>
+    </string-array>
+    <string-array name="changelog_4_4_0">
+        <item>[look] Zvučni profili u jednoj pilulici; prekidači za pojedinačne zvuke u posebnom meniju</item>
     </string-array>
     <string-array name="changelog_4_3_0">
         <item>[look] Podešavanja zvuka: red za svako obaveštenje sa izborom zvuka i vibracije</item>
@@ -66,7 +69,7 @@
         <item>[master] Traka na vrhu ostaje na mestu između kartica: rušila se na pokretanju, povučeno u 4.0.2</item>
     </string-array>
     <string-array name="changelog_4_0_0">
-        <item>[master] Prva verzija 4.0 (pregled je sada pod 4.4.0)</item>
+        <item>[master] Prva verzija 4.0 (pregled je sada pod 4.5.0)</item>
     </string-array>
     <string-array name="changelog_3_99_10">
         <item>[fix] Mapa U blizini: linija koju izaberete na čipovima više ne skače nazad na sledeći autobus svakog minuta</item>

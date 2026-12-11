@@ -118,6 +118,8 @@ fun NisRedvoznjeApp(
     androidx.compose.runtime.CompositionLocalProvider(
         LocalAnimations provides animate,
         LocalSystemAnimOff provides sysAnimOff,
+        // Settings → Look → Božić: snow, lights and the other Christmas decorations
+        LocalChristmas provides (vm.settings.collectAsStateWithLifecycle().value.style == com.nisredvoznje.app.data.AppStyle.CHRISTMAS),
         // Settings → General → Vibration off: every tap, wheel tick and drag stays silent
         androidx.compose.ui.platform.LocalHapticFeedback provides if (haptics) realHaptics else NoHaptics,
     ) {
@@ -483,6 +485,8 @@ fun NisRedvoznjeApp(
         }
         }
         // On top of the screens: the tab pill
+        // Christmas look: snow over the screens (under the tab bar), the shake blizzard and the holiday bus
+        ChristmasOverlay(animate, if (showTabs) bottomSpace else 0.dp)
         androidx.compose.foundation.layout.Column(
             Modifier.align(androidx.compose.ui.Alignment.BottomCenter).then(if (showTabs) Modifier else Modifier.navigationBarsPadding()),
         ) {
@@ -576,7 +580,7 @@ private fun PillBar(
             color = MaterialTheme.colorScheme.surfaceContainer,
             tonalElevation = 3.dp,
             shadowElevation = 6.dp,
-            modifier = Modifier.fillMaxWidth().height(height),
+            modifier = Modifier.fillMaxWidth().height(height).snowCap(LocalChristmas.current),
         ) {
             androidx.compose.foundation.layout.Row(
                 Modifier.fillMaxSize().padding(horizontal = 6.dp),
@@ -604,6 +608,7 @@ private fun androidx.compose.foundation.layout.RowScope.PillTab(
     val fg = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     androidx.compose.foundation.layout.Column(
         Modifier.weight(1f).fillMaxHeight().padding(vertical = 6.dp, horizontal = 2.dp)
+            .tabTree(LocalChristmas.current && selected) // Christmas look: a tiny tree on the selected tab
             .clip(androidx.compose.foundation.shape.CircleShape)
             .background(bg)
             .selectable(selected = selected, onClick = onClick, role = androidx.compose.ui.semantics.Role.Tab),

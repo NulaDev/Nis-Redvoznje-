@@ -173,7 +173,7 @@ fun LineCard(
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             LineNumberBadge(
                 line.number,
-                modifier = Modifier.sharedLineBadge(line.id),
+                modifier = Modifier.sharedLineBadge(line.id).santaHat(pressed), // Christmas look: a hat while pressed
                 corner = badgeCorner,
                 suburban = line.group == LineGroup.SUBURBAN,
                 customColor = badgeColor,
@@ -318,6 +318,7 @@ fun AppTopBar(
 ) {
     // See-through: the screen's background shows, so it changes color together with the theme
     // (the bar's own color fade made it trail behind when switching light / dark / looks).
+    androidx.compose.foundation.layout.Column {
     androidx.compose.material3.TopAppBar(
         colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -360,6 +361,9 @@ fun AppTopBar(
             }
         },
     )
+    // Christmas look: a string of blinking lights under the bar of the main screens
+    if (onOpenSettings != null) ChristmasLights(LocalAnimations.current)
+    }
 }
 
 /** First and last station of a direction name like "BRZI BROD - NAS. R. JOVIĆ". */

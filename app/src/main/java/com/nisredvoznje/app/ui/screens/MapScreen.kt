@@ -60,6 +60,7 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import com.nisredvoznje.app.data.searchKey
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -109,6 +110,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -1361,6 +1363,19 @@ fun NearbyMap(
     var style by remember { mutableStateOf<Style?>(ready?.style) }
     // Taps go through this, so a kept map always calls the screen that shows it now
     val click = remember { kept?.click ?: ClickRef().also { kept?.click = it } }
+    // Kept map: its last picture covers it until it has drawn again, then fades out (no black map)
+    var cover by remember { mutableStateOf(kept?.takeIf { it.frameDark == dark }?.frame?.asImageBitmap()) }
+    val coverAlpha by androidx.compose.animation.core.animateFloatAsState(if (cover != null) 1f else 0f, label = "cover")
+    val lastCover = remember { cover } // the picture only ever goes away, so the first one is the one to fade
+    if (kept != null) {
+        // Ignore an idle that comes before the map could draw again (from before it was hidden)
+        val shownAt = remember { android.os.SystemClock.uptimeMillis() }
+        androidx.compose.runtime.SideEffect {
+            kept.onIdle = { if (android.os.SystemClock.uptimeMillis() - shownAt > 250) cover = null }
+        }
+        // Not drawn again within a second and a half: show the live map anyway
+        LaunchedEffect(Unit) { kotlinx.coroutines.delay(1500); cover = null }
+    }
     val currentOnSelect by androidx.compose.runtime.rememberUpdatedState(onSelect)
     val currentOnClear by androidx.compose.runtime.rememberUpdatedState(onClear)
     // A kept map stays where you left it (⌖ fits you and the stops again)
@@ -1416,6 +1431,17 @@ fun NearbyMap(
             }
             map = m
             kept?.map = m
+            if (kept != null && !kept.listening) {
+                kept.listening = true
+                mapView.addOnDidBecomeIdleListener { kept.onIdle() }
+                // When the camera stops, wait for the tiles, then keep a picture of the map for next time
+                m.addOnCameraIdleListener {
+                    mapView.postDelayed({
+                        val d = kept.dark
+                        runCatching { kept.map?.snapshot { bmp -> kept.frame = bmp; kept.frameDark = d } }
+                    }, 700)
+                }
+            }
             m.uiSettings.isCompassEnabled = false
             m.uiSettings.isRotateGesturesEnabled = false
             m.uiSettings.isTiltGesturesEnabled = false
@@ -1920,6 +1946,14 @@ fun NearbyMap(
     Box(modifier) {
         // A kept map may still hang in the screen it was in last time: take it out first
         AndroidView(factory = { (mapView.parent as? android.view.ViewGroup)?.removeView(mapView); mapView }, modifier = Modifier.fillMaxSize())
+        // The picture from last time, over the map while it draws again (kept map only)
+        lastCover?.let { pic ->
+            if (coverAlpha > 0f) androidx.compose.foundation.Image(
+                pic, null,
+                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = coverAlpha },
+                contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
+            )
+        }
         // Legend: which colour is which line. Tap one to show only that line; tap again for all.
         // One compact panel: the line chips (wrap onto more rows) and, full-screen, the ✕
         if ((chipsOnMap && shownRoutes.size > 1) || onClose != null) {
@@ -2274,9 +2308,16 @@ class KeptMap {
     var style: Style? = null
     var dark: Boolean? = null
     var click: ClickRef? = null
+    /** A picture of the map as you last saw it (light/dark in [frameDark]): shown at once when you come back,
+     *  because Android drops the map's own picture while it's off screen and it redraws from black. */
+    var frame: android.graphics.Bitmap? = null
+    var frameDark: Boolean? = null
+    /** Called when the map is idle again (a new screen sets it: hides its picture). */
+    var onIdle: () -> Unit = {}
+    var listening = false
     fun destroy() {
         runCatching { view?.onDestroy() }
-        view = null; map = null; style = null; dark = null; click = null
+        view = null; map = null; style = null; dark = null; click = null; frame = null; onIdle = {}; listening = false
     }
 }
 

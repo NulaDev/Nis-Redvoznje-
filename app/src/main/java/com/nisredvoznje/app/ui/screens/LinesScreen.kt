@@ -707,6 +707,7 @@ private fun GroupSelector(groups: List<LineGroup>, selected: LineGroup?, onSelec
     val options = groups + listOf<LineGroup?>(null) // Gradske, Prigradske, Sve
     // A pill you can tap or drag, like in the walk alert editor
     com.nisredvoznje.app.ui.PillToggle(
+        pill = MaterialTheme.colorScheme.secondary, onPill = MaterialTheme.colorScheme.onSecondary, // same as the app's other choice pills
         options = options.map { g ->
             stringResource(
                 when (g) {

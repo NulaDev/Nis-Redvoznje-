@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_8">
+        <item>[fix] Prekidači-pilule imaju iste boje u celoj aplikaciji: izbori jednu boju, dani drugu, zimski / letnji svoje</item>
+    </string-array>
     <string-array name="changelog_4_9_7">
         <item>[fix@settings/appearance] Izgled: prekidač Svetla / Tamna ima istu boju kao ostali prekidači</item>
     </string-array>

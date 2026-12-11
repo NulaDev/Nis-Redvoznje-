@@ -350,6 +350,7 @@ private fun PinStep(vm: MainViewModel) {
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         PillToggle(
+            pill = MaterialTheme.colorScheme.secondary, onPill = MaterialTheme.colorScheme.onSecondary, // same as the app's other choice pills
             options = listOf(stringResource(R.string.welcome_city), stringResource(R.string.welcome_suburban)),
             selected = if (suburban) 1 else 0,
             onSelect = { suburban = it == 1 },
@@ -442,6 +443,7 @@ private fun LookStep(vm: MainViewModel) {
     Spacer(Modifier.height(20.dp))
     val modes = ThemeMode.entries
     PillToggle(
+        pill = MaterialTheme.colorScheme.secondary, onPill = MaterialTheme.colorScheme.onSecondary, // same as the app's other choice pills
         options = listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark).map { stringResource(it) },
         selected = modes.indexOf(settings.themeMode).coerceAtLeast(0),
         onSelect = { vm.setThemeMode(modes[it]) },

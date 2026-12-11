@@ -460,8 +460,9 @@ private fun AlertEditor(
                     }
                 }
                 }
+                // Days: the same colour as the day switch on a line's timetable
                 if (types.size > 1) PillToggle(
-                    pill = MaterialTheme.colorScheme.primary, onPill = MaterialTheme.colorScheme.onPrimary,
+                    pill = MaterialTheme.colorScheme.tertiary, onPill = MaterialTheme.colorScheme.onTertiary,
                     options = types.map { (t, _) ->
                         stringResource(when (t) {
                             DayType.WEEKDAY -> R.string.day_weekday

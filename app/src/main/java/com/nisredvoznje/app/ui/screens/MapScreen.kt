@@ -637,6 +637,7 @@ fun MapScreen(
                     } else if (line != null && dirs.size > 1) {
                         // Switch direction without leaving the map: each side shows where the bus goes (the app's pill)
                         com.nisredvoznje.app.ui.PillToggle(
+                            pill = MaterialTheme.colorScheme.secondary, onPill = MaterialTheme.colorScheme.onSecondary, // same as the app's other choice pills
                             options = dirs.indices.map { i ->
                                 val info = vm.describeDirection(line, i)
                                 // Where the bus goes (its last station); loop lines keep 34A / 34B

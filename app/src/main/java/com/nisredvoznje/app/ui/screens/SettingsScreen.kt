@@ -173,6 +173,9 @@ fun SettingsScreen(
                     selected = modes.indexOf(settings.themeMode).coerceAtLeast(0),
                     onSelect = { vm.setThemeMode(modes[it]) },
                     icons = com.nisredvoznje.app.ui.PillIcons.theme,
+                    // Same colour as every other pill switch in Settings
+                    pill = MaterialTheme.colorScheme.secondary,
+                    onPill = MaterialTheme.colorScheme.onSecondary,
                 )
                 ThemeCards(vm, settings)
                 // The Christmas look by itself in the Christmas season

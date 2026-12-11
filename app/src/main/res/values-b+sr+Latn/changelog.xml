@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_6">
+        <item>[look@settings/appearance] Prelazi između ekrana imaju jednostavna imena: Klasičan, Pretapanje, Bočno, Odozdo, Zum, Guranje, Odskok</item>
+    </string-array>
     <string-array name="changelog_4_9_5">
         <item>[look@settings/appearance] Prelaz između ekrana: mali pregled u pokretu i isti klizni prekidač kao Svetla / Tamna</item>
     </string-array>

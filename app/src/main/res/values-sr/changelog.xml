@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_12">
+        <item>[look@favorites] Moje stanice: kartice imaju okvir, a ime stanice gore je dugme u boji aplikacije (dodirnite za mapu)</item>
+    </string-array>
     <string-array name="changelog_4_9_11">
         <item>[look] Donji meni: Linije, Moje stanice i U blizini u istoj boji kao prekidači i ikonice menija</item>
     </string-array>

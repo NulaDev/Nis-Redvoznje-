@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_12">
+        <item>[look@favorites] My stops: cards have an outline, and the stop name on top is a button in the app\'s colour (tap it for the map)</item>
+    </string-array>
     <string-array name="changelog_4_9_11">
         <item>[look] Bottom menu: Lines, My stops and Nearby in the same colour as the switches and menu icons</item>
     </string-array>

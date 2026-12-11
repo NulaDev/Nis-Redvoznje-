@@ -539,7 +539,7 @@ fun LinesScreen(
                                                     Icon(
                                                         Icons.Rounded.DragHandle,
                                                         contentDescription = stringResource(R.string.drag_to_reorder),
-                                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                        tint = MaterialTheme.colorScheme.onSecondary, // sits on the solid name button
                                                     )
                                                 }
                                             },
@@ -893,9 +893,11 @@ private fun FavoriteStopCard(
     place: String? = null,
 ) {
     val cs = MaterialTheme.colorScheme
+    // Outlined card; the stop's name on top is a solid button in the app's accent (opens the stop on the map)
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerLow),
+        border = androidx.compose.foundation.BorderStroke(1.dp, cs.outlineVariant),
     ) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
             Row(
@@ -903,6 +905,7 @@ private fun FavoriteStopCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
+                    .background(cs.secondary)
                     .then(if (editMode) Modifier else Modifier.clickable(onClick = onOpenMap))
                     .heightIn(min = 52.dp)
                     .padding(horizontal = 8.dp, vertical = 6.dp),
@@ -910,31 +913,31 @@ private fun FavoriteStopCard(
                 Icon(
                     when (place) { "home" -> Icons.Rounded.Home; "work" -> Icons.Rounded.Work; else -> Icons.Rounded.Star },
                     null,
-                    tint = if (place != null) cs.primary else cs.onSurfaceVariant,
+                    tint = cs.onSecondary,
                     modifier = Modifier.size(26.dp),
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stop.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1,
+                        Text(stop.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, color = cs.onSecondary,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                         if (place != null) Text(
                             com.nisredvoznje.app.ui.placeKindName(place),
                             style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
-                            color = cs.onSecondaryContainer,
-                            modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(cs.secondaryContainer)
+                            color = cs.onSecondary,
+                            modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(cs.onSecondary.copy(alpha = 0.18f))
                                 .padding(horizontal = 8.dp, vertical = 2.dp),
                         )
                     }
                     if (towards != null) Text(
-                        towards, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, maxLines = 1,
+                        towards, style = MaterialTheme.typography.labelMedium, color = cs.onSecondary.copy(alpha = 0.85f), maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 }
-                if (!editMode) com.nisredvoznje.app.ui.AlertBell(stop.lat, stop.lon, cs.onSurfaceVariant)
+                if (!editMode) com.nisredvoznje.app.ui.AlertBell(stop.lat, stop.lon, cs.onSecondary)
                 if (editMode) {
                     IconButton(onClick = onRemove) {
-                        Icon(Icons.Rounded.Delete, stringResource(R.string.remove_favorite_stop), tint = cs.error)
+                        Icon(Icons.Rounded.Delete, stringResource(R.string.remove_favorite_stop), tint = cs.onSecondary)
                     }
                     dragHandle()
                 }

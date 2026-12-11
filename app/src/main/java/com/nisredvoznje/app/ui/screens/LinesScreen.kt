@@ -1219,8 +1219,8 @@ fun NearbyScreen(
                 sheetUp -> upTop
                 else -> (maxHeight - peek).coerceAtLeast(upTop)
             },
-            animationSpec = if (settled) androidx.compose.animation.core.spring(visibilityThreshold = androidx.compose.ui.unit.Dp.VisibilityThreshold)
-                else androidx.compose.animation.core.snap(),
+            animationSpec = if (settled) androidx.compose.animation.core.spring<androidx.compose.ui.unit.Dp>()
+                else androidx.compose.animation.core.snap<androidx.compose.ui.unit.Dp>(),
             label = "sheet",
         )
         // Drag the handle (or the pills) up to open, down to close; a tap switches

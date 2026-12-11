@@ -243,7 +243,7 @@
     <string name="guide_sounds_what">Svaka vrsta obaveštenja ima svoj kratak zvuk i vibraciju, pa znate šta je i bez gledanja.</string>
     <string-array name="guide_sounds_steps">
         <item>Otvorite Podešavanja, pa Zvuk i vibracija.</item>
-        <item>Pod Zvuci obaveštenja dodirnite ▶ da čujete svaki zvuk.</item>
-        <item>Isključite Zvuke aplikacije, tihi zvuk ili Obrasce vibracije ako vam tako više odgovara.</item>
+        <item>Dodirnite vrstu obaveštenja, na primer Autobus samo što nije stigao.</item>
+        <item>Izaberite zvuk i vibraciju i dodirnite ▶ da ih probate.</item>
     </string-array>
 </resources>

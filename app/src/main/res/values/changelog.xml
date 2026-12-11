@@ -9,10 +9,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
-    <string-array name="changelog_4_2_0">
+    <string-array name="changelog_4_3_0">
         <item>[new@settings/quiet?focus=app_sounds] Update sounds: two sparkly notes when an update has downloaded, and a small jingle when the new version is installed</item>
         <item>[new@settings/appearance] Christmas look: pine green, berry red, gold and snow white, in dark and light</item>
-        <item>[new@settings/quiet?focus=app_sounds] Notification sounds: a short sound of its own for walk alerts, the bus almost here, reminders, and a quiet tick for news, each with its own vibration. Switches and ▶ to hear them in Sound and vibration</item>
+        <item>[new@settings/quiet?focus=app_sounds] Notification sounds: walk alerts, the bus almost here, reminders and news each have their own short sound and vibration. In Sound and vibration, tap one to choose its sound (the app\'s, the phone\'s, none) and its vibration, with ▶ to try it</item>
         <item>[new@nearby] Stop screen, new look: the buses as a timeline (clock time, where it goes, minutes). The map shows the next bus\'s line with its first (green) and last (red) station</item>
         <item>[new@favorites] Home and Work: hold a stop in My stops and pick This is my Home (or Work). Plan a trip then shows the next bus there</item>
         <item>[new@trip] Plan a trip: Arrive by, and From and To in one box with a swap button</item>
@@ -25,6 +25,9 @@
         <item>[master] Beta tools: Try a new idea, Top bar stays in place (off after the app closes, so a crash can\'t lock you out)</item>
         <item>[fix] Line screen: the last text (notes, interval) no longer hides behind the tab bar; you can scroll it above</item>
         <item>[fix] Many fixes, among them maps that are safer right after the app starts</item>
+    </string-array>
+    <string-array name="changelog_4_2_0">
+        <item>[new] Update sounds and a Christmas look</item>
     </string-array>
     <string-array name="changelog_4_1_1">
         <item>[fix] Line screen: the last text (notes, interval) no longer hides behind the tab bar; you can scroll it above</item>
@@ -60,7 +63,7 @@
         <item>[master] Top bar staying put between tabs: crashed at start, taken back in 4.0.2</item>
     </string-array>
     <string-array name="changelog_4_0_0">
-        <item>[master] First 4.0 build (the summary is now under 4.2.0)</item>
+        <item>[master] First 4.0 build (the summary is now under 4.3.0)</item>
     </string-array>
     <string-array name="changelog_3_99_10">
         <item>[fix] Nearby map: a line you pick on the chips no longer jumps back to the next bus every minute</item>

@@ -243,7 +243,7 @@
     <string name="guide_sounds_what">Each kind of notice has its own short sound and vibration, so you know what it is without looking.</string>
     <string-array name="guide_sounds_steps">
         <item>Open Settings, then Sound and vibration.</item>
-        <item>Under Notification sounds, tap ▶ to hear each sound.</item>
-        <item>Turn off App sounds, the quiet tick or Vibration patterns if you prefer.</item>
+        <item>Tap a kind of notice, for example Bus almost here.</item>
+        <item>Choose its sound and vibration, and tap ▶ to try them.</item>
     </string-array>
 </resources>

@@ -1269,6 +1269,7 @@ fun NearbyScreen(
         }
         if (hasMap) {
             NearbyMap(
+                fadeInWhenDrawn = true, // fades in once fully drawn, instead of streets popping in
                 onlyRouteState = nearOnly,
                 splitAtStop = true,
                 stops = groups.flatten().map { it.first },

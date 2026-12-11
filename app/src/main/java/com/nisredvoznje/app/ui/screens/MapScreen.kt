@@ -1318,6 +1318,8 @@ fun NearbyMap(
     onWalk: ((WalkRoute?) -> Unit)? = null,
     /** You started / stopped moving at vehicle speed. */
     onRiding: ((Boolean) -> Unit)? = null,
+    /** U blizini tab: hide the map until it is fully drawn, then fade it in (no streets popping in one by one). */
+    fadeInWhenDrawn: Boolean = false,
 ) {
     val context = LocalContext.current
     // Walk to the picked stop, following you live (shrinks as you walk, re-routes, gone at the stop)
@@ -1357,6 +1359,21 @@ fun NearbyMap(
     val currentOnSelect by androidx.compose.runtime.rememberUpdatedState(onSelect)
     val currentOnClear by androidx.compose.runtime.rememberUpdatedState(onClear)
     var fitted by remember { mutableStateOf(false) }
+    // Fade-in: the map counts as drawn once it is idle (all tiles in) after its style has loaded.
+    // At most 2.5 s, so a slow connection never leaves it hidden.
+    var drawn by remember { mutableStateOf(!fadeInWhenDrawn) }
+    if (fadeInWhenDrawn) {
+        val styleNow by androidx.compose.runtime.rememberUpdatedState(style)
+        DisposableEffect(mapView) {
+            val idle = org.maplibre.android.maps.MapView.OnDidBecomeIdleListener { if (styleNow != null) drawn = true }
+            mapView.addOnDidBecomeIdleListener(idle)
+            onDispose { mapView.removeOnDidBecomeIdleListener(idle) }
+        }
+        LaunchedEffect(Unit) { kotlinx.coroutines.delay(2500); drawn = true }
+    }
+    val hideMap by androidx.compose.animation.core.animateFloatAsState(
+        if (drawn) 0f else 1f, androidx.compose.animation.core.tween(350), label = "mapFade",
+    )
 
     DisposableEffect(lifecycle) {
         var started = false
@@ -1903,6 +1920,11 @@ fun NearbyMap(
 
     Box(modifier) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        // A cover in the screen's colour over the map while it draws, fading away once it is done
+        // (the map itself can't fade: Android draws it on its own layer)
+        if (hideMap > 0f) Box(
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface.copy(alpha = hideMap)),
+        )
         // Legend: which colour is which line. Tap one to show only that line; tap again for all.
         // One compact panel: the line chips (wrap onto more rows) and, full-screen, the ✕
         if ((chipsOnMap && shownRoutes.size > 1) || onClose != null) {

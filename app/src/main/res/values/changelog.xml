@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_3">
+        <item>[look] Stop map: no more moving bus dot (it was only a guess from the timetable, not a live bus)</item>
+    </string-array>
     <string-array name="changelog_3_99_2">
         <item>[look] Stop map: the picked line is now faded, with only its first (green) and last (red) station marked, so it no longer looks like a bus is coming along it. The map fits the whole line each time it changes</item>
     </string-array>

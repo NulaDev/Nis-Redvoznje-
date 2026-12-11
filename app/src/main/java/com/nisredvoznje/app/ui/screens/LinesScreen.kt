@@ -1817,22 +1817,15 @@ fun StationMapScreen(
     var tapped by remember(key) { mutableStateOf<String?>(null) }
     val picked = tapped?.takeIf { it in busOrder } ?: busOrder.firstOrNull()
     LaunchedEffect(picked) { onlyLine.value = picked }
-    // Where the picked bus about is now: minutes since it left its first stop (to the second), for the map
-    val pickedBus = remember(arrivals, picked, now) { arrivals.filter { it.badge == picked && it.minutes >= now }.minByOrNull { it.minutes } }
-    val clock by androidx.compose.runtime.produceState(java.time.LocalTime.now().toSecondOfDay() / 60.0) {
-        while (true) { kotlinx.coroutines.delay(1000); value = java.time.LocalTime.now().toSecondOfDay() / 60.0 }
-    }
-    val busElapsed = pickedBus?.let { b -> (clock - (b.minutes - b.offset)).takeIf { it > -180 && it <= b.offset + 1 } }
     Box(Modifier.fillMaxSize()) {
         NearbyMap(
             chipsOnMap = false,
             onRoutes = { stopLines = it },
             onlyRouteState = onlyLine,
-            // Only the picked bus: bold from here to its end ("9 · kraj"), the part before grey, the stops ahead
+            // Only the picked bus's line: faded, green first / red last station. No moving bus dot
+            // (it's only a guess from the timetable and looked like a live bus).
             splitAtStop = true,
             endWord = stringResource(R.string.route_end_word),
-            busElapsed = busElapsed,
-            busWait = pickedBus?.let { (it.minutes - now).coerceAtLeast(0) },
             stops = listOf(choice),
             here = here,
             selectedKey = key, // always picked: routes + walk show right away

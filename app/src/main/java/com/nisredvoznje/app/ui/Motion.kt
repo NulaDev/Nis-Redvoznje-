@@ -212,6 +212,9 @@ val LocalSharedScope = androidx.compose.runtime.compositionLocalOf<androidx.comp
 /** The screen's own enter/exit animation, so shared elements know when they come and go. */
 val LocalNavScope = androidx.compose.runtime.compositionLocalOf<androidx.compose.animation.AnimatedVisibilityScope?> { null }
 
+/** Lines and My stops only: their screen animation, for the top bar that stays put between them. */
+val LocalTabScope = androidx.compose.runtime.compositionLocalOf<androidx.compose.animation.AnimatedVisibilityScope?> { null }
+
 /**
  * The line number badge flies from the row in Linije into the title of the line screen (and back).
  * Does nothing where there is no shared scope (Settings preview, widgets, animations off).

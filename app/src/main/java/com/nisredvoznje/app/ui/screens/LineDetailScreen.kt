@@ -208,7 +208,8 @@ fun LineDetailScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(inner),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+            // Room at the end for the floating tab bar, so the last notes and the interval scroll above it
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp + com.nisredvoznje.app.ui.LocalBottomBarSpace.current),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item { ready?.let { OriginBanner(it.origin, it.error) } }

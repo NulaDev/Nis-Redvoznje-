@@ -470,6 +470,7 @@ private fun AlertEditor(
                         })
                     },
                     selected = types.indexOfFirst { it.first == type?.first }.coerceAtLeast(0),
+                    icons = types.map { (t, _) -> com.nisredvoznje.app.ui.PillIcons.days[t.ordinal] },
                     onSelect = { shownType.value = types[it].first },
                 )
                 // Which timetable these times are from (they differ: weekday Zimski / Letnji, Saturday, Sunday)

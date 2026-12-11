@@ -233,6 +233,7 @@ fun OfflineMapWhen(mode: String, onMode: (String) -> Unit) {
                 com.nisredvoznje.app.data.OfflineMapAuto.set(context, keys[i])
                 onMode(keys[i])
             },
+            icons = PillIcons.mapDownload,
             pill = MaterialTheme.colorScheme.secondary,
             onPill = MaterialTheme.colorScheme.onSecondary,
         )

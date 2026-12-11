@@ -428,6 +428,7 @@ private fun DaySelector(selected: DayType, onSelect: (DayType) -> Unit) {
         options = DayType.entries.map { stringResource(labels.getValue(it)) },
         selected = DayType.entries.indexOf(selected).coerceAtLeast(0),
         onSelect = { onSelect(DayType.entries[it]) },
+        icons = DayType.entries.map { com.nisredvoznje.app.ui.PillIcons.days[it.ordinal] },
         pill = MaterialTheme.colorScheme.tertiary,
         onPill = MaterialTheme.colorScheme.onTertiary,
     )

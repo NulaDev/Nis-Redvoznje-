@@ -1,5 +1,22 @@
 package com.nisredvoznje.app.ui
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.material.icons.rounded.Weekend
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.LocationCity
+import androidx.compose.material.icons.rounded.Park
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -457,7 +474,11 @@ fun durationText(minutes: Int): String {
     return durationText(androidx.compose.ui.platform.LocalContext.current, minutes)
 }
 
-/** Two or three choices in a track; the chosen one is a colored pill. Tap a choice, or drag the pill with your finger. */
+/**
+ * Choices in a round track, like the sound profiles: the chosen one grows into a coloured pill with its icon and
+ * name (with a little bounce); the others show only their icon, or their name when they have no icon
+ * (50% / 100%, minutes…). Tap a choice, or slide your finger along the track.
+ */
 @Composable
 fun PillToggle(
     options: List<String>,
@@ -466,72 +487,84 @@ fun PillToggle(
     pill: Color = MaterialTheme.colorScheme.primary,
     onPill: Color = MaterialTheme.colorScheme.onPrimary,
     modifier: Modifier = Modifier,
-    icons: List<ImageVector>? = null,
+    icons: List<ImageVector?>? = null,
 ) {
-    val scope = rememberCoroutineScope()
+    val current by androidx.compose.runtime.rememberUpdatedState(selected)
+    val pick by androidx.compose.runtime.rememberUpdatedState(onSelect)
     val density = androidx.compose.ui.platform.LocalDensity.current
+    // 48 dp, taller when the phone's text size is bigger (the name never gets cut)
+    val pillH = 48.dp + (with(density) { MaterialTheme.typography.titleSmall.lineHeight.toDp() } - 20.dp).coerceAtLeast(0.dp)
+    val hasIcons = icons?.any { it != null } == true
+    // How much wider the chosen one gets: room for its name next to the icon
+    val growTo = if (hasIcons) (1f + 1.6f * (options.size / 3f).coerceIn(1f, 1.7f)) else 1.5f
     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
-        BoxWithConstraints(Modifier.padding(5.dp)) {
-            val wPx = with(density) { (maxWidth / options.size).toPx() }
-            // 44 dp, taller when the phone's text size is bigger (the label never gets cut)
-            val pillH = 44.dp + (with(density) { MaterialTheme.typography.titleSmall.lineHeight.toDp() } - 20.dp).coerceAtLeast(0.dp)
-                .let { if (icons != null) it + 20.dp else it }
-            val x = remember { androidx.compose.animation.core.Animatable(selected * wPx) }
-            val spring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.7f, stiffness = 450f)
-            LaunchedEffect(selected, wPx) { x.animateTo(selected * wPx, spring) }
-            val max = wPx * (options.size - 1)
-            // Which choice the pill is over right now (the text color follows it while dragging)
-            val over = (x.value / wPx).let { kotlin.math.round(it).toInt() }.coerceIn(0, options.lastIndex)
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = pill,
-                shadowElevation = 2.dp,
-                modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset(x.value.let { kotlin.math.round(it).toInt() }, 0) }
-                    .width(maxWidth / options.size).height(pillH),
-            ) {}
-            Row(
-                Modifier.pointerInput(options.size, wPx) {
-                    detectHorizontalDragGestures(
-                        onDragEnd = {
-                            val to = (x.value / wPx).let { kotlin.math.round(it).toInt() }.coerceIn(0, options.lastIndex)
-                            scope.launch { x.animateTo(to * wPx, spring) }
-                            if (to != selected) onSelect(to)
-                        },
-                        onDragCancel = { scope.launch { x.animateTo(selected * wPx, spring) } },
-                    ) { change, dx ->
+        Row(
+            Modifier.padding(4.dp).height(pillH).fillMaxWidth()
+                .pointerInput(options.size) {
+                    detectHorizontalDragGestures { change, _ ->
                         change.consume()
-                        scope.launch { x.snapTo((x.value + dx).coerceIn(0f, max)) }
+                        val i = (change.position.x / size.width * options.size).toInt().coerceIn(0, options.lastIndex)
+                        if (i != current) pick(i)
                     }
                 },
-            ) {
-                options.forEachIndexed { i, label ->
-                    val on = i == over
-                    val color by androidx.compose.animation.animateColorAsState(
-                        if (on) onPill else MaterialTheme.colorScheme.onSurfaceVariant, label = "pillText",
-                    )
-                    Box(
-                        Modifier.weight(1f).height(pillH).clip(RoundedCornerShape(50))
-                            // TalkBack: "Saturday, selected, 2 of 3"-style, not just a tap target
-                            .selectable(selected = i == selected, role = androidx.compose.ui.semantics.Role.Tab) { onSelect(i) },
-                        contentAlignment = Alignment.Center,
+        ) {
+            options.forEachIndexed { i, label ->
+                val on = i == selected
+                val icon = icons?.getOrNull(i)
+                val grow by androidx.compose.animation.core.animateFloatAsState(
+                    if (on) growTo else 1f,
+                    androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 420f),
+                    label = "pillGrow",
+                )
+                val bg by androidx.compose.animation.animateColorAsState(if (on) pill else Color.Transparent, label = "pillBg")
+                val fg by androidx.compose.animation.animateColorAsState(
+                    if (on) onPill else MaterialTheme.colorScheme.onSurfaceVariant, label = "pillText",
+                )
+                Row(
+                    Modifier.weight(grow).fillMaxHeight().clip(RoundedCornerShape(50)).background(bg)
+                        // TalkBack: "Saturday, selected, 2 of 3"-style, not just a tap target
+                        .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { onSelect(i) }
+                        .padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (icon != null) Icon(icon, if (on) null else label, Modifier.size(20.dp), tint = fg)
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = on || icon == null,
+                        enter = androidx.compose.animation.expandHorizontally() + androidx.compose.animation.fadeIn(),
+                        exit = androidx.compose.animation.shrinkHorizontally() + androidx.compose.animation.fadeOut(),
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            if (icons != null) Icon(icons[i], null, Modifier.size(20.dp), tint = color)
-                            // Long words (Moje stanice) get a little smaller instead of being cut
-                            val style = (if (icons != null) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall)
-                                .copy(fontWeight = if (on) FontWeight.Bold else null, color = color)
-                            androidx.compose.foundation.text.BasicText(
-                                label, style = style, maxLines = 1,
-                                modifier = Modifier.padding(horizontal = 2.dp),
-                                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
-                                    minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp,
-                                ),
-                            )
-                        }
+                        // Long words get a little smaller instead of being cut
+                        val style = MaterialTheme.typography.titleSmall.copy(fontWeight = if (on) FontWeight.Bold else null, color = fg)
+                        androidx.compose.foundation.text.BasicText(
+                            label, style = style, maxLines = 1,
+                            modifier = Modifier.padding(start = if (icon != null) 6.dp else 0.dp),
+                            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                                minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp,
+                            ),
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+/** Icons for the pills around the app (each list in the same order as its choices). */
+object PillIcons {
+    val theme: List<ImageVector?> get() = listOf(Icons.Rounded.BrightnessAuto, Icons.Rounded.LightMode, Icons.Rounded.DarkMode)
+    /** Weekday, Saturday, Sunday / holiday. */
+    val days: List<ImageVector?> get() = listOf(Icons.Rounded.Work, Icons.Rounded.Weekend, Icons.Rounded.WbSunny)
+    val cityOrSuburb: List<ImageVector?> get() = listOf(Icons.Rounded.LocationCity, Icons.Rounded.Park)
+    val mapDownload: List<ImageVector?> get() = listOf(Icons.Rounded.CloudOff, Icons.Rounded.Wifi, Icons.Rounded.SignalCellularAlt)
+    val changes: List<ImageVector?> get() = listOf(Icons.Rounded.Apps, Icons.Rounded.AutoAwesome, Icons.Rounded.Palette, Icons.Rounded.Build)
+    /** Phone's language (icon), English and Srpski (names). */
+    val language: List<ImageVector?> get() = listOf(Icons.Rounded.PhoneAndroid, null, null)
+    fun group(g: com.nisredvoznje.app.data.LineGroup?): ImageVector = when (g) {
+        null -> Icons.Rounded.Apps
+        com.nisredvoznje.app.data.LineGroup.CITY -> Icons.Rounded.LocationCity
+        com.nisredvoznje.app.data.LineGroup.SUBURBAN -> Icons.Rounded.Park
+        com.nisredvoznje.app.data.LineGroup.OTHER -> Icons.Rounded.MoreHoriz
     }
 }
 

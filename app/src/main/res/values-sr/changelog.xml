@@ -9,7 +9,7 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
-    <string-array name="changelog_4_5_0">
+    <string-array name="changelog_4_6_0">
         <item>[new@settings/quiet?focus=app_sounds] Zvuci ažuriranja: dve svetlucave note kad se ažuriranje preuzme i mala melodija kad se nova verzija instalira</item>
         <item>[new@settings/appearance] Božićni izgled: borovo zelena, crvena, zlatna i snežno bela, sa snegom koji pada, svetlucavim lampicama, snežnom trakom sa karticama i par iznenađenja za otkrivanje</item>
         <item>[new@settings/quiet?focus=app_sounds] Zvuci obaveštenja: polazak do stanice, autobus koji stiže, podsetnici i vesti imaju svoj kratak zvuk i vibraciju. U Zvuk i vibracija izaberite profil (Normalno, Samo važno, Samo vibracija, Tišina) i isključite pojedinačne, uz ▶ da ih čujete</item>
@@ -19,12 +19,16 @@
         <item>[new] Linija prikazuje karticu kada je pomene skorašnja vest sa jgpnis.rs (izmena trase, dodatni polasci)</item>
         <item>[new@settings/maps] Brže mape: mapa Niša može sama da se preuzme i ostaje na telefonu</item>
         <item>[look@settings] Jednostavnija podešavanja: ažuriranja na vrhu, jezik odmah u svom redu, manje stranica</item>
+        <item>[look] Nove pilule u celoj aplikaciji, kao zvučni profili: izabrana se širi sa ikonicom i imenom, ostale pokazuju samo ikonicu</item>
         <item>[look] Glađa aplikacija: ekrani uklizavaju uz blago odskakanje, vremena autobusa se okreću kad prođe minut, a traka sa karticama se smanjuje dok listate</item>
         <item>[look@nearby] U blizini: donja kartica se otvara na svom mestu, više ne skače nadole kad se kartica otvori</item>
         <item>[look@nearby] U blizini: mapa se pojavljuje postepeno kad je potpuno iscrtana, umesto da se ulice pojavljuju jedna po jedna</item>
         <item>[master] Beta alati: Isprobajte novu ideju, Traka na vrhu ostaje na mestu (isključuje se kad zatvorite aplikaciju, pa vas pad ne može zaključati)</item>
         <item>[fix] Ekran linije: poslednji tekst (napomene, interval) se više ne krije iza trake sa karticama; može da se skroluje iznad nje</item>
         <item>[fix] Mnogo ispravki, između ostalog mape su sigurnije odmah po pokretanju aplikacije</item>
+    </string-array>
+    <string-array name="changelog_4_5_0">
+        <item>[new@settings/appearance] Božićne dekoracije i par iznenađenja</item>
     </string-array>
     <string-array name="changelog_4_4_0">
         <item>[look] Zvučni profili u jednoj pilulici; prekidači za pojedinačne zvuke u posebnom meniju</item>
@@ -69,7 +73,7 @@
         <item>[master] Traka na vrhu ostaje na mestu između kartica: rušila se na pokretanju, povučeno u 4.0.2</item>
     </string-array>
     <string-array name="changelog_4_0_0">
-        <item>[master] Prva verzija 4.0 (pregled je sada pod 4.5.0)</item>
+        <item>[master] Prva verzija 4.0 (pregled je sada pod 4.6.0)</item>
     </string-array>
     <string-array name="changelog_3_99_10">
         <item>[fix] Mapa U blizini: linija koju izaberete na čipovima više ne skače nazad na sledeći autobus svakog minuta</item>

@@ -353,6 +353,7 @@ private fun PinStep(vm: MainViewModel) {
             options = listOf(stringResource(R.string.welcome_city), stringResource(R.string.welcome_suburban)),
             selected = if (suburban) 1 else 0,
             onSelect = { suburban = it == 1 },
+            icons = PillIcons.cityOrSuburb,
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(12.dp))
@@ -444,6 +445,7 @@ private fun LookStep(vm: MainViewModel) {
         options = listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark).map { stringResource(it) },
         selected = modes.indexOf(settings.themeMode).coerceAtLeast(0),
         onSelect = { vm.setThemeMode(modes[it]) },
+        icons = PillIcons.theme,
     )
     Spacer(Modifier.height(16.dp))
     com.nisredvoznje.app.ui.screens.ThemeCards(vm, settings)

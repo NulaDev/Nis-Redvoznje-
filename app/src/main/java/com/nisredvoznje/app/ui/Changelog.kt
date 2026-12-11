@@ -27,6 +27,7 @@ import com.nisredvoznje.app.R
  * Older entries cover several versions: they come from comparing the saved copies of the code.
  */
 val changelog: List<Pair<String, Int>> = listOf(
+    "4.6.0" to R.array.changelog_4_6_0,
     "4.5.0" to R.array.changelog_4_5_0,
     "4.4.0" to R.array.changelog_4_4_0,
     "4.3.0" to R.array.changelog_4_3_0,
@@ -272,6 +273,7 @@ fun ChangelogFeed(onOpen: (String) -> Unit = {}) {
                 options = listOf(stringResource(R.string.changelog_filter_all)) + kinds.drop(1).map { stringResource(it!!.label) },
                 selected = filter,
                 onSelect = { filter = it; count = 8 },
+                icons = PillIcons.changes,
                 pill = MaterialTheme.colorScheme.primary,
                 onPill = MaterialTheme.colorScheme.onPrimary,
             )

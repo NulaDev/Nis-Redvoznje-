@@ -719,6 +719,7 @@ private fun GroupSelector(groups: List<LineGroup>, selected: LineGroup?, onSelec
         },
         selected = options.indexOf(selected).coerceAtLeast(0),
         onSelect = { onSelect(options[it]) },
+        icons = options.map { com.nisredvoznje.app.ui.PillIcons.group(it) },
     )
 }
 

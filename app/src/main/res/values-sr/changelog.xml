@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_10">
+        <item>[look] Podešavanja: ikonice u menijima imaju istu boju kao prekidači</item>
+    </string-array>
     <string-array name="changelog_4_9_9">
         <item>[fix@settings/quiet] Zvuk i vibracija: prekidač za zvuke obaveštenja ima istu boju kao ostali prekidači</item>
     </string-array>

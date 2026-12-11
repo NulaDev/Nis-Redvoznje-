@@ -389,7 +389,7 @@ fun SettingsScreen(
                 // 8. Forget recent searches
                 var searches by remember { mutableIntStateOf(com.nisredvoznje.app.data.RecentSearches.count(context)) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.History, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Rounded.History, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.secondary)
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(stringResource(R.string.gen_search_history), style = MaterialTheme.typography.titleSmall)
@@ -880,7 +880,7 @@ private fun SwitchRow(
 ) {
     Row(Modifier.settingFocus(focusKey), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
-            Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.secondary) // menu icons: same colour as the pills
             Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f).padding(end = 8.dp)) {
@@ -1049,7 +1049,7 @@ private fun HelpRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+        Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.secondary)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)

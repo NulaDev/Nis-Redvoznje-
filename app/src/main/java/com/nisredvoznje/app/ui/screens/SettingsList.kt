@@ -77,7 +77,7 @@ private fun LanguageRow(p: SettingsPage) {
     val selected = when { current.startsWith("sr") -> 2; current.startsWith("en") -> 1; else -> 0 }
     Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(p.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
+            Icon(p.icon, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(26.dp))
             Spacer(Modifier.width(20.dp))
             Text(stringResource(p.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
@@ -211,7 +211,7 @@ fun SettingsList(vm: MainViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                         ) {
                             if (p.id == "language") LanguageRow(p) else
                             Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(p.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
+                                Icon(p.icon, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(26.dp))
                                 Spacer(Modifier.width(20.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(stringResource(p.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_10">
+        <item>[look] Settings: the icons in the menus have the same colour as the switches</item>
+    </string-array>
     <string-array name="changelog_4_9_9">
         <item>[fix@settings/quiet] Sound and vibration: the notification sound switch has the same colour as the other switches</item>
     </string-array>

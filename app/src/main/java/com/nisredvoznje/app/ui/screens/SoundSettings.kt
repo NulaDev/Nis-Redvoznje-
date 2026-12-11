@@ -137,7 +137,7 @@ fun SoundRows() {
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { sheet = true }.padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.Tune, null, Modifier.size(24.dp), tint = cs.onSurfaceVariant)
+            Icon(Icons.Rounded.Tune, null, Modifier.size(24.dp), tint = cs.secondary)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.snd_each), style = MaterialTheme.typography.bodyLarge)
@@ -167,7 +167,7 @@ fun SoundRows() {
                         else -> Triple(Icons.Rounded.NotificationsOff, cs.onSurfaceVariant, R.string.snd_state_off)
                     }
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(row.icon, null, Modifier.size(24.dp), tint = cs.onSurfaceVariant)
+                        Icon(row.icon, null, Modifier.size(24.dp), tint = cs.secondary)
                         Spacer(Modifier.width(16.dp))
                         Text(stringResource(row.label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                         Icon(stateIcon, stringResource(stateDesc), Modifier.size(20.dp), tint = stateTint)

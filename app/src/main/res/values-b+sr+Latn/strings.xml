@@ -739,10 +739,10 @@
     <string name="update_up_to_date">Ažurirano</string>
     <string name="update_status_checked">Verzija %1$s · provereno upravo sada</string>
     <string name="update_more_desc">Kada i kako se proverava</string>
-    <string name="maps_on_offline">Mapa bez interneta</string>
-    <string name="maps_on_auto_wifi">Preuzima na Wi-Fi</string>
-    <string name="maps_on_auto_any">Uvek preuzima</string>
+    <string name="maps_on_offline">Bez interneta</string>
     <string name="maps_on_custom">Svoj izvor reda vožnje</string>
     <string name="maps_on_none">Ništa nije uključeno</string>
     <string name="update_almost_done">Još malo</string>
+    <string name="maps_on_mobile">Mobilni podaci</string>
+    <string name="maps_on_wifi">Wi-Fi</string>
 </resources>

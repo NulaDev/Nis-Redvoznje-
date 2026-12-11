@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_7">
+        <item>[look@settings/maps] Settings: Map and data shows only what is on, in short words: Mobile data, Wi-Fi, Offline</item>
+    </string-array>
     <string-array name="changelog_4_8_6">
         <item>[look] Update download: bigger, and one wavy bar in three parts (Download, Check, Install) instead of a bar and three pills</item>
     </string-array>

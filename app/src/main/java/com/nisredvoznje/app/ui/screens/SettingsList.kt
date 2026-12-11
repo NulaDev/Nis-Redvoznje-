@@ -119,20 +119,19 @@ private fun settingValue(id: String, s: AppSettings): String? {
             com.nisredvoznje.app.data.TimeUtils.format(s.quietFrom) + "–" + com.nisredvoznje.app.data.TimeUtils.format(s.quietUntil),
         ) else null
         "maps" -> {
-            // What is turned on right now, e.g. "Offline map · Downloads on Wi-Fi · Data saver"
+            // Only what is turned on, in short words: "Mobile data · Wi-Fi · Offline"
+            // (Mobile data + Wi-Fi = the map downloads on any network; Wi-Fi = only on Wi-Fi; Offline = map saved on the phone)
             LaunchedEffect(Unit) { com.nisredvoznje.app.data.OfflineMap.refresh(ctx) }
             val p by com.nisredvoznje.app.data.OfflineMap.progress.collectAsState()
             val pp = p
+            val auto = com.nisredvoznje.app.data.OfflineMapAuto.mode(ctx)
             val on = listOfNotNull(
+                if (auto == com.nisredvoznje.app.data.OfflineMapAuto.ANY) stringResource(R.string.maps_on_mobile) else null,
+                if (auto != com.nisredvoznje.app.data.OfflineMapAuto.OFF) stringResource(R.string.maps_on_wifi) else null,
                 when {
                     pp == null -> null
                     pp >= 1f -> stringResource(R.string.maps_on_offline)
                     else -> stringResource(R.string.offline_map_downloading, (pp * 100).toInt())
-                },
-                when (com.nisredvoznje.app.data.OfflineMapAuto.mode(ctx)) {
-                    com.nisredvoznje.app.data.OfflineMapAuto.WIFI -> stringResource(R.string.maps_on_auto_wifi)
-                    com.nisredvoznje.app.data.OfflineMapAuto.ANY -> stringResource(R.string.maps_on_auto_any)
-                    else -> null
                 },
                 if (com.nisredvoznje.app.data.DataSaver.enabled(ctx)) stringResource(R.string.data_saver) else null,
                 if (s.customDataUrl.isNotBlank()) stringResource(R.string.maps_on_custom) else null,

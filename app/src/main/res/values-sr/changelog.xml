@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_7">
+        <item>[look@settings/maps] Podešavanja: Mapa i podaci prikazuje samo ono što je uključeno, kratko: Mobilni podaci, Wi-Fi, Bez interneta</item>
+    </string-array>
     <string-array name="changelog_4_8_6">
         <item>[look] Preuzimanje ažuriranja: veće, i jedna talasasta traka u tri dela (Preuzimanje, Provera, Instalacija) umesto trake i tri oznake</item>
     </string-array>

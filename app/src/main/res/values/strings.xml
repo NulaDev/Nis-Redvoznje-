@@ -736,10 +736,10 @@
     <string name="update_up_to_date">Up to date</string>
     <string name="update_status_checked">Version %1$s · checked just now</string>
     <string name="update_more_desc">When and how to check</string>
-    <string name="maps_on_offline">Offline map</string>
-    <string name="maps_on_auto_wifi">Downloads on Wi-Fi</string>
-    <string name="maps_on_auto_any">Downloads always</string>
+    <string name="maps_on_offline">Offline</string>
     <string name="maps_on_custom">Own timetable source</string>
     <string name="maps_on_none">Nothing turned on</string>
     <string name="update_almost_done">Almost done</string>
+    <string name="maps_on_mobile">Mobile data</string>
+    <string name="maps_on_wifi">Wi-Fi</string>
 </resources>

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_7">
+        <item>[look] Mapa U blizini: izabrana stanica prikazuje samo liniju sledećeg autobusa, kao jednu običnu liniju sa prvom (zelenom) i poslednjom (crvenom) stanicom, sa stanicom u sredini</item>
+    </string-array>
     <string-array name="changelog_3_99_6">
         <item>[look] Mapa stanice: linija sledećeg autobusa je vraćena, kao jedna obična linija cele trase (bez tačke autobusa i bez istaknutog dela)</item>
     </string-array>

@@ -1236,8 +1236,21 @@ fun NearbyScreen(
                 }
             }
         }
+        // Picked stop: only the line of the next bus there (plain, whole route, green/red ends), like the stop screen
+        val nearOnly = remember { mutableStateOf<String?>(null) }
+        val pickedChoice = (groups.flatten().map { it.first } + vm.allStops).firstOrNull { it.key == selectedKey }
+        LaunchedEffect(pickedChoice?.key, now, state) {
+            val c = pickedChoice ?: run { nearOnly.value = null; return@LaunchedEffect }
+            val next = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                runCatching { vm.scheduledArrivals(FavoriteStop(c.name, c.lat, c.lon), now) }.getOrDefault(emptyList())
+                    .filter { it.minutes >= now }.minByOrNull { it.minutes }?.badge
+            }
+            if (next != null) nearOnly.value = next
+        }
         if (hasMap) {
             NearbyMap(
+                onlyRouteState = nearOnly,
+                splitAtStop = true,
                 stops = groups.flatten().map { it.first },
                 here = herePos,
                 selectedKey = selectedKey,

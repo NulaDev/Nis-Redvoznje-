@@ -683,4 +683,7 @@
     <string name="place_mark_home">Ovo je moja Kuća</string>
     <string name="place_mark_work">Ovo je moj Posao</string>
     <string name="place_unmark">Ukloni oznaku</string>
+    <string name="beta_topbar_card">Isprobajte novu ideju</string>
+    <string name="beta_topbar_title">Traka na vrhu ostaje na mestu</string>
+    <string name="beta_topbar_desc">Linije i Moje stanice: naslov, zvonce i podešavanja ostaju na mestu kada prelazite. Isključuje se kad zatvorite aplikaciju; ako se sruši, kopirajte log u Pošalji log</string>
 </resources>

@@ -441,6 +441,16 @@ fun SettingsScreen(
             if (page == "beta") {
             com.nisredvoznje.app.ui.TestModeBanner()
             if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) com.nisredvoznje.app.ui.MasterTools()
+            // Test: top bar stays put between Lines and My stops (only until the app closes)
+            SettingsCard(stringResource(R.string.beta_topbar_card), Icons.Rounded.Tune) {
+                SwitchRow(
+                    title = stringResource(R.string.beta_topbar_title),
+                    icon = Icons.Rounded.Tune,
+                    subtitle = stringResource(R.string.beta_topbar_desc),
+                    checked = com.nisredvoznje.app.ui.TopBarTest.on,
+                    onChange = { com.nisredvoznje.app.ui.TopBarTest.on = it },
+                )
+            }
             }
             // Phone and battery: Android's battery rules, location, widgets, and how the app behaves
             if (page == "phone") {

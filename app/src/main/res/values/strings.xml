@@ -680,4 +680,7 @@
     <string name="place_mark_home">This is my Home</string>
     <string name="place_mark_work">This is my Work</string>
     <string name="place_unmark">Remove the label</string>
+    <string name="beta_topbar_card">Try a new idea</string>
+    <string name="beta_topbar_title">Top bar stays in place</string>
+    <string name="beta_topbar_desc">Lines and My stops: the title, bell and settings stay put when you switch. Turns off when the app closes; if it crashes, copy the log in Send log</string>
 </resources>

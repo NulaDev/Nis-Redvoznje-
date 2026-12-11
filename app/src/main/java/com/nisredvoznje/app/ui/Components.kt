@@ -326,6 +326,8 @@ fun AppTopBar(
         title = {
             // Shrinks until it fits next to the buttons
             var size by remember(title) { mutableIntStateOf(28) }
+            // Main tabs: the title stays put and only fades to the new name (full width, so nothing resizes)
+            Box(if (onOpenSettings != null) Modifier.fillMaxWidth().sharedTopBar("title", fade = true) else Modifier) {
             Text(
                 title,
                 style = MaterialTheme.typography.headlineMedium,
@@ -336,6 +338,7 @@ fun AppTopBar(
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { if (it.hasVisualOverflow && size > 16) size -= 2 },
             )
+            }
         },
         navigationIcon = {
             if (onBack != null) {
@@ -348,8 +351,9 @@ fun AppTopBar(
             actions()
             // (The trip planner is the "Put" button in the Lines search bar and a tile on My stops, not an icon here)
             // Main screens: 🔔 with a number (update, jgpnis.rs news, what's new); news lives inside it
-            if (onOpenSettings != null) BellButton()
-            if (onOpenSettings != null) {
+            // Main tabs: 🔔 ⚙ stay in place when you switch between Lines and My stops
+            if (onOpenSettings != null) Row(Modifier.sharedTopBar("actions"), verticalAlignment = Alignment.CenterVertically) {
+                BellButton()
                 BouncyIconButton(onClick = onOpenSettings) {
                     Icon(Icons.Rounded.Settings, stringResource(R.string.tab_settings))
                 }

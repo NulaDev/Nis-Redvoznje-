@@ -730,4 +730,8 @@
     <string name="snd_each_count">Uključeno %1$d od %2$d</string>
     <string name="xmas_auto">Božićni izgled sam od sebe</string>
     <string name="xmas_auto_desc">Od 15. decembra do 15. januara. Izaberite drugi izgled bilo kad da zadržite svoj.</string>
+    <string name="tab_style">Traka sa karticama</string>
+    <string name="tab_style_grow">Širi se</string>
+    <string name="tab_style_side">Jedno do drugog</string>
+    <string name="tab_style_slide">Klizi</string>
 </resources>

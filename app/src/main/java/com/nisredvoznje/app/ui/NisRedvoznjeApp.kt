@@ -2,6 +2,9 @@
 
 package com.nisredvoznje.app.ui
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.selection.selectable
 import android.net.Uri
 import androidx.annotation.StringRes
@@ -496,14 +499,20 @@ fun NisRedvoznjeApp(
                     exit = slideOutVertically { it },
                 ) {
                     // A floating pill instead of a full-width bar
-                    PillBar(small = tabsSmall, animate = animate) {
+                    fun isSelected(tabRoute: String) = when (tabRoute) {
+                        Routes.FAVORITES, Routes.LINES, Routes.NEARBY ->
+                            route == tabRoute || ((route == Routes.LINE || route == Routes.MAP || route == Routes.STATION) && lastTab == tabRoute)
+                        Routes.NEWS -> route == Routes.NEWS || route == Routes.NEWS_ITEM
+                        else -> route == tabRoute
+                    }
+                    // Settings → Look → Bottom tabs: grows / side by side / slides
+                    val tabStyle = vm.settings.collectAsStateWithLifecycle().value.tabStyle
+                    PillBar(
+                        small = tabsSmall, animate = animate, style = tabStyle,
+                        selectedIndex = tabs.indexOfFirst { isSelected(it.route) }, count = tabs.size,
+                    ) {
                         tabs.forEach { tab ->
-                            val selected = when (tab.route) {
-                                Routes.FAVORITES, Routes.LINES, Routes.NEARBY ->
-                                    route == tab.route || ((route == Routes.LINE || route == Routes.MAP || route == Routes.STATION) && lastTab == tab.route)
-                                Routes.NEWS -> route == Routes.NEWS || route == Routes.NEWS_ITEM
-                                else -> route == tab.route
-                            }
+                            val selected = isSelected(tab.route)
                             PillTab(
                                 selected = selected,
                                 onClick = {
@@ -526,6 +535,7 @@ fun NisRedvoznjeApp(
                                 label = stringResource(tab.label),
                                 showLabel = !tabsSmall,
                                 animate = animate,
+                                style = tabStyle,
                             )
                         }
                     }
@@ -563,6 +573,10 @@ private val fade = androidx.compose.animation.core.tween<Float>(220)
 private fun PillBar(
     small: Boolean = false,
     animate: Boolean = true,
+    /** "slide": one highlight that slides to the chosen tab (drawn here, under the tabs). */
+    style: String = "slide",
+    selectedIndex: Int = -1,
+    count: Int = 3,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
     // Small = icons only: lower and narrower
@@ -582,16 +596,37 @@ private fun PillBar(
             shadowElevation = 6.dp,
             modifier = Modifier.fillMaxWidth().height(height).snowCap(LocalChristmas.current),
         ) {
-            androidx.compose.foundation.layout.Row(
-                Modifier.fillMaxSize().padding(horizontal = 6.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                content = content,
-            )
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                // Slides: the highlight moves (with a bounce) to the tab you tap; the tabs stay the same width
+                if (style == "slide" && selectedIndex >= 0) {
+                    val slot = (maxWidth - 12.dp) / count
+                    val x by androidx.compose.animation.core.animateDpAsState(
+                        6.dp + slot * selectedIndex + 2.dp,
+                        if (animate) androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 420f)
+                        else androidx.compose.animation.core.snap(),
+                        label = "tabSlide",
+                    )
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.padding(vertical = 6.dp).offset(x = x).width(slot - 4.dp).fillMaxHeight()
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                    )
+                }
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxSize().padding(horizontal = 6.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    content = content,
+                )
+            }
         }
     }
 }
 
-/** One tab in the pill: the selected one gets a round highlight behind its icon and label. */
+/**
+ * One tab in the pill, in the style from Settings → Look → Bottom tabs:
+ * "grow" = the chosen one widens (name under the icon), "side" = the chosen one widens with icon and name side by
+ * side, "slide" = same widths, the highlight slides to it (drawn by [PillBar]). Every tab keeps its name.
+ */
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.PillTab(
     selected: Boolean,
@@ -600,35 +635,75 @@ private fun androidx.compose.foundation.layout.RowScope.PillTab(
     label: String,
     showLabel: Boolean = true,
     animate: Boolean = true,
+    style: String = "slide",
 ) {
+    val spring = if (animate) androidx.compose.animation.core.spring<Float>(dampingRatio = 0.62f, stiffness = 420f)
+        else androidx.compose.animation.core.snap()
+    val grow by androidx.compose.animation.core.animateFloatAsState(
+        when {
+            !selected || style == "slide" -> 1f
+            style == "side" && showLabel -> 2.1f
+            else -> 1.6f
+        },
+        spring, label = "tabGrow",
+    )
     val bg by androidx.compose.animation.animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+        if (selected && style != "slide") MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
         label = "tabBg",
     )
     val fg = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-    androidx.compose.foundation.layout.Column(
-        Modifier.weight(1f).fillMaxHeight().padding(vertical = 6.dp, horizontal = 2.dp)
-            .tabTree(LocalChristmas.current && selected) // Christmas look: a tiny tree on the selected tab
-            .clip(androidx.compose.foundation.shape.CircleShape)
-            .background(bg)
-            .selectable(selected = selected, onClick = onClick, role = androidx.compose.ui.semantics.Role.Tab),
-        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-    ) {
-        PopIcon(selected) { Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(22.dp)) }
-        // Name under the icon, hidden while the pill is small
-        AnimatedVisibility(
-            visible = showLabel,
-            enter = if (animate) androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn() else androidx.compose.animation.EnterTransition.None,
-            exit = if (animate) androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut() else androidx.compose.animation.ExitTransition.None,
+    val sideways = style == "side" && selected
+    val iconScale by androidx.compose.animation.core.animateFloatAsState(
+        if (selected && style != "side") 1.12f else 1f, spring, label = "tabIcon",
+    )
+    val tabModifier = Modifier.weight(grow).fillMaxHeight().padding(vertical = 6.dp, horizontal = 2.dp)
+        .tabTree(LocalChristmas.current && selected) // Christmas look: a tiny tree on the selected tab
+        .clip(androidx.compose.foundation.shape.CircleShape)
+        .background(bg)
+        .selectable(selected = selected, onClick = onClick, role = androidx.compose.ui.semantics.Role.Tab)
+    val iconContent: @Composable () -> Unit = {
+        PopIcon(selected) {
+            Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(22.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale })
+        }
+    }
+    val name: @Composable () -> Unit = {
+        Text(
+            label,
+            style = if (sideways) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else null,
+            color = fg,
+            maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
+    }
+    if (sideways) {
+        // Side by side: icon and name in one row
+        androidx.compose.foundation.layout.Row(
+            tabModifier.padding(horizontal = 10.dp),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else null,
-                color = fg,
-                maxLines = 1,
-            )
+            iconContent()
+            AnimatedVisibility(
+                visible = showLabel,
+                enter = if (animate) androidx.compose.animation.expandHorizontally() + androidx.compose.animation.fadeIn() else androidx.compose.animation.EnterTransition.None,
+                exit = if (animate) androidx.compose.animation.shrinkHorizontally() + androidx.compose.animation.fadeOut() else androidx.compose.animation.ExitTransition.None,
+            ) { androidx.compose.foundation.layout.Row { Spacer(Modifier.width(8.dp)); name() } }
+        }
+    } else {
+        androidx.compose.foundation.layout.Column(
+            tabModifier,
+            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+        ) {
+            iconContent()
+            // Name under the icon, hidden while the pill is small
+            AnimatedVisibility(
+                visible = showLabel,
+                enter = if (animate) androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn() else androidx.compose.animation.EnterTransition.None,
+                exit = if (animate) androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut() else androidx.compose.animation.ExitTransition.None,
+            ) { name() }
         }
     }
 }

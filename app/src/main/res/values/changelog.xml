@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_0">
+        <item>[new@settings/appearance] Bottom tabs move like the pills now, in your choice of three styles in Look: Grows, Side by side or Slides. Every tab keeps its name</item>
+    </string-array>
     <string-array name="changelog_4_7_3">
         <item>[look] Line screen: Winter / Summer and At your stop / At the first station are pills now, like the rest of the app</item>
         <item>[look] Line map: the direction switch is the same pill too</item>

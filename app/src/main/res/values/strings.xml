@@ -727,4 +727,8 @@
     <string name="snd_each_count">%1$d of %2$d on</string>
     <string name="xmas_auto">Christmas look by itself</string>
     <string name="xmas_auto_desc">From 15 December to 15 January. Pick another look any time to keep yours.</string>
+    <string name="tab_style">Bottom tabs</string>
+    <string name="tab_style_grow">Grows</string>
+    <string name="tab_style_side">Side by side</string>
+    <string name="tab_style_slide">Slides</string>
 </resources>

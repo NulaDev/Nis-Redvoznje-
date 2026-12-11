@@ -91,6 +91,8 @@ data class AppSettings(
     val animations: Boolean = true,
     /** How screens change, a TransitionStyle key (default: the expressive spring). */
     val transitionStyle: String = "spring",
+    /** How the bottom tabs show the chosen one: "grow", "side" or "slide" (Settings → Look). */
+    val tabStyle: String = "slide",
     // Accessibility (Settings → Accessibility), all off until the user turns them on
     /** Text size inside the app, on top of the phone's own (1 = normal). */
     val textScale: Float = 1f,
@@ -173,6 +175,7 @@ class Prefs(context: Context) {
         autoChristmas = sp.getBoolean(ChristmasSeason.KEY_AUTO, true),
         animations = sp.getBoolean(KEY_ANIMATIONS, true),
         transitionStyle = sp.getString(KEY_TRANSITION, "spring") ?: "spring",
+        tabStyle = sp.getString(KEY_TAB_STYLE, "slide") ?: "slide",
         textScale = sp.getFloat(A11yPrefs.TEXT_SCALE, 1f),
         highContrast = sp.getBoolean(A11yPrefs.HIGH_CONTRAST, false),
         strongVibration = sp.getBoolean(A11yPrefs.STRONG_VIBRATION, false),
@@ -296,6 +299,11 @@ class Prefs(context: Context) {
         _settings.value = _settings.value.copy(transitionStyle = key)
     }
 
+    fun setTabStyle(key: String) {
+        sp.edit { putString(KEY_TAB_STYLE, key) }
+        _settings.value = _settings.value.copy(tabStyle = key)
+    }
+
     fun setAmoled(enabled: Boolean) {
         sp.edit { putBoolean(KEY_AMOLED, enabled) }
         _settings.value = _settings.value.copy(amoled = enabled)
@@ -359,6 +367,7 @@ class Prefs(context: Context) {
         const val KEY_AMOLED = "amoled"
         const val KEY_ANIMATIONS = "animations"
         const val KEY_TRANSITION = "transition_style"
+        const val KEY_TAB_STYLE = "tab_style"
         const val KEY_LINE_COLOR = "line_color_"
     }
 }

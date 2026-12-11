@@ -1,5 +1,8 @@
 package com.nisredvoznje.app.ui.screens
 
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.ViewWeek
+import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -208,6 +211,17 @@ fun SettingsScreen(
                         onSelect = { vm.setTransitionStyle(it.key) },
                     )
                 }
+                // How the bottom tabs show the chosen one
+                Text(stringResource(R.string.tab_style), style = MaterialTheme.typography.titleSmall)
+                val tabStyles = listOf("grow", "side", "slide")
+                com.nisredvoznje.app.ui.PillToggle(
+                    options = listOf(R.string.tab_style_grow, R.string.tab_style_side, R.string.tab_style_slide).map { stringResource(it) },
+                    selected = tabStyles.indexOf(settings.tabStyle).coerceAtLeast(0),
+                    onSelect = { vm.setTabStyle(tabStyles[it]) },
+                    pill = MaterialTheme.colorScheme.secondary,
+                    onPill = MaterialTheme.colorScheme.onSecondary,
+                    icons = listOf(Icons.Rounded.OpenInFull, Icons.Rounded.ViewWeek, Icons.Rounded.SwapHoriz),
+                )
             }
 
 

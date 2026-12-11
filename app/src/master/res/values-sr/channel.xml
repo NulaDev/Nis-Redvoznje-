@@ -90,4 +90,8 @@
     <string name="mt_group_releases">Izdanja</string>
     <string name="mt_crash_title">Aplikacija se srušila prošli put</string>
     <string name="mt_crash_send_desc">Pošaljite log da bi pad mogao da se popravi</string>
+    <string name="mt_ago_now">upravo sada</string>
+    <string name="mt_ago_min">pre %1$d min</string>
+    <string name="mt_ago_h">pre %1$d h</string>
+    <string name="mt_ago_d">pre %1$d dana</string>
 </resources>

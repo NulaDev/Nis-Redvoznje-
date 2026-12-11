@@ -91,4 +91,8 @@
     <string name="mt_group_releases">Releases</string>
     <string name="mt_crash_title">The app crashed last time</string>
     <string name="mt_crash_send_desc">Send the log so the crash can be fixed</string>
+    <string name="mt_ago_now">just now</string>
+    <string name="mt_ago_min">%1$d min ago</string>
+    <string name="mt_ago_h">%1$d h ago</string>
+    <string name="mt_ago_d">%1$d days ago</string>
 </resources>

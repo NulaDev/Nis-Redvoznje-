@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_8">
+        <item>[master] Beta alati: vremena kao „pre 3 h“ više nisu na ćirilici, a Glatkoća imenuje ekrane kao u aplikaciji (Linije, Moje stanice…)</item>
+    </string-array>
     <string-array name="changelog_3_99_7">
         <item>[look] Mapa U blizini: izabrana stanica prikazuje samo liniju sledećeg autobusa, kao jednu običnu liniju sa prvom (zelenom) i poslednjom (crvenom) stanicom, sa stanicom u sredini</item>
     </string-array>

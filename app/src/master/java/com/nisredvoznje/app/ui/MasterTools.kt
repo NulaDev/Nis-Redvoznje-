@@ -84,8 +84,31 @@ private fun InfoRow(label: String, value: String) {
     }
 }
 
-private fun ago(millis: Long): String =
-    if (millis <= 0) "—" else DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+/** "5 min ago" / "pre 5 min" in the app's own language (the system one gave Cyrillic "Пре 3 сата"). */
+private fun ago(context: android.content.Context, millis: Long): String {
+    if (millis <= 0) return "—"
+    val min = ((System.currentTimeMillis() - millis) / 60_000).coerceAtLeast(0)
+    return when {
+        min < 1 -> context.getString(R.string.mt_ago_now)
+        min < 60 -> context.getString(R.string.mt_ago_min, min)
+        min < 48 * 60 -> context.getString(R.string.mt_ago_h, min / 60)
+        else -> context.getString(R.string.mt_ago_d, min / (24 * 60))
+    }
+}
+
+/** Screen route → the name people see in the app ("settings/{page}" → "Settings ›"). */
+private fun screenName(context: android.content.Context, route: String): String {
+    val base = route.substringBefore('?').substringBefore('/')
+    val sub = route.substringBefore('?').contains('/')
+    val name = when (base) {
+        "lines" -> context.getString(R.string.tab_lines)
+        "favorites" -> context.getString(R.string.tab_favorites)
+        "nearby" -> context.getString(R.string.tab_nearby)
+        "settings" -> context.getString(R.string.tab_settings)
+        else -> return route.substringBefore('?').replace(Regex("\\{[^}]*\\}"), "…")
+    }
+    return if (sub) "$name ›" else name
+}
 
 /** One tool on the Beta tools tab: its tile (icon, name, state) and what opens when you tap it. */
 private class BetaTool(
@@ -118,7 +141,7 @@ fun MasterTools() {
     val placeStatus = fake?.let { context.getString(R.string.mt_fake_on, "%.4f, %.4f".format(it.first, it.second)) }
         ?: context.getString(R.string.mt_fake_off)
     val debugStatus = remember(opened) {
-        context.getString(R.string.mt_debug_summary, ago(File(context.filesDir, LINES_CACHE_FILE).lastModified()))
+        context.getString(R.string.mt_debug_summary, ago(context, File(context.filesDir, LINES_CACHE_FILE).lastModified()))
     }
     val crashed = remember(opened) { CrashLog.read(context) != null }
     val logStatus = context.getString(if (crashed) R.string.mt_crash_found else R.string.mt_send_log_desc)
@@ -126,7 +149,7 @@ fun MasterTools() {
     // Is jgpnis.rs still readable? (also checked every 6 hours in the background)
     var site by remember { mutableStateOf(com.nisredvoznje.app.data.SourceHealth.last(context)) }
     val siteStatus = site?.let { s ->
-        if (s.ok) stringResource(R.string.mt_site_ok, s.lines, ago(s.at)) else stringResource(R.string.mt_site_problem, s.problem ?: "?", ago(s.at))
+        if (s.ok) stringResource(R.string.mt_site_ok, s.lines, ago(context, s.at)) else stringResource(R.string.mt_site_problem, s.problem ?: "?", ago(context, s.at))
     } ?: stringResource(R.string.mt_site_never)
 
     // Public app downloads, asked from GitHub once when the tab opens; the last good numbers stay if it fails
@@ -151,7 +174,7 @@ fun MasterTools() {
         val counts = d?.let { stringResource(R.string.mt_downloads_summary, it.sumOf { p -> p.second }, it.firstOrNull()?.first ?: "—", it.firstOrNull()?.second ?: 0) }
         when {
             d != null && downloadsFresh -> counts!!
-            d != null && downloadsError != null -> stringResource(R.string.mt_downloads_old, counts!!, ago(cached?.second ?: 0))
+            d != null && downloadsError != null -> stringResource(R.string.mt_downloads_old, counts!!, ago(context, cached?.second ?: 0))
             downloadsError != null -> stringResource(R.string.mt_downloads_failed_why, downloadsError!!)
             d != null -> counts!! // shown at once from last time while GitHub answers
             else -> stringResource(R.string.mt_downloads_loading)
@@ -382,7 +405,7 @@ private fun Smoothness() {
             rows = FrameMeter.byScreen.entries
                 .filter { it.value.frames.get() >= 30 }
                 // "settings/{page}" → "settings/…", so the list and its pages don't look like the same screen
-                .map { (route, c) -> route.substringBefore('?').replace(Regex("\\{[^}]*\\}"), "…") to c }
+                .map { (route, c) -> screenName(context, route) to c }
                 .sortedByDescending { it.second.jankPercent }
             kotlinx.coroutines.delay(1_000)
         }
@@ -415,9 +438,9 @@ private fun DebugInfo() {
     val scope = rememberCoroutineScope()
     var site by remember { mutableStateOf<String?>(null) }
     val files = remember { context.filesDir.listFiles { f -> f.name.endsWith(".json") }.orEmpty() }
-    InfoRow(stringResource(R.string.mt_timetable_saved), ago(File(context.filesDir, LINES_CACHE_FILE).lastModified()))
-    InfoRow(stringResource(R.string.mt_news_saved), ago(File(context.filesDir, "news.json").lastModified()))
-    InfoRow(stringResource(R.string.mt_update_check), ago(Updater.lastCheck(context)))
+    InfoRow(stringResource(R.string.mt_timetable_saved), ago(context, File(context.filesDir, LINES_CACHE_FILE).lastModified()))
+    InfoRow(stringResource(R.string.mt_news_saved), ago(context, File(context.filesDir, "news.json").lastModified()))
+    InfoRow(stringResource(R.string.mt_update_check), ago(context, Updater.lastCheck(context)))
     InfoRow(
         stringResource(R.string.mt_cache),
         "${files.size} · " + android.text.format.Formatter.formatShortFileSize(context, files.sumOf { it.length() }),

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_8">
+        <item>[master] Beta tools: times like "3 h ago" no longer show in Cyrillic, and Smoothness names screens the way the app does (Lines, My stops…)</item>
+    </string-array>
     <string-array name="changelog_3_99_7">
         <item>[look] Nearby map: a picked stop shows only the line of the next bus there, as one plain line with its first (green) and last (red) station, centred on the stop</item>
     </string-array>

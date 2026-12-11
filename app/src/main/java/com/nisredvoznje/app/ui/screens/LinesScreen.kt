@@ -1269,7 +1269,6 @@ fun NearbyScreen(
         }
         if (hasMap) {
             NearbyMap(
-                keep = true, // the tab's map stays alive between visits: no reload each time you open U blizini
                 onlyRouteState = nearOnly,
                 splitAtStop = true,
                 stops = groups.flatten().map { it.first },

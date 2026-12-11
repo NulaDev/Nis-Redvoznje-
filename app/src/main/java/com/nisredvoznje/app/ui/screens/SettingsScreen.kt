@@ -266,14 +266,14 @@ fun SettingsScreen(
                 )
                 if (appOn) {
                     listOf(
-                        S.Kind.WALK to R.string.sound_walk,
-                        S.Kind.BUS to R.string.sound_bus,
-                        S.Kind.REMINDER to R.string.sound_reminder,
-                        S.Kind.INFO to R.string.sound_info,
+                        com.nisredvoznje.app.reminder.AppSounds.Kind.WALK to R.string.sound_walk,
+                        com.nisredvoznje.app.reminder.AppSounds.Kind.BUS to R.string.sound_bus,
+                        com.nisredvoznje.app.reminder.AppSounds.Kind.REMINDER to R.string.sound_reminder,
+                        com.nisredvoznje.app.reminder.AppSounds.Kind.INFO to R.string.sound_info,
                     ).forEach { (kind, label) ->
                         Row(Modifier.fillMaxWidth().padding(start = 40.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                            if (kind != S.Kind.INFO || tickOn) androidx.compose.material3.FilledTonalIconButton(onClick = { S.preview(context, kind) }) {
+                            if (kind != com.nisredvoznje.app.reminder.AppSounds.Kind.INFO || tickOn) androidx.compose.material3.FilledTonalIconButton(onClick = { S.preview(context, kind) }) {
                                 Icon(Icons.Rounded.PlayArrow, stringResource(R.string.sounds_play))
                             } else Text(
                                 stringResource(R.string.sounds_none),

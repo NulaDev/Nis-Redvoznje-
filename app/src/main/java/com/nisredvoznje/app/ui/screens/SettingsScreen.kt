@@ -420,9 +420,13 @@ fun SettingsScreen(
             SettingsCard(stringResource(R.string.update_settings), Icons.Rounded.SystemUpdate) {
                 if (com.nisredvoznje.app.ui.HAS_CHANNEL_PANEL) {
                     // Master: the path GitHub → this phone → everyone, Make public, check, token; the switch last
-                    com.nisredvoznje.app.ui.ChannelPanel { com.nisredvoznje.app.ui.UpdateCheckPill(showInstalled = false) }
+                    com.nisredvoznje.app.ui.ChannelPanel { com.nisredvoznje.app.ui.UpdateRingPill() }
                     com.nisredvoznje.app.ui.UpdateAutoSwitch()
-                } else com.nisredvoznje.app.ui.UpdateSettings()
+                } else {
+                    // Public app: the big ring first, the switch under it
+                    com.nisredvoznje.app.ui.UpdateRingPill()
+                    com.nisredvoznje.app.ui.UpdateAutoSwitch()
+                }
             }
 
             }

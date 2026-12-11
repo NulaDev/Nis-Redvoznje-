@@ -105,6 +105,8 @@ fun ChannelPanel(checkButton: @Composable () -> Unit) {
         else -> null
     }
     status?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }
+    // The update ring (download / check again) comes right under the path
+    checkButton()
 
     if (!hasToken) {
         Text(stringResource(R.string.approve_token_help), style = MaterialTheme.typography.bodySmall)
@@ -139,7 +141,6 @@ fun ChannelPanel(checkButton: @Composable () -> Unit) {
         }
     }
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-    checkButton()
     if (hasToken) Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Key, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))

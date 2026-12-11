@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_2">
+        <item>[look] Updates page: a big ring shows the download, with the percent in the middle and big Download / Cancel buttons</item>
+    </string-array>
     <string-array name="changelog_4_8_1">
         <item>[fix] Smoother with the Christmas look: the snow, lights and holiday bus redraw only themselves, not the whole screen under them</item>
         <item>[master] Smoothness: good numbers are green (they were red in the Christmas look), and each screen says what made its worst frame slow</item>

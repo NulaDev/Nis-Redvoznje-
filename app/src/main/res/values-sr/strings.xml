@@ -734,4 +734,6 @@
     <string name="tab_style_grow">Širi se</string>
     <string name="tab_style_side">Jedno do drugog</string>
     <string name="tab_style_slide">Klizi</string>
+    <string name="update_ring_new">Novo</string>
+    <string name="update_ring_download">Preuzmi</string>
 </resources>

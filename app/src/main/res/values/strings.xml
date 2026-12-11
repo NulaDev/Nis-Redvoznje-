@@ -731,4 +731,6 @@
     <string name="tab_style_grow">Grows</string>
     <string name="tab_style_side">Side by side</string>
     <string name="tab_style_slide">Slides</string>
+    <string name="update_ring_new">New</string>
+    <string name="update_ring_download">Download</string>
 </resources>

@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.update.Updater
@@ -314,5 +315,216 @@ fun UpdateCheckPill(showInstalled: Boolean = true) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth(),
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
+}
+
+/**
+ * Settings → Updates page (option C): a big progress ring. Up to date → full ring and [Check again];
+ * found → empty ring, "New 4.9.0" and a big [Download]; downloading → the ring fills, big % in the middle, [Cancel];
+ * checking / installing → full ring, gently pulsing; failed → red ring, [Try again].
+ * The small card (UpdateCard) stays on the Settings list and on Lines.
+ */
+@Composable
+fun UpdateRingCard(
+    release: com.nisredvoznje.app.update.Release?,
+    onCheck: () -> Unit,
+    checking: Boolean,
+    upToDate: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val cs = MaterialTheme.colorScheme
+    val progress by Updater.progress.collectAsStateWithLifecycle()
+    val error by Updater.error.collectAsStateWithLifecycle()
+    val failed by Updater.installFailed.collectAsState()
+    LaunchedEffect(failed) { if (failed) { Updater.error.value = R.string.update_failed; Updater.installFailed.value = false } }
+    var showNotes by remember(release) { mutableStateOf(false) }
+    val p = progress
+    val err = error
+    val bold = androidx.compose.ui.text.font.FontWeight.Bold
+    val heavy = androidx.compose.ui.text.font.FontWeight.ExtraBold
+    val installing = p == Updater.INSTALLING
+    val verifying = p == Updater.VERIFYING
+    val downloading = p != null && !installing && !verifying
+    val failedNow = err != null && p == null
+
+    // How full the ring is, and its colour
+    val target = when {
+        failedNow -> 1f
+        downloading -> p!!.coerceIn(0f, 1f)
+        p != null -> 1f
+        release != null -> 0f
+        upToDate -> 1f
+        else -> 0f
+    }
+    val fill by androidx.compose.animation.core.animateFloatAsState(
+        target, androidx.compose.animation.core.tween(400), label = "ringFill",
+    )
+    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "ringPulse").animateFloat(
+        0.4f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "ringPulseA",
+    )
+    val spin by androidx.compose.animation.core.rememberInfiniteTransition(label = "ringSpin").animateFloat(
+        0f, 360f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "ringSpinA",
+    )
+    val ringColor = when {
+        failedNow -> cs.error
+        upToDate && release == null && p == null -> cs.tertiary
+        else -> cs.primary
+    }
+    val track = cs.surfaceContainerHighest
+    val busyPulse = installing || verifying
+
+    Surface(shape = RoundedCornerShape(32.dp), color = cs.surfaceContainerHigh, modifier = modifier) {
+        Column(
+            Modifier.fillMaxWidth().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(9.dp)) {
+                    val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 18.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    )
+                    drawArc(track, 0f, 360f, false, style = stroke)
+                    if (checking && p == null && release == null) {
+                        // Asking GitHub: a short arc going round
+                        drawArc(ringColor, spin - 90f, 70f, false, style = stroke)
+                    } else if (fill > 0f) {
+                        drawArc(
+                            ringColor.copy(alpha = if (busyPulse) pulse else 1f),
+                            -90f, 360f * fill, false, style = stroke,
+                        )
+                    }
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val version = release?.version.orEmpty()
+                    when {
+                        failedNow -> {
+                            Icon(Icons.Rounded.ErrorOutline, null, Modifier.size(44.dp), tint = cs.error)
+                            Text(stringResource(R.string.update_failed_title), style = MaterialTheme.typography.titleSmall, fontWeight = bold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.widthIn(max = 140.dp))
+                        }
+                        downloading -> {
+                            Text("${(p!! * 100).toInt()}%", fontSize = 48.sp, fontWeight = heavy, color = cs.primary)
+                            Text(version, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                        }
+                        p != null -> Text(
+                            stringResource(if (installing) R.string.update_installing_v else R.string.update_verifying_v, version),
+                            style = MaterialTheme.typography.titleMedium, fontWeight = bold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.widthIn(max = 140.dp),
+                        )
+                        release != null -> {
+                            Text(stringResource(R.string.update_ring_new), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                            Text(version, fontSize = 38.sp, fontWeight = heavy)
+                        }
+                        checking -> Text(stringResource(R.string.update_checking), style = MaterialTheme.typography.titleMedium, fontWeight = bold)
+                        else -> {
+                            if (upToDate) Icon(Icons.Rounded.CheckCircle, null, Modifier.size(30.dp), tint = cs.tertiary)
+                            Text(com.nisredvoznje.app.BuildConfig.VERSION_NAME, fontSize = 38.sp, fontWeight = heavy)
+                        }
+                    }
+                }
+            }
+
+            // One line under the ring
+            val line: String? = when {
+                failedNow -> stringResource(err!!)
+                downloading -> {
+                    val size = release?.let { Updater.downloadSize(it) } ?: 0L
+                    val left = rememberSecondsLeft(p!!)?.let {
+                        if (it < 60) stringResource(R.string.update_secs_left, it.coerceAtLeast(1)) else stringResource(R.string.update_mins_left, (it + 59) / 60)
+                    }
+                    val of = if (size > 0) stringResource(
+                        R.string.update_size_of,
+                        android.text.format.Formatter.formatShortFileSize(context, (size * p).toLong()),
+                        android.text.format.Formatter.formatShortFileSize(context, size),
+                    ) else null
+                    listOfNotNull(of, left).joinToString(" · ").takeIf { it.isNotEmpty() }
+                }
+                p != null -> null
+                release != null -> Updater.downloadSize(release).takeIf { it > 0 }?.let { android.text.format.Formatter.formatShortFileSize(context, it) }
+                upToDate -> stringResource(R.string.update_newest)
+                else -> null
+            }
+            line?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+
+            val big = Modifier.fillMaxWidth().heightIn(min = 60.dp)
+            when {
+                failedNow -> Button(
+                    onClick = { if (release != null) Updater.start(context, release) else { Updater.error.value = null; onCheck() } },
+                    colors = ButtonDefaults.buttonColors(containerColor = cs.error, contentColor = cs.onError),
+                    modifier = big,
+                ) { Text(stringResource(R.string.update_try_again), style = MaterialTheme.typography.titleMedium, fontWeight = bold) }
+                downloading -> OutlinedButton(onClick = { Updater.cancel() }, modifier = big) {
+                    Text(stringResource(R.string.update_cancel), style = MaterialTheme.typography.titleMedium, fontWeight = bold)
+                }
+                p != null -> Unit // checking / installing: nothing to tap
+                release != null -> {
+                    Button(onClick = { Updater.start(context, release) }, modifier = big) {
+                        Icon(Icons.Rounded.SystemUpdate, null, Modifier.size(22.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(R.string.update_ring_download), style = MaterialTheme.typography.titleMedium, fontWeight = bold)
+                    }
+                    val notes = Updater.notes(release, LocalConfiguration.current.locales[0].language == "sr")
+                    if (notes.isNotEmpty()) {
+                        TextButton(onClick = { showNotes = !showNotes }) {
+                            Text(stringResource(if (showNotes) R.string.update_hide_notes else R.string.update_show_notes))
+                        }
+                        androidx.compose.animation.AnimatedVisibility(showNotes) {
+                            Text(
+                                notes,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
+                            )
+                        }
+                    }
+                }
+                else -> OutlinedButton(onClick = onCheck, enabled = !checking, modifier = big) {
+                    Text(
+                        stringResource(if (upToDate) R.string.update_check_again else R.string.update_check),
+                        style = MaterialTheme.typography.titleMedium, fontWeight = bold,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Settings → Updates page: checks on open and shows the ring card. */
+@Composable
+fun UpdateRingPill() {
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    val offer by Updater.offer.collectAsStateWithLifecycle()
+    var upToDate by remember { mutableStateOf(false) }
+    suspend fun runCheck(quiet: Boolean) {
+        busy = true
+        try {
+            val found = Updater.check()
+            if (found != null) Updater.offer.value = found
+            upToDate = found == null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!quiet) Updater.error.value = R.string.update_check_failed
+        }
+        busy = false
+    }
+    LaunchedEffect(Unit) { if (Updater.offer.value == null && Updater.progress.value == null) runCheck(quiet = true) }
+    UpdateRingCard(
+        offer,
+        onCheck = { scope.launch { Updater.error.value = null; runCheck(quiet = false) } },
+        checking = busy,
+        upToDate = upToDate,
+        modifier = Modifier.fillMaxWidth(),
     )
 }

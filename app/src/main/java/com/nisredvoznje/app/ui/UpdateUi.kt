@@ -75,6 +75,8 @@ fun UpdateCard(
     onCheck: (() -> Unit)? = null,
     checking: Boolean = false,
     upToDate: Boolean = false,
+    /** Settings: small bottom corners, so it joins the "Update settings" row under it. */
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(24.dp),
 ) {
     val context = LocalContext.current
     val cs = MaterialTheme.colorScheme
@@ -92,7 +94,7 @@ fun UpdateCard(
         release != null || p != null -> cs.primaryContainer to cs.onPrimaryContainer
         else -> cs.surfaceContainerHigh to cs.onSurface
     }
-    Surface(shape = RoundedCornerShape(24.dp), color = bg, contentColor = fg, modifier = modifier) {
+    Surface(shape = shape, color = bg, contentColor = fg, modifier = modifier) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp)) {
             when {
                 // ④ Failed
@@ -194,10 +196,12 @@ fun UpdateCard(
                     val size = Updater.downloadSize(release)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.SystemUpdate, null, Modifier.size(26.dp), tint = cs.primary)
-                        Spacer(Modifier.width(12.dp))
+                        // The tap area keeps some room around the text, so bold letters (like V) aren't cut at its edge
+                        Spacer(Modifier.width(6.dp))
                         Column(
                             Modifier.weight(1f).clip(MaterialTheme.shapes.medium)
-                                .clickable(enabled = notes.isNotEmpty()) { showNotes = !showNotes }.padding(vertical = 4.dp),
+                                .clickable(enabled = notes.isNotEmpty()) { showNotes = !showNotes }
+                                .padding(horizontal = 6.dp, vertical = 4.dp),
                         ) {
                             Text(stringResource(R.string.update_title, release.version), style = MaterialTheme.typography.titleSmall, fontWeight = bold)
                             Text(
@@ -362,7 +366,8 @@ fun UpdateSettingsRows(onOpenSettings: () -> Unit, modifier: Modifier = Modifier
                 // Something is happening: the full card (Update / progress / Try again)
                 UpdateCard(
                     offer,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(big, big, small, small)),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(big, big, small, small),
                     onHide = { Updater.offer.value = null; Updater.error.value = null },
                 )
             } else Surface(

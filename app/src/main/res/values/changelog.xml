@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_5">
+        <item>[fix] Update card: the first letters of "Version…" were cut off; in Settings it now joins the Update settings row</item>
+    </string-array>
     <string-array name="changelog_4_8_4">
         <item>[look@settings/maps] Settings: Map and data now shows what is turned on (offline map, automatic download, data saver) instead of the size</item>
     </string-array>

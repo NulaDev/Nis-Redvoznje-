@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_5">
+        <item>[fix] Kartica za ažuriranje: prva slova u „Verzija…“ su bila odsečena; u Podešavanjima se sada spaja sa redom Podešavanja ažuriranja</item>
+    </string-array>
     <string-array name="changelog_4_8_4">
         <item>[look@settings/maps] Podešavanja: Mapa i podaci sada pokazuju šta je uključeno (mapa bez interneta, automatsko preuzimanje, štednja podataka) umesto veličine</item>
     </string-array>

@@ -1542,7 +1542,7 @@ fun NearbyMap(
                 """{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[${sel.lon},${sel.lat}]}}""",
             ),
         )
-        s.addLayerBelow(
+        s.safeBelow(
             CircleLayer(LAYER_NEAR_SEL_GLOW, SRC_NEAR_SEL).withProperties(
                 PropertyFactory.circleRadius(24f),
                 PropertyFactory.circleColor(stopColor),
@@ -1551,7 +1551,7 @@ fun NearbyMap(
             ),
             LAYER_NEAR,
         )
-        s.addLayerAbove(
+        s.safeAbove(
             CircleLayer(LAYER_NEAR_SEL, SRC_NEAR_SEL).withProperties(
                 PropertyFactory.circleRadius(11f),
                 // The picked stop: darker shade of the stop color, so it stands out from the rest
@@ -1621,7 +1621,7 @@ fun NearbyMap(
             }
             s.addSource(GeoJsonSource(SRC_NEAR_ROUTES, """{"type":"FeatureCollection","features":[$lineFeats]}"""))
             val lineAlpha = 0.95f
-            s.addLayerBelow(
+            s.safeBelow(
                 LineLayer(LAYER_NEAR_ROUTES_CASING, SRC_NEAR_ROUTES).withProperties(
                     PropertyFactory.lineColor(ringColor),
                     PropertyFactory.lineOpacity(if (split.isNotEmpty() && fadeRoutes) 0f else 1f),
@@ -1632,7 +1632,7 @@ fun NearbyMap(
                 ),
                 LAYER_NEAR,
             )
-            s.addLayerBelow(
+            s.safeBelow(
                 LineLayer(LAYER_NEAR_ROUTES, SRC_NEAR_ROUTES).withProperties(
                     PropertyFactory.lineColor(Expression.toColor(Expression.get("color"))),
                     PropertyFactory.lineWidth(Expression.get("w")),
@@ -1652,7 +1652,7 @@ fun NearbyMap(
                     """{"type":"Feature","properties":{"label":"${label.replace("\"", "")}","color":"${hex(c)}"},"geometry":{"type":"Point","coordinates":[${end[0]},${end[1]}]}}"""
                 }
                 s.addSource(GeoJsonSource(SRC_ARM_LABELS, """{"type":"FeatureCollection","features":[$labelFeats]}"""))
-                s.addLayerAbove(
+                s.safeAbove(
                     SymbolLayer(LAYER_ARM_LABELS, SRC_ARM_LABELS).withProperties(
                         PropertyFactory.textField(Expression.get("label")),
                         PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
@@ -1725,7 +1725,7 @@ fun NearbyMap(
                     """{"type":"Feature","properties":{"name":"$name","key":"$key"},"geometry":{"type":"Point","coordinates":[${st.lon},${st.lat}]}}"""
                 }
                 s.addSource(GeoJsonSource(SRC_ROUTE_STOPS, """{"type":"FeatureCollection","features":[$feats]}"""))
-                s.addLayerBelow(
+                s.safeBelow(
                     CircleLayer(LAYER_ROUTE_STOPS, SRC_ROUTE_STOPS).withProperties(
                         PropertyFactory.circleRadius(5f),
                         PropertyFactory.circleColor(ringColor),
@@ -1734,7 +1734,7 @@ fun NearbyMap(
                     ),
                     LAYER_NEAR,
                 )
-                s.addLayerBelow(
+                s.safeBelow(
                     SymbolLayer(LAYER_ROUTE_STOP_LABELS, SRC_ROUTE_STOPS).withProperties(
                         PropertyFactory.textField(Expression.get("name")),
                         PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
@@ -1769,7 +1769,7 @@ fun NearbyMap(
                     Expression.literal("start"), Expression.color(startColor),
                     Expression.color(endColor),
                 )
-                s.addLayerAbove(
+                s.safeAbove(
                     CircleLayer(LAYER_NEAR_ENDS_GLOW, SRC_NEAR_ENDS).withProperties(
                         PropertyFactory.circleRadius(Expression.match(Expression.get("kind"), Expression.literal("start"), Expression.literal(20f), Expression.literal(0f))),
                         PropertyFactory.circleColor(endsColor),
@@ -1778,7 +1778,7 @@ fun NearbyMap(
                     ),
                     LAYER_NEAR,
                 )
-                s.addLayerAbove(
+                s.safeAbove(
                     CircleLayer(LAYER_NEAR_ENDS, SRC_NEAR_ENDS).withProperties(
                         // Start: filled dot; end: a ring in the end color (shape differs too, for color-blind eyes)
                         PropertyFactory.circleRadius(Expression.match(Expression.get("kind"), Expression.literal("start"), Expression.literal(10f), Expression.literal(8f))),
@@ -1828,7 +1828,7 @@ fun NearbyMap(
             PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
             PropertyFactory.lineDasharray(arrayOf(0f, 2f)),
         )
-        if (s.getLayer(LAYER_NEAR) != null) s.addLayerBelow(line, LAYER_NEAR) else s.addLayer(line)
+        if (s.getLayer(LAYER_NEAR) != null) s.safeBelow(line, LAYER_NEAR) else s.addLayer(line)
         if (!firstTime) return@LaunchedEffect // e.g. light/dark switch: no animation or camera move
         animateNearWalk(s, w)
         // Show you, the path and the stop together — but zoom out only a little (easy on the eyes)
@@ -2449,4 +2449,20 @@ internal fun busPosition(route: com.nisredvoznje.app.data.OsmRoute, elapsed: Dou
         return seg.last()
     }
     return null
+}
+
+/**
+ * Adds [layer] above / below the [anchor] layer. If the anchor isn't on the map (the style was just reloaded,
+ * or the screen changed while this was running) the layer goes on top instead, and a layer that is already
+ * there is left alone: the map never crashes over a missing layer (crash in 4.9.12: "Could not find layer:
+ * nisredvoznje-near-stops").
+ */
+private fun org.maplibre.android.maps.Style.safeAbove(layer: org.maplibre.android.style.layers.Layer, anchor: String) {
+    if (getLayer(layer.id) != null) return
+    runCatching { if (getLayer(anchor) != null) addLayerAbove(layer, anchor) else addLayer(layer) }
+}
+
+private fun org.maplibre.android.maps.Style.safeBelow(layer: org.maplibre.android.style.layers.Layer, anchor: String) {
+    if (getLayer(layer.id) != null) return
+    runCatching { if (getLayer(anchor) != null) addLayerBelow(layer, anchor) else addLayer(layer) }
 }

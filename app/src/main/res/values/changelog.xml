@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_13">
+        <item>[fix@nearby] Nearby: fixed a crash when the map changed while it was drawing the stops</item>
+    </string-array>
     <string-array name="changelog_4_9_12">
         <item>[look@favorites] My stops: cards have an outline, and the stop name on top is a button in the app\'s colour (tap it for the map)</item>
     </string-array>

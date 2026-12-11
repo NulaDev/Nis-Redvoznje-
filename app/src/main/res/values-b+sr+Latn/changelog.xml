@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_9_13">
+        <item>[fix@nearby] U blizini: ispravljeno rušenje kad se mapa promeni dok crta stanice</item>
+    </string-array>
     <string-array name="changelog_4_9_12">
         <item>[look@favorites] Moje stanice: kartice imaju okvir, a ime stanice gore je dugme u boji aplikacije (dodirnite za mapu)</item>
     </string-array>

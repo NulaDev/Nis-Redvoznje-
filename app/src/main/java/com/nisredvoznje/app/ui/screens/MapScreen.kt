@@ -1597,9 +1597,14 @@ fun NearbyMap(
             splitAt(r.route.segments, sel.lat, sel.lon)?.let { Triple(r, c, it) }
         } else emptyList()
         if (routes.isNotEmpty()) {
-            // Picked line: no line drawn at all (it looked like a bus coming along it).
-            // Only its first (green) and last (red) station are shown.
-            val lineFeats = if (split.isNotEmpty()) "" else if (onward != null) arms.withIndex().joinToString(",") { (n, a) ->
+            // Picked line (the next bus): its whole route as one plain line, same look from start to end,
+            // so nothing hints at a bus coming. Its first (green) and last (red) station are marked.
+            val lineFeats = if (split.isNotEmpty()) split.joinToString(",") { (r, c, _) ->
+                val segs = r.route.segments.filter { it.size >= 2 }.joinToString(",") { seg ->
+                    "[" + seg.joinToString(",") { "[${it[0]},${it[1]}]" } + "]"
+                }
+                """{"type":"Feature","properties":{"color":"${hex(c)}","off":0,"w":4.5,"cw":8},"geometry":{"type":"MultiLineString","coordinates":[$segs]}}"""
+            } else if (onward != null) arms.withIndex().joinToString(",") { (n, a) ->
                 val (_, c, pts) = a
                 val off = (n - (arms.size - 1) / 2f) * 5f
                 val coords = pts.joinToString(",") { "[${it[0]},${it[1]}]" }
@@ -1614,7 +1619,7 @@ fun NearbyMap(
                 """{"type":"Feature","properties":{"color":"${hex(c)}","off":$off,"w":4.5,"cw":8},"geometry":{"type":"MultiLineString","coordinates":[$segs]}}"""
             }
             s.addSource(GeoJsonSource(SRC_NEAR_ROUTES, """{"type":"FeatureCollection","features":[$lineFeats]}"""))
-            val lineAlpha = if (split.isNotEmpty()) 0.35f else 0.95f
+            val lineAlpha = 0.95f
             s.addLayerBelow(
                 LineLayer(LAYER_NEAR_ROUTES_CASING, SRC_NEAR_ROUTES).withProperties(
                     PropertyFactory.lineColor(ringColor),

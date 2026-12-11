@@ -733,4 +733,7 @@
     <string name="tab_style_slide">Slides</string>
     <string name="update_ring_new">New</string>
     <string name="update_ring_download">Download</string>
+    <string name="update_up_to_date">Up to date</string>
+    <string name="update_status_checked">Version %1$s · checked just now</string>
+    <string name="update_more_desc">When and how to check</string>
 </resources>

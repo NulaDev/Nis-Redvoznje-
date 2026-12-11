@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_3">
+        <item>[look] Podešavanja: kartica za ažuriranja je sada dva uredna reda: vaša verzija sa okruglim dugmetom za proveru, i Podešavanja ažuriranja ispod</item>
+    </string-array>
     <string-array name="changelog_4_8_2">
         <item>[look] Stranica Ažuriranja: veliki krug prikazuje preuzimanje, sa procentom u sredini i velikim dugmadima Preuzmi / Otkaži</item>
     </string-array>

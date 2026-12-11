@@ -736,4 +736,7 @@
     <string name="tab_style_slide">Klizi</string>
     <string name="update_ring_new">Novo</string>
     <string name="update_ring_download">Preuzmi</string>
+    <string name="update_up_to_date">Ažurirano</string>
+    <string name="update_status_checked">Verzija %1$s · provereno upravo sada</string>
+    <string name="update_more_desc">Kada i kako se proverava</string>
 </resources>

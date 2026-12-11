@@ -170,23 +170,10 @@ fun SettingsList(vm: MainViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
             ) {
                 // Updates first: your version, a newer one if there is one, and the button to check / install
                 if (key.isEmpty()) item(key = "update") {
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                    com.nisredvoznje.app.ui.UpdateSettingsRows(
+                        onOpenSettings = { onOpen("updates") },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            com.nisredvoznje.app.ui.UpdateCheckPill(showInstalled = true)
-                            // The only way into the update page (auto update; in Beta also the release tools)
-                            androidx.compose.material3.TextButton(
-                                onClick = { onOpen("updates") },
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
-                            ) {
-                                Text(stringResource(R.string.update_more))
-                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(18.dp))
-                            }
-                        }
-                    }
+                    )
                 }
                 // A smart tip when something needs you (notifications off, battery saver); ✕ hides it for good
                 if (key.isEmpty()) item(key = "tip") { SmartTip(vm, settings) }

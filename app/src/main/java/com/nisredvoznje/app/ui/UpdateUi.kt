@@ -6,6 +6,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -316,6 +320,127 @@ fun UpdateCheckPill(showInstalled: Boolean = true) {
         modifier = Modifier.fillMaxWidth(),
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
     )
+}
+
+/**
+ * Top of Settings (option A): two joined rows.
+ * Row 1: nothing new → round check icon, "Up to date" + "Version 4.8.2 · checked just now" and a round ↻ button;
+ *        an update found / downloading / failed → the full UpdateCard (same as on Lines).
+ * Row 2: "Update settings" → the Updates page.
+ */
+@Composable
+fun UpdateSettingsRows(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var upToDate by remember { mutableStateOf(false) }
+    val offer by Updater.offer.collectAsStateWithLifecycle()
+    val progress by Updater.progress.collectAsStateWithLifecycle()
+    val error by Updater.error.collectAsStateWithLifecycle()
+    suspend fun runCheck(quiet: Boolean) {
+        busy = true
+        try {
+            val found = Updater.check()
+            if (found != null) Updater.offer.value = found
+            upToDate = found == null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!quiet) Updater.error.value = R.string.update_check_failed
+        }
+        busy = false
+    }
+    LaunchedEffect(Unit) { if (Updater.offer.value == null && Updater.progress.value == null) runCheck(quiet = true) }
+    val installed = com.nisredvoznje.app.BuildConfig.VERSION_NAME
+    val big = 24.dp
+    val small = 6.dp
+    val bold = androidx.compose.ui.text.font.FontWeight.Bold
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        val active = offer != null || progress != null || error != null
+        androidx.compose.animation.AnimatedContent(active, label = "updateRow") { isActive ->
+            if (isActive) {
+                // Something is happening: the full card (Update / progress / Try again)
+                UpdateCard(
+                    offer,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(big, big, small, small)),
+                    onHide = { Updater.offer.value = null; Updater.error.value = null },
+                )
+            } else Surface(
+                shape = RoundedCornerShape(big, big, small, small),
+                color = cs.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (upToDate) cs.primary else cs.secondaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            if (upToDate) Icons.Rounded.Check else Icons.Rounded.SystemUpdate, null,
+                            Modifier.size(22.dp),
+                            tint = if (upToDate) cs.onPrimary else cs.onSecondaryContainer,
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(when { busy -> R.string.update_checking; upToDate -> R.string.update_up_to_date; else -> R.string.update_check_title }),
+                            style = MaterialTheme.typography.titleMedium, fontWeight = bold,
+                        )
+                        Text(
+                            if (upToDate && !busy) stringResource(R.string.update_status_checked, installed)
+                            else stringResource(R.string.update_installed, installed),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = cs.onSurfaceVariant,
+                        )
+                    }
+                    if (busy) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
+                    } else FilledTonalIconButton(
+                        onClick = { scope.launch { Updater.error.value = null; runCheck(quiet = false) } },
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Icon(
+                            Icons.Rounded.Refresh,
+                            stringResource(if (upToDate) R.string.update_check_again else R.string.update_check),
+                        )
+                    }
+                }
+            }
+        }
+        // Row 2: the only way into the Updates page (auto update; in Beta also the release tools)
+        Surface(
+            onClick = onOpenSettings,
+            shape = RoundedCornerShape(small, small, big, big),
+            color = cs.surfaceContainer,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(cs.surfaceContainerHighest),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Tune, null, Modifier.size(22.dp))
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.update_more), style = MaterialTheme.typography.titleMedium, fontWeight = bold)
+                    Text(stringResource(R.string.update_more_desc), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                }
+                Icon(
+                    Icons.AutoMirrored.Rounded.KeyboardArrowRight, null,
+                    tint = cs.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
 
 /**

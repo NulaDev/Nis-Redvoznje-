@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_5">
+        <item>[look] Stop map: the picked line itself is no longer drawn, only its first (green) and last (red) station</item>
+    </string-array>
     <string-array name="changelog_3_99_4">
         <item>[look] Stop map: the station you opened stays in the middle of the map, zoomed to show its line around it</item>
     </string-array>

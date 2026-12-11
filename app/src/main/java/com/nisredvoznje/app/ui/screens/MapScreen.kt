@@ -1597,14 +1597,9 @@ fun NearbyMap(
             splitAt(r.route.segments, sel.lat, sel.lon)?.let { Triple(r, c, it) }
         } else emptyList()
         if (routes.isNotEmpty()) {
-            // Picked line: the whole route, faded and thin, so it doesn't look like a bus is on it.
-            // Only its first (green) and last (red) station stand out.
-            val lineFeats = if (split.isNotEmpty()) split.joinToString(",") { (r, c, _) ->
-                val segs = r.route.segments.filter { it.size >= 2 }.joinToString(",") { seg ->
-                    "[" + seg.joinToString(",") { "[${it[0]},${it[1]}]" } + "]"
-                }
-                """{"type":"Feature","properties":{"color":"${hex(c)}","off":0,"w":4,"cw":0},"geometry":{"type":"MultiLineString","coordinates":[$segs]}}"""
-            } else if (onward != null) arms.withIndex().joinToString(",") { (n, a) ->
+            // Picked line: no line drawn at all (it looked like a bus coming along it).
+            // Only its first (green) and last (red) station are shown.
+            val lineFeats = if (split.isNotEmpty()) "" else if (onward != null) arms.withIndex().joinToString(",") { (n, a) ->
                 val (_, c, pts) = a
                 val off = (n - (arms.size - 1) / 2f) * 5f
                 val coords = pts.joinToString(",") { "[${it[0]},${it[1]}]" }

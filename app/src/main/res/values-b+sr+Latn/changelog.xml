@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_3_99_4">
+        <item>[look] Mapa stanice: stanica koju ste otvorili ostaje u sredini mape, sa linijom oko nje</item>
+    </string-array>
     <string-array name="changelog_3_99_3">
         <item>[look] Mapa stanice: nema više tačke autobusa koja se kreće (bila je samo procena iz reda vožnje, ne pravi autobus)</item>
     </string-array>

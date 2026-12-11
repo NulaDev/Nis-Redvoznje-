@@ -1676,10 +1676,13 @@ fun NearbyMap(
                 }
                 if (s.isFullyLoaded) runCatching { lines.forEach { it.setProperties(PropertyFactory.lineOpacity(lineAlpha)) } }
             }
-            // Split: every time the line changes, fit its whole route (start to end) and this stop on screen
+            // Split: every time the line changes, keep the picked station in the middle of the free map space
+            // and zoom so the line around it fits (each route point is mirrored around the station, so the
+            // area to fit is centred on it). Not too far out: the station stays the focus.
             if (split.isNotEmpty()) map?.let { m ->
                 val next = split.flatMap { (r, _, _) -> r.route.segments.flatten() }
-                    .map { LatLng(it[1], it[0]) } + LatLng(sel.lat, sel.lon)
+                    .flatMap { listOf(LatLng(it[1], it[0]), LatLng(2 * sel.lat - it[1], 2 * sel.lon - it[0])) } +
+                    LatLng(sel.lat, sel.lon)
                 runCatching {
                     if (next.size >= 2) {
                         m.getCameraForLatLngBounds(
@@ -1689,9 +1692,14 @@ fun NearbyMap(
                                 (40 * density).toInt(), ((40 + bottomInset.value) * density).toInt(),
                             ),
                         )?.let { fit ->
+                            val zoom = fit.zoom.coerceIn(13.0, 16.5)
+                            // Station in the middle of the space between the top buttons and the bottom list:
+                            // move the map centre down by half the difference (degrees per dp at this zoom)
+                            val degPerDp = 360.0 / (512.0 * Math.pow(2.0, zoom)) * Math.cos(Math.toRadians(sel.lat))
+                            val shiftDp = (bottomInset.value - topInsetDp) / 2.0
                             m.easeCamera(
                                 CameraUpdateFactory.newCameraPosition(
-                                    CameraPosition.Builder().target(fit.target).zoom(fit.zoom.coerceAtMost(16.5)).build(),
+                                    CameraPosition.Builder().target(LatLng(sel.lat - shiftDp * degPerDp, sel.lon)).zoom(zoom).build(),
                                 ),
                                 600,
                             )

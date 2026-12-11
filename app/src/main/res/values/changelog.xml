@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_8_4">
+        <item>[look@settings/maps] Settings: Map and data now shows what is turned on (offline map, automatic download, data saver) instead of the size</item>
+    </string-array>
     <string-array name="changelog_4_8_3">
         <item>[look] Settings: the update card is two neat rows now: your version with a round check button, and Update settings under it</item>
     </string-array>

@@ -138,7 +138,7 @@
     <string name="reset">Reset</string>
     <string name="battery_check">Battery optimization</string>
     <string name="battery_check_ok">Android lets walk alerts and reminders arrive on time</string>
-    <string name="battery_check_limited">Android may delay walk alerts and reminders. Tap Fix to allow the app.</string>
+    <string name="battery_check_limited">Android may delay walk alerts and reminders. Tap Fix, then Battery (App battery usage) → Unrestricted.</string>
     <string name="data_saver">Data saver</string>
     <string name="data_saver_desc">On mobile data, use saved timetables and news instead of downloading them</string>
     <string name="offline_map">Offline map</string>

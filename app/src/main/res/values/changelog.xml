@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_13_3">
+        <item>[fix@settings/phone] Battery: Fix now opens the app\'s page in Android settings (Battery → Unrestricted), the way Google Play requires</item>
+    </string-array>
     <string-array name="changelog_4_13_2">
         <item>[fix@settings/appearance] Appearance: fixed a crash in the Motion preview with the Slides tab style</item>
     </string-array>

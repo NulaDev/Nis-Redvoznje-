@@ -138,7 +138,7 @@
     <string name="reset">Resetuj</string>
     <string name="battery_check">Optimizacija baterije</string>
     <string name="battery_check_ok">Android pušta da upozorenja za polazak i podsetnici stignu na vreme</string>
-    <string name="battery_check_limited">Android može da zakasni sa upozorenjima i podsetnicima. Dodirnite Popravi da dozvolite aplikaciji.</string>
+    <string name="battery_check_limited">Android može da zakasni sa upozorenjima i podsetnicima. Dodirnite Popravi, pa Baterija (Potrošnja baterije) → Neograničeno.</string>
     <string name="data_saver">Štednja podataka</string>
     <string name="data_saver_desc">Na mobilnom internetu koristi sačuvan red vožnje i vesti umesto preuzimanja</string>
     <string name="offline_map">Mapa bez interneta</string>

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_13_3">
+        <item>[fix@settings/phone] Baterija: Popravi sada otvara stranicu aplikacije u podešavanjima Androida (Baterija → Neograničeno), kako Google Play traži</item>
+    </string-array>
     <string-array name="changelog_4_13_2">
         <item>[fix@settings/appearance] Izgled: ispravljeno rušenje u pregledu Pokret uz stil tabova Klizanje</item>
     </string-array>

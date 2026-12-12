@@ -98,11 +98,16 @@ private fun rememberBatteryState(): Pair<Boolean, Boolean> {
     return free to exact
 }
 
+/**
+ * Fix: battery → the app's own page in Android's settings (Battery → Unrestricted is there); exact alarms → their
+ * own switch. No "ignore battery optimisation" popup: that needs a permission Google Play doesn't allow for this app.
+ */
 private fun openBatteryFix(context: Context, free: Boolean) {
-    val intent = if (!free) Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName))
-    else Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
-    runCatching { context.startActivity(intent) }
-        .onFailure { runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } }
+    val pkg = Uri.parse("package:" + context.packageName)
+    val intent = if (!free) Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
+    else Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg)
+    runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        .onFailure { runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
 }
 
 /** Top of Advanced: a colored card with a Fix button, shown only while Android may delay the app. */

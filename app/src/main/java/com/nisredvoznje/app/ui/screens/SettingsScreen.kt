@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Language
@@ -542,12 +543,22 @@ fun SettingsScreen(
 
             SettingsCard(stringResource(R.string.set_app_card), Icons.Rounded.Tune) {
                 // Light mode for older phones (on by itself on a weak phone)
+                // While battery saver turned it on by itself, the switch shows on and waits (it turns off with saver)
+                val bySaver = !settings.lightManual && settings.lightAuto && settings.batterySaver
                 SwitchRow(
                     title = stringResource(R.string.gen_light),
                     icon = Icons.Rounded.Speed,
-                    subtitle = stringResource(R.string.gen_light_desc),
+                    subtitle = stringResource(if (bySaver) R.string.gen_light_by_saver else R.string.gen_light_desc),
                     checked = settings.lightMode,
+                    enabled = !bySaver,
                     onChange = vm::setLightMode,
+                )
+                SwitchRow(
+                    title = stringResource(R.string.gen_light_auto),
+                    icon = Icons.Rounded.BatterySaver,
+                    subtitle = stringResource(R.string.gen_light_auto_desc),
+                    checked = settings.lightAuto,
+                    onChange = vm::setLightAuto,
                 )
                 // Back on Lines: "Exit the app?" (turned off by "Don't show this again" in that dialog)
                 SwitchRow(

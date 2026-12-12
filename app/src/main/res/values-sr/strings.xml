@@ -762,4 +762,7 @@
     <string name="tr_push_short">Guranje</string>
     <string name="tr_spring_short">Odskok</string>
     <string name="tr_try">isprobajte krećući se kroz aplikaciju</string>
+    <string name="gen_light_by_saver">Uključen jer je štednja baterije na telefonu uključena. Sam se isključuje kad se isključi štednja.</string>
+    <string name="gen_light_auto">Uključi uz štednju baterije</string>
+    <string name="gen_light_auto_desc">Lagani režim se uključuje dok je štednja baterije na telefonu uključena, i isključuje posle</string>
 </resources>

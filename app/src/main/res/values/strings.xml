@@ -759,4 +759,7 @@
     <string name="tr_push_short">Push</string>
     <string name="tr_spring_short">Bounce</string>
     <string name="tr_try">try it by moving around the app</string>
+    <string name="gen_light_by_saver">On now because the phone\'s battery saver is on. It turns off by itself when battery saver does.</string>
+    <string name="gen_light_auto">Turn on with battery saver</string>
+    <string name="gen_light_auto_desc">Light mode comes on while the phone\'s battery saver is on, and goes off again after</string>
 </resources>

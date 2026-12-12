@@ -14,7 +14,17 @@ object LightMode {
     /** The "this phone is slow, turn it on?" question was shown once. */
     const val ASKED = "light_mode_asked"
 
-    fun isOn(context: Context): Boolean = PinStore.prefs(context).getBoolean(KEY, false)
+    /** "Turn on with battery saver" (on by default): light mode is on while the phone's battery saver is on. */
+    const val AUTO_SAVER = "light_mode_saver"
+
+    /** Your own switch (on for good). */
+    fun manual(context: Context): Boolean = PinStore.prefs(context).getBoolean(KEY, false)
+    fun autoSaver(context: Context): Boolean = PinStore.prefs(context).getBoolean(AUTO_SAVER, true)
+    fun saverOn(context: Context): Boolean =
+        runCatching { context.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true }.getOrDefault(false)
+
+    /** Light mode right now: your switch, or battery saver while "Turn on with battery saver" is on. */
+    fun isOn(context: Context): Boolean = manual(context) || (autoSaver(context) && saverOn(context))
 
     /** A weak phone: Android says low memory, under 3 GB of RAM, or Android 9 or older. */
     fun weakPhone(context: Context): Boolean = runCatching {

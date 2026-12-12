@@ -111,8 +111,14 @@ data class AppSettings(
     val haptics: Boolean = true,
     /** Back on Lines asks "Exit the app?" first. */
     val confirmExit: Boolean = true,
-    /** Light mode for older phones ([LightMode]). */
+    /** Light mode for older phones ([LightMode]) as it is right now: [lightManual], or battery saver with [lightAuto]. */
     val lightMode: Boolean = false,
+    /** Your own Light mode switch. */
+    val lightManual: Boolean = false,
+    /** "Turn on with battery saver" (default on). */
+    val lightAuto: Boolean = true,
+    /** The phone's battery saver is on right now. */
+    val batterySaver: Boolean = false,
     // Timetable (Settings → Timetable)
     /** Line timetables leave out the buses after midnight (00:00–03:59 and "24:xx"). */
     val hideNight: Boolean = false,
@@ -163,6 +169,17 @@ class Prefs(context: Context) {
         SchoolCalendar.load(appContext)
     }
 
+    /** Works out light mode again (your switch, battery saver) and tells the app if it changed. */
+    fun refreshLight() {
+        val saver = LightMode.saverOn(appContext)
+        val cur = _settings.value
+        val on = cur.lightManual || (cur.lightAuto && saver)
+        if (on != cur.lightMode || saver != cur.batterySaver) {
+            _settings.value = cur.copy(lightMode = on, batterySaver = saver)
+            com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(appContext, changed = true)
+        }
+    }
+
     fun setPinOrder(order: List<String>) = PinStore.setOrder(sp, order)
 
     private fun read() = AppSettings(
@@ -184,7 +201,10 @@ class Prefs(context: Context) {
         hideSuburban = sp.getBoolean(GeneralPrefs.HIDE_SUBURBAN, false),
         haptics = sp.getBoolean(GeneralPrefs.HAPTICS, true),
         confirmExit = sp.getBoolean(GeneralPrefs.CONFIRM_EXIT, true),
-        lightMode = lightMode(),
+        lightManual = lightMode(),
+        lightAuto = sp.getBoolean(LightMode.AUTO_SAVER, true),
+        batterySaver = LightMode.saverOn(appContext),
+        lightMode = lightMode() || (sp.getBoolean(LightMode.AUTO_SAVER, true) && LightMode.saverOn(appContext)),
         hideNight = sp.getBoolean(GeneralPrefs.HIDE_NIGHT, false),
         showMissed = sp.getBoolean(GeneralPrefs.SHOW_MISSED, true),
         quietHours = sp.getBoolean(QuietHours.ON, false),
@@ -256,7 +276,16 @@ class Prefs(context: Context) {
 
     fun setLightMode(on: Boolean) {
         sp.edit { putBoolean(LightMode.KEY, on) }
-        _settings.value = _settings.value.copy(lightMode = on)
+        _settings.value = _settings.value.copy(lightManual = on)
+        refreshLight()
+        _settings.value = _settings.value.copy(lightMode = on || (_settings.value.lightAuto && _settings.value.batterySaver))
+    }
+
+    fun setLightAuto(on: Boolean) {
+        sp.edit { putBoolean(LightMode.AUTO_SAVER, on) }
+        _settings.value = _settings.value.copy(lightAuto = on)
+        _settings.value = _settings.value.copy(lightMode = _settings.value.lightManual || (on && LightMode.saverOn(appContext)))
+        com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(appContext, changed = true)
     }
 
     fun setHideNight(on: Boolean) {

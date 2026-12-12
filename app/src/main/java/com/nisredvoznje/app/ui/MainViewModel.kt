@@ -356,6 +356,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // Widgets: every 30 min in light mode
         com.nisredvoznje.app.widget.WidgetRefreshWorker.schedule(getApplication(), changed = true)
     }
+    fun setLightAuto(on: Boolean) = prefs.setLightAuto(on)
+
+    // Battery saver turned on or off: light mode follows it at once (while "Turn on with battery saver" is on).
+    // Here and not in Prefs, which workers also create: one listener while the app is open, removed after.
+    private val saverReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: android.content.Context, i: android.content.Intent) = prefs.refreshLight()
+    }.also {
+        runCatching {
+            androidx.core.content.ContextCompat.registerReceiver(
+                app, it,
+                android.content.IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }
+    }
+
+    override fun onCleared() {
+        runCatching { getApplication<Application>().unregisterReceiver(saverReceiver) }
+        super.onCleared()
+    }
+    /** On coming back to the app: battery saver may have changed while it was closed. */
+    fun refreshLight() = prefs.refreshLight()
     fun setStartScreen(v: String) = prefs.setStartScreen(v)
     fun setHideSuburban(on: Boolean) = prefs.setHideSuburban(on)
     fun setHaptics(on: Boolean) = prefs.setHaptics(on)

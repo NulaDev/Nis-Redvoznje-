@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_10_0">
+        <item>[new@settings/phone] Lagani režim se sam uključuje dok je štednja baterije uključena, i isključuje posle (Podešavanja → Telefon i baterija, uključeno podrazumevano)</item>
+    </string-array>
     <string-array name="changelog_4_9_13">
         <item>[fix@nearby] U blizini: ispravljeno rušenje kad se mapa promeni dok crta stanice</item>
     </string-array>

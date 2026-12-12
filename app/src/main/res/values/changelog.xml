@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_10_0">
+        <item>[new@settings/phone] Light mode turns on by itself while the phone\'s battery saver is on, and off again after (Settings → Phone and battery, on by default)</item>
+    </string-array>
     <string-array name="changelog_4_9_13">
         <item>[fix@nearby] Nearby: fixed a crash when the map changed while it was drawing the stops</item>
     </string-array>

@@ -253,4 +253,12 @@
         <item>Under Restore settings, tap the copy from before the update.</item>
         <item>Tap Restore. The app opens again with your old settings.</item>
     </string-array>
+    <string name="guide_widgets_title">Home screen widgets</string>
+    <string name="guide_widgets_what">See your next buses on the home screen without opening the app. Times come from the timetable.</string>
+    <string-array name="guide_widgets_steps">
+        <item>Long-press an empty spot on your home screen and tap Widgets.</item>
+        <item>Find Nis Redvoznje and drag a widget out: Stop board, One bus big, Home and Work, or Thin strip.</item>
+        <item>Pick the stop (and the line for One bus big). Long-press the widget later to change it.</item>
+        <item>For Home and Work, mark Home and Work at your stops in My stops first.</item>
+    </string-array>
 </resources>

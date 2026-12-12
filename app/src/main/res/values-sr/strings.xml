@@ -780,4 +780,26 @@
     <string name="battery_widgets_card">Baterija i vidžeti</string>
     <string name="light_card">Lagani režim</string>
     <string name="map_card">Na mapi</string>
+    <!-- Stop widgets (A, B, C, E) -->
+    <string name="sw_board_name">Tabla stanice</string>
+    <string name="sw_board_desc">Omiljena stanica i sledeća 3 autobusa</string>
+    <string name="sw_big_name">Jedan autobus, veliko</string>
+    <string name="sw_big_desc">Sledeći autobus jedne linije, krupnim brojevima</string>
+    <string name="sw_hw_name">Kuća i posao</string>
+    <string name="sw_hw_desc">Sledeći autobus do posla i do kuće</string>
+    <string name="sw_strip_name">Tanka traka</string>
+    <string name="sw_strip_desc">Stanica i sledeći autobusi u jednom tankom redu</string>
+    <string name="sw_choose_stop">Izaberi stanicu</string>
+    <string name="sw_choose_line">Izaberi liniju</string>
+    <string name="sw_any_line">Prvi autobus, bilo koja linija</string>
+    <string name="sw_no_stops">Prvo dodaj omiljenu stanicu u aplikaciji</string>
+    <string name="sw_no_buses">Danas više nema autobusa</string>
+    <string name="sw_no_places">Označi Kuću i Posao kod svojih stanica u Mojim stanicama</string>
+    <string name="sw_mark_place">Označi ovo mesto u Mojim stanicama</string>
+    <string name="sw_to_work">DO POSLA</string>
+    <string name="sw_to_home">DO KUĆE</string>
+    <string name="sw_now">sada</string>
+    <string name="sw_in_min">za %1$d min</string>
+    <string name="sw_then">zatim %1$s</string>
+    <string name="sw_updated">Red vožnje · %1$s</string>
 </resources>

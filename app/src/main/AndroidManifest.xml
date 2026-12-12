@@ -110,6 +110,72 @@
             </intent-filter>
         </activity>
 
+        <!-- Home screen widget A: stop board -->
+        <receiver
+            android:name=".widget.StopBoardWidgetReceiver"
+            android:exported="true"
+            android:label="@string/sw_board_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/stop_board_widget_info" />
+        </receiver>
+
+        <!-- Home screen widget B: one bus, big -->
+        <receiver
+            android:name=".widget.BigBusWidgetReceiver"
+            android:exported="true"
+            android:label="@string/sw_big_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/big_bus_widget_info" />
+        </receiver>
+
+        <!-- Home screen widget C: Home and Work -->
+        <receiver
+            android:name=".widget.HomeWorkWidgetReceiver"
+            android:exported="true"
+            android:label="@string/sw_hw_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_work_widget_info" />
+        </receiver>
+
+        <!-- Home screen widget E: thin strip -->
+        <receiver
+            android:name=".widget.StripWidgetReceiver"
+            android:exported="true"
+            android:label="@string/sw_strip_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/strip_widget_info" />
+        </receiver>
+
+        <!-- Opens when a stop widget is placed: choose the stop (and line for the big one) -->
+        <activity
+            android:name=".widget.StopWidgetConfig"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/sw_choose_stop">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Redraws the stop widgets right after a shown bus has left -->
+        <receiver android:name=".widget.WidgetTickReceiver" android:exported="false" />
+
         <!-- Remembers the in-app language choice on Android 12 and older -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

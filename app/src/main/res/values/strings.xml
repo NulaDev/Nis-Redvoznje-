@@ -777,4 +777,26 @@
     <string name="battery_widgets_card">Battery and widgets</string>
     <string name="light_card">Light mode</string>
     <string name="map_card">On the map</string>
+    <!-- Stop widgets (A, B, C, E) -->
+    <string name="sw_board_name">Stop board</string>
+    <string name="sw_board_desc">A favourite stop and its next 3 buses</string>
+    <string name="sw_big_name">One bus, big</string>
+    <string name="sw_big_desc">The next bus of one line, in big numbers</string>
+    <string name="sw_hw_name">Home and Work</string>
+    <string name="sw_hw_desc">The next bus to Work and to Home</string>
+    <string name="sw_strip_name">Thin strip</string>
+    <string name="sw_strip_desc">A stop and its next buses in one thin row</string>
+    <string name="sw_choose_stop">Choose a stop</string>
+    <string name="sw_choose_line">Choose a line</string>
+    <string name="sw_any_line">The soonest bus, any line</string>
+    <string name="sw_no_stops">Add a favourite stop in the app first</string>
+    <string name="sw_no_buses">No more buses today</string>
+    <string name="sw_no_places">Mark Home and Work at your stops in My stops</string>
+    <string name="sw_mark_place">Mark this place in My stops</string>
+    <string name="sw_to_work">TO WORK</string>
+    <string name="sw_to_home">TO HOME</string>
+    <string name="sw_now">now</string>
+    <string name="sw_in_min">in %1$d min</string>
+    <string name="sw_then">then %1$s</string>
+    <string name="sw_updated">Timetable · %1$s</string>
 </resources>

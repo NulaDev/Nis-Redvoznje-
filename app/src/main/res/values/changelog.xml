@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_16_0">
+        <item>[new] 4 new home screen widgets: Stop board, One bus big, Home and Work, and Thin strip. Long-press your home screen → Widgets → Nis Redvoznje</item>
+    </string-array>
     <string-array name="changelog_4_15_1">
         <item>[look] Settings tidied up: precise location is in Map and data, "Confirm before exiting" is in Lines and timetable</item>
     </string-array>

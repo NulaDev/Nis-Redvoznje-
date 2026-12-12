@@ -30,7 +30,7 @@ android {
         buildConfigField("boolean", "SELF_UPDATE", "true")
         // "Share link" + "QR code" in Help and about (they point to the GitHub download); off in the Play version
         buildConfigField("boolean", "SHARE_APP", "true")
-        // Premium extras (app icons…): free in the GitHub and Beta apps; locked in Play until billing is added
+        // Premium extras (app icons…): free in the GitHub and Beta apps; bought with Google Play Billing in the Play app
         buildConfigField("boolean", "PREMIUM_FREE", "true")
     }
 
@@ -132,6 +132,8 @@ androidComponents {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // Google Play Billing: only in the Play app (the Supporter pack); GitHub/Beta builds don't include it
+    "playImplementation"("com.android.billingclient:billing:8.3.0")
 
     val composeBom = platform("androidx.compose:compose-bom:2025.05.00")
     implementation(composeBom)

@@ -882,4 +882,5 @@
     <string name="sup_test_desc">Samo Beta: vidi aplikaciju sa zaključanim dodacima, kao svi koji nisu kupili paket</string>
     <string name="text_contrast_title">Tekst i kontrast</string>
     <string name="tr_card">Prelazi ekrana</string>
+    <string name="sup_restoring">Proveravam tvoje kupovine na Google Play…</string>
 </resources>

@@ -102,8 +102,12 @@ fun SupporterCard(onOpenExtras: () -> Unit) {
 @Composable
 fun SupporterSheet(onDismiss: () -> Unit, onSeeExtras: () -> Unit) {
     val context = LocalContext.current
+    val activity = androidx.activity.compose.LocalActivity.current
     val cs = MaterialTheme.colorScheme
     var choice by remember { mutableIntStateOf(0) }
+    // Check again when the sheet opens (a promo code may have just been redeemed); close once it's bought
+    androidx.compose.runtime.LaunchedEffect(Unit) { Billing.refresh() }
+    if (Premium.unlocked) androidx.compose.runtime.LaunchedEffect(Unit) { onDismiss() }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp).navigationBarsPadding(),
@@ -123,8 +127,9 @@ fun SupporterSheet(onDismiss: () -> Unit, onSeeExtras: () -> Unit) {
                 }
             }
             listOf(
-                Triple(R.string.sup_opt_small, R.string.sup_opt_small_desc, "250 RSD"),
-                Triple(R.string.sup_opt_big, R.string.sup_opt_big_desc, "500 RSD"),
+                // The price as Play shows it (the person's currency); the planned price until Play answers
+                Triple(R.string.sup_opt_small, R.string.sup_opt_small_desc, Billing.prices[Billing.SMALL] ?: "250 RSD"),
+                Triple(R.string.sup_opt_big, R.string.sup_opt_big_desc, Billing.prices[Billing.BIG] ?: "500 RSD"),
             ).forEachIndexed { i, (name, desc, price) ->
                 val on = choice == i
                 Row(
@@ -142,14 +147,20 @@ fun SupporterSheet(onDismiss: () -> Unit, onSeeExtras: () -> Unit) {
                 }
             }
             Button(
-                // Google Play Billing comes when the developer account is ready
-                onClick = { eggToast(context, context.getString(R.string.premium_soon)) },
+                // Google Play (the Play app); the GitHub/Beta apps have no store
+                onClick = {
+                    if (Billing.available && activity != null) Billing.buy(activity, if (choice == 0) Billing.SMALL else Billing.BIG)
+                    else eggToast(context, context.getString(R.string.premium_soon))
+                },
                 colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = GoldDark),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.sup_continue)) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = onSeeExtras) { Text(stringResource(R.string.sup_see_extras)) }
-                TextButton(onClick = { eggToast(context, context.getString(R.string.premium_soon)) }) { Text(stringResource(R.string.sup_restore)) }
+                TextButton(onClick = {
+                    if (Billing.available) { Billing.refresh(); eggToast(context, context.getString(R.string.sup_restoring)) }
+                    else eggToast(context, context.getString(R.string.premium_soon))
+                }) { Text(stringResource(R.string.sup_restore)) }
             }
         }
     }

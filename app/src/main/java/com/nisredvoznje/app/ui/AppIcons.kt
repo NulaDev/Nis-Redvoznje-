@@ -46,7 +46,7 @@ object Premium {
     /** Beta / Preview only: pretend not to be a supporter, to see what everyone else sees (saved). */
     var testLocked by mutableStateOf(false)
         private set
-    val unlocked: Boolean get() = BuildConfig.PREMIUM_FREE && !testLocked
+    val unlocked: Boolean get() = (BuildConfig.PREMIUM_FREE || Billing.owned) && !testLocked
 
     fun load(context: Context) {
         testLocked = HAS_MASTER_TOOLS && context.getSharedPreferences("premium", Context.MODE_PRIVATE).getBoolean("test_locked", false)

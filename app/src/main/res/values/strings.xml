@@ -879,4 +879,5 @@
     <string name="sup_test_desc">Beta only: see the app with the extras locked, like everyone who hasn\'t bought the pack</string>
     <string name="text_contrast_title">Text and contrast</string>
     <string name="tr_card">Screen transitions</string>
+    <string name="sup_restoring">Checking your purchases with Google Play…</string>
 </resources>

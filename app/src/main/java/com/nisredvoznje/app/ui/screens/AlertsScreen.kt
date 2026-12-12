@@ -551,28 +551,31 @@ private fun AlertEditor(
                     val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
                     if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) always() else askFirst.launch(p)
                 }
-                var adaptInfo by remember { mutableStateOf(false) }
-                HorizontalDivider(Modifier.padding(vertical = 2.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.alert_adapt), style = MaterialTheme.typography.titleSmall)
-                        Text(stringResource(R.string.alert_adapt_short), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // "Adapt to where I am" needs location all the time: not in the Play version (it has no such permission)
+                if (com.nisredvoznje.app.BuildConfig.BACKGROUND_LOCATION) {
+                    var adaptInfo by remember { mutableStateOf(false) }
+                    HorizontalDivider(Modifier.padding(vertical = 2.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.alert_adapt), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.alert_adapt_short), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { adaptInfo = true }) {
+                            Icon(Icons.Outlined.Info, stringResource(R.string.alert_adapt_info), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = a.adaptive, onCheckedChange = { a = a.copy(adaptive = it) })
                     }
-                    IconButton(onClick = { adaptInfo = true }) {
-                        Icon(Icons.Outlined.Info, stringResource(R.string.alert_adapt_info), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (adaptInfo) AlertDialog(
+                        onDismissRequest = { adaptInfo = false },
+                        icon = { Icon(Icons.Rounded.MyLocation, null) },
+                        title = { Text(stringResource(R.string.alert_adapt)) },
+                        text = { Text(stringResource(R.string.alert_adapt_desc)) },
+                        confirmButton = { TextButton(onClick = { adaptInfo = false }) { Text(stringResource(R.string.ok)) } },
+                    )
+                    if (a.adaptive && !allowed) OutlinedButton(onClick = ::allow, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.alert_adapt_allow))
                     }
-                    Switch(checked = a.adaptive, onCheckedChange = { a = a.copy(adaptive = it) })
-                }
-                if (adaptInfo) AlertDialog(
-                    onDismissRequest = { adaptInfo = false },
-                    icon = { Icon(Icons.Rounded.MyLocation, null) },
-                    title = { Text(stringResource(R.string.alert_adapt)) },
-                    text = { Text(stringResource(R.string.alert_adapt_desc)) },
-                    confirmButton = { TextButton(onClick = { adaptInfo = false }) { Text(stringResource(R.string.ok)) } },
-                )
-                if (a.adaptive && !allowed) OutlinedButton(onClick = ::allow, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.alert_adapt_allow))
                 }
             }
 

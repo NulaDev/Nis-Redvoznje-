@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Google Play version: same app as "pub", without location "all the time".
+  Google Play only allows background location with a review form and video; walk alerts work without it
+  (they use the walking minutes you set), so the Play version simply leaves it out.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
+</manifest>

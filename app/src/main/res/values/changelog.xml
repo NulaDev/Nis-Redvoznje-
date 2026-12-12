@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_14_1">
+        <item>[new] Behind the scenes: a Google Play version of the app is now built with every release</item>
+    </string-array>
     <string-array name="changelog_4_14_0">
         <item>[fix] Ready for Android 16: the app now targets the newest Android (older phones keep working the same, from Android 8)</item>
     </string-array>

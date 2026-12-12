@@ -76,9 +76,11 @@ jobs:
             ./gradlew assemblePreviewRelease -Ppreview=1 --stacktrace 2>&1 | tee build.log
             cp $A/preview/release/app-preview-arm64-v8a-release.apk "out/NisRedvoznje-Preview-$V.apk"
           else
-            ./gradlew testPubReleaseUnitTest assembleRelease --stacktrace
+            # pub + master APKs, and the Google Play version as an .aab (the file Play Console takes)
+            ./gradlew testPubReleaseUnitTest assemblePubRelease assembleMasterRelease bundlePlayRelease --stacktrace
             cp $A/pub/release/app-pub-arm64-v8a-release.apk "out/NisRedvoznje-$V.apk"
             cp $A/master/release/app-master-arm64-v8a-release.apk "out/NisRedvoznje-Master-$V.apk"
+            cp app/build/outputs/bundle/playRelease/app-play-release.aab "out/NisRedvoznje-Play-$V.aab"
           fi
 
       # preview/* only: when the build fails, the compiler errors go to the ci-log branch (readable without logging in)
@@ -96,7 +98,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: NisRedvoznje-${{ steps.version.outputs.name }}
-          path: out/*.apk
+          path: |
+            out/*.apk
+            out/*.aab
 
       # Only main makes a release, as a pre-release: Master is offered it, the public app only after
       # approval (approve.yml). A version that was already released is never replaced: raise the version.
@@ -114,7 +118,7 @@ jobs:
           python3 tools/release_notes.py "$V" > notes.md
           git tag "v$V"
           git push origin "v$V"
-          gh release create "v$V" out/*.apk --verify-tag --prerelease --latest=false \
+          gh release create "v$V" out/*.apk out/*.aab --verify-tag --prerelease --latest=false \
             --title "Nis Redvoznje $V" --notes-file notes.md
 
       # preview/<name> branches: one pre-release per branch, replaced on every push

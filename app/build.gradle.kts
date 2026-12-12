@@ -22,8 +22,10 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 336
-        versionName = "4.14.0"
+        versionCode = 337
+        versionName = "4.14.1"
+        // Walk alerts may adapt to where you are (needs location "all the time"); off in the Play version
+        buildConfigField("boolean", "BACKGROUND_LOCATION", "true")
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -73,6 +75,12 @@ android {
     flavorDimensions += "channel"
     productFlavors {
         create("pub") { dimension = "channel" }
+        // play = the Google Play version: the pub app (same id) without background location (src/play).
+        // Built as an .aab for uploading to Play (build-apk.yml).
+        create("play") {
+            dimension = "channel"
+            buildConfigField("boolean", "BACKGROUND_LOCATION", "false")
+        }
         create("master") {
             dimension = "channel"
             applicationIdSuffix = ".master"
@@ -85,6 +93,8 @@ android {
         }
     }
     sourceSets {
+        // The Play version uses the public app's own code (no Beta tools)
+        getByName("play") { java.srcDir("src/pub/java") }
         getByName("preview") {
             java.srcDir("src/master/java")
             res.srcDir("src/master/res")

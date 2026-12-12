@@ -231,6 +231,8 @@ object WalkAlerts {
     fun mayLocate(context: Context): Boolean {
         fun has(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
         val any = has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
+        // The Play version has no background location: walk alerts use the minutes you set
+        if (!com.nisredvoznje.app.BuildConfig.BACKGROUND_LOCATION) return false
         return any && (Build.VERSION.SDK_INT < 29 || has(Manifest.permission.ACCESS_BACKGROUND_LOCATION))
     }
 

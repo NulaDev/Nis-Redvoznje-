@@ -321,7 +321,7 @@
     <string name="more">More</string>
     <string name="alert_card_hint">Know when to leave for your bus. Tap to set it up.</string>
     <string name="set_timetable">Lines and timetable</string>
-    <string name="set_timetable_desc">Start tab, city lines, winter and summer, night buses</string>
+    <string name="set_timetable_desc">Start tab, city lines, winter and summer, night buses, exit question</string>
     <string name="set_updates_desc">New versions of the app</string>
     <string name="set_news_desc">Every change, newest first</string>
     <string name="set_sources_desc">Where the timetables and maps come from</string>
@@ -617,14 +617,14 @@
     <string name="set_look_desc">Light or dark, colors, animations</string>
     <string name="set_language_desc">English or Serbian</string>
     <string name="set_maps">Map and data</string>
-    <string name="set_maps_desc">Map without internet, data saver, cache, timetable source</string>
+    <string name="set_maps_desc">Map without internet, your location on the map, data saver, timetable source</string>
     <string name="set_a11y_desc">Bigger text, more contrast, detailed view</string>
     <string name="set_data">Backup and reset</string>
     <string name="set_data_desc">Settings saved before each update, or start over</string>
     <string name="set_phone">Phone and battery</string>
-    <string name="set_phone_desc">Battery, location, widgets, Light mode</string>
+    <string name="set_phone_desc">Battery, widgets, Light mode</string>
     <string name="set_help">Help and about</string>
-    <string name="set_help_desc">Guide, what\'s new, updates, report a problem</string>
+    <string name="set_help_desc">Guide, what\'s new, privacy, report a problem</string>
     <string name="set_beta_desc">Test tools: pretend date, fake location, smoothness</string>
     <string name="set_value_off">Off</string>
     <string name="set_map_none">Not downloaded</string>
@@ -774,4 +774,7 @@
     <string name="privacy_desc">What the app does with your data</string>
     <string name="privacy_online">Read it online</string>
     <string name="privacy_body">Nis Redvoznje is an unofficial bus timetable app for Niš, made by an independent developer. No account, no ads, no analytics, no tracking, and nothing is sold.\n\nOn your phone: your stops, lines, Home / Work, reminders, walk alerts, settings, the automatic settings backups and the crash log are kept only on your phone. Uninstalling the app or Reset the app deletes them.\n\nLocation: used only if you allow it, for stops near you, walking routes and walk alerts. It is not stored or sent to us. The version from Google Play never uses location in the background; only the version from GitHub can check it once just before a walk alert with “adapt to where I am” on.\n\nServices the app loads data from (they can see your IP address and the request): jgpnis.rs (timetables and news), OpenFreeMap (map), FOSSGIS OSRM at routing.openstreetmap.de (walking routes: the start and end point), Photon by Komoot (place search: the text you search), OpenStreetMap Overpass (suburban routes) and GitHub (updates, only in the GitHub version).\n\nBug reports: never sent by themselves. If you choose to send one, it holds the app version, phone model, Android version and recent errors, and goes by your email app to nis.dev.studio@gmail.com.\n\nPermissions: location, notifications, alarms and reminders, start at phone startup (to keep reminders), internet, vibration.\n\nQuestions: nis.dev.studio@gmail.com</string>
+    <string name="battery_widgets_card">Battery and widgets</string>
+    <string name="light_card">Light mode</string>
+    <string name="map_card">On the map</string>
 </resources>

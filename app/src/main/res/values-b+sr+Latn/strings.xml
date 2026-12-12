@@ -321,7 +321,7 @@
     <string name="more">Više</string>
     <string name="alert_card_hint">Saznajte kada da krenete na autobus. Dodirnite da podesite.</string>
     <string name="set_timetable">Linije i red vožnje</string>
-    <string name="set_timetable_desc">Početna kartica, gradske linije, zimski i letnji, noćni autobusi</string>
+    <string name="set_timetable_desc">Početna kartica, gradske linije, zimski i letnji, noćni autobusi, pitanje pri izlasku</string>
     <string name="set_updates_desc">Nove verzije aplikacije</string>
     <string name="set_news_desc">Sve promene, najnovije prve</string>
     <string name="set_sources_desc">Odakle su redovi vožnje i mape</string>
@@ -620,14 +620,14 @@
     <string name="set_look_desc">Svetla ili tamna, boje, animacije</string>
     <string name="set_language_desc">Engleski ili srpski</string>
     <string name="set_maps">Mapa i podaci</string>
-    <string name="set_maps_desc">Mapa bez interneta, ušteda podataka, keš, izvor reda vožnje</string>
+    <string name="set_maps_desc">Mapa bez interneta, vaša lokacija na mapi, ušteda podataka, izvor reda vožnje</string>
     <string name="set_a11y_desc">Veći tekst, veći kontrast, detaljan prikaz</string>
     <string name="set_data">Rezervna kopija i reset</string>
     <string name="set_data_desc">Podešavanja sačuvana pre svakog ažuriranja, ili počnite iznova</string>
     <string name="set_phone">Telefon i baterija</string>
-    <string name="set_phone_desc">Baterija, lokacija, vidžeti, Lagani režim</string>
+    <string name="set_phone_desc">Baterija, vidžeti, Lagani režim</string>
     <string name="set_help">Pomoć i o aplikaciji</string>
-    <string name="set_help_desc">Vodič, novosti, ažuriranja, prijava problema</string>
+    <string name="set_help_desc">Vodič, novosti, privatnost, prijava problema</string>
     <string name="set_beta_desc">Alati za testiranje: lažni datum, lažna lokacija, glatkoća</string>
     <string name="set_value_off">Isključeno</string>
     <string name="set_map_none">Nije preuzeta</string>
@@ -777,4 +777,7 @@
     <string name="privacy_desc">Šta aplikacija radi sa vašim podacima</string>
     <string name="privacy_online">Pročitajte na internetu</string>
     <string name="privacy_body">Nis Redvoznje je nezvanična aplikacija za red vožnje autobusa u Nišu, koju je napravio nezavisni programer. Bez naloga, bez reklama, bez analitike, bez praćenja i ništa se ne prodaje.\n\nNa telefonu: stanice, linije, Kuća / Posao, podsetnici, upozorenja za polazak, podešavanja, automatske kopije podešavanja i zapis o rušenju čuvaju se samo na vašem telefonu. Brisanje aplikacije ili Resetuj aplikaciju ih briše.\n\nLokacija: koristi se samo ako je dozvolite, za stanice u blizini, pešačke putanje i upozorenja za polazak. Ne čuva se niti šalje nama. Verzija sa Google Play-a nikada ne koristi lokaciju u pozadini; samo verzija sa GitHub-a može jednom da je proveri pre upozorenja, uz uključeno „prilagodi se gde sam“.\n\nServisi sa kojih aplikacija preuzima podatke (vide vašu IP adresu i zahtev): jgpnis.rs (red vožnje i vesti), OpenFreeMap (mapa), FOSSGIS OSRM na routing.openstreetmap.de (pešačke putanje: početna i krajnja tačka), Photon (Komoot) (pretraga mesta: tekst koji tražite), OpenStreetMap Overpass (prigradske linije) i GitHub (ažuriranja, samo u verziji sa GitHub-a).\n\nPrijava problema: nikada se ne šalje sama. Ako izaberete da je pošaljete, sadrži verziju aplikacije, model telefona, verziju Androida i nedavne greške, i ide preko vaše imejl aplikacije na nis.dev.studio@gmail.com.\n\nDozvole: lokacija, obaveštenja, alarmi i podsetnici, pokretanje pri uključivanju telefona (da podsetnici ostanu), internet, vibracija.\n\nPitanja: nis.dev.studio@gmail.com</string>
+    <string name="battery_widgets_card">Baterija i vidžeti</string>
+    <string name="light_card">Lagani režim</string>
+    <string name="map_card">Na mapi</string>
 </resources>

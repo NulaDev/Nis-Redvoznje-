@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_15_1">
+        <item>[look] Podešavanja sređena: precizna lokacija je u Mapa i podaci, „Potvrdi pre izlaska“ je u Linije i red vožnje</item>
+    </string-array>
     <string-array name="changelog_4_15_0">
         <item>[new@settings/privacy] Pravila privatnosti u Pomoć i o aplikaciji, i kratka napomena čemu služi lokacija pre nego što je aplikacija zatraži</item>
     </string-array>

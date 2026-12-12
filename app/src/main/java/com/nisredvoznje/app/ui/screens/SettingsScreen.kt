@@ -381,6 +381,14 @@ fun SettingsScreen(
                     checked = settings.hideSuburban,
                     onChange = vm::setHideSuburban,
                 )
+                // Back on Lines: "Exit the app?" (turned off by "Don't show this again" in that dialog)
+                SwitchRow(
+                    title = stringResource(R.string.gen_confirm_exit),
+                    icon = Icons.AutoMirrored.Rounded.Logout,
+                    subtitle = stringResource(R.string.gen_confirm_exit_desc),
+                    checked = settings.confirmExit,
+                    onChange = vm::setConfirmExit,
+                )
                 // 8. Forget recent searches
                 var searches by remember { mutableIntStateOf(com.nisredvoznje.app.data.RecentSearches.count(context)) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -503,22 +511,10 @@ fun SettingsScreen(
             com.nisredvoznje.app.ui.TestModeBanner()
             if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) com.nisredvoznje.app.ui.MasterTools()
             }
-            // Phone and battery: Android's battery rules, location, widgets, and how the app behaves
+            // Phone and battery: Android's battery rules, widgets and Light mode
             if (page == "phone") {
             com.nisredvoznje.app.ui.BatteryAlertCard() // Android may delay walk alerts
-            SettingsCard(stringResource(R.string.adv_battery_location), Icons.Rounded.BatteryChargingFull) {
-                // Precise location on maps
-                var precise by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.preciseLocation(ctx)) }
-                SwitchRow(
-                    title = stringResource(R.string.precise_location),
-                    icon = Icons.Rounded.MyLocation,
-                    subtitle = stringResource(if (precise) R.string.precise_location_on else R.string.precise_location_off),
-                    checked = precise,
-                    onChange = {
-                        precise = it
-                        com.nisredvoznje.app.data.BatteryPrefs.setPreciseLocation(ctx, it)
-                    },
-                )
+            SettingsCard(stringResource(R.string.battery_widgets_card), Icons.Rounded.BatteryChargingFull) {
                 // Widget refresh: the choice only matters while a widget is on the home screen
                 var minutes by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.widgetMinutes(ctx)) }
                 val hasWidgets = remember { com.nisredvoznje.app.widget.WidgetRefreshWorker.hasWidgets(ctx) }
@@ -547,7 +543,7 @@ fun SettingsScreen(
                 com.nisredvoznje.app.ui.BatteryCheckRow() // a quiet ✓ when all is fine
             }
 
-            SettingsCard(stringResource(R.string.set_app_card), Icons.Rounded.Tune) {
+            SettingsCard(stringResource(R.string.light_card), Icons.Rounded.Speed) {
                 // Light mode for older phones (on by itself on a weak phone)
                 // While battery saver turned it on by itself, the switch shows on and waits (it turns off with saver)
                 val bySaver = !settings.lightManual && settings.lightAuto && settings.batterySaver
@@ -566,14 +562,6 @@ fun SettingsScreen(
                     checked = settings.lightAuto,
                     onChange = vm::setLightAuto,
                 )
-                // Back on Lines: "Exit the app?" (turned off by "Don't show this again" in that dialog)
-                SwitchRow(
-                    title = stringResource(R.string.gen_confirm_exit),
-                    icon = Icons.AutoMirrored.Rounded.Logout,
-                    subtitle = stringResource(R.string.gen_confirm_exit_desc),
-                    checked = settings.confirmExit,
-                    onChange = vm::setConfirmExit,
-                )
             }
             }
             // Map and data: first a big answer to "does my map work without internet?", then when it downloads,
@@ -583,6 +571,20 @@ fun SettingsScreen(
             com.nisredvoznje.app.ui.OfflineMapHero(onDeleted = { mapMode = com.nisredvoznje.app.data.OfflineMapAuto.OFF })
             SettingsCard(stringResource(R.string.when_title), Icons.Rounded.Download) {
                 com.nisredvoznje.app.ui.OfflineMapWhen(mapMode) { mapMode = it }
+            }
+            SettingsCard(stringResource(R.string.map_card), Icons.Rounded.Map) {
+                // Precise location on maps
+                var precise by remember { mutableStateOf(com.nisredvoznje.app.data.BatteryPrefs.preciseLocation(ctx)) }
+                SwitchRow(
+                    title = stringResource(R.string.precise_location),
+                    icon = Icons.Rounded.MyLocation,
+                    subtitle = stringResource(if (precise) R.string.precise_location_on else R.string.precise_location_off),
+                    checked = precise,
+                    onChange = {
+                        precise = it
+                        com.nisredvoznje.app.data.BatteryPrefs.setPreciseLocation(ctx, it)
+                    },
+                )
             }
             SettingsCard(stringResource(R.string.set_data_card), Icons.Rounded.Storage) {
                 com.nisredvoznje.app.ui.DataSaverRow()
@@ -613,7 +615,7 @@ fun SettingsScreen(
             }
 
             }
-            // Help and about: guide, setup again, what's new, sources (updates: the card on top of Settings); report a problem
+            // Help and about: guide, setup again, what's new, sources, privacy (updates: the card on top of Settings); report a problem
             if (page == "help") {
             SettingsCard(stringResource(R.string.set_help_card), Icons.AutoMirrored.Rounded.HelpOutline) {
                 HelpRow(Icons.Rounded.MenuBook, stringResource(R.string.guide_open), stringResource(R.string.set_guide_desc)) { onOpenGuide() }

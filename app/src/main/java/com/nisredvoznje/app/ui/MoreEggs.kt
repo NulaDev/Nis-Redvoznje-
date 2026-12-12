@@ -68,6 +68,11 @@ import kotlin.random.Random
  *  - Pull to refresh Lines 10 times in a minute: "Polako, polako!".
  *  - The app's birthday ([BIRTHDAY_MONTH]/[BIRTHDAY_DAY]): confetti, once that day.
  *  - Tap the version number (About this app) 7 times: a little bus game.
+ * 4.22.0:
+ *  - Friday the 13th: line 13 wears a ghost.  Search "tvrđava": a walk tip.  Search "42" (no such line): the answer.
+ *  - Long-press the title of a main screen: headlights (the title glows amber) and a beep.
+ *  - 100th time you open the app: a one-time card.  First open in December: a winter card.
+ *  - Tap the Colors icon (Settings → Look) 10 times: a rainbow bus.  At 00:00 a bus drives across.
  */
 
 const val NISVILLE_FROM = 8
@@ -88,6 +93,43 @@ object Eggs {
         while (pulls.isNotEmpty() && now - pulls.first() > 60_000) pulls.removeFirst()
         if (pulls.size >= 10) { pulls.clear(); return true }
         return false
+    }
+
+    fun isFriday13(): Boolean = AppClock.today().let { it.dayOfMonth == 13 && it.dayOfWeek == java.time.DayOfWeek.FRIDAY }
+
+    /** Long-press on a main screen's title: the time the headlights went on (the title glows for a second). */
+    var lightsAt by mutableLongStateOf(0L)
+    fun headlights(context: Context) { lightsAt = System.currentTimeMillis(); honk(context) }
+
+    /** Taps on the Colors icon: the 10th within a few seconds sends a rainbow bus. */
+    private var colorTaps = 0
+    private var lastColorTap = 0L
+    fun colorsTap() {
+        val now = System.currentTimeMillis()
+        colorTaps = if (now - lastColorTap > 2500) 1 else colorTaps + 1
+        lastColorTap = now
+        if (colorTaps >= 10) { colorTaps = 0; SecretBus.drive(rainbow = true) }
+    }
+
+    /** One-time cards on Lines: the 100th app open, and the first open each December. */
+    var show100 by mutableStateOf(false)
+    var showWinter by mutableStateOf(false)
+    private var counted = false
+    fun countOpen(context: Context) {
+        if (counted) return
+        counted = true
+        val prefs = context.getSharedPreferences("eggs", Context.MODE_PRIVATE)
+        val opens = prefs.getInt("opens", 0) + 1
+        prefs.edit().putInt("opens", opens).apply()
+        if (opens >= 100 && !prefs.getBoolean("open100_shown", false)) {
+            show100 = true
+            prefs.edit().putBoolean("open100_shown", true).apply()
+        }
+        val today = AppClock.today()
+        if (today.monthValue == 12 && prefs.getInt("winter_year", 0) != today.year) {
+            showWinter = true
+            prefs.edit().putInt("winter_year", today.year).apply()
+        }
     }
 
     /** Taps on the version number: the 7th within a few seconds opens the bus game. */

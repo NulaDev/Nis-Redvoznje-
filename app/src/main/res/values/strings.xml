@@ -836,4 +836,8 @@
     <string name="egg_game_over">Time\'s up! %1$d passengers. Best: %2$d</string>
     <string name="egg_game_brake">Hold to brake</string>
     <string name="egg_game_again">Play again</string>
+    <string name="egg_fortress">The fortress is a short walk from the stops in the centre. Go for a walk!</string>
+    <string name="egg_42">Line 42 doesn\'t exist, but it\'s the answer to everything.</string>
+    <string name="egg_100">You\'ve opened the app 100 times. You\'re a real Nišlija! Thanks for riding along.</string>
+    <string name="egg_winter">Winter is here. Dress warm at the stop!</string>
 </resources>

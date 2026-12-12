@@ -71,7 +71,17 @@ object SecretBus {
         val now = System.currentTimeMillis()
         taps = if (now - lastTap > 2500) 1 else taps + 1
         lastTap = now
-        if (taps >= 7) { taps = 0; runs = now }
+        if (taps >= 7) { taps = 0; rainbow = false; runs = now }
+    }
+
+    /** true = the next run is the rainbow bus. */
+    var rainbow by mutableStateOf(false)
+        private set
+
+    /** Send the bus now (midnight, or the rainbow bus). */
+    fun drive(rainbow: Boolean = false) {
+        this.rainbow = rainbow
+        runs = System.currentTimeMillis()
     }
 }
 
@@ -94,6 +104,15 @@ fun ThemeEggsOverlay(animate: Boolean, style: AppStyle, bottomSpace: Dp) {
     val context = LocalContext.current
     // The secret bus always drives (you asked for it), just without the bounce when animations are off
     BusRun(animate, bottomSpace)
+    LaunchedEffect(Unit) { Eggs.countOpen(context) }
+    // Midnight: at 00:00 a bus drives across (checked at the start of every minute)
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = AppClock.now()
+            if (now.hour == 0 && now.minute == 0) SecretBus.drive()
+            delay(60_000L - (now.second * 1000L + now.nano / 1_000_000L))
+        }
+    }
     // 7 taps on the version number (About this app): the bus game
     if (Eggs.gameOpen) BusGameDialog { Eggs.gameOpen = false }
     if (!animate) return
@@ -300,12 +319,16 @@ private fun BusRun(animate: Boolean, bottomSpace: Dp) {
         val x = (maxWidth + w) * progress.value - w
         Canvas(
             Modifier.offset(x = x, y = maxHeight - bottomSpace - 56.dp - (bob * 2).dp).size(w, 50.dp).graphicsLayer(),
-        ) { drawCityBus(cs.primary, cs.onPrimary) }
+        ) {
+            // The rainbow bus: its colour runs through the rainbow while it drives
+            val body = if (SecretBus.rainbow) Color.hsv((progress.value * 720f) % 360f, 0.7f, 0.95f) else cs.primary
+            drawCityBus(body, if (SecretBus.rainbow) Color.White else cs.onPrimary)
+        }
     }
 }
 
 /** Two short beeps, like a bus horn (quiet when the phone is on silent). */
-private fun honk(context: Context) {
+internal fun honk(context: Context) {
     runCatching {
         val am = context.getSystemService(android.media.AudioManager::class.java)
         if (am?.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL) return

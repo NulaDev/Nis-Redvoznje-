@@ -205,7 +205,8 @@ fun SettingsScreen(
                     onChange = vm::setAmoled,
                 )
             }
-            SettingsCard(stringResource(R.string.colors_title), Icons.Rounded.Palette) {
+            // Easter egg: tap the Colors icon 10 times → a rainbow bus
+            SettingsCard(stringResource(R.string.colors_title), Icons.Rounded.Palette, onIconTap = { com.nisredvoznje.app.ui.Eggs.colorsTap() }) {
                 ThemeCards(vm, settings)
                 // The Christmas look by itself in the Christmas season: a surprise, so the switch only shows
                 // during the season (15 Dec – 15 Jan), when the look is on and people may want to turn it off.

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_22_0">
+        <item>[new] U aplikaciji je skriveno još tajni. Neke se pojavljuju samo posebnim danima 🤫</item>
+    </string-array>
     <string-array name="changelog_4_21_0">
         <item>[new] U aplikaciji je skriveno nekoliko novih tajni. Srećna potraga 🤫</item>
     </string-array>

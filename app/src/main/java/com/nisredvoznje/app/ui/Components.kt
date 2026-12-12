@@ -138,7 +138,8 @@ fun LineNumberBadge(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            number,
+            // Easter egg: on Friday the 13th, line 13 wears a ghost
+            if (number == "13" && remember { Eggs.isFriday13() }) "13👻" else number,
             style = textStyle,
             fontWeight = FontWeight.Black,
             color = content,
@@ -351,8 +352,23 @@ fun AppTopBar(
         title = {
             // Shrinks until it fits next to the buttons
             var size by remember(title) { mutableIntStateOf(28) }
+            // Easter egg: long-press the title of a main screen → headlights (glows amber for a second) + beep
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            val lightsOn = Eggs.lightsAt
+            var glowing by remember { androidx.compose.runtime.mutableStateOf(false) }
+            LaunchedEffect(lightsOn) {
+                if (lightsOn == 0L) return@LaunchedEffect
+                glowing = true; kotlinx.coroutines.delay(1200); glowing = false
+            }
+            val titleColor by androidx.compose.animation.animateColorAsState(
+                if (glowing) Color(0xFFFFC94D) else MaterialTheme.colorScheme.onSurface, label = "headlights",
+            )
             Text(
                 title,
+                color = titleColor,
+                modifier = if (onOpenSettings == null) Modifier else Modifier.pointerInput(Unit) {
+                    androidx.compose.foundation.gestures.detectTapGestures(onLongPress = { Eggs.headlights(ctx) })
+                },
                 style = MaterialTheme.typography.headlineMedium,
                 fontSize = androidx.compose.ui.unit.TextUnit(size.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp),
                 fontWeight = FontWeight.ExtraBold,

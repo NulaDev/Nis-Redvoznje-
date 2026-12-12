@@ -839,4 +839,8 @@
     <string name="egg_game_over">Vreme je isteklo! %1$d putnika. Rekord: %2$d</string>
     <string name="egg_game_brake">Drži za kočenje</string>
     <string name="egg_game_again">Igraj ponovo</string>
+    <string name="egg_fortress">Tvrđava je na kratkoj šetnji od stanica u centru. Prošetaj se!</string>
+    <string name="egg_42">Linija 42 ne postoji, ali je odgovor na sve.</string>
+    <string name="egg_100">Otvorio si aplikaciju 100 puta. Pravi si Nišlija! Hvala što se voziš s nama.</string>
+    <string name="egg_winter">Stigla je zima. Obuci se toplo za stanicu!</string>
 </resources>

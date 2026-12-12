@@ -338,9 +338,20 @@ fun LinesScreen(
                         if (!nightOwlHidden && com.nisredvoznje.app.ui.Eggs.isNightOwl()) item(key = "egg-night") {
                             com.nisredvoznje.app.ui.EggCard("🌙", stringResource(R.string.egg_night)) { nightOwlHidden = true }
                         }
+                        if (com.nisredvoznje.app.ui.Eggs.show100) item(key = "egg-100") {
+                            com.nisredvoznje.app.ui.EggCard("🏅", stringResource(R.string.egg_100)) { com.nisredvoznje.app.ui.Eggs.show100 = false }
+                        }
+                        if (com.nisredvoznje.app.ui.Eggs.showWinter) item(key = "egg-winter") {
+                            com.nisredvoznje.app.ui.EggCard("❄️", stringResource(R.string.egg_winter)) { com.nisredvoznje.app.ui.Eggs.showWinter = false }
+                        }
                         when (key.trim()) {
                             "burek" -> item(key = "egg-burek") { com.nisredvoznje.app.ui.EggCard("🥐", stringResource(R.string.egg_burek)) }
                             "stefan" -> item(key = "egg-stefan") { com.nisredvoznje.app.ui.EggCard("🚌", stringResource(R.string.egg_credits)) }
+                            "tvrdava" -> item(key = "egg-fortress") { com.nisredvoznje.app.ui.EggCard("🏰", stringResource(R.string.egg_fortress)) }
+                            // Only while there really is no line 42
+                            "42" -> if (s.data.none { it.number.searchKey() == "42" }) item(key = "egg-42") {
+                                com.nisredvoznje.app.ui.EggCard("🌌", stringResource(R.string.egg_42))
+                            }
                         }
                         if (stopHits.isNotEmpty()) {
                             item(key = "stop-hits-header") {

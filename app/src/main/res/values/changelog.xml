@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_22_0">
+        <item>[new] Even more secrets are hidden in the app. Some only show up on special days 🤫</item>
+    </string-array>
     <string-array name="changelog_4_21_0">
         <item>[new] A few new secrets are hidden in the app. Happy hunting 🤫</item>
     </string-array>

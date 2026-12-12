@@ -12,4 +12,33 @@
         <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
         <item name="postSplashScreenTheme">@style/Theme.NisRedvoznje</item>
     </style>
+
+    <!-- The start screen for each app icon (Settings → Look → App icon), same bus as the icon.
+         Android 8–11: picked by the app itself; Android 13+: saved with the system (values-v31/splash_icons.xml). -->
+    <style name="Theme.NisRedvoznje.Starting.Dark">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_dark_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_dark_background</item>
+    </style>
+    <style name="Theme.NisRedvoznje.Starting.Night">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_night_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_night_background</item>
+    </style>
+    <style name="Theme.NisRedvoznje.Starting.Retro">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_retro_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_retro_background</item>
+    </style>
+    <style name="Theme.NisRedvoznje.Starting.Mint">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_mint_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_mint_background</item>
+    </style>
+    <style name="Theme.NisRedvoznje.Starting.Sunset">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_sunset_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_sunset_background</item>
+    </style>
+    <!-- Empty below Android 12 (only used on 13+, see values-v31/splash_icons.xml) -->
+    <style name="SplashIcon.Dark" parent="android:Theme.DeviceDefault.NoActionBar" />
+    <style name="SplashIcon.Night" parent="android:Theme.DeviceDefault.NoActionBar" />
+    <style name="SplashIcon.Retro" parent="android:Theme.DeviceDefault.NoActionBar" />
+    <style name="SplashIcon.Mint" parent="android:Theme.DeviceDefault.NoActionBar" />
+    <style name="SplashIcon.Sunset" parent="android:Theme.DeviceDefault.NoActionBar" />
 </resources>

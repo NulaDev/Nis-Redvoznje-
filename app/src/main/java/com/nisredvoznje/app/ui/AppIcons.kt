@@ -51,15 +51,24 @@ object Premium {
  * The default is ".MainActivity" (its old name, so icons already on home screens keep working).
  */
 object AppIcons {
-    class AppIcon(val key: String, val alias: String, val foreground: Int, val background: Int, val name: Int, val premium: Boolean)
+    class AppIcon(
+        val key: String, val alias: String, val foreground: Int, val background: Int, val name: Int, val premium: Boolean,
+        /** Start screen: the app's own (Android 8–11) and the one Android draws (13+); 0 = the default from the manifest. */
+        val startTheme: Int = 0, val systemSplash: Int = 0,
+    )
 
     val all = listOf(
         AppIcon("default", "MainActivity", R.drawable.ic_launcher_foreground, R.color.ic_launcher_background, R.string.icon_default, false),
-        AppIcon("dark", "IconDark", R.drawable.ic_launcher_dark_foreground, R.color.ic_launcher_dark_background, R.string.icon_dark, true),
-        AppIcon("night", "IconNight", R.drawable.ic_launcher_night_foreground, R.color.ic_launcher_night_background, R.string.icon_night, true),
-        AppIcon("retro", "IconRetro", R.drawable.ic_launcher_retro_foreground, R.color.ic_launcher_retro_background, R.string.icon_retro, true),
-        AppIcon("mint", "IconMint", R.drawable.ic_launcher_mint_foreground, R.color.ic_launcher_mint_background, R.string.icon_mint, true),
-        AppIcon("sunset", "IconSunset", R.drawable.ic_launcher_sunset_foreground, R.color.ic_launcher_sunset_background, R.string.icon_sunset, true),
+        AppIcon("dark", "IconDark", R.drawable.ic_launcher_dark_foreground, R.color.ic_launcher_dark_background, R.string.icon_dark, true,
+            R.style.Theme_NisRedvoznje_Starting_Dark, R.style.SplashIcon_Dark),
+        AppIcon("night", "IconNight", R.drawable.ic_launcher_night_foreground, R.color.ic_launcher_night_background, R.string.icon_night, true,
+            R.style.Theme_NisRedvoznje_Starting_Night, R.style.SplashIcon_Night),
+        AppIcon("retro", "IconRetro", R.drawable.ic_launcher_retro_foreground, R.color.ic_launcher_retro_background, R.string.icon_retro, true,
+            R.style.Theme_NisRedvoznje_Starting_Retro, R.style.SplashIcon_Retro),
+        AppIcon("mint", "IconMint", R.drawable.ic_launcher_mint_foreground, R.color.ic_launcher_mint_background, R.string.icon_mint, true,
+            R.style.Theme_NisRedvoznje_Starting_Mint, R.style.SplashIcon_Mint),
+        AppIcon("sunset", "IconSunset", R.drawable.ic_launcher_sunset_foreground, R.color.ic_launcher_sunset_background, R.string.icon_sunset, true,
+            R.style.Theme_NisRedvoznje_Starting_Sunset, R.style.SplashIcon_Sunset),
     )
 
     private fun component(context: Context, icon: AppIcon) = ComponentName(context.packageName, "com.nisredvoznje.app." + icon.alias)
@@ -76,6 +85,19 @@ object AppIcons {
         }?.key ?: "default"
     }
 
+    /**
+     * The start screen follows the icon. Android 13+ remembers it (it draws the screen before the app runs);
+     * call on every start too, so it's right after a reinstall or a restore. Android 12 always shows the classic one.
+     */
+    fun syncSplash(activity: android.app.Activity, key: String = current(activity)) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        val icon = all.firstOrNull { it.key == key } ?: return
+        runCatching { activity.splashScreen.setSplashScreenTheme(icon.systemSplash) }
+    }
+
+    /** Android 8–11: the app draws its start screen itself, from this theme (set before installSplashScreen). */
+    fun startTheme(context: Context): Int = all.firstOrNull { it.key == current(context) }?.startTheme ?: 0
+
     /** Switch on [key] first, then the others off (so there's never a moment with no icon at all). */
     fun set(context: Context, key: String) {
         val pm = context.packageManager
@@ -84,6 +106,7 @@ object AppIcons {
         all.filter { it != chosen }.forEach {
             pm.setComponentEnabledSetting(component(context, it), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
         }
+        (context as? android.app.Activity)?.let { syncSplash(it, key) }
     }
 }
 

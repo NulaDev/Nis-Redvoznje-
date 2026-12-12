@@ -81,11 +81,17 @@ class AppActivity : AppCompatActivity() {
         Prefs(this).settings.value.themeMode.applyNightMode()
         // New install: Serbian by default
         com.nisredvoznje.app.ui.Welcome.applyDefaultLanguage(this)
+        // Start screen in the colors of the chosen app icon (Android 8–11 draw it here; 13+ in syncSplash below)
+        if (android.os.Build.VERSION.SDK_INT < 31) {
+            val theme = com.nisredvoznje.app.ui.AppIcons.startTheme(this)
+            if (theme != 0) setTheme(theme)
+        }
         // Start screen (app icon) until the first frame; then it fades out instead of cutting away
         installSplashScreen().setOnExitAnimationListener { splash ->
             splash.view.animate().alpha(0f).setDuration(180L).withEndAction { splash.remove() }.start()
         }
         super.onCreate(savedInstanceState)
+        com.nisredvoznje.app.ui.AppIcons.syncSplash(this)
         enableEdgeToEdge()
         MapLibre.getInstance(this) // map engine (OpenFreeMap tiles, no API key)
         val app = applicationContext

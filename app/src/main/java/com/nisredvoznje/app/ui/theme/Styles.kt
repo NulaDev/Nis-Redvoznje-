@@ -28,6 +28,12 @@ private val palettes: Map<AppStyle, Pair<Palette, Palette>> = mapOf(
         palette(0x0F1F17, 0x1B3326, 0xF4EFE6, 0xB9C7BC, 0xE5484D, 0xE8B84A, 0x5FBF7A) to
             palette(0xFBF7F0, 0xEDE3D3, 0x1D2B22, 0x4F5E53, 0xB3261E, 0x8A6100, 0x2E7D4F)
         ),
+    // Niš: dark = the fortress at night over the Nišava (flag blue, lit stone gold, red);
+    // light = the fortress walls by day (warm limestone, the flag's dark blue, crown gold, coat of arms red)
+    AppStyle.NIS to (
+        palette(0x0E1A2E, 0x1B2A44, 0xEEF2F8, 0xAFBBD0, 0x82AEF0, 0xDDBB72, 0xF07A6E) to
+            palette(0xF6F2EA, 0xE7DFD0, 0x14223A, 0x4A566C, 0x1F3F7A, 0x8A6A1F, 0xB3261E)
+        ),
     AppStyle.CATPPUCCIN to (
         palette(0x1E1E2E, 0x313244, 0xCDD6F4, 0xA6ADC8, 0xCBA6F7, 0x89B4FA, 0xA6E3A1) to
             palette(0xEFF1F5, 0xCCD0DA, 0x4C4F69, 0x6C6F85, 0x8839EF, 0x1E66F5, 0x40A02B)

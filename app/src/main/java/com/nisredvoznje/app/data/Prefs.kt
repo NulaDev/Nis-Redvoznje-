@@ -12,6 +12,8 @@ enum class AppStyle(val label: String) {
     MATERIAL(""),
     /** Christmas: pine green, berry red, gold and snow white (label translated in Settings). */
     CHRISTMAS("Christmas"),
+    /** Niš: the city's colours: flag blue, fortress stone, the crown's gold and the coat of arms' red. */
+    NIS("Niš"),
     CATPPUCCIN("Catppuccin"),
     DRACULA("Dracula"),
     NORD("Nord"),

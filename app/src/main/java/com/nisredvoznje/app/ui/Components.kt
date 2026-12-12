@@ -43,6 +43,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -601,3 +602,56 @@ object PillIcons {
     }
 }
 
+
+/**
+ * Does this phone use the 3-button navigation bar (or 2 buttons)? Then Android keeps a tappable strip at the
+ * edge; with gesture navigation there's none. Changes by itself if the phone's setting changes.
+ */
+@Composable
+fun usesButtonNav(): Boolean {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val ld = androidx.compose.ui.platform.LocalLayoutDirection.current
+    val t = androidx.compose.foundation.layout.WindowInsets.tappableElement
+    return t.getBottom(d) > 0 || t.getLeft(d, ld) > 0 || t.getRight(d, ld) > 0
+}
+
+/**
+ * The bottom of the little phones in Settings → Look: the gesture line, or ◁ ○ □ for 3-button phones,
+ * like the person's own phone. [backLit] makes ◁ light up (the motion preview going back).
+ */
+@Composable
+fun MiniNavHint(buttons: Boolean, color: Color, modifier: Modifier = Modifier, backLit: Boolean = false, lit: Color = color) {
+    if (!buttons) {
+        Box(modifier.padding(vertical = 3.dp).size(30.dp, 3.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.7f)))
+        return
+    }
+    val glow by androidx.compose.animation.core.animateFloatAsState(if (backLit) 1f else 0f, label = "navBack")
+    Row(
+        modifier.fillMaxWidth().height(16.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        androidx.compose.foundation.Canvas(Modifier.size(14.dp)) {
+            val s = 1.4.dp.toPx()
+            if (glow > 0f) drawCircle(lit.copy(alpha = 0.3f * glow), radius = size.minDimension / 2)
+            val w = size.width; val h = size.height
+            val p = androidx.compose.ui.graphics.Path().apply {
+                moveTo(w * 0.32f, h * 0.5f); lineTo(w * 0.68f, h * 0.28f); lineTo(w * 0.68f, h * 0.72f); close()
+            }
+            drawPath(p, androidx.compose.ui.graphics.lerp(color, lit, glow), style = androidx.compose.ui.graphics.drawscope.Stroke(s))
+        }
+        androidx.compose.foundation.Canvas(Modifier.size(14.dp)) {
+            drawCircle(color, radius = size.minDimension * 0.22f, style = androidx.compose.ui.graphics.drawscope.Stroke(1.4.dp.toPx()))
+        }
+        androidx.compose.foundation.Canvas(Modifier.size(14.dp)) {
+            val a = size.minDimension * 0.42f
+            drawRoundRect(
+                color,
+                topLeft = androidx.compose.ui.geometry.Offset((size.width - a) / 2, (size.height - a) / 2),
+                size = androidx.compose.ui.geometry.Size(a, a),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx()),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(1.4.dp.toPx()),
+            )
+        }
+    }
+}

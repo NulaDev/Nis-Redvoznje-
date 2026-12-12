@@ -276,10 +276,12 @@ private fun ThemeCard(label: String, c: ColorScheme, selected: Boolean, onClick:
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val shape = RoundedCornerShape(18.dp)
+        // The bottom like the person's own phone: gesture line or ◁ ○ □
+        val buttons = com.nisredvoznje.app.ui.usesButtonNav()
         Column(
             Modifier
                 .fillMaxWidth()
-                .height(204.dp)
+                .height(if (buttons) 220.dp else 212.dp)
                 .border(4.dp, if (selected) c.primary else c.outlineVariant, shape)
                 .clip(shape)
                 .background(c.background),
@@ -352,6 +354,11 @@ private fun ThemeCard(label: String, c: ColorScheme, selected: Boolean, onClick:
                     }
                 }
             }
+            Spacer(Modifier.weight(1f))
+            com.nisredvoznje.app.ui.MiniNavHint(
+                buttons, c.onSurfaceVariant,
+                Modifier.align(Alignment.CenterHorizontally).padding(bottom = if (buttons) 4.dp else 5.dp),
+            )
         }
         Spacer(Modifier.height(8.dp))
         Text(

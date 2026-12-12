@@ -1141,13 +1141,17 @@ private fun TransitionPreview(style: com.nisredvoznje.app.ui.TransitionStyle?, t
     val cs = MaterialTheme.colorScheme
     var page by androidx.compose.runtime.remember(style) { androidx.compose.runtime.mutableIntStateOf(0) }
     var tab by androidx.compose.runtime.remember(style, tabStyle) { androidx.compose.runtime.mutableIntStateOf(0) }
+    // Like the person's own phone: the gesture line, or ◁ ○ □ (◁ lights up when the preview goes back)
+    val buttons = com.nisredvoznje.app.ui.usesButtonNav()
+    var backLit by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     // Open and close a screen (the transition), then switch tabs and back (the tab style), over and over
     androidx.compose.runtime.LaunchedEffect(style, tabStyle) {
         kotlinx.coroutines.delay(500)
         while (true) {
             if (style != null) {
                 page = 1; kotlinx.coroutines.delay(1400)
-                page = 0; kotlinx.coroutines.delay(1200)
+                backLit = true; page = 0; kotlinx.coroutines.delay(450)
+                backLit = false; kotlinx.coroutines.delay(750)
             }
             tab = 1; kotlinx.coroutines.delay(1200)
             tab = 0; kotlinx.coroutines.delay(1200)
@@ -1214,7 +1218,12 @@ private fun TransitionPreview(style: com.nisredvoznje.app.ui.TransitionStyle?, t
                 }
             }
         }
-        PreviewTabBar(tab, tabStyle)
+        PreviewTabBar(tab, tabStyle, bottom = if (buttons) 22.dp else 14.dp)
+        com.nisredvoznje.app.ui.MiniNavHint(
+            buttons, cs.onSurfaceVariant,
+            Modifier.align(Alignment.BottomCenter).padding(bottom = if (buttons) 4.dp else 3.dp),
+            backLit = backLit, lit = cs.primary,
+        )
     } }
 }
 
@@ -1222,11 +1231,11 @@ private fun TransitionPreview(style: com.nisredvoznje.app.ui.TransitionStyle?, t
 
 /** The little phone's bottom menu: three tabs, the chosen one shown the way [tabStyle] does it. */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.PreviewTabBar(selected: Int, tabStyle: String) {
+private fun androidx.compose.foundation.layout.BoxScope.PreviewTabBar(selected: Int, tabStyle: String, bottom: androidx.compose.ui.unit.Dp = 8.dp) {
     val cs = MaterialTheme.colorScheme
     val spring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.62f, stiffness = 420f)
     androidx.compose.foundation.layout.BoxWithConstraints(
-        Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp, vertical = 8.dp).fillMaxWidth().height(24.dp)
+        Modifier.align(Alignment.BottomCenter).padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = bottom).fillMaxWidth().height(24.dp)
             .clip(RoundedCornerShape(50)).background(cs.surfaceContainerHigh).padding(2.dp),
     ) {
         if (tabStyle == "slide") {

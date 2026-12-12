@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_27_1">
+        <item>[look@settings/appearance] The little phones in Look show 3-button navigation if your phone uses it (◁ lights up when the preview goes back)</item>
+    </string-array>
     <string-array name="changelog_4_27_0">
         <item>[look@settings/appearance] Fewer screen transitions: Bounce, Classic, Fade and Android. If you had another one, you now have Bounce</item>
     </string-array>

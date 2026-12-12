@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_27_1">
+        <item>[look@settings/appearance] Mali telefoni u Izgled prikazuju navigaciju sa 3 dugmeta ako je tvoj telefon koristi (◁ zasvetli kad se pregled vraća)</item>
+    </string-array>
     <string-array name="changelog_4_27_0">
         <item>[look@settings/appearance] Manje prelaza ekrana: Odskok, Klasičan, Pretapanje i Android. Ako si imao neki drugi, sada imaš Odskok</item>
     </string-array>

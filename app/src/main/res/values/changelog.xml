@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_17_3">
+        <item>[look] The Christmas look is now a once-a-year surprise: it only appears in the season (15 December – 15 January)</item>
+    </string-array>
     <string-array name="changelog_4_17_2">
         <item>[look] The automatic Christmas look switch only shows during the Christmas season</item>
     </string-array>

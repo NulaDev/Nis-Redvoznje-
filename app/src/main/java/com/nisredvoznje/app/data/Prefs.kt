@@ -367,13 +367,18 @@ class Prefs(context: Context) {
         sp.edit {
             when {
                 // In the season, picking Christmas (already on by itself) keeps your own look for after the season
-                season != null && auto && style == AppStyle.CHRISTMAS -> remove(ChristmasSeason.KEY_SKIP)
+                // (Christmas is never saved as your own look: it's a once-a-year thing)
+                season != null && style == AppStyle.CHRISTMAS -> { remove(ChristmasSeason.KEY_SKIP); putBoolean(ChristmasSeason.KEY_AUTO, true) }
+                season == null && style == AppStyle.CHRISTMAS -> {}
                 // Picking another look in the season: that look, and no Christmas look again until next season
                 season != null && style != AppStyle.CHRISTMAS -> { putString(AppStyle.KEY, style.name); putInt(ChristmasSeason.KEY_SKIP, season) }
                 else -> putString(AppStyle.KEY, style.name)
             }
         }
-        _settings.value = _settings.value.copy(style = ChristmasSeason.effective(sp, AppStyle.read(sp)))
+        _settings.value = _settings.value.copy(
+            style = ChristmasSeason.effective(sp, AppStyle.read(sp)),
+            autoChristmas = sp.getBoolean(ChristmasSeason.KEY_AUTO, true),
+        )
     }
 
     fun setAutoChristmas(on: Boolean) {
@@ -422,8 +427,9 @@ object ChristmasSeason {
 
     /** The look to use: Christmas in the season (unless turned off or skipped), else the chosen one. */
     fun effective(sp: android.content.SharedPreferences, chosen: AppStyle): AppStyle {
-        val s = season() ?: return chosen
-        if (!sp.getBoolean(KEY_AUTO, true) || sp.getInt(KEY_SKIP, -1) == s) return chosen
+        // Outside the season there's no Christmas look at all (also if it was saved by an older version)
+        val s = season() ?: return if (chosen == AppStyle.CHRISTMAS) AppStyle.MATERIAL else chosen
+        if (!sp.getBoolean(KEY_AUTO, true) || sp.getInt(KEY_SKIP, -1) == s) return if (chosen == AppStyle.CHRISTMAS) AppStyle.MATERIAL else chosen
         return AppStyle.CHRISTMAS
     }
 }

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_17_3">
+        <item>[look] Božićni izgled je sada iznenađenje jednom godišnje: pojavljuje se samo u sezoni (15. decembar – 15. januar)</item>
+    </string-array>
     <string-array name="changelog_4_17_2">
         <item>[look] Prekidač za automatski božićni izgled se prikazuje samo tokom božićne sezone</item>
     </string-array>

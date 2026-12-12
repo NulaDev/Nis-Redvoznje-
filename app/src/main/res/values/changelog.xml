@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_18_1">
+        <item>[fix@settings/help] Report a problem: "Email the report" now opens your email app with everything filled in, so you just tap Send</item>
+    </string-array>
     <string-array name="changelog_4_18_0">
         <item>[new@settings/appearance?focus=font] Fancy fonts: Round, Bubble, Hand and Retro. The phone font stays the default</item>
     </string-array>

@@ -537,8 +537,8 @@
     <string name="quiet_walk_note">Walk alerts still ring: you set those yourself for a time.</string>
     <!-- Settings → Advanced → Report a problem (public app) -->
     <string name="report_title">Report a problem</string>
-    <string name="report_desc">Saves a report (app version, phone model and recent errors, nothing personal) in Downloads and emails it to the developer, with everything filled in. You can also share it another way. No account needed.</string>
-    <string name="report_desc_crash">The app crashed recently: the crash goes into the report. It is saved in Downloads and sent to the developer by email (or shared another way).</string>
+    <string name="report_desc">Your email app opens with the report already filled in (app version, phone model and recent errors, nothing else). Just tap Send. The developer will see your email address and can reply to you. A copy is saved in Downloads.</string>
+    <string name="report_desc_crash">The app crashed recently, so the crash goes into the report. Your email app opens with everything filled in: just tap Send. The developer will see your email address and can reply to you. A copy is saved in Downloads.</string>
     <string name="report_saved">Report saved in Downloads</string>
     <string name="report_button">Email the report</string>
     <!-- First start (3.79.0) -->

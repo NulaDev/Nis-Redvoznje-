@@ -540,8 +540,8 @@
     <string name="quiet_walk_note">Polazak do stanice i dalje zvoni: to sami podesite za određeno vreme.</string>
     <!-- Settings → Advanced → Report a problem (public app) -->
     <string name="report_title">Prijavi problem</string>
-    <string name="report_desc">Čuva izveštaj (verzija aplikacije, model telefona i nedavne greške, ništa lično) u Preuzimanjima i šalje ga programeru imejlom, sa svim već popunjenim. Možete ga podeliti i na drugi način. Nalog nije potreban.</string>
-    <string name="report_desc_crash">Aplikacija se nedavno srušila: to ide u izveštaj. Sačuvan je u Preuzimanjima i šalje se programeru imejlom (ili ga podelite na drugi način).</string>
+    <string name="report_desc">Otvara se tvoja aplikacija za imejl sa već popunjenim izveštajem (verzija aplikacije, model telefona i nedavne greške, ništa drugo). Samo dodirni Pošalji. Programer će videti tvoju imejl adresu i može da ti odgovori. Kopija se čuva u Preuzimanjima.</string>
+    <string name="report_desc_crash">Aplikacija se nedavno srušila, pa to ide u izveštaj. Otvara se tvoja aplikacija za imejl sa svim već popunjenim: samo dodirni Pošalji. Programer će videti tvoju imejl adresu i može da ti odgovori. Kopija se čuva u Preuzimanjima.</string>
     <string name="report_saved">Izveštaj je sačuvan u Preuzimanjima</string>
     <string name="report_button">Pošalji izveštaj imejlom</string>
     <!-- First start (3.79.0) -->

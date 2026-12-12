@@ -121,12 +121,33 @@ suspend fun shareProblemReport(context: android.content.Context, crash: String? 
         .putExtra(Intent.EXTRA_STREAM, uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     send.clipData = ClipData.newRawUri(name, uri)
-    // Email: only email apps (Gmail, Outlook …) are offered, with everything filled in
-    val opened = (byEmail && runCatching {
-        val mail = Intent(send).apply { selector = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:")) }
-        context.startActivity(mail.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }.isSuccess) || runCatching {
+    // Email: straight into the phone's email app (Gmail, Outlook, Samsung Email …) with the address, subject, report text
+    // and the file filled in, so people only tap Send. Several email apps and none set as default: a list of only those.
+    val opened = (byEmail && openInEmailApp(context, send)) || runCatching {
         context.startActivity(Intent.createChooser(send, context.getString(R.string.report_title)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.isSuccess
     if (opened && crash != null) CrashLog.clear(context)
 }
+
+
+/** Opens [send] in the default email app (or a list of only email apps). False if the phone has no email app. */
+private fun openInEmailApp(context: android.content.Context, send: Intent): Boolean = runCatching {
+    val pm = context.packageManager
+    val mailto = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:"))
+    @Suppress("DEPRECATION")
+    val apps = pm.queryIntentActivities(mailto, 0).map { it.activityInfo.packageName }.distinct()
+    if (apps.isEmpty()) return false
+    @Suppress("DEPRECATION")
+    val default = pm.resolveActivity(mailto, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+        ?.activityInfo?.packageName?.takeIf { it in apps }
+    val pkg = default ?: apps.singleOrNull()
+    if (pkg != null) {
+        context.startActivity(Intent(send).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } else {
+        val targets = apps.map { Intent(send).setPackage(it) }
+        val chooser = Intent.createChooser(targets.first(), context.getString(R.string.report_title))
+            .putExtra(Intent.EXTRA_INITIAL_INTENTS, targets.drop(1).toTypedArray())
+        context.startActivity(chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+    true
+}.getOrDefault(false)

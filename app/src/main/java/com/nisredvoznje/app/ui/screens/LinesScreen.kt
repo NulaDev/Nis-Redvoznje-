@@ -54,6 +54,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -555,17 +556,9 @@ fun LinesScreen(
                                 AddStopCard(onClick = { showPicker = true })
                             }
                         }
-                        // Said once under the stops instead of "≈" on every row
-                        if (favoritesOnly && !editMode && favoriteStops.isNotEmpty() && !simpleView) {
-                            item(key = "times-hint") {
-                                Text(
-                                    stringResource(R.string.times_estimated),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                                )
-                            }
+                        // Under the stops, in both views: the times are estimates, not live buses
+                        if (favoritesOnly && !editMode && favoriteStops.isNotEmpty()) {
+                            item(key = "times-hint") { EstimateNote() }
                         }
                         if (favoritesOnly) {
                             val nothing = favoriteStops.isEmpty()
@@ -1484,6 +1477,7 @@ fun NearbyScreen(
                                 onToggleFav = { c -> vm.toggleFavoriteStop(FavoriteStop(c.name, c.lat, c.lon)) },
                             )
                         }
+                        item(key = "times-hint") { EstimateNote() }
                     }
                 }
             }
@@ -1575,6 +1569,24 @@ internal fun ArrivalRows(
                 )
             }
         }
+    }
+}
+
+/**
+ * "Times are estimates": the minutes come from the timetable (jgpnis.rs), not from where the buses really are,
+ * so a bus can be early or late. Shown under the stops on My stops and Nearby.
+ */
+@Composable
+internal fun EstimateNote(modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(20.dp))
+            .background(cs.surfaceContainer).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Info, null, Modifier.size(20.dp), tint = cs.secondary)
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(R.string.times_estimated_long), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
     }
 }
 

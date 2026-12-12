@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_12_1">
+        <item>[look@favorites] My stops and Nearby: a clear note that bus times are estimates from the timetable, not live</item>
+    </string-array>
     <string-array name="changelog_4_12_0">
         <item>[new@settings/appearance] A new theme: Niš, in the city\'s colours (the flag\'s blue, the fortress stone, the crown\'s gold and red)</item>
     </string-array>

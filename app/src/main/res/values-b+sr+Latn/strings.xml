@@ -765,4 +765,5 @@
     <string name="gen_light_by_saver">Uključen jer je štednja baterije na telefonu uključena. Sam se isključuje kad se isključi štednja.</string>
     <string name="gen_light_auto">Uključi uz štednju baterije</string>
     <string name="gen_light_auto_desc">Lagani režim se uključuje dok je štednja baterije na telefonu uključena, i isključuje posle</string>
+    <string name="times_estimated_long">Vremena dolaska su procena prema redu vožnje, a ne stvarni položaj autobusa. Autobus može doći ranije ili kasnije zbog saobraćaja.</string>
 </resources>

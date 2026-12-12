@@ -762,4 +762,5 @@
     <string name="gen_light_by_saver">On now because the phone\'s battery saver is on. It turns off by itself when battery saver does.</string>
     <string name="gen_light_auto">Turn on with battery saver</string>
     <string name="gen_light_auto_desc">Light mode comes on while the phone\'s battery saver is on, and goes off again after</string>
+    <string name="times_estimated_long">Bus times are estimates from the timetable, not live bus positions. A bus can come earlier or later because of traffic.</string>
 </resources>

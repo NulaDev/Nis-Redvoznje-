@@ -846,4 +846,9 @@
     <string name="hunt_title">Pronađene tajne: %1$d od %2$d</string>
     <string name="hunt_hint">Neke se pojavljuju samo posebnim danima. Traži dalje!</string>
     <string name="hunt_done">Pronašao si sve! Pravi Nišlija 🏆</string>
+    <string name="hol_christmas">Hristos se rodi! Srećan Božić. Autobusi danas voze po prazničnom redu vožnje.</string>
+    <string name="hol_cityday">Srećan Dan grada Niša! 11. januara 1878. zastava je istaknuta na tvrđavi.</string>
+    <string name="hol_savindan">Srećan Savindan svim đacima i nastavnicima!</string>
+    <string name="hol_mayday">Ideš na uranak? Autobusi danas voze po prazničnom redu vožnje.</string>
+    <string name="hol_slava">Srećna slava grada! Konstantin Veliki je rođen u Nišu.</string>
 </resources>

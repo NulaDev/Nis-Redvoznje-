@@ -127,6 +127,8 @@ fun ThemeEggsOverlay(animate: Boolean, style: AppStyle, bottomSpace: Dp) {
     }
     if (saver) return
     if (remember { isNewYearHour() }) { FoundEgg("fireworks"); Fireworks() }
+    // Serbian New Year (14 January, first hour): fireworks once more
+    if (remember { HolidayEggs.isSerbianNewYearHour() }) { FoundEgg("serbian_ny"); Fireworks() }
     if (remember { Eggs.isNisville() }) NisvilleNotes()
     if (remember { Eggs.isBirthday() }) BirthdayConfetti()
     if (style == AppStyle.CATPPUCCIN && bottomSpace > 0.dp) PeekingCat(bottomSpace)

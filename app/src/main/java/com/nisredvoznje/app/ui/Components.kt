@@ -364,8 +364,11 @@ fun AppTopBar(
             val titleColor by androidx.compose.animation.animateColorAsState(
                 if (glowing) Color(0xFFFFC94D) else MaterialTheme.colorScheme.onSurface, label = "headlights",
             )
+            // Holidays: 🎆 on 1–2 January, 🌿 on Armistice Day (main screens only)
+            val holiday = if (onOpenSettings != null) remember { HolidayEggs.titleEmoji() } else null
+            if (holiday != null) LaunchedEffect(holiday.first) { Hunt.found(holiday.first) }
             Text(
-                title,
+                if (holiday != null) "$title ${holiday.second}" else title,
                 color = titleColor,
                 modifier = if (onOpenSettings == null) Modifier else Modifier.pointerInput(Unit) {
                     detectTapGestures(onLongPress = { Eggs.headlights(ctx) })
@@ -400,6 +403,8 @@ fun AppTopBar(
     )
     // Christmas look: a string of blinking lights under the bar of the main screens
     if (onOpenSettings != null) ChristmasLights(LocalAnimations.current)
+    // Statehood Day: a thin red-blue-white ribbon under the bar
+    if (onOpenSettings != null && remember { HolidayEggs.isStatehood() }) StatehoodRibbon()
     }
 }
 

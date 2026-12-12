@@ -215,6 +215,7 @@ fun LinesScreen(
     var query by rememberSaveable { mutableStateOf("") }
     // Easter eggs: the late-night moon card (tap to hide), and a wobble when you shake the phone on My stops
     var nightOwlHidden by rememberSaveable { mutableStateOf(false) }
+    var holidayHidden by rememberSaveable { mutableStateOf(false) }
     var shakes by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
     val eggCtx = LocalContext.current
     com.nisredvoznje.app.ui.ShakeListener(favoritesOnly) {
@@ -340,6 +341,12 @@ fun LinesScreen(
                         // Easter eggs (never instead of real times): late night, and two search words
                         if (!nightOwlHidden && com.nisredvoznje.app.ui.Eggs.isNightOwl()) item(key = "egg-night") {
                             com.nisredvoznje.app.ui.FoundEgg("night"); com.nisredvoznje.app.ui.EggCard("🌙", stringResource(R.string.egg_night)) { nightOwlHidden = true }
+                        }
+                        // Holidays: a greeting card (tap to hide)
+                        val holiday = com.nisredvoznje.app.ui.HolidayEggs.card()
+                        if (holiday != null && !holidayHidden) item(key = "egg-hol-" + holiday.id) {
+                            com.nisredvoznje.app.ui.FoundEgg(holiday.id)
+                            com.nisredvoznje.app.ui.EggCard(holiday.emoji, stringResource(holiday.text)) { holidayHidden = true }
                         }
                         if (com.nisredvoznje.app.ui.Eggs.show100) item(key = "egg-100") {
                             com.nisredvoznje.app.ui.EggCard("🏅", stringResource(R.string.egg_100)) { com.nisredvoznje.app.ui.Eggs.show100 = false }

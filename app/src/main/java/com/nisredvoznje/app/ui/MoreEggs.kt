@@ -414,6 +414,8 @@ object Hunt {
     val ALL = listOf(
         "bus", "burek", "stefan", "night", "shake", "refresh", "birthday", "game", "nisville", "friday13", "fortress",
         "42", "headlights", "100", "winter", "rainbow", "midnight", "nisava", "bell", "cat", "fireworks", "easter",
+        // Holidays (4.24.0)
+        "newyear", "christmas7", "cityday", "serbian_ny", "savindan", "statehood", "mayday", "slava", "armistice",
     )
     var count by mutableIntStateOf(0)
         private set
@@ -512,5 +514,52 @@ fun tramBell(context: Context) {
                 track.release()
             }
         }.start()
+    }
+}
+
+// ---------- Serbian holidays (4.24.0) ----------
+
+/** Small things on holidays: a card on Lines, an emoji by the title, a ribbon, fireworks. Each counts in the hunt. */
+object HolidayEggs {
+    class Card(val id: String, val emoji: String, val text: Int)
+
+    /** Today's greeting card on Lines / My stops (tap to hide), or null. */
+    fun card(): Card? {
+        val d = AppClock.today()
+        return when (d.monthValue to d.dayOfMonth) {
+            1 to 7 -> Card("christmas7", "🎄", R.string.hol_christmas)
+            1 to 11 -> Card("cityday", "🏰", R.string.hol_cityday)
+            1 to 27 -> Card("savindan", "📚", R.string.hol_savindan)
+            5 to 1, 5 to 2 -> Card("mayday", "🧺", R.string.hol_mayday)
+            6 to 3 -> Card("slava", "🏛️", R.string.hol_slava)
+            else -> null
+        }
+    }
+
+    /** An emoji after the title of the main screens: id to emoji, or null. */
+    fun titleEmoji(): Pair<String, String>? {
+        val d = AppClock.today()
+        return when {
+            d.monthValue == 1 && d.dayOfMonth <= 2 -> "newyear" to "🎆"
+            d.monthValue == 11 && d.dayOfMonth == 11 -> "armistice" to "🌿"
+            else -> null
+        }
+    }
+
+    /** Statehood Day (15–16 February): the red-blue-white ribbon under the top bar. */
+    fun isStatehood(): Boolean = AppClock.today().let { it.monthValue == 2 && it.dayOfMonth in 15..16 }
+
+    /** Serbian (Orthodox) New Year: 14 January, 00:00–00:59. */
+    fun isSerbianNewYearHour(): Boolean = AppClock.now().let { it.monthValue == 1 && it.dayOfMonth == 14 && it.hour == 0 }
+}
+
+/** The thin flag ribbon (red, blue, white) under the top bar on Statehood Day. */
+@Composable
+fun StatehoodRibbon() {
+    FoundEgg("statehood")
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        listOf(Color(0xFFC6363C), Color(0xFF0C4076), Color(0xFFFFFFFF)).forEach {
+            Box(Modifier.fillMaxWidth().height(2.dp).background(it))
+        }
     }
 }

@@ -843,4 +843,9 @@
     <string name="hunt_title">Secrets found: %1$d of %2$d</string>
     <string name="hunt_hint">Some only show up on special days. Keep looking!</string>
     <string name="hunt_done">You found them all! A true Nišlija 🏆</string>
+    <string name="hol_christmas">Hristos se rodi! Merry Christmas. Buses run on the holiday timetable today.</string>
+    <string name="hol_cityday">Happy Niš City Day! On 11 January 1878 the flag went up on the fortress.</string>
+    <string name="hol_savindan">Srećan Savindan! Happy St. Sava\'s Day to all students and teachers.</string>
+    <string name="hol_mayday">Off to the uranak? Buses run on the holiday timetable today.</string>
+    <string name="hol_slava">Happy city slava! Constantine the Great was born in Niš.</string>
 </resources>

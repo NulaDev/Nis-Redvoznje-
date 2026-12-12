@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_14_0">
+        <item>[fix] Spremno za Android 16: aplikacija sada cilja najnoviji Android (stariji telefoni rade isto kao pre, od Androida 8)</item>
+    </string-array>
     <string-array name="changelog_4_13_3">
         <item>[fix@settings/phone] Baterija: Popravi sada otvara stranicu aplikacije u podešavanjima Androida (Baterija → Neograničeno), kako Google Play traži</item>
     </string-array>

@@ -16,14 +16,14 @@ android {
         }
     }
     namespace = "com.nisredvoznje.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 335
-        versionName = "4.13.3"
+        targetSdk = 36
+        versionCode = 336
+        versionName = "4.14.0"
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),

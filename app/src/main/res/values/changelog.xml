@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_14_0">
+        <item>[fix] Ready for Android 16: the app now targets the newest Android (older phones keep working the same, from Android 8)</item>
+    </string-array>
     <string-array name="changelog_4_13_3">
         <item>[fix@settings/phone] Battery: Fix now opens the app\'s page in Android settings (Battery → Unrestricted), the way Google Play requires</item>
     </string-array>

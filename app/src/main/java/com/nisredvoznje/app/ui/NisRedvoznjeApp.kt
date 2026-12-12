@@ -253,14 +253,28 @@ fun NisRedvoznjeApp(
         var askExit by remember { mutableStateOf(false) }
         val activity = androidx.activity.compose.LocalActivity.current
         val confirmExit = vm.settings.collectAsStateWithLifecycle().value.confirmExit
-        androidx.activity.compose.BackHandler(enabled = onTab) {
-            if (route != Routes.LINES) {
-                nav.navigate(Routes.LINES) {
-                    popUpTo(nav.graph.id) { inclusive = true }
-                    launchSingleTop = true
+        // Predictive back: while you drag, the screen shrinks a little and moves toward your finger, so you see
+        // the gesture is going somewhere; let go to go back, swipe back to cancel. On Lines with "ask before
+        // exit" off, Android itself handles it (the preview of the home screen).
+        var backProgress by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+        var backFromLeft by remember { mutableStateOf(true) }
+        androidx.activity.compose.PredictiveBackHandler(enabled = onTab && (route != Routes.LINES || confirmExit)) { events ->
+            try {
+                events.collect { e ->
+                    backProgress = e.progress
+                    backFromLeft = e.swipeEdge == androidx.activity.BackEventCompat.EDGE_LEFT
                 }
-            } else if (confirmExit) askExit = true
-            else activity?.finish()
+                backProgress = 0f
+                if (route != Routes.LINES) {
+                    nav.navigate(Routes.LINES) {
+                        popUpTo(nav.graph.id) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                } else askExit = true
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                backProgress = 0f
+                throw e
+            }
         }
         if (askExit) ExitDialog(
             onExit = { dontAsk ->
@@ -278,7 +292,18 @@ fun NisRedvoznjeApp(
             NavHost(
                 navController = nav,
                 startDestination = startRoute,
-                modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding).graphicsLayer {
+                    // The predictive back shrink (tabs → Lines, and the exit question)
+                    val p = if (animate) backProgress else 0f
+                    if (p > 0f) {
+                        val scale = 1f - 0.1f * p
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = (if (backFromLeft) 1f else -1f) * 24.dp.toPx() * p
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape((32 * p).dp)
+                        clip = true
+                    }
+                },
                 // Sliding with a sense of place (off in Settings → no movement):
                 // tabs slide toward the tab you tapped, deeper screens come in from the right and go back to the
                 // right (also following the back gesture), opening a map screen just fades (smooth). Switching tabs

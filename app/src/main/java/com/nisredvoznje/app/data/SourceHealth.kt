@@ -19,7 +19,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.nisredvoznje.app.MainActivity
+import com.nisredvoznje.app.AppActivity
 import com.nisredvoznje.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -107,7 +107,7 @@ object SourceHealth {
         )
         val open = PendingIntent.getActivity(
             context, 7201,
-            Intent(context, MainActivity::class.java)
+            Intent(context, AppActivity::class.java)
                 .putExtra(com.nisredvoznje.app.widget.EXTRA_ROUTE, "settings/help")
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

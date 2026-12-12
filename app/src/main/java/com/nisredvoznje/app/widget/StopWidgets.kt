@@ -51,7 +51,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import com.nisredvoznje.app.MainActivity
+import com.nisredvoznje.app.AppActivity
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.Arrival
 import com.nisredvoznje.app.data.FavoriteStop
@@ -131,7 +131,7 @@ internal object StopWidgetData {
     fun inMinutes(context: Context, m: Int) =
         if (m <= 0) context.getString(R.string.sw_now) else context.getString(R.string.sw_in_min, m)
 
-    fun openApp(context: Context, route: String = "favorites"): Intent = Intent(context, MainActivity::class.java)
+    fun openApp(context: Context, route: String = "favorites"): Intent = Intent(context, AppActivity::class.java)
         .putExtra(EXTRA_ROUTE, route).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
     fun openStation(context: Context, stop: FavoriteStop) = openApp(context, "station?lat=${stop.lat}&lon=${stop.lon}")

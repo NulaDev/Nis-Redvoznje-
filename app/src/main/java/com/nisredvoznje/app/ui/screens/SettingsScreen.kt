@@ -61,6 +61,7 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -220,6 +221,11 @@ fun SettingsScreen(
                     focusKey = "xmas_auto",
                     onChange = vm::setAutoChristmas,
                 )
+            }
+
+            // App icon: six icons, the five new ones premium (AppIcons.kt)
+            SettingsCard(stringResource(R.string.icon_title), Icons.Rounded.Apps, focusKey = "app_icon") {
+                com.nisredvoznje.app.ui.AppIconPicker()
             }
 
             // Font: each choice as a small card showing a bus row in that font (applied at once)

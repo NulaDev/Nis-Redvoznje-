@@ -848,4 +848,15 @@
     <string name="hol_savindan">Srećan Savindan! Happy St. Sava\'s Day to all students and teachers.</string>
     <string name="hol_mayday">Off to the uranak? Buses run on the holiday timetable today.</string>
     <string name="hol_slava">Happy city slava! Constantine the Great was born in Niš.</string>
+    <string name="icon_title">App icon</string>
+    <string name="icon_default">Classic</string>
+    <string name="icon_dark">Dark</string>
+    <string name="icon_night">Night</string>
+    <string name="icon_retro">Retro</string>
+    <string name="icon_mint">Mint</string>
+    <string name="icon_sunset">Sunset</string>
+    <string name="premium_badge">Premium</string>
+    <string name="premium_soon">Premium is coming soon</string>
+    <string name="icon_changed">Icon changed. It can take a few seconds to show.</string>
+    <string name="icon_note">If the app disappears from your home screen after a change, add it again from the app list. Your stops and settings stay.</string>
 </resources>

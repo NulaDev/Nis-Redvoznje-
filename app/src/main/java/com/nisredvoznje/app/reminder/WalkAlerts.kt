@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import com.nisredvoznje.app.MainActivity
+import com.nisredvoznje.app.AppActivity
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.FavoriteStop
 import com.nisredvoznje.app.data.PinStore
@@ -359,7 +359,7 @@ object WalkAlerts {
         val open = PendingIntent.getActivity(
             context,
             ("alert" + alert.id).hashCode(),
-            Intent(context, MainActivity::class.java)
+            Intent(context, AppActivity::class.java)
                 .putExtra(EXTRA_ROUTE, "station?lat=${alert.lat}&lon=${alert.lon}")
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

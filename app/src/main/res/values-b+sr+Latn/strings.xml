@@ -851,4 +851,15 @@
     <string name="hol_savindan">Srećan Savindan svim đacima i nastavnicima!</string>
     <string name="hol_mayday">Ideš na uranak? Autobusi danas voze po prazničnom redu vožnje.</string>
     <string name="hol_slava">Srećna slava grada! Konstantin Veliki je rođen u Nišu.</string>
+    <string name="icon_title">Ikonica aplikacije</string>
+    <string name="icon_default">Klasična</string>
+    <string name="icon_dark">Tamna</string>
+    <string name="icon_night">Noćna</string>
+    <string name="icon_retro">Retro</string>
+    <string name="icon_mint">Menta</string>
+    <string name="icon_sunset">Zalazak</string>
+    <string name="premium_badge">Premijum</string>
+    <string name="premium_soon">Premijum stiže uskoro</string>
+    <string name="icon_changed">Ikonica je promenjena. Može da potraje nekoliko sekundi.</string>
+    <string name="icon_note">Ako aplikacija nestane sa početnog ekrana posle promene, dodaj je ponovo iz liste aplikacija. Stanice i podešavanja ostaju.</string>
 </resources>

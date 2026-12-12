@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 import com.nisredvoznje.app.data.quietAtNight
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.nisredvoznje.app.MainActivity
+import com.nisredvoznje.app.AppActivity
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.DayType
 import com.nisredvoznje.app.data.TimeUtils
@@ -135,7 +135,7 @@ object Reminders {
         val open = PendingIntent.getActivity(
             context,
             lineId.hashCode(),
-            Intent(context, MainActivity::class.java)
+            Intent(context, AppActivity::class.java)
                 .putExtra(EXTRA_LINE_ID, lineId)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
@@ -183,7 +183,7 @@ object Reminders {
         val open = PendingIntent.getActivity(
             context,
             lineId.hashCode(),
-            Intent(context, MainActivity::class.java)
+            Intent(context, AppActivity::class.java)
                 .putExtra(EXTRA_LINE_ID, lineId)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

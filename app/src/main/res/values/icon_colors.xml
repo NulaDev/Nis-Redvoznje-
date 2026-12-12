@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backgrounds of the premium app icons (Settings → Look → App icon) -->
+<resources>
+    <color name="ic_launcher_dark_background">#121318</color>
+    <color name="ic_launcher_retro_background">#E8D9B5</color>
+    <color name="ic_launcher_mint_background">#1E5E4A</color>
+    <color name="ic_launcher_sunset_background">#8B2E4B</color>
+    <color name="ic_launcher_night_background">#000000</color>
+</resources>

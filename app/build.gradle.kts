@@ -22,14 +22,16 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 356
-        versionName = "4.24.1"
+        versionCode = 357
+        versionName = "4.25.0"
         // Walk alerts may adapt to where you are (needs location "all the time"); off in the Play version
         buildConfigField("boolean", "BACKGROUND_LOCATION", "true")
         // Updates itself from GitHub; off in the Play version (Google Play updates it)
         buildConfigField("boolean", "SELF_UPDATE", "true")
         // "Share link" + "QR code" in Help and about (they point to the GitHub download); off in the Play version
         buildConfigField("boolean", "SHARE_APP", "true")
+        // Premium extras (app icons…): free in the GitHub and Beta apps; locked in Play until billing is added
+        buildConfigField("boolean", "PREMIUM_FREE", "true")
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -86,6 +88,7 @@ android {
             buildConfigField("boolean", "BACKGROUND_LOCATION", "false")
             buildConfigField("boolean", "SELF_UPDATE", "false")
             buildConfigField("boolean", "SHARE_APP", "false")
+            buildConfigField("boolean", "PREMIUM_FREE", "false")
         }
         create("master") {
             dimension = "channel"

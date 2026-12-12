@@ -20,7 +20,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.nisredvoznje.app.MainActivity
+import com.nisredvoznje.app.AppActivity
 import com.nisredvoznje.app.R
 import java.util.concurrent.TimeUnit
 
@@ -56,7 +56,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
             ctx, CHANNEL, ctx.getString(R.string.update_channel), NotificationManager.IMPORTANCE_DEFAULT, com.nisredvoznje.app.reminder.AppSounds.Kind.INFO,
         )
         val open = PendingIntent.getActivity(
-            ctx, NOTIFICATION_ID, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            ctx, NOTIFICATION_ID, Intent(ctx, AppActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val n = NotificationCompat.Builder(ctx, channel)

@@ -16,7 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.edit
 import com.nisredvoznje.app.BuildConfig
-import com.nisredvoznje.app.MainActivity
+import com.nisredvoznje.app.AppActivity
 import com.nisredvoznje.app.R
 import java.io.File
 
@@ -71,7 +71,7 @@ object SelfInstaller {
             com.nisredvoznje.app.reminder.AppSounds.Kind.UPDATED,
         )
         val open = PendingIntent.getActivity(
-            context, 7102, Intent(context, MainActivity::class.java),
+            context, 7102, Intent(context, AppActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val n = NotificationCompat.Builder(context, channel)

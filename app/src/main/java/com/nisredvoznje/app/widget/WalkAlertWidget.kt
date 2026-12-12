@@ -52,7 +52,7 @@ import androidx.glance.text.TextStyle
 import androidx.lifecycle.lifecycleScope
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.nisredvoznje.app.MainActivity
+import com.nisredvoznje.app.AppActivity
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.PinStore
 import com.nisredvoznje.app.data.Prefs
@@ -108,7 +108,7 @@ class WalkAlertWidget : GlanceAppWidget() {
         val styleColors = com.nisredvoznje.app.ui.theme.widgetColorsFor(context)
         // Tap: the walk alerts in the app; with no alerts at all: the picker (it offers to make one)
         val open = if (alert == null) configIntent(context, widgetId)
-        else Intent(context, MainActivity::class.java).putExtra(EXTRA_ROUTE, "alerts")
+        else Intent(context, AppActivity::class.java).putExtra(EXTRA_ROUTE, "alerts")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val title = alert?.stop ?: context.getString(R.string.walk_widget_name)
         val sub = when {
@@ -257,7 +257,7 @@ class WalkAlertWidgetConfig : ComponentActivity() {
                         if (alerts.isEmpty()) {
                             Text(stringResource(R.string.walk_widget_none), style = MaterialTheme.typography.bodyLarge)
                             Button(onClick = {
-                                startActivity(Intent(this@WalkAlertWidgetConfig, MainActivity::class.java).putExtra(EXTRA_ROUTE, "alerts"))
+                                startActivity(Intent(this@WalkAlertWidgetConfig, AppActivity::class.java).putExtra(EXTRA_ROUTE, "alerts"))
                                 finish()
                             }) { Text(stringResource(R.string.walk_widget_open)) }
                         }

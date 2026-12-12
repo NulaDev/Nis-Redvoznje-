@@ -22,7 +22,7 @@ object Shortcuts {
     fun update(context: Context, pinned: List<BusLine>, stops: List<com.nisredvoznje.app.data.FavoriteStop> = emptyList()) {
         runCatching {
             val max = ShortcutManagerCompat.getMaxShortcutCountPerActivity(context).coerceIn(1, 4)
-            fun open(route: String) = Intent(context, MainActivity::class.java)
+            fun open(route: String) = Intent(context, AppActivity::class.java)
                 .setAction(Intent.ACTION_VIEW)
                 .putExtra(com.nisredvoznje.app.widget.EXTRA_ROUTE, route)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -47,7 +47,7 @@ object Shortcuts {
                     .setLongLabel("${line.number} · ${line.name}".take(25))
                     .setIcon(IconCompat.createWithAdaptiveBitmap(badge(line.number, line.group == LineGroup.SUBURBAN)))
                     .setIntent(
-                        Intent(context, MainActivity::class.java)
+                        Intent(context, AppActivity::class.java)
                             .setAction(Intent.ACTION_VIEW)
                             .putExtra(EXTRA_LINE_ID, line.id)
                             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),

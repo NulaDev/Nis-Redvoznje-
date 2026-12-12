@@ -19,7 +19,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.nisredvoznje.app.MainActivity
+import com.nisredvoznje.app.AppActivity
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.Http
 import com.nisredvoznje.app.data.JgpNisSource
@@ -55,7 +55,7 @@ class ChangeCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         val open = PendingIntent.getActivity(
-            ctx, 7001, Intent(ctx, MainActivity::class.java),
+            ctx, 7001, Intent(ctx, AppActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val n = NotificationCompat.Builder(ctx, channel)

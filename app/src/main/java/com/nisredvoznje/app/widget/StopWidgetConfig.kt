@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.lifecycleScope
-import com.nisredvoznje.app.MainActivity
+import com.nisredvoznje.app.AppActivity
 import com.nisredvoznje.app.R
 import com.nisredvoznje.app.data.FavoriteStop
 import com.nisredvoznje.app.data.Prefs
@@ -64,7 +64,7 @@ class StopWidgetConfig : ComponentActivity() {
                             if (stops.isEmpty()) {
                                 Text(stringResource(R.string.sw_no_stops), style = MaterialTheme.typography.bodyLarge)
                                 Button(onClick = {
-                                    startActivity(Intent(this@StopWidgetConfig, MainActivity::class.java).putExtra(EXTRA_ROUTE, "favorites"))
+                                    startActivity(Intent(this@StopWidgetConfig, AppActivity::class.java).putExtra(EXTRA_ROUTE, "favorites"))
                                     finish()
                                 }) { Text(stringResource(R.string.walk_widget_open)) }
                             }

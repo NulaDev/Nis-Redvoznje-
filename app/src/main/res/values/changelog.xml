@@ -9,6 +9,10 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_25_0">
+        <item>[new@settings/appearance?focus=app_icon] App icons: pick one of 6 icons in Settings → Look → App icon</item>
+        <item>[look] Predictive back: going back from My stops or Nearby, the screen shrinks and follows your finger</item>
+    </string-array>
     <string-array name="changelog_4_24_1">
         <item>[fix] Secret hunt: secrets that show up right when the app opens are now always counted</item>
     </string-array>

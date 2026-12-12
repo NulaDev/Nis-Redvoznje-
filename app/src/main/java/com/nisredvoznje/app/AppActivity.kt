@@ -28,7 +28,7 @@ import com.nisredvoznje.app.reminder.ChangeCheckWorker
 
 // AppCompatActivity is used so the in-app language switch (English / Srpski) works
 // on every Android version via AppCompatDelegate.setApplicationLocales.
-class MainActivity : AppCompatActivity() {
+class AppActivity : AppCompatActivity() {
     /** Line to open when the app is started from the widget. */
     private val openLineId = mutableStateOf<String?>(null)
     /** Screen to open when a widget's stop or bus row was tapped. */

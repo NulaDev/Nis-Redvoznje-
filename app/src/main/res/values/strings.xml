@@ -582,14 +582,6 @@
     <string name="tr_classic_desc">The original slide</string>
     <string name="tr_fade">Fade</string>
     <string name="tr_fade_desc">Old screen fades out, new one fades in</string>
-    <string name="tr_axis_x">Sideways</string>
-    <string name="tr_axis_x_desc">Short sideways slide with a fade</string>
-    <string name="tr_axis_y">Rise</string>
-    <string name="tr_axis_y_desc">Rises up from below</string>
-    <string name="tr_axis_z">Zoom</string>
-    <string name="tr_axis_z_desc">Zooms in going forward, out going back</string>
-    <string name="tr_push">Push</string>
-    <string name="tr_push_desc">New screen pushes the old one aside</string>
     <string name="tr_spring">Bounce</string>
     <string name="tr_spring_desc">Slides in with a soft bounce</string>
     <string name="trip_chip_here">You\'re here</string>
@@ -753,10 +745,6 @@
     <string name="amoled_needs_dark">Only in dark mode. Choose Dark above to use it</string>
     <string name="tr_classic_short">Classic</string>
     <string name="tr_fade_short">Fade</string>
-    <string name="tr_axis_x_short">Sideways</string>
-    <string name="tr_axis_y_short">Rise</string>
-    <string name="tr_axis_z_short">Zoom</string>
-    <string name="tr_push_short">Push</string>
     <string name="tr_spring_short">Bounce</string>
     <string name="tr_try">try it by moving around the app</string>
     <string name="gen_light_by_saver">On now because the phone\'s battery saver is on. It turns off by itself when battery saver does.</string>
@@ -860,6 +848,6 @@
     <string name="icon_changed">Icon changed. It can take a few seconds to show.</string>
     <string name="icon_note">If the app disappears from your home screen after a change, add it again from the app list. Your stops and settings stay.</string>
     <string name="tr_android">Android</string>
-    <string name="tr_android_desc">Like Google\'s apps: swiping back shrinks the screen, it leaves when you let go</string>
+    <string name="tr_android_desc">Going back shrinks the screen, then it slides away (with gestures it follows your finger)</string>
     <string name="tr_android_short">Android</string>
 </resources>

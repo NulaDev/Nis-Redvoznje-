@@ -585,14 +585,6 @@
     <string name="tr_classic_desc">Prvobitno klizanje</string>
     <string name="tr_fade">Pretapanje</string>
     <string name="tr_fade_desc">Stari ekran izbledi, novi se pojavi</string>
-    <string name="tr_axis_x">Bočno</string>
-    <string name="tr_axis_x_desc">Kratko klizanje u stranu uz bledenje</string>
-    <string name="tr_axis_y">Odozdo</string>
-    <string name="tr_axis_y_desc">Izranja odozdo</string>
-    <string name="tr_axis_z">Zum</string>
-    <string name="tr_axis_z_desc">Zumira napred, unazad se udaljava</string>
-    <string name="tr_push">Guranje</string>
-    <string name="tr_push_desc">Novi ekran gura stari u stranu</string>
     <string name="tr_spring">Odskok</string>
     <string name="tr_spring_desc">Uklizava uz blago odskakanje</string>
     <string name="trip_chip_here">Ovde ste</string>
@@ -756,10 +748,6 @@
     <string name="amoled_needs_dark">Samo u tamnom režimu. Izaberite Tamna iznad da biste ga koristili</string>
     <string name="tr_classic_short">Klasičan</string>
     <string name="tr_fade_short">Pretapanje</string>
-    <string name="tr_axis_x_short">Bočno</string>
-    <string name="tr_axis_y_short">Odozdo</string>
-    <string name="tr_axis_z_short">Zum</string>
-    <string name="tr_push_short">Guranje</string>
     <string name="tr_spring_short">Odskok</string>
     <string name="tr_try">isprobajte krećući se kroz aplikaciju</string>
     <string name="gen_light_by_saver">Uključen jer je štednja baterije na telefonu uključena. Sam se isključuje kad se isključi štednja.</string>
@@ -863,6 +851,6 @@
     <string name="icon_changed">Ikonica je promenjena. Može da potraje nekoliko sekundi.</string>
     <string name="icon_note">Ako aplikacija nestane sa početnog ekrana posle promene, dodaj je ponovo iz liste aplikacija. Stanice i podešavanja ostaju.</string>
     <string name="tr_android">Android</string>
-    <string name="tr_android_desc">Kao Google aplikacije: prevlačenje nazad smanjuje ekran, odlazi kad pustiš</string>
+    <string name="tr_android_desc">Povratak smanjuje ekran, pa on odlazi (sa pokretima prati tvoj prst)</string>
     <string name="tr_android_short">Android</string>
 </resources>

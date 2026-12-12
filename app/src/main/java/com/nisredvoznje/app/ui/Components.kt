@@ -586,8 +586,7 @@ object PillIcons {
     val days: List<ImageVector?> get() = listOf(Icons.Rounded.Work, Icons.Rounded.Weekend, Icons.Rounded.WbSunny)
     /** Screen transitions, in TransitionStyle order. */
     val transitions: List<ImageVector?> get() = listOf(
-        Icons.AutoMirrored.Rounded.ArrowForward, Icons.Rounded.Gradient, Icons.Rounded.SwapHoriz, Icons.Rounded.SwapVert,
-        Icons.Rounded.ZoomIn, Icons.Rounded.ViewCarousel, Icons.Rounded.Waves, Icons.Rounded.PhoneAndroid,
+        Icons.AutoMirrored.Rounded.ArrowForward, Icons.Rounded.Gradient, Icons.Rounded.Waves, Icons.Rounded.PhoneAndroid,
     )
     val cityOrSuburb: List<ImageVector?> get() = listOf(Icons.Rounded.LocationCity, Icons.Rounded.Park)
     val mapDownload: List<ImageVector?> get() = listOf(Icons.Rounded.CloudOff, Icons.Rounded.Wifi, Icons.Rounded.SignalCellularAlt)

@@ -187,8 +187,10 @@ fun SettingsScreen(
                     onPill = MaterialTheme.colorScheme.onSecondary,
                 )
                 ThemeCards(vm, settings)
-                // The Christmas look by itself in the Christmas season
-                SwitchRow(
+                // The Christmas look by itself in the Christmas season: a surprise, so the switch only shows
+                // during the season (15 Dec – 15 Jan), when the look is on and people may want to turn it off.
+                // The Christmas look card above can always be picked by hand.
+                if (com.nisredvoznje.app.data.ChristmasSeason.season() != null) SwitchRow(
                     title = stringResource(R.string.xmas_auto),
                     icon = Icons.Rounded.AutoAwesome,
                     subtitle = stringResource(R.string.xmas_auto_desc),

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_17_2">
+        <item>[look] The automatic Christmas look switch only shows during the Christmas season</item>
+    </string-array>
     <string-array name="changelog_4_17_1">
         <item>[look@settings/appearance?focus=font] New font menu: one big preview and a pill row to switch fonts</item>
     </string-array>

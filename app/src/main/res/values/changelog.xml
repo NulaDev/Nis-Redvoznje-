@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_26_1">
+        <item>[fix@settings/appearance] Android transition: the screen leaves right away when you let go (no short pause)</item>
+    </string-array>
     <string-array name="changelog_4_26_0">
         <item>[new@settings/appearance] New "Android" screen transition: swiping back shrinks the screen like in Google\'s apps</item>
         <item>[look@settings/appearance] Screen transitions are now in Settings → Look → Motion for everyone</item>

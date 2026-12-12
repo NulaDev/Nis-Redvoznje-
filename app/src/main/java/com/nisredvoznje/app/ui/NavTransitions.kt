@@ -59,12 +59,17 @@ private val springI = spring(dampingRatio = 0.78f, stiffness = 550f, visibilityT
 /** The old screen moves on a plain curve, no bounce. */
 private val springOutI = tween<IntOffset>(280, easing = FastOutSlowInEasing)
 
-// Android style back: the time runs with your finger while you swipe back. The first half (what a swipe
-// reaches) only shrinks the screen to 90% and nudges it a little; the second half (after you let go) sends it off.
-private const val ANDROID_MS = 520
-private val androidShrink = androidx.compose.animation.core.Easing { f -> (f / 0.5f).coerceAtMost(1f) }
-private val androidSlide = androidx.compose.animation.core.Easing { f -> if (f < 0.5f) f * 0.16f else 0.08f + (f - 0.5f) / 0.5f * 0.92f }
-private val androidFade = androidx.compose.animation.core.Easing { f -> if (f < 0.6f) 0f else (f - 0.6f) / 0.4f }
+// Android style back: the time runs with your finger while you swipe back, and a normal swipe reaches about
+// a quarter to a third of it. So the shrink (to 90%, plus a small nudge) happens in the first 30%; right after
+// that the screen leaves, fast at the start, so it reacts the moment you let go (no waiting part).
+private const val ANDROID_MS = 400
+private const val ANDROID_HOLD = 0.3f
+private val androidShrink = androidx.compose.animation.core.Easing { f -> (f / ANDROID_HOLD).coerceAtMost(1f) }
+private val androidSlide = androidx.compose.animation.core.Easing { f ->
+    if (f < ANDROID_HOLD) f / ANDROID_HOLD * 0.06f
+    else { val t = (f - ANDROID_HOLD) / (1f - ANDROID_HOLD); 0.06f + (1f - (1f - t) * (1f - t)) * 0.94f }
+}
+private val androidFade = androidx.compose.animation.core.Easing { f -> if (f < 0.45f) 0f else (f - 0.45f) / 0.55f }
 
 /** The screen coming in. [dir] = 1 going forward (deeper / tab to the right), -1 going back. */
 fun TransitionStyle.enter(dir: Int): EnterTransition = when (this) {

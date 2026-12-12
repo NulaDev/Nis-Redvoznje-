@@ -768,4 +768,5 @@
     <string name="times_estimated_long">Vremena dolaska su procena prema redu vožnje, a ne stvarni položaj autobusa. Autobus može doći ranije ili kasnije zbog saobraćaja.</string>
     <string name="report_share_other">Podeli na drugi način</string>
     <string name="report_email_line">Ili pišite na %1$s</string>
+    <string name="motion_title">Pokret</string>
 </resources>

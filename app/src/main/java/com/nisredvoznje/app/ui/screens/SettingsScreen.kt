@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -221,23 +222,13 @@ fun SettingsScreen(
                     onChange = vm::setAnimations,
                 )
                 // Which screen transition to use (only while animations are on)
-                // Beta only: try the different transitions (the public app keeps the default)
-                if (com.nisredvoznje.app.update.Updater.isMaster) androidx.compose.animation.AnimatedVisibility(settings.animations) {
-                    TransitionPicker(
-                        selected = com.nisredvoznje.app.ui.TransitionStyle.of(settings.transitionStyle),
-                        onSelect = { vm.setTransitionStyle(it.key) },
-                    )
-                }
-                // How the bottom tabs show the chosen one
-                Text(stringResource(R.string.tab_style), style = MaterialTheme.typography.titleSmall)
-                val tabStyles = listOf("grow", "side", "slide")
-                com.nisredvoznje.app.ui.PillToggle(
-                    options = listOf(R.string.tab_style_grow, R.string.tab_style_side, R.string.tab_style_slide).map { stringResource(it) },
-                    selected = tabStyles.indexOf(settings.tabStyle).coerceAtLeast(0),
-                    onSelect = { vm.setTabStyle(tabStyles[it]) },
-                    pill = MaterialTheme.colorScheme.secondary,
-                    onPill = MaterialTheme.colorScheme.onSecondary,
-                    icons = listOf(Icons.Rounded.OpenInFull, Icons.Rounded.ViewWeek, Icons.Rounded.SwapHoriz),
+                // Motion: one preview for both the screen transition (Beta, with animations on) and the bottom tabs
+                MotionPicker(
+                    transition = com.nisredvoznje.app.ui.TransitionStyle.of(settings.transitionStyle)
+                        .takeIf { com.nisredvoznje.app.update.Updater.isMaster && settings.animations },
+                    onTransition = { vm.setTransitionStyle(it.key) },
+                    tabStyle = settings.tabStyle,
+                    onTabStyle = vm::setTabStyle,
                 )
             }
 
@@ -985,60 +976,78 @@ private fun Modifier.settingFocus(key: String?): Modifier {
 
 
 /**
- * Screen transitions: a little phone that keeps opening and closing a screen with the chosen transition
- * (like the theme previews), and the same sliding pill switch as Light / Dark under it. Applies at once.
+ * Motion: one little phone shows both choices: a screen opens and closes with the chosen transition, then its
+ * bottom menu switches tabs in the chosen tab style. Under it the two pill switches, each with a short label.
+ * [transition] is null where the transition can't be picked (public app, or animations off): then only the tabs.
  */
 @Composable
-private fun TransitionPicker(
-    selected: com.nisredvoznje.app.ui.TransitionStyle,
-    onSelect: (com.nisredvoznje.app.ui.TransitionStyle) -> Unit,
+private fun MotionPicker(
+    transition: com.nisredvoznje.app.ui.TransitionStyle?,
+    onTransition: (com.nisredvoznje.app.ui.TransitionStyle) -> Unit,
+    tabStyle: String,
+    onTabStyle: (String) -> Unit,
 ) {
     val styles = com.nisredvoznje.app.ui.TransitionStyle.entries
+    val tabStyles = listOf("grow", "side", "slide")
+    val label = MaterialTheme.typography.labelLarge
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.tr_title), style = MaterialTheme.typography.titleSmall)
-        TransitionPreview(selected, Modifier.align(Alignment.CenterHorizontally))
+        Text(stringResource(R.string.motion_title), style = MaterialTheme.typography.titleSmall)
+        TransitionPreview(transition, tabStyle, Modifier.align(Alignment.CenterHorizontally))
+        if (transition != null) {
+            Text(stringResource(R.string.tr_title), style = label, color = muted, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+            com.nisredvoznje.app.ui.PillToggle(
+                options = styles.map { stringResource(it.short) },
+                selected = styles.indexOf(transition),
+                onSelect = { onTransition(styles[it]) },
+                icons = com.nisredvoznje.app.ui.PillIcons.transitions,
+                pill = MaterialTheme.colorScheme.secondary,
+                onPill = MaterialTheme.colorScheme.onSecondary,
+            )
+            Text(stringResource(transition.desc), style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.padding(horizontal = 4.dp))
+        }
+        Text(stringResource(R.string.tab_style), style = label, color = muted, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
         com.nisredvoznje.app.ui.PillToggle(
-            options = styles.map { stringResource(it.short) },
-            selected = styles.indexOf(selected),
-            onSelect = { onSelect(styles[it]) },
-            icons = com.nisredvoznje.app.ui.PillIcons.transitions,
+            options = listOf(R.string.tab_style_grow, R.string.tab_style_side, R.string.tab_style_slide).map { stringResource(it) },
+            selected = tabStyles.indexOf(tabStyle).coerceAtLeast(0),
+            onSelect = { onTabStyle(tabStyles[it]) },
             pill = MaterialTheme.colorScheme.secondary,
             onPill = MaterialTheme.colorScheme.onSecondary,
-        )
-        Text(
-            stringResource(selected.desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            icons = listOf(Icons.Rounded.OpenInFull, Icons.Rounded.ViewWeek, Icons.Rounded.SwapHoriz),
         )
     }
 }
 
 /** A small phone: a list, then a stop opens, then back, over and over, with [style]. */
 @Composable
-private fun TransitionPreview(style: com.nisredvoznje.app.ui.TransitionStyle, modifier: Modifier = Modifier) {
+private fun TransitionPreview(style: com.nisredvoznje.app.ui.TransitionStyle?, tabStyle: String, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     var page by androidx.compose.runtime.remember(style) { androidx.compose.runtime.mutableIntStateOf(0) }
-    androidx.compose.runtime.LaunchedEffect(style) {
+    var tab by androidx.compose.runtime.remember(style, tabStyle) { androidx.compose.runtime.mutableIntStateOf(0) }
+    // Open and close a screen (the transition), then switch tabs and back (the tab style), over and over
+    androidx.compose.runtime.LaunchedEffect(style, tabStyle) {
         kotlinx.coroutines.delay(500)
         while (true) {
-            page = 1
-            kotlinx.coroutines.delay(1500)
-            page = 0
-            kotlinx.coroutines.delay(1500)
+            if (style != null) {
+                page = 1; kotlinx.coroutines.delay(1400)
+                page = 0; kotlinx.coroutines.delay(1200)
+            }
+            tab = 1; kotlinx.coroutines.delay(1200)
+            tab = 0; kotlinx.coroutines.delay(1200)
         }
     }
+    val screenStyle = style ?: com.nisredvoznje.app.ui.TransitionStyle.FADE_THROUGH
     androidx.compose.material3.Surface(
         shape = RoundedCornerShape(24.dp),
         color = cs.surface,
         border = androidx.compose.foundation.BorderStroke(4.dp, cs.outlineVariant),
         modifier = modifier.size(width = 132.dp, height = 210.dp),
-    ) {
+    ) { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
         androidx.compose.animation.AnimatedContent(
             targetState = page,
             transitionSpec = {
                 val dir = if (targetState > initialState) 1 else -1
-                (style.previewEnter(dir) togetherWith style.previewExit(dir))
+                (screenStyle.previewEnter(dir) togetherWith screenStyle.previewExit(dir))
                     .apply { targetContentZIndex = if (dir > 0) 1f else 0f }
             },
             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)),
@@ -1088,10 +1097,58 @@ private fun TransitionPreview(style: com.nisredvoznje.app.ui.TransitionStyle, mo
                 }
             }
         }
-    }
+        PreviewTabBar(tab, tabStyle)
+    } }
 }
 
 
+
+/** The little phone's bottom menu: three tabs, the chosen one shown the way [tabStyle] does it. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.PreviewTabBar(selected: Int, tabStyle: String) {
+    val cs = MaterialTheme.colorScheme
+    val spring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.62f, stiffness = 420f)
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp, vertical = 8.dp).fillMaxWidth().height(24.dp)
+            .clip(RoundedCornerShape(50)).background(cs.surfaceContainerHigh).padding(2.dp),
+    ) {
+        if (tabStyle == "slide") {
+            val slot = maxWidth / 3
+            val x by androidx.compose.animation.core.animateDpAsState(
+                slot * selected, androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 420f), label = "pvSlide",
+            )
+            androidx.compose.foundation.layout.Box(
+                Modifier.then(Modifier.padding(start = x)).width(slot).fillMaxHeight().clip(RoundedCornerShape(50)).background(cs.secondary),
+            )
+        }
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            repeat(3) { i ->
+                val on = i == selected
+                val grow by androidx.compose.animation.core.animateFloatAsState(
+                    when { !on || tabStyle == "slide" -> 1f; tabStyle == "side" -> 2.1f; else -> 1.6f }, spring, label = "pvGrow",
+                )
+                val bg by androidx.compose.animation.animateColorAsState(
+                    if (on && tabStyle != "slide") cs.secondary else androidx.compose.ui.graphics.Color.Transparent, label = "pvBg",
+                )
+                val fg = if (on) cs.onSecondary else cs.secondary
+                androidx.compose.foundation.layout.Box(
+                    Modifier.weight(grow).fillMaxHeight().clip(RoundedCornerShape(50)).background(bg),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (on && tabStyle == "side") Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.layout.Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(fg))
+                        Spacer(Modifier.width(3.dp))
+                        androidx.compose.foundation.layout.Box(Modifier.size(14.dp, 3.dp).clip(RoundedCornerShape(50)).background(fg))
+                    } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        androidx.compose.foundation.layout.Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(fg))
+                        Spacer(Modifier.height(2.dp))
+                        androidx.compose.foundation.layout.Box(Modifier.size(10.dp, 2.dp).clip(RoundedCornerShape(50)).background(fg.copy(alpha = 0.8f)))
+                    }
+                }
+            }
+        }
+    }
+}
 
 /** A row on Help and about: icon, title, a short line, and an arrow. */
 @Composable

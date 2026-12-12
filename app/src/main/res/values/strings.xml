@@ -765,4 +765,5 @@
     <string name="times_estimated_long">Bus times are estimates from the timetable, not live bus positions. A bus can come earlier or later because of traffic.</string>
     <string name="report_share_other">Share another way</string>
     <string name="report_email_line">Or write to %1$s</string>
+    <string name="motion_title">Motion</string>
 </resources>

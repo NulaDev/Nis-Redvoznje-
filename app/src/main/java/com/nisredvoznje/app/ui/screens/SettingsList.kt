@@ -273,7 +273,7 @@ private fun ThemeCard(label: String, c: ColorScheme, selected: Boolean, onClick:
         Column(
             Modifier
                 .fillMaxWidth()
-                .height(190.dp)
+                .height(204.dp)
                 .border(4.dp, if (selected) c.primary else c.outlineVariant, shape)
                 .clip(shape)
                 .background(c.background),
@@ -298,12 +298,20 @@ private fun ThemeCard(label: String, c: ColorScheme, selected: Boolean, onClick:
                     Spacer(Modifier.width(5.dp))
                     Bar(c.onSurfaceVariant.copy(alpha = 0.6f), Modifier.width(38.dp).height(5.dp))
                 }
-                Row(Modifier.fillMaxWidth().height(15.dp).border(1.dp, c.outline, CircleShape).clip(CircleShape)) {
-                    Box(Modifier.weight(1f).fillMaxHeight().background(c.secondaryContainer))
-                    Box(Modifier.width(1.dp).fillMaxHeight().background(c.outline))
-                    Spacer(Modifier.weight(1f))
-                    Box(Modifier.width(1.dp).fillMaxHeight().background(c.outline))
-                    Spacer(Modifier.weight(1f))
+                // The pill switch as it looks now: the chosen part wide and solid (secondary), the others small icons
+                Row(
+                    Modifier.fillMaxWidth().height(16.dp).clip(CircleShape).background(c.surfaceContainerHigh).padding(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.weight(1.8f).fillMaxHeight().clip(CircleShape).background(c.secondary),
+                        contentAlignment = Alignment.Center,
+                    ) { Bar(c.onSecondary, Modifier.width(18.dp).height(4.dp)) }
+                    repeat(2) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(5.dp).clip(CircleShape).background(c.onSurfaceVariant))
+                        }
+                    }
                 }
                 listOf("1", "2").forEach { n ->
                     Row(
@@ -319,6 +327,22 @@ private fun ThemeCard(label: String, c: ColorScheme, selected: Boolean, onClick:
                             Bar(c.onSurface, Modifier.width(44.dp).height(6.dp))
                             Bar(c.primary, Modifier.width(28.dp).height(5.dp))
                         }
+                    }
+                }
+                // The bottom menu: the chosen tab solid (secondary), the other two its icons
+                Row(
+                    Modifier.fillMaxWidth().height(18.dp).clip(CircleShape).background(c.surfaceContainer).padding(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(c.secondary))
+                    }
+                    Box(
+                        Modifier.weight(1.3f).fillMaxHeight().clip(CircleShape).background(c.secondary),
+                        contentAlignment = Alignment.Center,
+                    ) { Box(Modifier.size(6.dp).clip(CircleShape).background(c.onSecondary)) }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(c.secondary))
                     }
                 }
             }

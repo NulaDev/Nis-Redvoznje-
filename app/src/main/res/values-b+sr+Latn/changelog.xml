@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_12_2">
+        <item>[look@settings/appearance] Pregledi tema prikazuju nove prekidače i donji meni</item>
+    </string-array>
     <string-array name="changelog_4_12_1">
         <item>[look@favorites] Moje stanice i U blizini: jasna napomena da su vremena procena prema redu vožnje, a ne uživo</item>
     </string-array>

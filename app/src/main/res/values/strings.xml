@@ -817,4 +817,6 @@
     <string name="font_bubble_desc">Soft and bubbly</string>
     <string name="font_hand_desc">Handwritten</string>
     <string name="font_retro_desc">Like an old sign</string>
+    <string name="light_dark_title">Light and dark</string>
+    <string name="colors_title">Colors</string>
 </resources>

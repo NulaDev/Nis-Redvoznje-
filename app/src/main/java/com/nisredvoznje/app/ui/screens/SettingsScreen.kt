@@ -58,6 +58,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -173,8 +174,8 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (page == "appearance") {
-            // Light / dark, then one card per look (a small picture of the app in its colors), applied at once
-            SettingsCard(stringResource(R.string.theme), Icons.Rounded.Palette) {
+            // Appearance in four cards, one job each: light/dark (+ pure black), colors (+ Christmas), font, motion
+            SettingsCard(stringResource(R.string.light_dark_title), Icons.Rounded.Contrast) {
                 val modes = ThemeMode.entries
                 val labels = listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark)
                 com.nisredvoznje.app.ui.PillToggle(
@@ -185,18 +186,6 @@ fun SettingsScreen(
                     // Same colour as every other pill switch in Settings
                     pill = MaterialTheme.colorScheme.secondary,
                     onPill = MaterialTheme.colorScheme.onSecondary,
-                )
-                ThemeCards(vm, settings)
-                // The Christmas look by itself in the Christmas season: a surprise, so the switch only shows
-                // during the season (15 Dec – 15 Jan), when the look is on and people may want to turn it off.
-                // The Christmas look card above can always be picked by hand.
-                if (com.nisredvoznje.app.data.ChristmasSeason.season() != null) SwitchRow(
-                    title = stringResource(R.string.xmas_auto),
-                    icon = Icons.Rounded.AutoAwesome,
-                    subtitle = stringResource(R.string.xmas_auto_desc),
-                    checked = settings.autoChristmas,
-                    focusKey = "xmas_auto",
-                    onChange = vm::setAutoChristmas,
                 )
                 // Pure black only means something in dark mode: greyed out (and shown off) while the app is light.
                 // Your choice is kept and comes back when you switch to dark.
@@ -213,6 +202,28 @@ fun SettingsScreen(
                     enabled = darkOn,
                     onChange = vm::setAmoled,
                 )
+            }
+            SettingsCard(stringResource(R.string.colors_title), Icons.Rounded.Palette) {
+                ThemeCards(vm, settings)
+                // The Christmas look by itself in the Christmas season: a surprise, so the switch only shows
+                // during the season (15 Dec – 15 Jan), when the look is on and people may want to turn it off.
+                // The Christmas look card above can always be picked by hand.
+                if (com.nisredvoznje.app.data.ChristmasSeason.season() != null) SwitchRow(
+                    title = stringResource(R.string.xmas_auto),
+                    icon = Icons.Rounded.AutoAwesome,
+                    subtitle = stringResource(R.string.xmas_auto_desc),
+                    checked = settings.autoChristmas,
+                    focusKey = "xmas_auto",
+                    onChange = vm::setAutoChristmas,
+                )
+            }
+
+            // Font: each choice as a small card showing a bus row in that font (applied at once)
+            SettingsCard(stringResource(R.string.font), Icons.Rounded.TextFields, focusKey = "font") {
+                FontPicker()
+            }
+
+            SettingsCard(stringResource(R.string.motion_title), Icons.Rounded.Animation) {
                 // Light mode or the phone's "Remove animations" switch them off: show that, instead of a switch that does nothing
                 val sysOff = com.nisredvoznje.app.ui.LocalSystemAnimOff.current
                 SwitchRow(
@@ -238,11 +249,6 @@ fun SettingsScreen(
                     tabStyle = settings.tabStyle,
                     onTabStyle = vm::setTabStyle,
                 )
-            }
-
-            // Font: each choice as a small card showing a bus row in that font (applied at once)
-            SettingsCard(stringResource(R.string.font), Icons.Rounded.TextFields, focusKey = "font") {
-                FontPicker()
             }
 
 
@@ -1023,7 +1029,6 @@ private fun MotionPicker(
     val label = MaterialTheme.typography.labelLarge
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.motion_title), style = MaterialTheme.typography.titleSmall)
         TransitionPreview(transition, tabStyle, Modifier.align(Alignment.CenterHorizontally))
         if (transition != null) {
             Text(stringResource(R.string.tr_title), style = label, color = muted, modifier = Modifier.padding(start = 4.dp, top = 4.dp))

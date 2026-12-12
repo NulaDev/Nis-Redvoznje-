@@ -820,4 +820,6 @@
     <string name="font_bubble_desc">Mekan i razigran</string>
     <string name="font_hand_desc">Pisan rukom</string>
     <string name="font_retro_desc">Kao stari natpis</string>
+    <string name="light_dark_title">Svetla i tamna</string>
+    <string name="colors_title">Boje</string>
 </resources>

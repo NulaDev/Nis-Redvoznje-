@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_13_0">
+        <item>[new@settings/help] Prijavi problem: izveštaj ide pravo na imejl programera (nis.dev.studio@gmail.com), već popunjen</item>
+    </string-array>
     <string-array name="changelog_4_12_2">
         <item>[look@settings/appearance] Pregledi tema prikazuju nove prekidače i donji meni</item>
     </string-array>

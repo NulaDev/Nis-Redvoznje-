@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_13_0">
+        <item>[new@settings/help] Report a problem: the report goes straight to the developer\'s email (nis.dev.studio@gmail.com), already filled in</item>
+    </string-array>
     <string-array name="changelog_4_12_2">
         <item>[look@settings/appearance] Theme previews show the new pill switches and the bottom menu</item>
     </string-array>

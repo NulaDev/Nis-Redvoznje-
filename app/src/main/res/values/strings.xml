@@ -537,10 +537,10 @@
     <string name="quiet_walk_note">Walk alerts still ring: you set those yourself for a time.</string>
     <!-- Settings → Advanced → Report a problem (public app) -->
     <string name="report_title">Report a problem</string>
-    <string name="report_desc">Saves a report (app version, phone model and recent errors, nothing personal) as a file in Downloads and lets you share it: email, Viber, WhatsApp or any app. No account needed.</string>
-    <string name="report_desc_crash">The app crashed recently: the crash goes into the report. It is saved in Downloads and you pick the app to share it with.</string>
+    <string name="report_desc">Saves a report (app version, phone model and recent errors, nothing personal) in Downloads and emails it to the developer, with everything filled in. You can also share it another way. No account needed.</string>
+    <string name="report_desc_crash">The app crashed recently: the crash goes into the report. It is saved in Downloads and sent to the developer by email (or shared another way).</string>
     <string name="report_saved">Report saved in Downloads</string>
-    <string name="report_button">Save and share report</string>
+    <string name="report_button">Email the report</string>
     <!-- First start (3.79.0) -->
     <string name="welcome_again">Start tour again</string>
     <string name="set_welcome_desc">Language, location, your places and lines, step by step</string>
@@ -763,4 +763,6 @@
     <string name="gen_light_auto">Turn on with battery saver</string>
     <string name="gen_light_auto_desc">Light mode comes on while the phone\'s battery saver is on, and goes off again after</string>
     <string name="times_estimated_long">Bus times are estimates from the timetable, not live bus positions. A bus can come earlier or later because of traffic.</string>
+    <string name="report_share_other">Share another way</string>
+    <string name="report_email_line">Or write to %1$s</string>
 </resources>

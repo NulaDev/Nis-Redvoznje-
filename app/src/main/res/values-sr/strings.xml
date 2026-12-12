@@ -540,10 +540,10 @@
     <string name="quiet_walk_note">Polazak do stanice i dalje zvoni: to sami podesite za određeno vreme.</string>
     <!-- Settings → Advanced → Report a problem (public app) -->
     <string name="report_title">Prijavi problem</string>
-    <string name="report_desc">Čuva izveštaj (verzija aplikacije, model telefona i nedavne greške, ništa lično) kao fajl u Preuzimanjima i daje vam da ga podelite: imejl, Viber, WhatsApp ili bilo koja aplikacija. Nalog nije potreban.</string>
-    <string name="report_desc_crash">Aplikacija se nedavno srušila: to ide u izveštaj. Sačuvan je u Preuzimanjima, a vi birate aplikaciju preko koje ga delite.</string>
+    <string name="report_desc">Čuva izveštaj (verzija aplikacije, model telefona i nedavne greške, ništa lično) u Preuzimanjima i šalje ga programeru imejlom, sa svim već popunjenim. Možete ga podeliti i na drugi način. Nalog nije potreban.</string>
+    <string name="report_desc_crash">Aplikacija se nedavno srušila: to ide u izveštaj. Sačuvan je u Preuzimanjima i šalje se programeru imejlom (ili ga podelite na drugi način).</string>
     <string name="report_saved">Izveštaj je sačuvan u Preuzimanjima</string>
-    <string name="report_button">Sačuvaj i podeli izveštaj</string>
+    <string name="report_button">Pošalji izveštaj imejlom</string>
     <!-- First start (3.79.0) -->
     <string name="welcome_again">Ponovi upoznavanje</string>
     <string name="set_welcome_desc">Jezik, lokacija, vaša mesta i linije, korak po korak</string>
@@ -766,4 +766,6 @@
     <string name="gen_light_auto">Uključi uz štednju baterije</string>
     <string name="gen_light_auto_desc">Lagani režim se uključuje dok je štednja baterije na telefonu uključena, i isključuje posle</string>
     <string name="times_estimated_long">Vremena dolaska su procena prema redu vožnje, a ne stvarni položaj autobusa. Autobus može doći ranije ili kasnije zbog saobraćaja.</string>
+    <string name="report_share_other">Podeli na drugi način</string>
+    <string name="report_email_line">Ili pišite na %1$s</string>
 </resources>

@@ -46,7 +46,7 @@ fun CrashReportOffer() {
         text = { Text(stringResource(R.string.crash_text)) },
         confirmButton = {
             Button(onClick = {
-                // Saves the report and opens the share menu (email, Viber …): no GitHub account needed
+                // Saves the report and opens an email to the developer (or the share menu if there's no email app)
                 scope.launch { shareProblemReport(context, c) }
                 done()
             }) { Text(stringResource(R.string.crash_send)) }
@@ -81,7 +81,15 @@ private suspend fun buildProblemReport(context: android.content.Context, crash: 
  * then opens Android's share menu (email, Viber, WhatsApp, Drive …) with the file and its text.
  * No account needed; nothing is sent until the person picks an app and sends it there.
  */
-suspend fun shareProblemReport(context: android.content.Context, crash: String? = CrashLog.read(context)) {
+/** Where bug reports go (the developer's email). */
+const val DEV_EMAIL = "nis.dev.studio@gmail.com"
+
+/**
+ * Saves the report and sends it: [byEmail] opens an email app with the developer's address, subject, text and the
+ * report file already filled in (if there's no email app, the share menu opens instead); otherwise the share menu
+ * (Viber, WhatsApp …), still with the address ready in case an email app is picked.
+ */
+suspend fun shareProblemReport(context: android.content.Context, crash: String? = CrashLog.read(context), byEmail: Boolean = true) {
     val text = buildProblemReport(context, crash)
     val name = "NisRedvoznje-report-${BuildConfig.VERSION_NAME}-" +
         java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")) + ".txt"
@@ -107,12 +115,17 @@ suspend fun shareProblemReport(context: android.content.Context, crash: String? 
     if (inDownloads) android.widget.Toast.makeText(context, R.string.report_saved, android.widget.Toast.LENGTH_SHORT).show()
     val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".updates", file)
     val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+        .putExtra(Intent.EXTRA_EMAIL, arrayOf(DEV_EMAIL))
         .putExtra(Intent.EXTRA_SUBJECT, (if (crash != null) "Crash in " else "Problem in ") + "Nis Redvoznje " + BuildConfig.VERSION_NAME)
         .putExtra(Intent.EXTRA_TEXT, text)
         .putExtra(Intent.EXTRA_STREAM, uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     send.clipData = ClipData.newRawUri(name, uri)
-    val opened = runCatching {
+    // Email: only email apps (Gmail, Outlook …) are offered, with everything filled in
+    val opened = (byEmail && runCatching {
+        val mail = Intent(send).apply { selector = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:")) }
+        context.startActivity(mail.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }.isSuccess) || runCatching {
         context.startActivity(Intent.createChooser(send, context.getString(R.string.report_title)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.isSuccess
     if (opened && crash != null) CrashLog.clear(context)

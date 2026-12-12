@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.WavingHand
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Route
@@ -625,10 +626,30 @@ fun SettingsScreen(
                         color = if (crashed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     val scope = rememberCoroutineScope()
-                    Button(onClick = { scope.launch { com.nisredvoznje.app.ui.shareProblemReport(ctx) } }) {
-                        Icon(Icons.Rounded.Share, null, Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.report_button))
+                    // Email the developer (address filled in), or share it another way (Viber, WhatsApp …)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { scope.launch { com.nisredvoznje.app.ui.shareProblemReport(ctx, byEmail = true) } },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(Icons.Rounded.Email, null, Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.report_button))
+                        }
+                        OutlinedButton(
+                            onClick = { scope.launch { com.nisredvoznje.app.ui.shareProblemReport(ctx, byEmail = false) } },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(Icons.Rounded.Share, null, Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.report_share_other))
+                        }
+                        Text(
+                            stringResource(R.string.report_email_line, com.nisredvoznje.app.ui.DEV_EMAIL),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                        )
                     }
                 }
             }

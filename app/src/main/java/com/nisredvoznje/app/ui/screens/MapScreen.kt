@@ -565,9 +565,9 @@ fun MapScreen(
             // Nearest stop of this route to you → selects it (walking path + times)
             SmallFloatingActionButton(
                 onClick = {
-                    if (!hasLocationPermission()) permissionLauncher.launch(
-                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
-                    ) else scope.launch {
+                    if (!hasLocationPermission()) com.nisredvoznje.app.ui.LocationNotice.ask(context) {
+                        permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    } else scope.launch {
                         locationOn = true
                         val here = com.nisredvoznje.app.data.Locator.current(context)
                         val near = here?.let { h ->
@@ -594,9 +594,9 @@ fun MapScreen(
                     if (hasLocationPermission()) {
                         locationOn = true
                         showMyLocation(context, map, style, locationColors, follow = true, ownUpdates = true)
-                    } else permissionLauncher.launch(
-                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
-                    )
+                    } else com.nisredvoznje.app.ui.LocationNotice.ask(context) {
+                        permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }
                 },
                 containerColor = scheme.surfaceContainerHigh,
             ) {
@@ -2230,7 +2230,7 @@ fun SpotPicker(title: String, start: Pair<Double, Double>?, onPick: (Double, Dou
                     SmallFloatingActionButton(
                         onClick = {
                             val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-                            if (p.any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }) goToMe() else ask.launch(p)
+                            if (p.any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }) goToMe() else com.nisredvoznje.app.ui.LocationNotice.ask(context) { ask.launch(p) }
                         },
                         containerColor = scheme.surfaceContainerHigh,
                     ) { Icon(Icons.Rounded.MyLocation, stringResource(R.string.my_location)) }

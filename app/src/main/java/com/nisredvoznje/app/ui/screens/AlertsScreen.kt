@@ -526,7 +526,7 @@ private fun AlertEditor(
                     onClick = {
                         val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
                         if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) measure()
-                        else askLocation.launch(p)
+                        else com.nisredvoznje.app.ui.LocationNotice.ask(ctx) { askLocation.launch(p) }
                     },
                 ) {
                     Icon(Icons.Rounded.MyLocation, null, Modifier.size(18.dp))
@@ -549,7 +549,7 @@ private fun AlertEditor(
                 }
                 fun allow() {
                     val p = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-                    if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) always() else askFirst.launch(p)
+                    if (p.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) always() else com.nisredvoznje.app.ui.LocationNotice.ask(ctx) { askFirst.launch(p) }
                 }
                 // "Adapt to where I am" needs location all the time: not in the Play version (it has no such permission)
                 if (com.nisredvoznje.app.BuildConfig.BACKGROUND_LOCATION) {

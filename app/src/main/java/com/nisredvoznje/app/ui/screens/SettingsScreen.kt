@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.WavingHand
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.CloudOff
@@ -444,6 +445,18 @@ fun SettingsScreen(
             com.nisredvoznje.app.ui.ChangelogFeed(onOpen = onOpenFeature)
 
             }
+            if (page == "privacy") {
+            // The privacy policy, in the app (Google Play asks for it here too; the same text as the web page)
+            SettingsCard(stringResource(R.string.privacy_title), Icons.Rounded.PrivacyTip) {
+                Text(stringResource(R.string.privacy_body), style = MaterialTheme.typography.bodyMedium)
+                if (com.nisredvoznje.app.ui.PRIVACY_URL.isNotEmpty()) {
+                    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                    OutlinedButton(onClick = { runCatching { uri.openUri(com.nisredvoznje.app.ui.PRIVACY_URL) } }) {
+                        Text(stringResource(R.string.privacy_online))
+                    }
+                }
+            }
+            }
             if (page == "sources") {
             // Where every piece of data comes from (tap to open)
             SettingsCard(stringResource(R.string.sources_title), Icons.Rounded.Storage) {
@@ -607,6 +620,7 @@ fun SettingsScreen(
                 HelpRow(Icons.Rounded.WavingHand, stringResource(R.string.welcome_again), stringResource(R.string.set_welcome_desc)) { onOpenWelcome() }
                 HelpRow(Icons.Rounded.Lightbulb, stringResource(R.string.changelog_title), stringResource(R.string.set_news_desc)) { onOpenPage("news") }
                 HelpRow(Icons.Rounded.Storage, stringResource(R.string.sources_title), stringResource(R.string.set_sources_desc)) { onOpenPage("sources") }
+                HelpRow(Icons.Rounded.PrivacyTip, stringResource(R.string.privacy_title), stringResource(R.string.privacy_desc)) { onOpenPage("privacy") }
             }
             // Report a problem by email (in Beta too, next to its own Send log on the Beta tab)
             run {

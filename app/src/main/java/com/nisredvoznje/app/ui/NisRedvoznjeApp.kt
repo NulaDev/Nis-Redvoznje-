@@ -490,6 +490,8 @@ fun NisRedvoznjeApp(
         // On top of the screens: the tab pill
         // Christmas look: snow over the screens (under the tab bar), the shake blizzard and the holiday bus
         ChristmasOverlay(animate, if (showTabs) bottomSpace else 0.dp)
+        // Before the first location question: what location is used for (Google Play's disclosure)
+        LocationNoticeHost()
         // Easter eggs: New Year fireworks, the Catppuccin cat, the secret bus (ThemeEggs.kt)
         ThemeEggsOverlay(animate, vm.settings.collectAsStateWithLifecycle().value.style, if (showTabs) bottomSpace else 0.dp)
         androidx.compose.foundation.layout.Column(

@@ -766,4 +766,12 @@
     <string name="report_share_other">Share another way</string>
     <string name="report_email_line">Or write to %1$s</string>
     <string name="motion_title">Motion</string>
+    <string name="loc_notice_title">Your location</string>
+    <string name="loc_notice_text">Nis Redvoznje uses your location to show the stops near you, draw the walking route to a stop and time walk alerts. It stays on your phone and is never stored or sent to us. Only the start and end of a walking route go to the routing service (routing.openstreetmap.de).\n\nNext, Android asks you to allow location.</string>
+    <string name="loc_notice_continue">Continue</string>
+    <string name="loc_notice_later">Not now</string>
+    <string name="privacy_title">Privacy policy</string>
+    <string name="privacy_desc">What the app does with your data</string>
+    <string name="privacy_online">Read it online</string>
+    <string name="privacy_body">Nis Redvoznje is an unofficial bus timetable app for Niš, made by an independent developer. No account, no ads, no analytics, no tracking, and nothing is sold.\n\nOn your phone: your stops, lines, Home / Work, reminders, walk alerts, settings, the automatic settings backups and the crash log are kept only on your phone. Uninstalling the app or Reset the app deletes them.\n\nLocation: used only if you allow it, for stops near you, walking routes and walk alerts. It is not stored or sent to us. The version from Google Play never uses location in the background; only the version from GitHub can check it once just before a walk alert with “adapt to where I am” on.\n\nServices the app loads data from (they can see your IP address and the request): jgpnis.rs (timetables and news), OpenFreeMap (map), FOSSGIS OSRM at routing.openstreetmap.de (walking routes: the start and end point), Photon by Komoot (place search: the text you search), OpenStreetMap Overpass (suburban routes) and GitHub (updates, only in the GitHub version).\n\nBug reports: never sent by themselves. If you choose to send one, it holds the app version, phone model, Android version and recent errors, and goes by your email app to nis.dev.studio@gmail.com.\n\nPermissions: location, notifications, alarms and reminders, start at phone startup (to keep reminders), internet, vibration.\n\nQuestions: nis.dev.studio@gmail.com</string>
 </resources>

@@ -65,6 +65,7 @@ val settingsPages = listOfNotNull(
     SettingsPage("news", Icons.Outlined.Lightbulb, R.string.changelog_title, R.string.set_news_desc, R.string.set_group_more, listed = false),
     SettingsPage("updates", Icons.Outlined.SystemUpdate, R.string.update_settings, R.string.set_updates_desc, R.string.set_group_more, listed = false),
     SettingsPage("sources", Icons.Outlined.Storage, R.string.sources_title, R.string.set_sources_desc, R.string.set_group_more, listed = false),
+    SettingsPage("privacy", Icons.Outlined.PrivacyTip, R.string.privacy_title, R.string.privacy_desc, R.string.set_group_more, listed = false),
 )
 
 /** Language: the three choices right on the row (no page of its own). */

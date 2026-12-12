@@ -118,7 +118,7 @@ fun TripScreen(
         if (wanted.any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }) locate(isFrom)
         else {
             locateFor = isFrom
-            askLocation.launch(wanted)
+            com.nisredvoznje.app.ui.LocationNotice.ask(ctx) { askLocation.launch(wanted) }
         }
     }
 

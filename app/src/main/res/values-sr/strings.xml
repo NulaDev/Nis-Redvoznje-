@@ -769,4 +769,12 @@
     <string name="report_share_other">Podeli na drugi način</string>
     <string name="report_email_line">Ili pišite na %1$s</string>
     <string name="motion_title">Pokret</string>
+    <string name="loc_notice_title">Vaša lokacija</string>
+    <string name="loc_notice_text">Nis Redvoznje koristi vašu lokaciju da prikaže stanice u blizini, nacrta pešačku putanju do stanice i odredi vreme upozorenja za polazak. Ostaje na vašem telefonu i nikada se ne čuva niti šalje nama. Samo početak i kraj pešačke putanje idu servisu za rute (routing.openstreetmap.de).\n\nZatim Android traži da dozvolite lokaciju.</string>
+    <string name="loc_notice_continue">Nastavi</string>
+    <string name="loc_notice_later">Ne sada</string>
+    <string name="privacy_title">Pravila privatnosti</string>
+    <string name="privacy_desc">Šta aplikacija radi sa vašim podacima</string>
+    <string name="privacy_online">Pročitajte na internetu</string>
+    <string name="privacy_body">Nis Redvoznje je nezvanična aplikacija za red vožnje autobusa u Nišu, koju je napravio nezavisni programer. Bez naloga, bez reklama, bez analitike, bez praćenja i ništa se ne prodaje.\n\nNa telefonu: stanice, linije, Kuća / Posao, podsetnici, upozorenja za polazak, podešavanja, automatske kopije podešavanja i zapis o rušenju čuvaju se samo na vašem telefonu. Brisanje aplikacije ili Resetuj aplikaciju ih briše.\n\nLokacija: koristi se samo ako je dozvolite, za stanice u blizini, pešačke putanje i upozorenja za polazak. Ne čuva se niti šalje nama. Verzija sa Google Play-a nikada ne koristi lokaciju u pozadini; samo verzija sa GitHub-a može jednom da je proveri pre upozorenja, uz uključeno „prilagodi se gde sam“.\n\nServisi sa kojih aplikacija preuzima podatke (vide vašu IP adresu i zahtev): jgpnis.rs (red vožnje i vesti), OpenFreeMap (mapa), FOSSGIS OSRM na routing.openstreetmap.de (pešačke putanje: početna i krajnja tačka), Photon (Komoot) (pretraga mesta: tekst koji tražite), OpenStreetMap Overpass (prigradske linije) i GitHub (ažuriranja, samo u verziji sa GitHub-a).\n\nPrijava problema: nikada se ne šalje sama. Ako izaberete da je pošaljete, sadrži verziju aplikacije, model telefona, verziju Androida i nedavne greške, i ide preko vaše imejl aplikacije na nis.dev.studio@gmail.com.\n\nDozvole: lokacija, obaveštenja, alarmi i podsetnici, pokretanje pri uključivanju telefona (da podsetnici ostanu), internet, vibracija.\n\nPitanja: nis.dev.studio@gmail.com</string>
 </resources>

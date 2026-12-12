@@ -1438,9 +1438,9 @@ fun NearbyScreen(
                             EmptyState(Icons.Rounded.MyLocation, stringResource(R.string.nearby_explain))
                             FilledTonalButton(
                                 onClick = {
-                                    launcher.launch(
-                                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
-                                    )
+                                    com.nisredvoznje.app.ui.LocationNotice.ask(ctx) {
+                                        launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                                    }
                                 },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                             ) {
@@ -1852,7 +1852,7 @@ fun StationMapScreen(
     }
     LaunchedEffect(hasLocation) {
         if (!hasLocation) {
-            askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            com.nisredvoznje.app.ui.LocationNotice.ask(ctx) { askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
             return@LaunchedEffect
         }
         walkLoading = true

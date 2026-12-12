@@ -143,7 +143,7 @@ fun WelcomeScreen(vm: MainViewModel, onDone: () -> Unit) {
             }
             val (main, onMain) = when {
                 step == 1 && !locationOk -> stringResource(R.string.welcome_allow_location) to {
-                    askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    LocationNotice.ask(ctx) { askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
                 }
                 step == 2 && !notifyOk -> stringResource(R.string.welcome_allow_notify) to {
                     if (Build.VERSION.SDK_INT >= 33) askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)

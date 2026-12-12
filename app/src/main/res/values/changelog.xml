@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_15_0">
+        <item>[new@settings/privacy] Privacy policy in Help and about, and a short note on what location is used for before the app asks for it</item>
+    </string-array>
     <string-array name="changelog_4_14_2">
         <item>[fix] Behind the scenes: the Google Play version is updated by Google Play; Report a problem also shows in Beta</item>
     </string-array>

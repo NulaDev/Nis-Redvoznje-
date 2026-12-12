@@ -86,6 +86,7 @@ object GuideSeen {
 
     internal fun between(last: String, current: String) =
         guide.filter { Updater.compare(it.version, last) > 0 && Updater.compare(it.version, current) <= 0 }
+            .filter { com.nisredvoznje.app.BuildConfig.SELF_UPDATE || it.id != "updates" } // no update settings on Play
 
     fun markSeen(context: Context) = prefs(context).edit { putString(KEY, BuildConfig.VERSION_NAME) }
 }
@@ -153,7 +154,7 @@ fun GuideScreen(onBack: () -> Unit, onTry: (String) -> Unit) {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(guide, key = { it.id }) { g ->
+            items(guide.filter { com.nisredvoznje.app.BuildConfig.SELF_UPDATE || it.id != "updates" }, key = { it.id }) { g ->
                 val isOpen = opened == g.id
                 Card(
                     onClick = { opened = if (isOpen) "" else g.id },

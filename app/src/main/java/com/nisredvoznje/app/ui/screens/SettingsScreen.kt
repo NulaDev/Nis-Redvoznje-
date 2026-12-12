@@ -608,8 +608,8 @@ fun SettingsScreen(
                 HelpRow(Icons.Rounded.Lightbulb, stringResource(R.string.changelog_title), stringResource(R.string.set_news_desc)) { onOpenPage("news") }
                 HelpRow(Icons.Rounded.Storage, stringResource(R.string.sources_title), stringResource(R.string.set_sources_desc)) { onOpenPage("sources") }
             }
-            // Public app: send a ready bug report to GitHub (Beta has its own Send log on the Beta tab)
-            if (!com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) {
+            // Report a problem by email (in Beta too, next to its own Send log on the Beta tab)
+            run {
                 SettingsCard(stringResource(R.string.report_title), Icons.Rounded.BugReport, focusKey = "report") {
                     val crashed = remember { com.nisredvoznje.app.data.CrashLog.read(ctx) != null }
                     Text(

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_14_2">
+        <item>[fix] Iza scene: verziju sa Google Play-a ažurira Google Play; Prijavi problem se prikazuje i u Beta verziji</item>
+    </string-array>
     <string-array name="changelog_4_14_1">
         <item>[new] Iza scene: uz svako izdanje sada se pravi i verzija aplikacije za Google Play</item>
     </string-array>

@@ -177,7 +177,8 @@ fun SettingsList(vm: MainViewModel, onBack: () -> Unit, onOpen: (String) -> Unit
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             ) {
                 // Updates first: your version, a newer one if there is one, and the button to check / install
-                if (key.isEmpty()) item(key = "update") {
+                // (not in the Play version: Google Play updates it)
+                if (key.isEmpty() && com.nisredvoznje.app.BuildConfig.SELF_UPDATE) item(key = "update") {
                     com.nisredvoznje.app.ui.UpdateSettingsRows(
                         onOpenSettings = { onOpen("updates") },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),

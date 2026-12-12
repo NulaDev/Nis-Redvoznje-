@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun UpdateBar(modifier: Modifier = Modifier, fromTop: Boolean = false) {
+    if (!com.nisredvoznje.app.BuildConfig.SELF_UPDATE) return // the Play version: Google Play updates it
     val context = LocalContext.current
     LaunchedEffect(Unit) { Updater.checkOnOpen(context) }
     val release = Updater.offer.collectAsStateWithLifecycle().value

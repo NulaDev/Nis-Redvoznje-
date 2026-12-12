@@ -22,10 +22,12 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 337
-        versionName = "4.14.1"
+        versionCode = 338
+        versionName = "4.14.2"
         // Walk alerts may adapt to where you are (needs location "all the time"); off in the Play version
         buildConfigField("boolean", "BACKGROUND_LOCATION", "true")
+        // Updates itself from GitHub; off in the Play version (Google Play updates it)
+        buildConfigField("boolean", "SELF_UPDATE", "true")
     }
 
     // One permanent signing key for every build (your PC, GitHub, any computer),
@@ -80,6 +82,7 @@ android {
         create("play") {
             dimension = "channel"
             buildConfigField("boolean", "BACKGROUND_LOCATION", "false")
+            buildConfigField("boolean", "SELF_UPDATE", "false")
         }
         create("master") {
             dimension = "channel"

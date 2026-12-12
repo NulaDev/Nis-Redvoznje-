@@ -67,7 +67,7 @@ object Updater {
 
     /** On opening the app: at most once a day (Master: once an hour). Quiet when offline. */
     suspend fun checkOnOpen(context: Context) {
-        if (!autoCheck(context)) return
+        if (!BuildConfig.SELF_UPDATE || !autoCheck(context)) return
         val now = System.currentTimeMillis()
         val since = now - prefs(context).getLong(KEY_LAST, 0)
         if (since in 0 until (if (isMaster) HOUR_MS else DAY_MS)) return
@@ -80,6 +80,7 @@ object Updater {
     /** The newer version for this app, or null when up to date. Throws when GitHub can't be reached. */
     suspend fun check(): Release? {
         if (BuildConfig.FLAVOR == "preview") return null // a preview is replaced by building the branch again
+        if (!BuildConfig.SELF_UPDATE) return null // the Play version: Google Play updates it
         val r = if (isMaster) newest() else latestPublic()
         return r?.takeIf { compare(it.version, BuildConfig.VERSION_NAME) > 0 && assetFor(it) != null }
     }

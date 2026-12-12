@@ -26,7 +26,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * In the background: asks GitHub for a new version and shows a notification once per version.
- * The public app checks every 6 hours, Master every hour. Off when "Check automatically" is off.
+ * The public app checks once a day, Master every hour. Off when "Check automatically" is off,
+ * and never in the Play version (Google Play updates it).
  */
 class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -76,6 +77,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
         private const val NOTIFICATION_ID = 7101
 
         fun schedule(context: Context) {
+            if (!com.nisredvoznje.app.BuildConfig.SELF_UPDATE) { WorkManager.getInstance(context).cancelUniqueWork(WORK); return }
             val hours = if (Updater.isMaster) 1L else 24L // public app: once a day is plenty
             val request = PeriodicWorkRequestBuilder<UpdateCheckWorker>(hours, TimeUnit.HOURS)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())

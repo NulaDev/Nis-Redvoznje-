@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_16_1">
+        <item>[fix] Vidžet Tanka traka: ime stanice je u svom redu, pa ga vremena autobusa više ne prekrivaju</item>
+    </string-array>
     <string-array name="changelog_4_16_0">
         <item>[new] 4 nova vidžeta za početni ekran: Tabla stanice, Jedan autobus veliko, Kuća i posao i Tanka traka. Dugo pritisni početni ekran → Vidžeti → Nis Redvoznje</item>
     </string-array>

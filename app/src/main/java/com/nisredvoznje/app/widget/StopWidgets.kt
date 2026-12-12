@@ -443,26 +443,48 @@ class StripWidget : GlanceAppWidget() {
     @Composable
     private fun Strip(context: Context, stop: FavoriteStop, buses: List<StopWidgetData.Bus>) {
         val c = GlanceTheme.colors
-        val w = LocalSize.current.width
-        val chips = when { w < 200.dp -> 1; w < 280.dp -> 2; w < 360.dp -> 3; else -> 4 }
-        Row(
-            GlanceModifier.fillMaxSize().appWidgetBackground().background(c.widgetBackground).cornerRadius(24.dp)
-                .padding(horizontal = 12.dp, vertical = 6.dp).clickable(actionStartActivity(StopWidgetData.openApp(context))),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stop.name, maxLines = 1, modifier = GlanceModifier.defaultWeight(),
-                style = TextStyle(color = c.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold))
-            if (buses.isEmpty()) Text(context.getString(R.string.sw_no_buses), maxLines = 1, style = TextStyle(color = c.onSurfaceVariant, fontSize = 12.sp))
-            buses.take(chips).forEach { b ->
-                Spacer(GlanceModifier.width(6.dp))
-                Row(
-                    GlanceModifier.background(c.secondaryContainer).cornerRadius(14.dp).padding(start = 4.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Badge(b.a.badge, 12.sp)
-                    Spacer(GlanceModifier.width(5.dp))
-                    Text(b.clock, maxLines = 1, style = TextStyle(color = c.onSecondaryContainer, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+        val size = LocalSize.current
+        // Tall enough (most launchers give ~90 dp+): the stop name on its own line, the buses under it.
+        // Very thin: one row, and the name always keeps room (fewer chips instead of a cut name).
+        val twoLines = size.height >= 80.dp
+        val room = size.width - 24.dp - (if (twoLines) 0.dp else 120.dp)
+        val chips = (room.value / 86f).toInt().coerceIn(1, 4)
+        val open = actionStartActivity(StopWidgetData.openStation(context, stop))
+        val name: @Composable () -> Unit = {
+            Text(stop.name, maxLines = 1, style = TextStyle(color = c.onSurface, fontSize = if (twoLines) 15.sp else 13.sp, fontWeight = FontWeight.Bold))
+        }
+        val row: @Composable () -> Unit = {
+            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (buses.isEmpty()) Text(context.getString(R.string.sw_no_buses), maxLines = 1, style = TextStyle(color = c.onSurfaceVariant, fontSize = 12.sp))
+                buses.take(chips).forEachIndexed { i, b ->
+                    if (i > 0) Spacer(GlanceModifier.width(6.dp))
+                    Row(
+                        GlanceModifier.defaultWeight().background(c.secondaryContainer).cornerRadius(16.dp)
+                            .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
+                            .clickable(actionStartActivity(StopWidgetData.openLine(context, b, stop))),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Badge(b.a.badge, 12.sp)
+                        Spacer(GlanceModifier.defaultWeight())
+                        Text(b.clock, maxLines = 1, style = TextStyle(color = c.onSecondaryContainer, fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                        Spacer(GlanceModifier.defaultWeight())
+                    }
                 }
+            }
+        }
+        val box = GlanceModifier.fillMaxSize().appWidgetBackground().background(c.widgetBackground).cornerRadius(24.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp).clickable(open)
+        if (twoLines) {
+            Column(box, verticalAlignment = Alignment.CenterVertically) {
+                Box(GlanceModifier.padding(start = 4.dp)) { name() }
+                Spacer(GlanceModifier.height(8.dp))
+                row()
+            }
+        } else {
+            Row(box, verticalAlignment = Alignment.CenterVertically) {
+                Box(GlanceModifier.width(112.dp)) { name() }
+                Spacer(GlanceModifier.width(8.dp))
+                Box(GlanceModifier.defaultWeight()) { row() }
             }
         }
     }

@@ -822,4 +822,7 @@
     <string name="font_retro_desc">Kao stari natpis</string>
     <string name="light_dark_title">Svetla i tamna</string>
     <string name="colors_title">Boje</string>
+    <string name="report_row_desc">Pošalji imejl programeru, sve je već popunjeno</string>
+    <string name="about_row_desc">Šta aplikacija radi, verzija i izvori</string>
+    <string name="legal_title">Pravno</string>
 </resources>

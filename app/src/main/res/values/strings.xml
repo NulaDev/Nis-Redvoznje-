@@ -819,4 +819,7 @@
     <string name="font_retro_desc">Like an old sign</string>
     <string name="light_dark_title">Light and dark</string>
     <string name="colors_title">Colors</string>
+    <string name="report_row_desc">Email the developer, everything filled in</string>
+    <string name="about_row_desc">What the app does, version and sources</string>
+    <string name="legal_title">Legal</string>
 </resources>

@@ -59,6 +59,7 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -140,7 +141,8 @@ fun SettingsScreen(
     // Old page names (guide, changelog, notifications) → the new pages
     val page = when (page) {
         "general" -> if (focus == "quiet") "quiet" else "timetable"
-        "advanced" -> if (focus == "report") "help" else "maps"
+        "advanced" -> if (focus == "report") "report" else "maps"
+        "help" -> if (focus == "report") "report" else "help"
         "about" -> "help"
         else -> page
     }
@@ -632,15 +634,50 @@ fun SettingsScreen(
             }
 
             }
-            // Help and about: guide, setup again, what's new, sources, privacy (updates: the card on top of Settings); report a problem
+            // Help and about (option B): the app card on top (opens About this app), Help rows, then Legal
             if (page == "help") {
+            // App card: icon, name, version. Tap = About this app. Secret: tap the little bus 7 times
+            TileGroup {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable { onOpenPage("aboutapp") }
+                        .padding(horizontal = 16.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.tertiaryContainer)
+                            .clickable(
+                                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                indication = null,
+                            ) { com.nisredvoznje.app.ui.SecretBus.tap() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Rounded.DirectionsBus, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                    }
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(R.string.version, version) + " · jgpnis.rs",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             SettingsCard(stringResource(R.string.set_help_card), Icons.AutoMirrored.Rounded.HelpOutline) {
                 HelpRow(Icons.Rounded.MenuBook, stringResource(R.string.guide_open), stringResource(R.string.set_guide_desc)) { onOpenGuide() }
                 HelpRow(Icons.Rounded.WavingHand, stringResource(R.string.welcome_again), stringResource(R.string.set_welcome_desc)) { onOpenWelcome() }
                 HelpRow(Icons.Rounded.Lightbulb, stringResource(R.string.changelog_title), stringResource(R.string.set_news_desc)) { onOpenPage("news") }
+                HelpRow(Icons.Rounded.BugReport, stringResource(R.string.report_title), stringResource(R.string.report_row_desc)) { onOpenPage("report") }
+            }
+            SettingsCard(stringResource(R.string.legal_title), Icons.Rounded.Gavel) {
                 HelpRow(Icons.Rounded.Storage, stringResource(R.string.sources_title), stringResource(R.string.set_sources_desc)) { onOpenPage("sources") }
                 HelpRow(Icons.Rounded.PrivacyTip, stringResource(R.string.privacy_title), stringResource(R.string.privacy_desc)) { onOpenPage("privacy") }
             }
+            }
+            // Report a problem: its own page, opened from Help and about
+            if (page == "report") {
             // Report a problem by email (in Beta too, next to its own Send log on the Beta tab)
             run {
                 SettingsCard(stringResource(R.string.report_title), Icons.Rounded.BugReport, focusKey = "report") {
@@ -679,10 +716,11 @@ fun SettingsScreen(
                 }
             }
             }
-            if (page == "help") {
+            // About this app: what it does + share (not in Play) + About, opened from the app card
+            if (page == "aboutapp") {
             // About this app: what it does, in a few lines (also for showing it to the city's bus company)
             // Secret: tap this little bus 7 times and a bus drives across the screen, honking
-            SettingsCard(stringResource(R.string.pitch_title), Icons.Rounded.DirectionsBus, onIconTap = { com.nisredvoznje.app.ui.SecretBus.tap() }) {
+            SettingsCard(stringResource(R.string.pitch_title), Icons.Rounded.DirectionsBus) {
                 Text(stringResource(R.string.pitch_intro), style = MaterialTheme.typography.bodyLarge)
                 listOf(
                     Icons.Rounded.DirectionsBus to R.string.pitch_lines,
@@ -766,7 +804,7 @@ fun SettingsScreen(
                     }
                 }
             }
-            } // end of Help and about
+            } // end of About this app
             // For experts, last on Offline map and data: where the timetables come from (before: under Help)
             if (page == "maps") {
             // For experts: folded rows, one open at a time

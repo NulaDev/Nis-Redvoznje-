@@ -22,8 +22,8 @@ android {
         applicationId = "com.nisredvoznje.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 350
-        versionName = "4.19.0"
+        versionCode = 351
+        versionName = "4.20.0"
         // Walk alerts may adapt to where you are (needs location "all the time"); off in the Play version
         buildConfigField("boolean", "BACKGROUND_LOCATION", "true")
         // Updates itself from GitHub; off in the Play version (Google Play updates it)

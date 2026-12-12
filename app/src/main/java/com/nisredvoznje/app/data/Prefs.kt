@@ -46,7 +46,6 @@ object GeneralPrefs {
     const val HAPTICS = "haptics"
     /** Ask "Exit the app?" when back is pressed on Lines. */
     const val CONFIRM_EXIT = "confirm_exit"
-    const val BACK_PREVIEW = "back_preview"
     const val HIDE_NIGHT = "tt_hide_night"
     const val SHOW_MISSED = "tt_show_missed"
 }
@@ -114,8 +113,6 @@ data class AppSettings(
     val haptics: Boolean = true,
     /** Back on Lines asks "Exit the app?" first. */
     val confirmExit: Boolean = true,
-    /** Back gesture: the screen shrinks toward your finger while you drag (every screen except maps). */
-    val backPreview: Boolean = true,
     /** Light mode for older phones ([LightMode]) as it is right now: [lightManual], or battery saver with [lightAuto]. */
     val lightMode: Boolean = false,
     /** Your own Light mode switch. */
@@ -206,7 +203,6 @@ class Prefs(context: Context) {
         hideSuburban = sp.getBoolean(GeneralPrefs.HIDE_SUBURBAN, false),
         haptics = sp.getBoolean(GeneralPrefs.HAPTICS, true),
         confirmExit = sp.getBoolean(GeneralPrefs.CONFIRM_EXIT, true),
-        backPreview = sp.getBoolean(GeneralPrefs.BACK_PREVIEW, true),
         lightManual = lightMode(),
         lightAuto = sp.getBoolean(LightMode.AUTO_SAVER, true),
         batterySaver = LightMode.saverOn(appContext),
@@ -317,11 +313,6 @@ class Prefs(context: Context) {
     fun setQuietUntil(min: Int) {
         sp.edit { putInt(QuietHours.UNTIL, min) }
         _settings.value = _settings.value.copy(quietUntil = min)
-    }
-
-    fun setBackPreview(on: Boolean) {
-        sp.edit { putBoolean(GeneralPrefs.BACK_PREVIEW, on) }
-        _settings.value = _settings.value.copy(backPreview = on)
     }
 
     fun setConfirmExit(on: Boolean) {

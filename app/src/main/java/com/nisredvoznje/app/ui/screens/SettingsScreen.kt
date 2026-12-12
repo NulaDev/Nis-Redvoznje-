@@ -62,7 +62,6 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.SwipeRight
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -251,21 +250,11 @@ fun SettingsScreen(
                     enabled = !settings.lightMode && !sysOff,
                     onChange = vm::setAnimations,
                 )
-                // Back gesture preview on the tabs (Settings → Look → Motion); needs animations
-                val animOn = settings.animations && !settings.lightMode && !sysOff
-                SwitchRow(
-                    title = stringResource(R.string.back_preview),
-                    icon = Icons.Rounded.SwipeRight,
-                    subtitle = stringResource(if (animOn) R.string.back_preview_desc else R.string.back_preview_needs_anim),
-                    checked = settings.backPreview && animOn,
-                    enabled = animOn,
-                    onChange = vm::setBackPreview,
-                )
                 // Which screen transition to use (only while animations are on)
                 // Motion: one preview for both the screen transition (Beta, with animations on) and the bottom tabs
                 MotionPicker(
                     transition = com.nisredvoznje.app.ui.TransitionStyle.of(settings.transitionStyle)
-                        .takeIf { com.nisredvoznje.app.update.Updater.isMaster && settings.animations },
+                        .takeIf { settings.animations },
                     onTransition = { vm.setTransitionStyle(it.key) },
                     tabStyle = settings.tabStyle,
                     onTabStyle = vm::setTabStyle,
@@ -1117,10 +1106,17 @@ private fun MotionPicker(
         TransitionPreview(transition, tabStyle, Modifier.align(Alignment.CenterHorizontally))
         if (transition != null) {
             Text(stringResource(R.string.tr_title), style = label, color = muted, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+            // Bounce is free; the other styles are premium (🔒 in the Play app until it can be bought)
+            val pickCtx = LocalContext.current
+            fun locked(t: com.nisredvoznje.app.ui.TransitionStyle) =
+                t != com.nisredvoznje.app.ui.TransitionStyle.SPRING && !com.nisredvoznje.app.ui.Premium.unlocked
             com.nisredvoznje.app.ui.PillToggle(
-                options = styles.map { stringResource(it.short) },
+                options = styles.map { stringResource(it.short) + if (locked(it)) " 🔒" else "" },
                 selected = styles.indexOf(transition),
-                onSelect = { onTransition(styles[it]) },
+                onSelect = {
+                    if (locked(styles[it])) com.nisredvoznje.app.ui.eggToast(pickCtx, pickCtx.getString(R.string.premium_soon))
+                    else onTransition(styles[it])
+                },
                 icons = com.nisredvoznje.app.ui.PillIcons.transitions,
                 pill = MaterialTheme.colorScheme.secondary,
                 onPill = MaterialTheme.colorScheme.onSecondary,

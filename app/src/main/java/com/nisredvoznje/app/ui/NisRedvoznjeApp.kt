@@ -115,7 +115,8 @@ fun NisRedvoznjeApp(
     val animate = vm.settings.collectAsStateWithLifecycle().value.animate && !sysAnimOff
     // Beta can try every style (Settings → Appearance); the public app always uses the default one
     val trStyleKey = vm.settings.collectAsStateWithLifecycle().value.transitionStyle
-    val trStyle = if (com.nisredvoznje.app.update.Updater.isMaster) TransitionStyle.of(trStyleKey) else TransitionStyle.SPRING
+    // Bounce for everyone; the other styles are premium (free in the GitHub and Beta apps)
+    val trStyle = TransitionStyle.of(trStyleKey).let { if (Premium.unlocked || it == TransitionStyle.SPRING) it else TransitionStyle.SPRING }
     val haptics = vm.settings.collectAsStateWithLifecycle().value.haptics
     val realHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     androidx.compose.runtime.CompositionLocalProvider(
@@ -253,10 +254,9 @@ fun NisRedvoznjeApp(
         var askExit by remember { mutableStateOf(false) }
         val activity = androidx.activity.compose.LocalActivity.current
         val confirmExit = vm.settings.collectAsStateWithLifecycle().value.confirmExit
-        val backPreview = vm.settings.collectAsStateWithLifecycle().value.backPreview
-        // Predictive back: while you drag, the screen shrinks a little and moves toward your finger, so you see
-        // the gesture is going somewhere; let go to go back, swipe back to cancel. On Lines with "ask before
-        // exit" off, Android itself handles it (the preview of the home screen).
+        // Back from a tab. With the Android transition, the screen shrinks toward your finger while you drag
+        // (deeper screens do it in the transition itself); let go to go back, swipe back to cancel.
+        // On Lines with "ask before exit" off, Android itself handles it (the preview of the home screen).
         var backProgress by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
         var backFromLeft by remember { mutableStateOf(true) }
         androidx.activity.compose.PredictiveBackHandler(enabled = onTab && (route != Routes.LINES || confirmExit)) { events ->
@@ -295,7 +295,7 @@ fun NisRedvoznjeApp(
                 startDestination = startRoute,
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding).graphicsLayer {
                     // The predictive back shrink (tabs → Lines, and the exit question)
-                    val p = if (animate && backPreview) backProgress else 0f
+                    val p = if (animate && trStyle == TransitionStyle.ANDROID) backProgress else 0f
                     if (p > 0f) {
                         val scale = 1f - 0.1f * p
                         scaleX = scale
@@ -346,17 +346,13 @@ fun NisRedvoznjeApp(
                 popExitTransition = {
                     val from = initialState.destination.route
                     val to = targetState.destination.route
-                    // Back gesture preview (Settings → Look → Motion): the screen you leave also shrinks, following
-                    // your finger with your own transition. Not for maps (they only fade) or tab switches.
-                    val shrink = animate && backPreview && !hasMap(from) && !hasMap(to) && !tabSwitch(from, to)
-                    val leave: androidx.compose.animation.ExitTransition = when {
+                    when {
                         !animate -> androidx.compose.animation.ExitTransition.None
                         (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeOut(fade)
                         trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabExit(tabDir(from, to)) else trStyle.exit(-1)
                         tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
                         else -> slideOutHorizontally(slide) { it } + fadeOut(fade)
                     }
-                    if (shrink) leave + androidx.compose.animation.scaleOut(tween(300), targetScale = 0.86f) else leave
                 },
             ) {
                 composable(Routes.FAVORITES) {

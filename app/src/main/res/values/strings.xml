@@ -859,7 +859,7 @@
     <string name="premium_soon">Premium is coming soon</string>
     <string name="icon_changed">Icon changed. It can take a few seconds to show.</string>
     <string name="icon_note">If the app disappears from your home screen after a change, add it again from the app list. Your stops and settings stay.</string>
-    <string name="back_preview">Back gesture preview</string>
-    <string name="back_preview_desc">When you swipe back, the screen shrinks and follows your finger</string>
-    <string name="back_preview_needs_anim">Needs animations on</string>
+    <string name="tr_android">Android</string>
+    <string name="tr_android_desc">Like Google\'s apps: swiping back shrinks the screen, it leaves when you let go</string>
+    <string name="tr_android_short">Android</string>
 </resources>

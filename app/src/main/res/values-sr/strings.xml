@@ -862,7 +862,7 @@
     <string name="premium_soon">Premijum stiže uskoro</string>
     <string name="icon_changed">Ikonica je promenjena. Može da potraje nekoliko sekundi.</string>
     <string name="icon_note">Ako aplikacija nestane sa početnog ekrana posle promene, dodaj je ponovo iz liste aplikacija. Stanice i podešavanja ostaju.</string>
-    <string name="back_preview">Pregled pokreta za nazad</string>
-    <string name="back_preview_desc">Kad prevlačiš nazad, ekran se smanjuje i prati tvoj prst</string>
-    <string name="back_preview_needs_anim">Potrebne su uključene animacije</string>
+    <string name="tr_android">Android</string>
+    <string name="tr_android_desc">Kao Google aplikacije: prevlačenje nazad smanjuje ekran, odlazi kad pustiš</string>
+    <string name="tr_android_short">Android</string>
 </resources>

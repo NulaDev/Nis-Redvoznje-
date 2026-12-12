@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_26_0">
+        <item>[new@settings/appearance] Novi prelaz ekrana „Android”: prevlačenje nazad smanjuje ekran kao u Google aplikacijama</item>
+        <item>[look@settings/appearance] Prelazi ekrana su sada za sve u Podešavanja → Izgled → Pokret</item>
+        <item>[look] Prekidač za pregled pokreta za nazad je uklonjen: to sada radi prelaz Android</item>
+    </string-array>
     <string-array name="changelog_4_25_3">
         <item>[look@settings/appearance] Pregled pokreta za nazad sada radi na svakom ekranu: ekran se smanjuje dok tvoj prelaz prati prst</item>
     </string-array>

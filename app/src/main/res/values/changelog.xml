@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_26_0">
+        <item>[new@settings/appearance] New "Android" screen transition: swiping back shrinks the screen like in Google\'s apps</item>
+        <item>[look@settings/appearance] Screen transitions are now in Settings → Look → Motion for everyone</item>
+        <item>[look] The back gesture preview switch is gone: the Android transition does it instead</item>
+    </string-array>
     <string-array name="changelog_4_25_3">
         <item>[look@settings/appearance] Back gesture preview now works on every screen: the screen shrinks while your transition follows your finger</item>
     </string-array>

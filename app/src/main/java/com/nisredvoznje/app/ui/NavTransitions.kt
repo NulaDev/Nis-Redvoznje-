@@ -32,7 +32,9 @@ enum class TransitionStyle(val key: String, @StringRes val title: Int, @StringRe
     AXIS_Y("axis_y", R.string.tr_axis_y, R.string.tr_axis_y_desc, R.string.tr_axis_y_short),
     AXIS_Z("axis_z", R.string.tr_axis_z, R.string.tr_axis_z_desc, R.string.tr_axis_z_short),
     PUSH("push", R.string.tr_push, R.string.tr_push_desc, R.string.tr_push_short),
-    SPRING("spring", R.string.tr_spring, R.string.tr_spring_desc, R.string.tr_spring_short);
+    SPRING("spring", R.string.tr_spring, R.string.tr_spring_desc, R.string.tr_spring_short),
+    /** Like Google's apps: swiping back shrinks the screen in place, it only leaves when you let go. */
+    ANDROID("android", R.string.tr_android, R.string.tr_android_desc, R.string.tr_android_short);
 
     companion object {
         fun of(key: String?): TransitionStyle = entries.firstOrNull { it.key == key } ?: SPRING
@@ -57,6 +59,13 @@ private val springI = spring(dampingRatio = 0.78f, stiffness = 550f, visibilityT
 /** The old screen moves on a plain curve, no bounce. */
 private val springOutI = tween<IntOffset>(280, easing = FastOutSlowInEasing)
 
+// Android style back: the time runs with your finger while you swipe back. The first half (what a swipe
+// reaches) only shrinks the screen to 90% and nudges it a little; the second half (after you let go) sends it off.
+private const val ANDROID_MS = 520
+private val androidShrink = androidx.compose.animation.core.Easing { f -> (f / 0.5f).coerceAtMost(1f) }
+private val androidSlide = androidx.compose.animation.core.Easing { f -> if (f < 0.5f) f * 0.16f else 0.08f + (f - 0.5f) / 0.5f * 0.92f }
+private val androidFade = androidx.compose.animation.core.Easing { f -> if (f < 0.6f) 0f else (f - 0.6f) / 0.4f }
+
 /** The screen coming in. [dir] = 1 going forward (deeper / tab to the right), -1 going back. */
 fun TransitionStyle.enter(dir: Int): EnterTransition = when (this) {
     TransitionStyle.CLASSIC -> EnterTransition.None // handled by the original code in NisRedvoznjeApp
@@ -67,6 +76,10 @@ fun TransitionStyle.enter(dir: Int): EnterTransition = when (this) {
     TransitionStyle.PUSH -> slideInHorizontally(pushI) { w -> if (dir > 0) w else -w / 3 }
     // Only sliding, no fade or zoom: a fading/zooming screen is drawn into an extra layer every frame (stutter)
     TransitionStyle.SPRING -> slideInHorizontally(springI) { w -> if (dir > 0) w else -w / 4 }
+    // Forward: a short slide with a fade. Back: the screen underneath just brightens while the top one shrinks
+    TransitionStyle.ANDROID ->
+        if (dir > 0) slideInHorizontally(moveI) { w -> w / 10 } + fadeIn(fadeInLate)
+        else fadeIn(tween(ANDROID_MS), initialAlpha = 0.6f)
 }
 
 /** The screen going away. */
@@ -80,6 +93,11 @@ fun TransitionStyle.exit(dir: Int): ExitTransition = when (this) {
         if (dir > 0) slideOutHorizontally(pushI) { w -> -w / 3 } + fadeOut(pushF, targetAlpha = 0.6f)
         else slideOutHorizontally(pushI) { w -> w }
     TransitionStyle.SPRING -> slideOutHorizontally(springOutI) { w -> if (dir > 0) -w / 4 else w }
+    TransitionStyle.ANDROID ->
+        if (dir > 0) slideOutHorizontally(moveI) { w -> -w / 10 } + fadeOut(fadeOutQuick)
+        else scaleOut(tween(ANDROID_MS, easing = androidShrink), targetScale = 0.9f) +
+            slideOutHorizontally(tween(ANDROID_MS, easing = androidSlide)) { it } +
+            fadeOut(tween(ANDROID_MS, easing = androidFade))
 }
 
 /**
@@ -88,12 +106,14 @@ fun TransitionStyle.exit(dir: Int): ExitTransition = when (this) {
  * [dir] = 1 to a tab on the right, -1 to the left.
  */
 fun TransitionStyle.tabEnter(dir: Int): EnterTransition = when (this) {
+    TransitionStyle.ANDROID -> slideInHorizontally(moveI) { w -> w / 10 * dir } + fadeIn(fadeInLate)
     TransitionStyle.SPRING -> slideInHorizontally(springI) { w -> w * dir }
     TransitionStyle.PUSH -> slideInHorizontally(pushI) { w -> w * dir }
     else -> enter(dir)
 }
 
 fun TransitionStyle.tabExit(dir: Int): ExitTransition = when (this) {
+    TransitionStyle.ANDROID -> slideOutHorizontally(moveI) { w -> -w / 10 * dir } + fadeOut(fadeOutQuick)
     TransitionStyle.SPRING -> slideOutHorizontally(springI) { w -> -w * dir }
     TransitionStyle.PUSH -> slideOutHorizontally(pushI) { w -> -w * dir }
     else -> exit(dir)

@@ -26,6 +26,7 @@ enum class AppFont(val key: String, val res: Int?) {
     ROBOTO_FLEX("roboto_flex", R.font.roboto_flex);
 
     /** The font family, every weight from the one variable file. */
+    @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
     val family: FontFamily by lazy {
         val r = res ?: return@lazy FontFamily.Default
         FontFamily(

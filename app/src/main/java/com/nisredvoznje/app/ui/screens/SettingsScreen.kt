@@ -635,7 +635,8 @@ fun SettingsScreen(
             }
             if (page == "help") {
             // About this app: what it does, in a few lines (also for showing it to the city's bus company)
-            SettingsCard(stringResource(R.string.pitch_title), Icons.Rounded.DirectionsBus) {
+            // Secret: tap this little bus 7 times and a bus drives across the screen, honking
+            SettingsCard(stringResource(R.string.pitch_title), Icons.Rounded.DirectionsBus, onIconTap = { com.nisredvoznje.app.ui.SecretBus.tap() }) {
                 Text(stringResource(R.string.pitch_intro), style = MaterialTheme.typography.bodyLarge)
                 listOf(
                     Icons.Rounded.DirectionsBus to R.string.pitch_lines,
@@ -810,14 +811,32 @@ private fun AboutLink(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
 
 /** A section: small colored title, then its settings as rounded tiles stuck together. */
 @Composable
-private fun SettingsCard(title: String, icon: ImageVector? = null, focusKey: String? = null, content: @Composable () -> Unit) {
+private fun SettingsCard(
+    title: String,
+    icon: ImageVector? = null,
+    focusKey: String? = null,
+    /** A quiet tap on the small icon (no ripple): used by a secret. */
+    onIconTap: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
     Column(
         Modifier.fillMaxWidth().settingFocus(focusKey).padding(top = 4.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.tertiary)
+                Icon(
+                    icon, null,
+                    Modifier.size(18.dp).then(
+                        if (onIconTap == null) Modifier
+                        else Modifier.clickable(
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                            indication = null,
+                            onClick = onIconTap,
+                        ),
+                    ),
+                    tint = MaterialTheme.colorScheme.tertiary,
+                )
                 Spacer(Modifier.width(8.dp))
             }
             Text(

@@ -202,6 +202,16 @@ private fun DrawScope.drawHolidayBus() {
 /** A string of small blinking lights hanging under the top bar (Lines and My stops). */
 @Composable
 fun ChristmasLights(animate: Boolean) {
+    // Orthodox Easter (Good Friday – Easter Monday), any theme: painted eggs on the string instead
+    val easter = remember { isEasterToday() }
+    if (easter && !LocalChristmas.current) {
+        val swing = if (animate) {
+            rememberInfiniteTransition(label = "eggs").animateFloat(0f, 1f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "swing").value
+        } else 0.5f
+        val wire = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+        Canvas(Modifier.fillMaxWidth().height(18.dp).graphicsLayer()) { drawEasterEggs(wire, swing) }
+        return
+    }
     if (!LocalChristmas.current) return
     val blink = if (animate) {
         val t = rememberInfiniteTransition(label = "lights")

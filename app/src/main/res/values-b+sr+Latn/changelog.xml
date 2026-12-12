@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_11_0">
+        <item>[new] Nekoliko skrivenih iznenađenja: šarena jaja za Uskrs, vatromet za Novu godinu, radoznali posetilac u Catppuccin temi i tajna negde u Pomoć i o aplikaciji</item>
+    </string-array>
     <string-array name="changelog_4_10_0">
         <item>[new@settings/phone] Lagani režim se sam uključuje dok je štednja baterije uključena, i isključuje posle (Podešavanja → Telefon i baterija, uključeno podrazumevano)</item>
     </string-array>

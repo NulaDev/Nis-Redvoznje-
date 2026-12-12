@@ -825,4 +825,18 @@
     <string name="report_row_desc">Pošalji imejl programeru, sve je već popunjeno</string>
     <string name="about_row_desc">Šta aplikacija radi, verzija i izvori</string>
     <string name="legal_title">Pravno</string>
+    <string name="egg_burek">Nijedna linija ne ide do bureka, ali je usput do svake stanice.</string>
+    <string name="egg_credits">Napravio u Nišu Stefan, uz pomoć prijatelja. Hvala što se voziš s nama!</string>
+    <string name="egg_night">Kasno je. Stigni kući bezbedno. 🌙</string>
+    <string name="egg_shake">Tresenje neće ubrzati autobus 😄</string>
+    <string name="egg_refresh">🚌 Polako, polako! Red vožnje je već osvežen.</string>
+    <string name="egg_birthday">🎉 Srećan rođendan, Niš Red vožnje!</string>
+    <string name="egg_game_title">Vozač autobusa</string>
+    <string name="egg_game_help">Drži Koči da polako prođeš svaku stanicu, pa putnici uđu. Ako ideš prebrzo, mahnu ti da produžiš.</string>
+    <string name="egg_game_score">Putnika: %1$d</string>
+    <string name="egg_game_picked">+%1$d u autobusu!</string>
+    <string name="egg_game_missed">Prebrzo! Mahnuli su ti da produžiš.</string>
+    <string name="egg_game_over">Vreme je isteklo! %1$d putnika. Rekord: %2$d</string>
+    <string name="egg_game_brake">Drži za kočenje</string>
+    <string name="egg_game_again">Igraj ponovo</string>
 </resources>

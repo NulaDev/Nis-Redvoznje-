@@ -769,10 +769,15 @@ fun SettingsScreen(
             // About
             SettingsCard(stringResource(R.string.about), Icons.Rounded.Info) {
                 Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
+                // Easter egg: tap the version 7 times for the bus game
                 Text(
                     stringResource(R.string.version, version),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null,
+                    ) { com.nisredvoznje.app.ui.Eggs.versionTap() },
                 )
                 TextButton(onClick = { uriHandler.openUri(JgpNisSource.TIMETABLE_URL) }) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, null)

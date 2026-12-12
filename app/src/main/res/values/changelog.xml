@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_21_0">
+        <item>[new] A few new secrets are hidden in the app. Happy hunting 🤫</item>
+    </string-array>
     <string-array name="changelog_4_20_0">
         <item>[look@settings/help] Help and about is tidier: the app card on top (tap it for About this app), Help rows, and Data sources and Privacy under Legal. Report a problem has its own page</item>
     </string-array>

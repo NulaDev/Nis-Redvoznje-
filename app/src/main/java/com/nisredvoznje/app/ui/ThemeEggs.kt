@@ -55,6 +55,7 @@ import kotlin.random.Random
  *    (any theme; at Christmas it's the fairy lights) → [EasterEggs], drawn by ChristmasLights.
  *  - 1 January, 00:00–00:59: fireworks over the screen, once when you open the app.
  *  - Catppuccin theme: a little cat peeks over the bottom menu now and then; tap it and it ducks away.
+ *  - More in MoreEggs.kt (Nišville, burek, night owl, shake, refresh, birthday, credits, bus game).
  *  - Help and about: tap the bus icon of "About this app" 7 times → a bus drives across and honks.
  */
 
@@ -93,6 +94,8 @@ fun ThemeEggsOverlay(animate: Boolean, style: AppStyle, bottomSpace: Dp) {
     val context = LocalContext.current
     // The secret bus always drives (you asked for it), just without the bounce when animations are off
     BusRun(animate, bottomSpace)
+    // 7 taps on the version number (About this app): the bus game
+    if (Eggs.gameOpen) BusGameDialog { Eggs.gameOpen = false }
     if (!animate) return
     var saver by remember { mutableStateOf(false) }
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
@@ -101,6 +104,8 @@ fun ThemeEggsOverlay(animate: Boolean, style: AppStyle, bottomSpace: Dp) {
     }
     if (saver) return
     if (remember { isNewYearHour() }) Fireworks()
+    if (remember { Eggs.isNisville() }) NisvilleNotes()
+    if (remember { Eggs.isBirthday() }) BirthdayConfetti()
     if (style == AppStyle.CATPPUCCIN && bottomSpace > 0.dp) PeekingCat(bottomSpace)
 }
 

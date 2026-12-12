@@ -822,4 +822,18 @@
     <string name="report_row_desc">Email the developer, everything filled in</string>
     <string name="about_row_desc">What the app does, version and sources</string>
     <string name="legal_title">Legal</string>
+    <string name="egg_burek">No line goes to burek, but it\'s on the way to every stop.</string>
+    <string name="egg_credits">Made in Niš by Stefan, with help from a friend. Thanks for riding along!</string>
+    <string name="egg_night">It\'s late. Get home safe. 🌙</string>
+    <string name="egg_shake">Shaking won\'t make it come faster 😄</string>
+    <string name="egg_refresh">🚌 Polako, polako! The timetable is already fresh.</string>
+    <string name="egg_birthday">🎉 Happy birthday, Nis Redvoznje!</string>
+    <string name="egg_game_title">Bus driver</string>
+    <string name="egg_game_help">Hold Brake so you pass each stop slowly, and the passengers get on. Too fast and they wave you off.</string>
+    <string name="egg_game_score">Passengers: %1$d</string>
+    <string name="egg_game_picked">+%1$d on board!</string>
+    <string name="egg_game_missed">Too fast! They waved you off.</string>
+    <string name="egg_game_over">Time\'s up! %1$d passengers. Best: %2$d</string>
+    <string name="egg_game_brake">Hold to brake</string>
+    <string name="egg_game_again">Play again</string>
 </resources>

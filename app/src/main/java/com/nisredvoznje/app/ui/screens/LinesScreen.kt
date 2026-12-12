@@ -213,6 +213,15 @@ fun LinesScreen(
         }
     }
     var query by rememberSaveable { mutableStateOf("") }
+    // Easter eggs: the late-night moon card (tap to hide), and a wobble when you shake the phone on My stops
+    var nightOwlHidden by rememberSaveable { mutableStateOf(false) }
+    var shakes by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val eggCtx = LocalContext.current
+    com.nisredvoznje.app.ui.ShakeListener(favoritesOnly) {
+        shakes = System.currentTimeMillis()
+        com.nisredvoznje.app.ui.eggToast(eggCtx, eggCtx.getString(R.string.egg_shake))
+    }
+    val wobble = com.nisredvoznje.app.ui.rememberWobble(shakes)
     val ctxRecent = LocalContext.current
     var groupFilter by rememberSaveable { mutableStateOf(LineGroup.CITY.name) }
     // Back: first leave edit mode / clear the search, only then the app's own back (to Lines, or exit)
@@ -296,7 +305,13 @@ fun LinesScreen(
                         isRefreshing = refreshing,
                         state = pull,
                         enabled = !favoritesOnly,
-                        onRefresh = { vm.refreshLines(force = true) },
+                        onRefresh = {
+                            vm.refreshLines(force = true)
+                            // Easter egg: the 10th pull in a minute
+                            if (com.nisredvoznje.app.ui.Eggs.pulled()) {
+                                com.nisredvoznje.app.ui.eggToast(eggCtx, eggCtx.getString(R.string.egg_refresh))
+                            }
+                        },
                     ),
                 ) {
                     if (!favoritesOnly) androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
@@ -311,7 +326,7 @@ fun LinesScreen(
                     }
                     LazyColumn(
                         state = listState,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = wobble },
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp + com.nisredvoznje.app.ui.LocalBottomBarSpace.current),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -319,6 +334,14 @@ fun LinesScreen(
                         val showBanner = s.origin == com.nisredvoznje.app.data.DataOrigin.BUNDLED ||
                             (s.origin == com.nisredvoznje.app.data.DataOrigin.CACHE && s.error != null)
                         if (showBanner) item(key = "banner") { OriginBanner(s.origin, s.error, savedAt = updatedAt) }
+                        // Easter eggs (never instead of real times): late night, and two search words
+                        if (!nightOwlHidden && com.nisredvoznje.app.ui.Eggs.isNightOwl()) item(key = "egg-night") {
+                            com.nisredvoznje.app.ui.EggCard("🌙", stringResource(R.string.egg_night)) { nightOwlHidden = true }
+                        }
+                        when (key.trim()) {
+                            "burek" -> item(key = "egg-burek") { com.nisredvoznje.app.ui.EggCard("🥐", stringResource(R.string.egg_burek)) }
+                            "stefan" -> item(key = "egg-stefan") { com.nisredvoznje.app.ui.EggCard("🚌", stringResource(R.string.egg_credits)) }
+                        }
                         if (stopHits.isNotEmpty()) {
                             item(key = "stop-hits-header") {
                                 SectionHeader(stringResource(R.string.stations_found), pin = false)

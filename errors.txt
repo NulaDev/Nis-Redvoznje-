@@ -1,0 +1,20 @@
+e: file:///home/runner/work/Nis-Redvoznje-/Nis-Redvoznje-/app/src/main/java/com/nisredvoznje/app/ui/Billing.kt:28:9 Platform declaration clash: The following declarations have the same JVM signature (setOwned(Z)V):
+    fun `<set-owned>`(`<set-?>`: Boolean): Unit defined in com.nisredvoznje.app.ui.Billing
+    fun setOwned(value: Boolean): Unit defined in com.nisredvoznje.app.ui.Billing
+e: file:///home/runner/work/Nis-Redvoznje-/Nis-Redvoznje-/app/src/main/java/com/nisredvoznje/app/ui/Billing.kt:48:5 Platform declaration clash: The following declarations have the same JVM signature (setOwned(Z)V):
+    fun `<set-owned>`(`<set-?>`: Boolean): Unit defined in com.nisredvoznje.app.ui.Billing
+    fun setOwned(value: Boolean): Unit defined in com.nisredvoznje.app.ui.Billing
+
+> Task :app:compilePreviewReleaseKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797101035846.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compilePreviewReleaseKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+--
+BUILD FAILED in 1m 7s
+34 actionable tasks: 34 executed

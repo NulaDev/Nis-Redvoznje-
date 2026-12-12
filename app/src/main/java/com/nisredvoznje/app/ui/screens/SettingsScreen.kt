@@ -1195,51 +1195,55 @@ private fun HelpRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title
 }
 
 
-/** Settings → Look → Font: the phone's font (Samsung font on Samsung) and the three that come with the app. */
+/**
+ * Settings → Look → Font (option A): one big preview of a bus row in the chosen font, and a pill row under it.
+ * The phone's font is called "Samsung" on Samsung phones (it follows Samsung's Settings → Font style).
+ */
 @Composable
 private fun FontPicker() {
     val context = LocalContext.current
     val current by com.nisredvoznje.app.ui.theme.AppFont.state(context).collectAsState()
+    val fonts = com.nisredvoznje.app.ui.theme.AppFont.entries
     val samsung = com.nisredvoznje.app.ui.theme.AppFont.isSamsung
-    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        com.nisredvoznje.app.ui.theme.AppFont.entries.forEach { f ->
-            val (name, desc) = when (f) {
-                com.nisredvoznje.app.ui.theme.AppFont.PHONE ->
-                    if (samsung) stringResource(R.string.font_samsung) to stringResource(R.string.font_samsung_desc)
-                    else stringResource(R.string.font_phone) to stringResource(R.string.font_phone_desc)
-                com.nisredvoznje.app.ui.theme.AppFont.GOOGLE_SANS -> "Google Sans Flex" to stringResource(R.string.font_google_sans_desc)
-                com.nisredvoznje.app.ui.theme.AppFont.INTER -> "Inter" to stringResource(R.string.font_inter_desc)
-                com.nisredvoznje.app.ui.theme.AppFont.ROBOTO_FLEX -> "Roboto Flex" to stringResource(R.string.font_roboto_flex_desc)
-            }
-            val selected = f == current
-            val scheme = MaterialTheme.colorScheme
-            Surface(
-                onClick = { com.nisredvoznje.app.ui.theme.AppFont.set(context, f) },
-                shape = RoundedCornerShape(20.dp),
-                color = if (selected) scheme.secondaryContainer else scheme.surfaceContainerHigh,
-                border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, scheme.secondary) else null,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                    Text(name, style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
-                    Spacer(Modifier.height(6.dp))
-                    // The same bus row in this font
-                    val family = f.family
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.clip(RoundedCornerShape(10.dp)).background(scheme.primary).padding(horizontal = 9.dp, vertical = 2.dp),
-                        ) {
-                            Text("34B", fontFamily = family, fontWeight = FontWeight.Bold, color = scheme.onPrimary, style = MaterialTheme.typography.titleSmall)
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Text("Trg kralja Milana", fontFamily = family, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1)
-                        Text("11:24", fontFamily = family, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+    val scheme = MaterialTheme.colorScheme
+    val family = current.family
+    val desc = when (current) {
+        com.nisredvoznje.app.ui.theme.AppFont.PHONE -> stringResource(if (samsung) R.string.font_samsung_desc else R.string.font_phone_desc)
+        com.nisredvoznje.app.ui.theme.AppFont.GOOGLE_SANS -> "Google Sans Flex · " + stringResource(R.string.font_google_sans_desc)
+        com.nisredvoznje.app.ui.theme.AppFont.INTER -> "Inter · " + stringResource(R.string.font_inter_desc)
+        com.nisredvoznje.app.ui.theme.AppFont.ROBOTO_FLEX -> "Roboto Flex · " + stringResource(R.string.font_roboto_flex_desc)
+    }
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // The preview: a bus row as the app shows it, with Serbian letters
+        Surface(shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.clip(RoundedCornerShape(10.dp)).background(scheme.primary).padding(horizontal = 9.dp, vertical = 2.dp)) {
+                        Text("34B", fontFamily = family, fontWeight = FontWeight.Bold, color = scheme.onPrimary, style = MaterialTheme.typography.titleSmall)
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(desc, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                    Spacer(Modifier.width(10.dp))
+                    Text("Trg kralja Milana", fontFamily = family, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1)
+                    Text("11:24", fontFamily = family, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
                 }
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.font_preview_next), fontFamily = family, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
             }
         }
-        Text(stringResource(R.string.font_widgets_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+        com.nisredvoznje.app.ui.PillToggle(
+            options = fonts.map {
+                when (it) {
+                    com.nisredvoznje.app.ui.theme.AppFont.PHONE -> stringResource(if (samsung) R.string.font_pill_samsung else R.string.font_pill_phone)
+                    com.nisredvoznje.app.ui.theme.AppFont.GOOGLE_SANS -> "Google"
+                    com.nisredvoznje.app.ui.theme.AppFont.INTER -> "Inter"
+                    com.nisredvoznje.app.ui.theme.AppFont.ROBOTO_FLEX -> "Roboto"
+                }
+            },
+            selected = fonts.indexOf(current),
+            onSelect = { com.nisredvoznje.app.ui.theme.AppFont.set(context, fonts[it]) },
+            pill = scheme.secondary,
+            onPill = scheme.onSecondary,
+        )
+        Text(desc, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.font_widgets_note), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
     }
 }

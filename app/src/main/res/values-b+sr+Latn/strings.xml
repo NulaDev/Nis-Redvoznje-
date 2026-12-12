@@ -812,4 +812,7 @@
     <string name="font_inter_desc">Vrlo jasni brojevi za vremena autobusa</string>
     <string name="font_roboto_flex_desc">Deblji, izražajniji naslovi</string>
     <string name="font_widgets_note">Vidžeti na početnom ekranu uvek koriste font telefona.</string>
+    <string name="font_preview_next">Sledeći 11:39 · Čair, Đuka Dinića</string>
+    <string name="font_pill_phone">Telefon</string>
+    <string name="font_pill_samsung">Samsung</string>
 </resources>

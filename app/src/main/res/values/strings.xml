@@ -809,4 +809,7 @@
     <string name="font_inter_desc">Very clear numbers for bus times</string>
     <string name="font_roboto_flex_desc">Bolder, more expressive headings</string>
     <string name="font_widgets_note">Home screen widgets always use the phone font.</string>
+    <string name="font_preview_next">Next 11:39 · Čair, Đuka Dinića</string>
+    <string name="font_pill_phone">Phone</string>
+    <string name="font_pill_samsung">Samsung</string>
 </resources>

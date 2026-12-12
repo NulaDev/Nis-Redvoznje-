@@ -92,6 +92,7 @@ class AppActivity : AppCompatActivity() {
         }
         super.onCreate(savedInstanceState)
         com.nisredvoznje.app.ui.AppIcons.syncSplash(this)
+        com.nisredvoznje.app.ui.Premium.load(this)
         enableEdgeToEdge()
         MapLibre.getInstance(this) // map engine (OpenFreeMap tiles, no API key)
         val app = applicationContext

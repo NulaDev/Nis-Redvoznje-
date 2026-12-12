@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_28_0">
+        <item>[look] Settings are tidier: Accessibility is now in Look (Text and contrast), Your data in Maps and data</item>
+        <item>[new@settings/appearance] Supporter pack: one payment for all the extra looks (app icons, transitions, themes, fonts). Bus times always stay free</item>
+        <item>[look] The bottom tab style choice is gone; the timetable source link moved to Beta</item>
+    </string-array>
     <string-array name="changelog_4_27_1">
         <item>[look@settings/appearance] The little phones in Look show 3-button navigation if your phone uses it (◁ lights up when the preview goes back)</item>
     </string-array>

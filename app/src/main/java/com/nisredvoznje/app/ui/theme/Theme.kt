@@ -128,8 +128,12 @@ fun NisRedvoznjeTheme(
     fadeColors: Boolean = true,
     content: @Composable () -> Unit,
 ) {
+    // Supporter pack: a premium look falls back to Default for non-supporters
+    @Suppress("NAME_SHADOWING") val style = com.nisredvoznje.app.ui.Premium.style(style)
     val context = LocalContext.current
-    val font by AppFont.state(context).collectAsState()
+    val savedFont by AppFont.state(context).collectAsState()
+    // Supporter pack: a premium font or look falls back to the free one for non-supporters
+    val font = com.nisredvoznje.app.ui.Premium.font(savedFont)
     val typography = androidx.compose.runtime.remember(font) { typographyFor(font) }
     val base = appColorScheme(context, darkTheme, dynamicColor, amoled, style)
     val finalColors = if (a11y.highContrast) base.highContrast(darkTheme) else base

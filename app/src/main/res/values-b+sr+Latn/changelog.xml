@@ -9,6 +9,11 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_28_0">
+        <item>[look] Podešavanja su preglednija: Pristupačnost je sada u Izgled (Tekst i kontrast), Tvoji podaci u Mape i podaci</item>
+        <item>[new@settings/appearance] Paket podrške: jedno plaćanje za sve dodatne izglede (ikonice, prelazi, teme, fontovi). Redovi vožnje uvek ostaju besplatni</item>
+        <item>[look] Izbor stila donjih kartica je uklonjen; link za izvor reda vožnje je premešten u Beta</item>
+    </string-array>
     <string-array name="changelog_4_27_1">
         <item>[look@settings/appearance] Mali telefoni u Izgled prikazuju navigaciju sa 3 dugmeta ako je tvoj telefon koristi (◁ zasvetli kad se pregled vraća)</item>
     </string-array>

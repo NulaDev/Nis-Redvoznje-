@@ -55,8 +55,6 @@ val settingsPages = listOfNotNull(
     // Sound and vibration (id stays "quiet" so old links still open it): quiet hours + every vibration
     SettingsPage("quiet", Icons.AutoMirrored.Outlined.VolumeUp, R.string.set_sound, R.string.set_sound_desc, R.string.set_group_everyday),
     SettingsPage("maps", Icons.Outlined.Map, R.string.set_maps, R.string.set_maps_desc, R.string.set_group_everyday),
-    SettingsPage("accessibility", Icons.Outlined.Accessibility, R.string.set_a11y, R.string.set_a11y_desc, R.string.set_group_more),
-    SettingsPage("data", Icons.Outlined.Folder, R.string.set_data, R.string.set_data_desc, R.string.set_group_more),
     SettingsPage("phone", Icons.Outlined.PhoneAndroid, R.string.set_phone, R.string.set_phone_desc, R.string.set_group_more),
     SettingsPage("help", Icons.AutoMirrored.Outlined.HelpOutline, R.string.set_help, R.string.set_help_desc, R.string.set_group_more),
     SettingsPage("beta", Icons.Outlined.Science, R.string.adv_tab_beta, R.string.set_beta_desc, R.string.set_group_more)
@@ -67,6 +65,8 @@ val settingsPages = listOfNotNull(
     SettingsPage("sources", Icons.Outlined.Storage, R.string.sources_title, R.string.set_sources_desc, R.string.set_group_more, listed = false),
     SettingsPage("privacy", Icons.Outlined.PrivacyTip, R.string.privacy_title, R.string.privacy_desc, R.string.set_group_more, listed = false),
     SettingsPage("report", Icons.Outlined.BugReport, R.string.report_title, R.string.report_row_desc, R.string.set_group_more, listed = false),
+    // Opened from the gold Supporter card in Look
+    SettingsPage("supporter", Icons.Outlined.FavoriteBorder, R.string.sup_title, R.string.sup_desc, R.string.set_group_more, listed = false),
     SettingsPage("aboutapp", Icons.Outlined.Info, R.string.pitch_title, R.string.about_row_desc, R.string.set_group_more, listed = false),
 )
 
@@ -253,7 +253,7 @@ fun ThemeCards(vm: MainViewModel, settings: AppSettings) {
             .filter { it != AppStyle.CHRISTMAS || com.nisredvoznje.app.data.ChristmasSeason.season() != null }
             .map { Look(it, false, if (it == AppStyle.CHRISTMAS) R.string.look_christmas else 0) }
     }
-    fun chosen(l: Look) = l.style == settings.style &&
+    fun chosen(l: Look) = l.style == com.nisredvoznje.app.ui.Premium.style(settings.style) &&
         (l.style != AppStyle.MATERIAL || l.dynamic == (settings.dynamicColor && Build.VERSION.SDK_INT >= 31))
     LazyRow(
         state = rememberLazyListState(initialFirstVisibleItemIndex = (looks.indexOfFirst(::chosen) - 1).coerceAtLeast(0)),
@@ -261,7 +261,14 @@ fun ThemeCards(vm: MainViewModel, settings: AppSettings) {
     ) {
         items(looks, key = { it.style.name + it.dynamic }) { l ->
             val colors = remember(l, dark, settings.amoled) { appColorScheme(context, dark, l.dynamic, settings.amoled, l.style) }
-            ThemeCard(if (l.label != 0) stringResource(l.label) else l.style.label, colors, chosen(l)) {
+            // Default, Dynamic, Niš and Christmas are free; the other looks are in the Supporter pack (🔒)
+            val locked = !com.nisredvoznje.app.ui.Premium.unlocked && !com.nisredvoznje.app.ui.Premium.styleFree(l.style)
+            val name = if (l.label != 0) stringResource(l.label) else l.style.label
+            ThemeCard(if (locked) "$name 🔒" else name, colors, chosen(l)) {
+                if (locked) {
+                    com.nisredvoznje.app.ui.eggToast(context, context.getString(R.string.sup_locked))
+                    return@ThemeCard
+                }
                 if (l.style == AppStyle.MATERIAL) vm.setDynamicColor(l.dynamic)
                 vm.setStyle(l.style)
             }

@@ -43,7 +43,28 @@ import com.nisredvoznje.app.R
  * Play app shows premium things locked ("coming soon") until Google Play Billing is added.
  */
 object Premium {
-    val unlocked: Boolean get() = BuildConfig.PREMIUM_FREE
+    /** Beta / Preview only: pretend not to be a supporter, to see what everyone else sees (saved). */
+    var testLocked by mutableStateOf(false)
+        private set
+    val unlocked: Boolean get() = BuildConfig.PREMIUM_FREE && !testLocked
+
+    fun load(context: Context) {
+        testLocked = HAS_MASTER_TOOLS && context.getSharedPreferences("premium", Context.MODE_PRIVATE).getBoolean("test_locked", false)
+    }
+    fun setTestLocked(context: Context, on: Boolean) {
+        testLocked = on
+        context.getSharedPreferences("premium", Context.MODE_PRIVATE).edit().putBoolean("test_locked", on).apply()
+    }
+
+    /** Free looks: Default (and Dynamic), Niš, and the Christmas look in its season. The rest are in the Supporter pack. */
+    fun styleFree(s: com.nisredvoznje.app.data.AppStyle) = s == com.nisredvoznje.app.data.AppStyle.MATERIAL ||
+        s == com.nisredvoznje.app.data.AppStyle.NIS || s == com.nisredvoznje.app.data.AppStyle.CHRISTMAS
+    /** The look to draw: a premium one falls back to Default for non-supporters. */
+    fun style(s: com.nisredvoznje.app.data.AppStyle) = if (unlocked || styleFree(s)) s else com.nisredvoznje.app.data.AppStyle.MATERIAL
+
+    /** Only the phone's own font is free. */
+    fun fontFree(f: com.nisredvoznje.app.ui.theme.AppFont) = f == com.nisredvoznje.app.ui.theme.AppFont.PHONE
+    fun font(f: com.nisredvoznje.app.ui.theme.AppFont) = if (unlocked || fontFree(f)) f else com.nisredvoznje.app.ui.theme.AppFont.PHONE
 }
 
 /**
@@ -125,7 +146,7 @@ fun AppIconPicker() {
                     Column(
                         Modifier.clip(RoundedCornerShape(16.dp)).clickable {
                             when {
-                                locked -> eggToast(context, context.getString(R.string.premium_soon))
+                                locked -> eggToast(context, context.getString(R.string.sup_locked))
                                 selected -> {}
                                 else -> {
                                     AppIcons.set(context, icon.key)

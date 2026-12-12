@@ -70,6 +70,8 @@ import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.DarkMode
@@ -146,6 +148,9 @@ fun SettingsScreen(
         "advanced" -> if (focus == "report") "report" else "maps"
         "help" -> if (focus == "report") "report" else "help"
         "about" -> "help"
+        // Merged pages (4.28.0): Accessibility is in Look, Your data in Maps and data
+        "accessibility" -> "appearance"
+        "data" -> "maps"
         else -> page
     }
     if (page.isEmpty()) {
@@ -178,7 +183,8 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (page == "appearance") {
-            // Appearance in four cards, one job each: light/dark (+ pure black), colors (+ Christmas), font, motion
+            // Look: the Supporter pack on top, then light/dark, colors, text and contrast, motion (all free but the extras)
+            com.nisredvoznje.app.ui.SupporterCard(onOpenExtras = { onOpenPage("supporter") })
             SettingsCard(stringResource(R.string.light_dark_title), Icons.Rounded.Contrast) {
                 val modes = ThemeMode.entries
                 val labels = listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark)
@@ -223,16 +229,40 @@ fun SettingsScreen(
                 )
             }
 
-            // App icon: six icons, the five new ones premium (AppIcons.kt)
-            SettingsCard(stringResource(R.string.icon_title), Icons.Rounded.Apps, focusKey = "app_icon") {
-                com.nisredvoznje.app.ui.AppIconPicker()
+            SettingsCard(stringResource(R.string.text_contrast_title), Icons.Rounded.Accessibility, focusKey = "a11y") {
+                Text(stringResource(R.string.a11y_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Live preview: a stop like on My stops, drawn with the choices below (changes as you tap)
+                A11yPreview(vm)
+                // 1. Text size inside the app
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.a11y_text_size), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.a11y_text_size_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val scales = com.nisredvoznje.app.data.A11yPrefs.textScales
+                    com.nisredvoznje.app.ui.PillToggle(
+                        options = scales.map { "${(it * 100).toInt()}%" },
+                        selected = scales.indexOfFirst { kotlin.math.abs(it - settings.textScale) < 0.01f }.coerceAtLeast(0),
+                        onSelect = { vm.setTextScale(scales[it]) },
+                        pill = MaterialTheme.colorScheme.secondary,
+                        onPill = MaterialTheme.colorScheme.onSecondary,
+                    )
+                }
+                // 2. High contrast
+                SwitchRow(
+                    title = stringResource(R.string.a11y_contrast),
+                    icon = Icons.Rounded.Contrast,
+                    subtitle = stringResource(R.string.a11y_contrast_desc),
+                    checked = settings.highContrast,
+                    onChange = vm::setHighContrast,
+                )
+                // 6. Detailed view (off: My stops shows only the next bus of each line, big)
+                SwitchRow(
+                    title = stringResource(R.string.a11y_detailed),
+                    icon = Icons.Rounded.ViewAgenda,
+                    subtitle = stringResource(R.string.a11y_detailed_desc),
+                    checked = settings.detailedView,
+                    onChange = vm::setDetailedView,
+                )
             }
-
-            // Font: each choice as a small card showing a bus row in that font (applied at once)
-            SettingsCard(stringResource(R.string.font), Icons.Rounded.TextFields, focusKey = "font") {
-                FontPicker()
-            }
-
             SettingsCard(stringResource(R.string.motion_title), Icons.Rounded.Animation) {
                 // Light mode or the phone's "Remove animations" switch them off: show that, instead of a switch that does nothing
                 val sysOff = com.nisredvoznje.app.ui.LocalSystemAnimOff.current
@@ -250,6 +280,26 @@ fun SettingsScreen(
                     enabled = !settings.lightMode && !sysOff,
                     onChange = vm::setAnimations,
                 )
+            }
+
+
+
+            }
+
+            // The Supporter pack's extras in one place (opened from the gold card in Look)
+            if (page == "supporter") {
+            com.nisredvoznje.app.ui.SupporterCard(onOpenExtras = {})
+            // App icon: six icons, five of them in the Supporter pack (AppIcons.kt)
+            SettingsCard(stringResource(R.string.icon_title), Icons.Rounded.Apps, focusKey = "app_icon") {
+                com.nisredvoznje.app.ui.AppIconPicker()
+            }
+
+            // Font: each choice as a small card showing a bus row in that font (applied at once)
+            SettingsCard(stringResource(R.string.font), Icons.Rounded.TextFields, focusKey = "font") {
+                FontPicker()
+            }
+
+            SettingsCard(stringResource(R.string.tr_card), Icons.Rounded.Animation, focusKey = "transitions") {
                 // Which screen transition to use (only while animations are on)
                 // Motion: one preview for both the screen transition (Beta, with animations on) and the bottom tabs
                 MotionPicker(
@@ -260,9 +310,17 @@ fun SettingsScreen(
                     onTabStyle = vm::setTabStyle,
                 )
             }
-
-
-
+            // Beta and Preview: see the app as someone who hasn't bought the pack
+            if (com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) SettingsCard(stringResource(R.string.sup_test_card), Icons.Rounded.Science) {
+                val supCtx = LocalContext.current
+                SwitchRow(
+                    title = stringResource(R.string.sup_test),
+                    icon = Icons.Rounded.Lock,
+                    subtitle = stringResource(R.string.sup_test_desc),
+                    checked = com.nisredvoznje.app.ui.Premium.testLocked,
+                    onChange = { com.nisredvoznje.app.ui.Premium.setTestLocked(supCtx, it) },
+                )
+            }
             }
 
             if (page == "quiet") {
@@ -345,43 +403,6 @@ fun SettingsScreen(
             }
             }
             // Accessibility: its own page (More → Accessibility)
-            if (page == "accessibility") {
-            // Everything here is off until you turn it on
-            SettingsCard(stringResource(R.string.set_a11y), Icons.Rounded.Accessibility) {
-                Text(stringResource(R.string.a11y_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                // Live preview: a stop like on My stops, drawn with the choices below (changes as you tap)
-                A11yPreview(vm)
-                // 1. Text size inside the app
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.a11y_text_size), style = MaterialTheme.typography.titleSmall)
-                    Text(stringResource(R.string.a11y_text_size_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val scales = com.nisredvoznje.app.data.A11yPrefs.textScales
-                    com.nisredvoznje.app.ui.PillToggle(
-                        options = scales.map { "${(it * 100).toInt()}%" },
-                        selected = scales.indexOfFirst { kotlin.math.abs(it - settings.textScale) < 0.01f }.coerceAtLeast(0),
-                        onSelect = { vm.setTextScale(scales[it]) },
-                        pill = MaterialTheme.colorScheme.secondary,
-                        onPill = MaterialTheme.colorScheme.onSecondary,
-                    )
-                }
-                // 2. High contrast
-                SwitchRow(
-                    title = stringResource(R.string.a11y_contrast),
-                    icon = Icons.Rounded.Contrast,
-                    subtitle = stringResource(R.string.a11y_contrast_desc),
-                    checked = settings.highContrast,
-                    onChange = vm::setHighContrast,
-                )
-                // 6. Detailed view (off: My stops shows only the next bus of each line, big)
-                SwitchRow(
-                    title = stringResource(R.string.a11y_detailed),
-                    icon = Icons.Rounded.ViewAgenda,
-                    subtitle = stringResource(R.string.a11y_detailed_desc),
-                    checked = settings.detailedView,
-                    onChange = vm::setDetailedView,
-                )
-            }
-            }
             if (page == "timetable") {
             // Lines first: which tab opens, city lines only, recent searches; then the timetable choices
             SettingsCard(stringResource(R.string.tab_lines), Icons.Rounded.DirectionsBus) {
@@ -613,6 +634,10 @@ fun SettingsScreen(
                     },
                 )
             }
+            // Backup and reset (was its own page "Your data")
+            SettingsCard(stringResource(R.string.your_data), Icons.Rounded.Folder, focusKey = "your_data") {
+                com.nisredvoznje.app.ui.YourDataTools()
+            }
             SettingsCard(stringResource(R.string.set_data_card), Icons.Rounded.Storage) {
                 com.nisredvoznje.app.ui.DataSaverRow()
                 // Cache: how much is saved, and a clear button (says so after clearing)
@@ -632,13 +657,6 @@ fun SettingsScreen(
                     }
                     OutlinedButton(onClick = { vm.clearCacheAndRefresh(); cleared++ }) { Text(stringResource(R.string.delete)) }
                 }
-            }
-
-            }
-            // Backup and reset
-            if (page == "data") {
-            SettingsCard(stringResource(R.string.your_data), Icons.Rounded.Folder) {
-                com.nisredvoznje.app.ui.YourDataTools()
             }
 
             }
@@ -842,8 +860,8 @@ fun SettingsScreen(
             }
             } // end of About this app
             // For experts, last on Offline map and data: where the timetables come from (before: under Help)
-            if (page == "maps") {
-            // For experts: folded rows, one open at a time
+            if (page == "maps" && com.nisredvoznje.app.ui.HAS_MASTER_TOOLS) {
+            // For experts (Beta only: a wrong link here breaks the timetables): folded rows, one open at a time
             SettingsCard(stringResource(R.string.adv_connections), Icons.Rounded.Link) {
                 var opened by rememberSaveable { mutableStateOf("") }
                 fun toggle(id: String) { opened = if (opened == id) "" else id }
@@ -1114,7 +1132,7 @@ private fun MotionPicker(
                 options = styles.map { stringResource(it.short) + if (locked(it)) " 🔒" else "" },
                 selected = styles.indexOf(transition),
                 onSelect = {
-                    if (locked(styles[it])) com.nisredvoznje.app.ui.eggToast(pickCtx, pickCtx.getString(R.string.premium_soon))
+                    if (locked(styles[it])) com.nisredvoznje.app.ui.eggToast(pickCtx, pickCtx.getString(R.string.sup_locked))
                     else onTransition(styles[it])
                 },
                 icons = com.nisredvoznje.app.ui.PillIcons.transitions,
@@ -1123,15 +1141,6 @@ private fun MotionPicker(
             )
             Text(stringResource(transition.desc), style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.padding(horizontal = 4.dp))
         }
-        Text(stringResource(R.string.tab_style), style = label, color = muted, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
-        com.nisredvoznje.app.ui.PillToggle(
-            options = listOf(R.string.tab_style_grow, R.string.tab_style_side, R.string.tab_style_slide).map { stringResource(it) },
-            selected = tabStyles.indexOf(tabStyle).coerceAtLeast(0),
-            onSelect = { onTabStyle(tabStyles[it]) },
-            pill = MaterialTheme.colorScheme.secondary,
-            onPill = MaterialTheme.colorScheme.onSecondary,
-            icons = listOf(Icons.Rounded.OpenInFull, Icons.Rounded.ViewWeek, Icons.Rounded.SwapHoriz),
-        )
     }
 }
 
@@ -1302,7 +1311,8 @@ private fun HelpRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title
 @Composable
 private fun FontPicker() {
     val context = LocalContext.current
-    val current by com.nisredvoznje.app.ui.theme.AppFont.state(context).collectAsState()
+    val saved by com.nisredvoznje.app.ui.theme.AppFont.state(context).collectAsState()
+    val current = com.nisredvoznje.app.ui.Premium.font(saved)
     val fonts = com.nisredvoznje.app.ui.theme.AppFont.entries
     val samsung = com.nisredvoznje.app.ui.theme.AppFont.isSamsung
     val scheme = MaterialTheme.colorScheme
@@ -1340,10 +1350,15 @@ private fun FontPicker() {
                         com.nisredvoznje.app.ui.theme.AppFont.HAND -> R.string.font_pill_hand
                         com.nisredvoznje.app.ui.theme.AppFont.RETRO -> R.string.font_pill_retro
                     },
-                )
+                ) + if (com.nisredvoznje.app.ui.Premium.unlocked || com.nisredvoznje.app.ui.Premium.fontFree(it)) "" else " 🔒"
             },
             selected = fonts.indexOf(current),
-            onSelect = { com.nisredvoznje.app.ui.theme.AppFont.set(context, fonts[it]) },
+            onSelect = {
+                // Fancy fonts are in the Supporter pack; the phone's font is free
+                if (com.nisredvoznje.app.ui.Premium.unlocked || com.nisredvoznje.app.ui.Premium.fontFree(fonts[it]))
+                    com.nisredvoznje.app.ui.theme.AppFont.set(context, fonts[it])
+                else com.nisredvoznje.app.ui.eggToast(context, context.getString(R.string.sup_locked))
+            },
             pill = scheme.secondary,
             onPill = scheme.onSecondary,
         )

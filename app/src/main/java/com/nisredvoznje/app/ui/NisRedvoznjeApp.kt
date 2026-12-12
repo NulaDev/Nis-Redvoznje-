@@ -253,6 +253,7 @@ fun NisRedvoznjeApp(
         var askExit by remember { mutableStateOf(false) }
         val activity = androidx.activity.compose.LocalActivity.current
         val confirmExit = vm.settings.collectAsStateWithLifecycle().value.confirmExit
+        val backPreview = vm.settings.collectAsStateWithLifecycle().value.backPreview
         // Predictive back: while you drag, the screen shrinks a little and moves toward your finger, so you see
         // the gesture is going somewhere; let go to go back, swipe back to cancel. On Lines with "ask before
         // exit" off, Android itself handles it (the preview of the home screen).
@@ -294,7 +295,7 @@ fun NisRedvoznjeApp(
                 startDestination = startRoute,
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding).graphicsLayer {
                     // The predictive back shrink (tabs → Lines, and the exit question)
-                    val p = if (animate) backProgress else 0f
+                    val p = if (animate && backPreview) backProgress else 0f
                     if (p > 0f) {
                         val scale = 1f - 0.1f * p
                         scaleX = scale

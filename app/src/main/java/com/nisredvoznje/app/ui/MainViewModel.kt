@@ -346,6 +346,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setStrongVibration(on: Boolean) = prefs.setStrongVibration(on)
     fun setDetailedView(on: Boolean) = prefs.setDetailedView(on)
     fun setConfirmExit(on: Boolean) = prefs.setConfirmExit(on)
+    fun setBackPreview(on: Boolean) = prefs.setBackPreview(on)
     fun setHideNight(on: Boolean) = prefs.setHideNight(on)
     fun setShowMissed(on: Boolean) = prefs.setShowMissed(on)
     fun setQuietHours(on: Boolean) = prefs.setQuietHours(on)

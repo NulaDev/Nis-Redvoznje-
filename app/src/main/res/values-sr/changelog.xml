@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_25_1">
+        <item>[new@settings/appearance] Pregled pokreta za nazad može da se isključi u Podešavanja → Izgled → Pokret</item>
+    </string-array>
     <string-array name="changelog_4_25_0">
         <item>[new@settings/appearance?focus=app_icon] Ikonice aplikacije: izaberi jednu od 6 ikonica u Podešavanja → Izgled → Ikonica aplikacije</item>
         <item>[look] Prediktivni povratak: kad se vraćaš sa Moje stanice ili U blizini, ekran se smanjuje i prati tvoj prst</item>

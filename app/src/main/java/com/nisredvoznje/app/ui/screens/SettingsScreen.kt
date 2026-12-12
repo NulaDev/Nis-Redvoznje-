@@ -62,6 +62,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.SwipeRight
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -249,6 +250,16 @@ fun SettingsScreen(
                     checked = settings.animations && !settings.lightMode && !sysOff,
                     enabled = !settings.lightMode && !sysOff,
                     onChange = vm::setAnimations,
+                )
+                // Back gesture preview on the tabs (Settings → Look → Motion); needs animations
+                val animOn = settings.animations && !settings.lightMode && !sysOff
+                SwitchRow(
+                    title = stringResource(R.string.back_preview),
+                    icon = Icons.Rounded.SwipeRight,
+                    subtitle = stringResource(if (animOn) R.string.back_preview_desc else R.string.back_preview_needs_anim),
+                    checked = settings.backPreview && animOn,
+                    enabled = animOn,
+                    onChange = vm::setBackPreview,
                 )
                 // Which screen transition to use (only while animations are on)
                 // Motion: one preview for both the screen transition (Beta, with animations on) and the bottom tabs

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_13_2">
+        <item>[fix@settings/appearance] Appearance: fixed a crash in the Motion preview with the Slides tab style</item>
+    </string-array>
     <string-array name="changelog_4_13_1">
         <item>[look@settings/appearance] Screen transition and Bottom tabs are one Motion section with one preview that shows both</item>
     </string-array>

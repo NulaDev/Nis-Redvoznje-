@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -1118,7 +1119,8 @@ private fun androidx.compose.foundation.layout.BoxScope.PreviewTabBar(selected: 
                 slot * selected, androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 420f), label = "pvSlide",
             )
             androidx.compose.foundation.layout.Box(
-                Modifier.then(Modifier.padding(start = x)).width(slot).fillMaxHeight().clip(RoundedCornerShape(50)).background(cs.secondary),
+                // offset, not padding: the spring overshoots a little past the edge (below 0), which padding can't take
+                Modifier.offset(x = x).width(slot).fillMaxHeight().clip(RoundedCornerShape(50)).background(cs.secondary),
             )
         }
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {

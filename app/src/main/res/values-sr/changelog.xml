@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_13_2">
+        <item>[fix@settings/appearance] Izgled: ispravljeno rušenje u pregledu Pokret uz stil tabova Klizanje</item>
+    </string-array>
     <string-array name="changelog_4_13_1">
         <item>[look@settings/appearance] Prelaz ekrana i donji tabovi su jedan odeljak Pokret, sa jednim pregledom za oba</item>
     </string-array>

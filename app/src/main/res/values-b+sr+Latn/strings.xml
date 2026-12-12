@@ -808,11 +808,16 @@
     <string name="font_phone_desc">Font koji koristi tvoj telefon</string>
     <string name="font_samsung">Samsung font</string>
     <string name="font_samsung_desc">Prati Samsung Podešavanja → Stil fonta</string>
-    <string name="font_google_sans_desc">Okrugao i prijatan, kao tvoj početni ekran</string>
-    <string name="font_inter_desc">Vrlo jasni brojevi za vremena autobusa</string>
-    <string name="font_roboto_flex_desc">Deblji, izražajniji naslovi</string>
     <string name="font_widgets_note">Vidžeti na početnom ekranu uvek koriste font telefona.</string>
     <string name="font_preview_next">Sledeći 11:39 · Čair, Đuka Dinića</string>
     <string name="font_pill_phone">Telefon</string>
     <string name="font_pill_samsung">Samsung</string>
+    <string name="font_pill_round">Obli</string>
+    <string name="font_pill_bubble">Balon</string>
+    <string name="font_pill_hand">Rukopis</string>
+    <string name="font_pill_retro">Retro</string>
+    <string name="font_round_desc">Okrugao i gladak</string>
+    <string name="font_bubble_desc">Mekan i razigran</string>
+    <string name="font_hand_desc">Pisan rukom</string>
+    <string name="font_retro_desc">Kao stari natpis</string>
 </resources>

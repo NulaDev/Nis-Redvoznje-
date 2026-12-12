@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_18_0">
+        <item>[new@settings/appearance?focus=font] Fancy fonts: Round, Bubble, Hand and Retro. The phone font stays the default</item>
+    </string-array>
     <string-array name="changelog_4_17_3">
         <item>[look] The Christmas look is now a once-a-year surprise: it only appears in the season (15 December – 15 January)</item>
     </string-array>

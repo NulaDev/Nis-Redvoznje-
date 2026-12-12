@@ -16,22 +16,28 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The app's font (Settings → Look → Font). PHONE = the phone's own font: on Samsung that's the font picked in
- * Samsung's Settings → Font style, so it's called "Samsung font" there. The others come with the app
- * (res/font, Latin letters only, weights 400–900; licenses in assets/licenses). Widgets can't use them (Android limit).
+ * Samsung's Settings → Font style, so it's called "Samsung font" there. The fancy ones come with the app
+ * (res/font, Latin letters only; licenses in assets/licenses). Widgets can't use them (Android limit).
  */
-enum class AppFont(val key: String, val res: Int?) {
-    PHONE("phone", null),
-    GOOGLE_SANS("google_sans", R.font.google_sans_flex),
-    INTER("inter", R.font.inter),
-    ROBOTO_FLEX("roboto_flex", R.font.roboto_flex);
+enum class AppFont(val key: String, val res: Int?, val name0: String, val maxWeight: Int, val variable: Boolean) {
+    PHONE("phone", null, "", 900, false),
+    /** Comfortaa: round and geometric */
+    ROUND("comfortaa", R.font.comfortaa, "Comfortaa", 700, true),
+    /** Baloo 2: soft and bubbly */
+    BUBBLE("baloo", R.font.baloo, "Baloo 2", 800, true),
+    /** Caveat: handwritten */
+    HAND("caveat", R.font.caveat, "Caveat", 700, true),
+    /** Righteous: retro signs (one weight) */
+    RETRO("righteous", R.font.righteous, "Righteous", 400, false);
 
-    /** The font family, every weight from the one variable file. */
+    /** The font family, every weight from the one file (variable fonts; one-weight fonts are drawn bolder by Android). */
     @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
     val family: FontFamily by lazy {
         val r = res ?: return@lazy FontFamily.Default
+        if (!variable) return@lazy FontFamily(Font(r, FontWeight.Normal))
         FontFamily(
             listOf(400, 500, 600, 700, 800, 900).map { w ->
-                Font(r, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+                Font(r, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w.coerceAtMost(maxWeight))))
             },
         )
     }

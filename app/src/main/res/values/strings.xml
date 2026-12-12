@@ -805,11 +805,16 @@
     <string name="font_phone_desc">The font your phone uses</string>
     <string name="font_samsung">Samsung font</string>
     <string name="font_samsung_desc">Follows Samsung Settings → Font style</string>
-    <string name="font_google_sans_desc">Round and friendly, like your launcher</string>
-    <string name="font_inter_desc">Very clear numbers for bus times</string>
-    <string name="font_roboto_flex_desc">Bolder, more expressive headings</string>
     <string name="font_widgets_note">Home screen widgets always use the phone font.</string>
     <string name="font_preview_next">Next 11:39 · Čair, Đuka Dinića</string>
     <string name="font_pill_phone">Phone</string>
     <string name="font_pill_samsung">Samsung</string>
+    <string name="font_pill_round">Round</string>
+    <string name="font_pill_bubble">Bubble</string>
+    <string name="font_pill_hand">Hand</string>
+    <string name="font_pill_retro">Retro</string>
+    <string name="font_round_desc">Round and smooth</string>
+    <string name="font_bubble_desc">Soft and bubbly</string>
+    <string name="font_hand_desc">Handwritten</string>
+    <string name="font_retro_desc">Like an old sign</string>
 </resources>

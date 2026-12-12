@@ -1211,9 +1211,10 @@ private fun FontPicker() {
     val family = current.family
     val desc = when (current) {
         com.nisredvoznje.app.ui.theme.AppFont.PHONE -> stringResource(if (samsung) R.string.font_samsung_desc else R.string.font_phone_desc)
-        com.nisredvoznje.app.ui.theme.AppFont.GOOGLE_SANS -> "Google Sans Flex · " + stringResource(R.string.font_google_sans_desc)
-        com.nisredvoznje.app.ui.theme.AppFont.INTER -> "Inter · " + stringResource(R.string.font_inter_desc)
-        com.nisredvoznje.app.ui.theme.AppFont.ROBOTO_FLEX -> "Roboto Flex · " + stringResource(R.string.font_roboto_flex_desc)
+        com.nisredvoznje.app.ui.theme.AppFont.ROUND -> current.name0 + " · " + stringResource(R.string.font_round_desc)
+        com.nisredvoznje.app.ui.theme.AppFont.BUBBLE -> current.name0 + " · " + stringResource(R.string.font_bubble_desc)
+        com.nisredvoznje.app.ui.theme.AppFont.HAND -> current.name0 + " · " + stringResource(R.string.font_hand_desc)
+        com.nisredvoznje.app.ui.theme.AppFont.RETRO -> current.name0 + " · " + stringResource(R.string.font_retro_desc)
     }
     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // The preview: a bus row as the app shows it, with Serbian letters
@@ -1233,12 +1234,15 @@ private fun FontPicker() {
         }
         com.nisredvoznje.app.ui.PillToggle(
             options = fonts.map {
-                when (it) {
-                    com.nisredvoznje.app.ui.theme.AppFont.PHONE -> stringResource(if (samsung) R.string.font_pill_samsung else R.string.font_pill_phone)
-                    com.nisredvoznje.app.ui.theme.AppFont.GOOGLE_SANS -> "Google"
-                    com.nisredvoznje.app.ui.theme.AppFont.INTER -> "Inter"
-                    com.nisredvoznje.app.ui.theme.AppFont.ROBOTO_FLEX -> "Roboto"
-                }
+                stringResource(
+                    when (it) {
+                        com.nisredvoznje.app.ui.theme.AppFont.PHONE -> if (samsung) R.string.font_pill_samsung else R.string.font_pill_phone
+                        com.nisredvoznje.app.ui.theme.AppFont.ROUND -> R.string.font_pill_round
+                        com.nisredvoznje.app.ui.theme.AppFont.BUBBLE -> R.string.font_pill_bubble
+                        com.nisredvoznje.app.ui.theme.AppFont.HAND -> R.string.font_pill_hand
+                        com.nisredvoznje.app.ui.theme.AppFont.RETRO -> R.string.font_pill_retro
+                    },
+                )
             },
             selected = fonts.indexOf(current),
             onSelect = { com.nisredvoznje.app.ui.theme.AppFont.set(context, fonts[it]) },

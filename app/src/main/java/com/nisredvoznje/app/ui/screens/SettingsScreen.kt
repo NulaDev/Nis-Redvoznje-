@@ -693,7 +693,9 @@ fun SettingsScreen(
                         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                // Two ways to share: the link (any app), or a QR code for a friend standing next to you
+                // Two ways to share: the link (any app), or a QR code for a friend standing next to you.
+                // Not in the Play version: the link points to the GitHub download, Play has its own share.
+                if (com.nisredvoznje.app.BuildConfig.SHARE_APP) {
                 var showQr by rememberSaveable { mutableStateOf(false) }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
@@ -718,6 +720,7 @@ fun SettingsScreen(
                     }
                 }
                 if (showQr) com.nisredvoznje.app.ui.ShareQrSheet(PUBLIC_DOWNLOAD) { showQr = false }
+                }
             }
             // About
             SettingsCard(stringResource(R.string.about), Icons.Rounded.Info) {

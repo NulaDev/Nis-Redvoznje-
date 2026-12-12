@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_18_2">
+        <item>[fix@settings/help] Google Play version: Help and about no longer shows Share link and QR code</item>
+    </string-array>
     <string-array name="changelog_4_18_1">
         <item>[fix@settings/help] Report a problem: "Email the report" now opens your email app with everything filled in, so you just tap Send</item>
     </string-array>

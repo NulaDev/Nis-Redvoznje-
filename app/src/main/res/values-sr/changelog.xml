@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_18_2">
+        <item>[fix@settings/help] Verzija sa Google Play-a: u Pomoć i o aplikaciji više nema dugmadi Podeli link i QR kod</item>
+    </string-array>
     <string-array name="changelog_4_18_1">
         <item>[fix@settings/help] Prijavi problem: „Pošalji izveštaj imejlom” sada otvara tvoju aplikaciju za imejl sa svim popunjenim, samo dodirneš Pošalji</item>
     </string-array>

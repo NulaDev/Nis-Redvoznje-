@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.BoxWithConstraints
 import kotlinx.coroutines.launch
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -367,7 +368,7 @@ fun AppTopBar(
                 title,
                 color = titleColor,
                 modifier = if (onOpenSettings == null) Modifier else Modifier.pointerInput(Unit) {
-                    androidx.compose.foundation.gestures.detectTapGestures(onLongPress = { Eggs.headlights(ctx) })
+                    detectTapGestures(onLongPress = { Eggs.headlights(ctx) })
                 },
                 style = MaterialTheme.typography.headlineMedium,
                 fontSize = androidx.compose.ui.unit.TextUnit(size.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp),

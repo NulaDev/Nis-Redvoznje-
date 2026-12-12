@@ -15,6 +15,8 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -127,6 +129,8 @@ fun NisRedvoznjeTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val font by AppFont.state(context).collectAsState()
+    val typography = androidx.compose.runtime.remember(font) { typographyFor(font) }
     val base = appColorScheme(context, darkTheme, dynamicColor, amoled, style)
     val finalColors = if (a11y.highContrast) base.highContrast(darkTheme) else base
     // Bigger text: scales every text in the app, on top of the phone's own text size
@@ -140,9 +144,16 @@ fun NisRedvoznjeTheme(
             colorScheme = if (fadeColors) finalColors.animated() else finalColors,
             motionScheme = MotionScheme.expressive(),
             shapes = ExpressiveShapes,
-            typography = Typography(),
-            content = content,
-        )
+            typography = typography,
+        ) {
+            // Text without a style of its own follows the chosen font too
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.copy(
+                    fontFamily = if (font == AppFont.PHONE) null else font.family,
+                ),
+                content = content,
+            )
+        }
     }
 }
 

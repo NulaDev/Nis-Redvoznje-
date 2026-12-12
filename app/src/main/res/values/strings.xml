@@ -799,4 +799,14 @@
     <string name="sw_in_min">in %1$d min</string>
     <string name="sw_then">then %1$s</string>
     <string name="sw_updated">Timetable · %1$s</string>
+    <!-- Font picker -->
+    <string name="font">Font</string>
+    <string name="font_phone">Phone font</string>
+    <string name="font_phone_desc">The font your phone uses</string>
+    <string name="font_samsung">Samsung font</string>
+    <string name="font_samsung_desc">Follows Samsung Settings → Font style</string>
+    <string name="font_google_sans_desc">Round and friendly, like your launcher</string>
+    <string name="font_inter_desc">Very clear numbers for bus times</string>
+    <string name="font_roboto_flex_desc">Bolder, more expressive headings</string>
+    <string name="font_widgets_note">Home screen widgets always use the phone font.</string>
 </resources>

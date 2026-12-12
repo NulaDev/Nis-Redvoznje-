@@ -261,4 +261,11 @@
         <item>Izaberi stanicu (i liniju za Jedan autobus veliko). Kasnije dugo pritisni vidžet da ga promeniš.</item>
         <item>Za Kuća i posao prvo označi Kuću i Posao kod svojih stanica u Mojim stanicama.</item>
     </string-array>
+    <string name="guide_fonts_title">Fontovi</string>
+    <string name="guide_fonts_what">Promeni font cele aplikacije.</string>
+    <string-array name="guide_fonts_steps">
+        <item>Otvori Podešavanja, pa Izgled.</item>
+        <item>Skroluj do Font.</item>
+        <item>Dodirni font: aplikacija se odmah menja.</item>
+    </string-array>
 </resources>

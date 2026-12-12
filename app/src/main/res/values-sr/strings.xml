@@ -802,4 +802,14 @@
     <string name="sw_in_min">za %1$d min</string>
     <string name="sw_then">zatim %1$s</string>
     <string name="sw_updated">Red vožnje · %1$s</string>
+    <!-- Font picker -->
+    <string name="font">Font</string>
+    <string name="font_phone">Font telefona</string>
+    <string name="font_phone_desc">Font koji koristi tvoj telefon</string>
+    <string name="font_samsung">Samsung font</string>
+    <string name="font_samsung_desc">Prati Samsung Podešavanja → Stil fonta</string>
+    <string name="font_google_sans_desc">Okrugao i prijatan, kao tvoj početni ekran</string>
+    <string name="font_inter_desc">Vrlo jasni brojevi za vremena autobusa</string>
+    <string name="font_roboto_flex_desc">Deblji, izražajniji naslovi</string>
+    <string name="font_widgets_note">Vidžeti na početnom ekranu uvek koriste font telefona.</string>
 </resources>

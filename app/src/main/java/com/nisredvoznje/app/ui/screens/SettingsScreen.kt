@@ -34,6 +34,7 @@ import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +51,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Speed
@@ -94,9 +96,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -232,6 +236,11 @@ fun SettingsScreen(
                     tabStyle = settings.tabStyle,
                     onTabStyle = vm::setTabStyle,
                 )
+            }
+
+            // Font: each choice as a small card showing a bus row in that font (applied at once)
+            SettingsCard(stringResource(R.string.font), Icons.Rounded.TextFields, focusKey = "font") {
+                FontPicker()
             }
 
 
@@ -1182,5 +1191,55 @@ private fun HelpRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title
             Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+
+/** Settings → Look → Font: the phone's font (Samsung font on Samsung) and the three that come with the app. */
+@Composable
+private fun FontPicker() {
+    val context = LocalContext.current
+    val current by com.nisredvoznje.app.ui.theme.AppFont.state(context).collectAsState()
+    val samsung = com.nisredvoznje.app.ui.theme.AppFont.isSamsung
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        com.nisredvoznje.app.ui.theme.AppFont.entries.forEach { f ->
+            val (name, desc) = when (f) {
+                com.nisredvoznje.app.ui.theme.AppFont.PHONE ->
+                    if (samsung) stringResource(R.string.font_samsung) to stringResource(R.string.font_samsung_desc)
+                    else stringResource(R.string.font_phone) to stringResource(R.string.font_phone_desc)
+                com.nisredvoznje.app.ui.theme.AppFont.GOOGLE_SANS -> "Google Sans Flex" to stringResource(R.string.font_google_sans_desc)
+                com.nisredvoznje.app.ui.theme.AppFont.INTER -> "Inter" to stringResource(R.string.font_inter_desc)
+                com.nisredvoznje.app.ui.theme.AppFont.ROBOTO_FLEX -> "Roboto Flex" to stringResource(R.string.font_roboto_flex_desc)
+            }
+            val selected = f == current
+            val scheme = MaterialTheme.colorScheme
+            Surface(
+                onClick = { com.nisredvoznje.app.ui.theme.AppFont.set(context, f) },
+                shape = RoundedCornerShape(20.dp),
+                color = if (selected) scheme.secondaryContainer else scheme.surfaceContainerHigh,
+                border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, scheme.secondary) else null,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                    Text(name, style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
+                    Spacer(Modifier.height(6.dp))
+                    // The same bus row in this font
+                    val family = f.family
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.clip(RoundedCornerShape(10.dp)).background(scheme.primary).padding(horizontal = 9.dp, vertical = 2.dp),
+                        ) {
+                            Text("34B", fontFamily = family, fontWeight = FontWeight.Bold, color = scheme.onPrimary, style = MaterialTheme.typography.titleSmall)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text("Trg kralja Milana", fontFamily = family, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1)
+                        Text("11:24", fontFamily = family, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(desc, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                }
+            }
+        }
+        Text(stringResource(R.string.font_widgets_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
     }
 }

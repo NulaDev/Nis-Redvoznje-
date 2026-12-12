@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_17_0">
+        <item>[new@settings/appearance?focus=font] Fonts: pick Google Sans Flex, Inter or Roboto Flex in Settings → Look → Font. On Samsung, "Samsung font" follows your Samsung font style</item>
+    </string-array>
     <string-array name="changelog_4_16_1">
         <item>[fix] Thin strip widget: the stop name is on its own line, so the bus times no longer cover it</item>
     </string-array>

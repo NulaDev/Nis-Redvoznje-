@@ -358,7 +358,8 @@ fun AppTopBar(
             val lightsOn = Eggs.lightsAt
             var glowing by remember { androidx.compose.runtime.mutableStateOf(false) }
             LaunchedEffect(lightsOn) {
-                if (lightsOn == 0L) return@LaunchedEffect
+                // Only a fresh long-press (not an old one when another screen's bar appears)
+                if (lightsOn == 0L || System.currentTimeMillis() - lightsOn > 1000) return@LaunchedEffect
                 glowing = true; kotlinx.coroutines.delay(1200); glowing = false
             }
             val titleColor by androidx.compose.animation.animateColorAsState(

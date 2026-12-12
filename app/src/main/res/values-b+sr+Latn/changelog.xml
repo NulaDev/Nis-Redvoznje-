@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_24_1">
+        <item>[fix] Lov na tajne: tajne koje se pojave čim se aplikacija otvori sada se uvek računaju</item>
+    </string-array>
     <string-array name="changelog_4_24_0">
         <item>[new] Srpski praznici sada imaju mala iznenađenja. Računaju se u lovu na tajne 🥚</item>
     </string-array>

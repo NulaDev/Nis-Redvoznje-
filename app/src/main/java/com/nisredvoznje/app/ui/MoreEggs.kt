@@ -420,17 +420,21 @@ object Hunt {
     var count by mutableIntStateOf(0)
         private set
     private var prefs: android.content.SharedPreferences? = null
+    /** Found before [init] ran (the screens start before the overlay that calls it): saved on init. */
+    private val pending = mutableSetOf<String>()
 
     fun init(context: Context) {
         if (prefs != null) return
         prefs = context.applicationContext.getSharedPreferences("eggs", Context.MODE_PRIVATE)
         count = found().size
+        pending.toList().forEach(::found)
+        pending.clear()
     }
 
     private fun found(): Set<String> = prefs?.getStringSet("found", emptySet()).orEmpty().filter { it in ALL }.toSet()
 
     fun found(id: String) {
-        val p = prefs ?: return
+        val p = prefs ?: run { pending += id; return }
         val now = found()
         if (id in now) return
         p.edit().putStringSet("found", now + id).apply()

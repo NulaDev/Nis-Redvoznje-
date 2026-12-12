@@ -45,7 +45,7 @@ object Billing {
         store?.start(activity)
     }
 
-    fun setOwned(value: Boolean) {
+    fun markOwned(value: Boolean) {
         owned = value
         prefs?.edit()?.putBoolean("owned", value)?.apply()
     }

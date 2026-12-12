@@ -82,8 +82,8 @@ class PlayBilling : StoreBilling {
         bought.filter { !it.isAcknowledged }.forEach { p ->
             client?.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) {}
         }
-        if (bought.isNotEmpty()) Billing.setOwned(true)
-        else if (fullList) Billing.setOwned(false)
+        if (bought.isNotEmpty()) Billing.markOwned(true)
+        else if (fullList) Billing.markOwned(false)
     }
 
     override fun buy(activity: Activity, productId: String) {

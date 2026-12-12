@@ -860,6 +860,6 @@
     <string name="icon_changed">Icon changed. It can take a few seconds to show.</string>
     <string name="icon_note">If the app disappears from your home screen after a change, add it again from the app list. Your stops and settings stay.</string>
     <string name="back_preview">Back gesture preview</string>
-    <string name="back_preview_desc">On My stops and Nearby, the screen shrinks toward your finger while you swipe back</string>
+    <string name="back_preview_desc">When you swipe back, the screen shrinks and follows your finger</string>
     <string name="back_preview_needs_anim">Needs animations on</string>
 </resources>

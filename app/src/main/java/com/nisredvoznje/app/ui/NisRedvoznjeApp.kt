@@ -346,13 +346,17 @@ fun NisRedvoznjeApp(
                 popExitTransition = {
                     val from = initialState.destination.route
                     val to = targetState.destination.route
-                    when {
+                    // Back gesture preview (Settings → Look → Motion): the screen you leave also shrinks, following
+                    // your finger with your own transition. Not for maps (they only fade) or tab switches.
+                    val shrink = animate && backPreview && !hasMap(from) && !hasMap(to) && !tabSwitch(from, to)
+                    val leave: androidx.compose.animation.ExitTransition = when {
                         !animate -> androidx.compose.animation.ExitTransition.None
                         (hasMap(from) || hasMap(to)) && !tabSwitch(from, to) -> fadeOut(fade)
                         trStyle != TransitionStyle.CLASSIC -> if (tabSwitch(from, to)) trStyle.tabExit(tabDir(from, to)) else trStyle.exit(-1)
                         tabSwitch(from, to) -> slideOutHorizontally(slide) { w -> if (tabIndex(to) > tabIndex(from)) -w else w } + fadeOut(fade)
                         else -> slideOutHorizontally(slide) { it } + fadeOut(fade)
                     }
+                    if (shrink) leave + androidx.compose.animation.scaleOut(tween(300), targetScale = 0.86f) else leave
                 },
             ) {
                 composable(Routes.FAVORITES) {

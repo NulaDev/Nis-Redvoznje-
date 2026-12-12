@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_25_3">
+        <item>[look@settings/appearance] Back gesture preview now works on every screen: the screen shrinks while your transition follows your finger</item>
+    </string-array>
     <string-array name="changelog_4_25_2">
         <item>[look] The start screen now shows the app icon you picked (Android 8–11 and 13+)</item>
     </string-array>

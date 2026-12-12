@@ -114,7 +114,7 @@ data class AppSettings(
     val haptics: Boolean = true,
     /** Back on Lines asks "Exit the app?" first. */
     val confirmExit: Boolean = true,
-    /** Back gesture on My stops / Nearby: the screen shrinks toward your finger while you drag. */
+    /** Back gesture: the screen shrinks toward your finger while you drag (every screen except maps). */
     val backPreview: Boolean = true,
     /** Light mode for older phones ([LightMode]) as it is right now: [lightManual], or battery saver with [lightAuto]. */
     val lightMode: Boolean = false,

@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Izgled</string>
     <string name="changelog_tag_fix">Popravka</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_25_3">
+        <item>[look@settings/appearance] Pregled pokreta za nazad sada radi na svakom ekranu: ekran se smanjuje dok tvoj prelaz prati prst</item>
+    </string-array>
     <string-array name="changelog_4_25_2">
         <item>[look] Početni ekran sada prikazuje ikonicu koju si izabrao (Android 8–11 i 13+)</item>
     </string-array>

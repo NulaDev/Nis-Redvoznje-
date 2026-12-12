@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,7 +65,14 @@ val LocalAnimations = staticCompositionLocalOf { true }
 
 /** A top-bar button whose icon shrinks a little while pressed and springs back. */
 @Composable
-fun BouncyIconButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+fun BouncyIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Optional long-press (the bell's Easter egg); then a round tap area stands in for IconButton. */
+    onLongClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val on = LocalAnimations.current
@@ -73,6 +81,20 @@ fun BouncyIconButton(onClick: () -> Unit, modifier: Modifier = Modifier, content
         spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         label = "press",
     )
+    if (onLongClick != null) {
+        Box(
+            modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape).combinedClickable(
+                interactionSource = source,
+                indication = androidx.compose.material3.ripple(),
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) { content() }
+        }
+        return
+    }
     IconButton(onClick = onClick, modifier = modifier, interactionSource = source) {
         Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) { content() }
     }

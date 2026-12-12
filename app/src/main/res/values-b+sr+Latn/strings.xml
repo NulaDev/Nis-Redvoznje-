@@ -843,4 +843,7 @@
     <string name="egg_42">Linija 42 ne postoji, ali je odgovor na sve.</string>
     <string name="egg_100">Otvorio si aplikaciju 100 puta. Pravi si Nišlija! Hvala što se voziš s nama.</string>
     <string name="egg_winter">Stigla je zima. Obuci se toplo za stanicu!</string>
+    <string name="hunt_title">Pronađene tajne: %1$d od %2$d</string>
+    <string name="hunt_hint">Neke se pojavljuju samo posebnim danima. Traži dalje!</string>
+    <string name="hunt_done">Pronašao si sve! Pravi Nišlija 🏆</string>
 </resources>

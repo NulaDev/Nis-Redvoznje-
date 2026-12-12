@@ -840,4 +840,7 @@
     <string name="egg_42">Line 42 doesn\'t exist, but it\'s the answer to everything.</string>
     <string name="egg_100">You\'ve opened the app 100 times. You\'re a real Nišlija! Thanks for riding along.</string>
     <string name="egg_winter">Winter is here. Dress warm at the stop!</string>
+    <string name="hunt_title">Secrets found: %1$d of %2$d</string>
+    <string name="hunt_hint">Some only show up on special days. Keep looking!</string>
+    <string name="hunt_done">You found them all! A true Nišlija 🏆</string>
 </resources>

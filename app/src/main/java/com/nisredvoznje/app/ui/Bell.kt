@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -94,7 +95,14 @@ fun BellButton() {
     var sheet by remember { mutableStateOf(false) }
     // What was new when the list opened: those rows keep their dot while it's open
     var dots by remember { mutableStateOf(emptySet<String>()) }
-    BouncyIconButton(onClick = {
+    // Easter egg: long-press the bell → it swings and rings like a tram bell
+    var rungAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val swing = rememberWobble(rungAt, amplitude = 22f, seconds = 1.2f)
+    BouncyIconButton(onLongClick = {
+        rungAt = System.currentTimeMillis()
+        tramBell(ctx)
+        Hunt.found("bell")
+    }, onClick = {
         dots = newNews.map { it.id }.toSet() + (if (newVersion) setOf("version") else emptySet()) +
             (if (offer != null) setOf("update") else emptySet())
         if (news.isNotEmpty()) BellSeen.setNews(ctx, seenNews + news.map { it.id })
@@ -105,7 +113,13 @@ fun BellButton() {
         BadgedBox(badge = {
             if (count > 0) Badge { Text(if (count > 9) "9+" else count.toString()) }
         }) {
-            Icon(Icons.Rounded.Notifications, stringResource(R.string.bell_title))
+            Icon(
+                Icons.Rounded.Notifications, stringResource(R.string.bell_title),
+                Modifier.graphicsLayer {
+                    rotationZ = swing
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.1f)
+                },
+            )
         }
     }
 

@@ -71,7 +71,7 @@ object SecretBus {
         val now = System.currentTimeMillis()
         taps = if (now - lastTap > 2500) 1 else taps + 1
         lastTap = now
-        if (taps >= 7) { taps = 0; rainbow = false; runs = now }
+        if (taps >= 7) { taps = 0; rainbow = false; runs = now; Hunt.found("bus") }
     }
 
     /** true = the next run is the rainbow bus. */
@@ -104,12 +104,16 @@ fun ThemeEggsOverlay(animate: Boolean, style: AppStyle, bottomSpace: Dp) {
     val context = LocalContext.current
     // The secret bus always drives (you asked for it), just without the bounce when animations are off
     BusRun(animate, bottomSpace)
-    LaunchedEffect(Unit) { Eggs.countOpen(context) }
+    LaunchedEffect(Unit) {
+        Hunt.init(context)
+        Eggs.countOpen(context)
+        if (isEasterToday()) Hunt.found("easter")
+    }
     // Midnight: at 00:00 a bus drives across (checked at the start of every minute)
     LaunchedEffect(Unit) {
         while (true) {
             val now = AppClock.now()
-            if (now.hour == 0 && now.minute == 0) SecretBus.drive()
+            if (now.hour == 0 && now.minute == 0) { SecretBus.drive(); Hunt.found("midnight") }
             delay(60_000L - (now.second * 1000L + now.nano / 1_000_000L))
         }
     }
@@ -122,7 +126,7 @@ fun ThemeEggsOverlay(animate: Boolean, style: AppStyle, bottomSpace: Dp) {
         onPauseOrDispose { }
     }
     if (saver) return
-    if (remember { isNewYearHour() }) Fireworks()
+    if (remember { isNewYearHour() }) { FoundEgg("fireworks"); Fireworks() }
     if (remember { Eggs.isNisville() }) NisvilleNotes()
     if (remember { Eggs.isBirthday() }) BirthdayConfetti()
     if (style == AppStyle.CATPPUCCIN && bottomSpace > 0.dp) PeekingCat(bottomSpace)
@@ -252,7 +256,7 @@ private fun PeekingCat(bottomSpace: Dp) {
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                    ) { scope.launch { peek.animateTo(0f, tween(180)); visible = false } },
+                    ) { Hunt.found("cat"); scope.launch { peek.animateTo(0f, tween(180)); visible = false } },
             ) { drawCat(cs.onSurface, cs.surface, blinking) }
         }
     }

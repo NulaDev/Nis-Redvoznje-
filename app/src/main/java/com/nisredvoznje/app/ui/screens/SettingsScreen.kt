@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -664,6 +665,29 @@ fun SettingsScreen(
                         )
                     }
                     Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            // Easter egg hunt: shows once you've found the first secret (never which ones are left)
+            com.nisredvoznje.app.ui.Hunt.init(LocalContext.current)
+            val eggsFound = com.nisredvoznje.app.ui.Hunt.count
+            if (eggsFound > 0) TileGroup {
+                val all = com.nisredvoznje.app.ui.Hunt.ALL.size
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🥚", fontSize = 26.sp)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.hunt_title, eggsFound, all), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(if (eggsFound >= all) R.string.hunt_done else R.string.hunt_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        androidx.compose.material3.LinearProgressIndicator(
+                            progress = { eggsFound / all.toFloat() },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
             SettingsCard(stringResource(R.string.set_help_card), Icons.AutoMirrored.Rounded.HelpOutline) {

@@ -219,6 +219,7 @@ fun LinesScreen(
     val eggCtx = LocalContext.current
     com.nisredvoznje.app.ui.ShakeListener(favoritesOnly) {
         shakes = System.currentTimeMillis()
+        com.nisredvoznje.app.ui.Hunt.found("shake")
         com.nisredvoznje.app.ui.eggToast(eggCtx, eggCtx.getString(R.string.egg_shake))
     }
     val wobble = com.nisredvoznje.app.ui.rememberWobble(shakes)
@@ -283,6 +284,8 @@ fun LinesScreen(
                             .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
                             .onFocusChanged { focused = it.isFocused },
                     )
+                    // Easter egg: search "Nišava" → little waves under the search bar
+                    com.nisredvoznje.app.ui.NisavaWaves(query.searchKey().trim() == "nisava")
                     // Recent searches: while the box is empty and you are about to type
                     var recent by remember { mutableStateOf(com.nisredvoznje.app.data.RecentSearches.all(ctxRecent)) }
                     LaunchedEffect(focused) { if (focused) recent = com.nisredvoznje.app.data.RecentSearches.all(ctxRecent) }
@@ -336,7 +339,7 @@ fun LinesScreen(
                         if (showBanner) item(key = "banner") { OriginBanner(s.origin, s.error, savedAt = updatedAt) }
                         // Easter eggs (never instead of real times): late night, and two search words
                         if (!nightOwlHidden && com.nisredvoznje.app.ui.Eggs.isNightOwl()) item(key = "egg-night") {
-                            com.nisredvoznje.app.ui.EggCard("🌙", stringResource(R.string.egg_night)) { nightOwlHidden = true }
+                            com.nisredvoznje.app.ui.FoundEgg("night"); com.nisredvoznje.app.ui.EggCard("🌙", stringResource(R.string.egg_night)) { nightOwlHidden = true }
                         }
                         if (com.nisredvoznje.app.ui.Eggs.show100) item(key = "egg-100") {
                             com.nisredvoznje.app.ui.EggCard("🏅", stringResource(R.string.egg_100)) { com.nisredvoznje.app.ui.Eggs.show100 = false }
@@ -345,12 +348,12 @@ fun LinesScreen(
                             com.nisredvoznje.app.ui.EggCard("❄️", stringResource(R.string.egg_winter)) { com.nisredvoznje.app.ui.Eggs.showWinter = false }
                         }
                         when (key.trim()) {
-                            "burek" -> item(key = "egg-burek") { com.nisredvoznje.app.ui.EggCard("🥐", stringResource(R.string.egg_burek)) }
-                            "stefan" -> item(key = "egg-stefan") { com.nisredvoznje.app.ui.EggCard("🚌", stringResource(R.string.egg_credits)) }
-                            "tvrdava" -> item(key = "egg-fortress") { com.nisredvoznje.app.ui.EggCard("🏰", stringResource(R.string.egg_fortress)) }
+                            "burek" -> item(key = "egg-burek") { com.nisredvoznje.app.ui.FoundEgg("burek"); com.nisredvoznje.app.ui.EggCard("🥐", stringResource(R.string.egg_burek)) }
+                            "stefan" -> item(key = "egg-stefan") { com.nisredvoznje.app.ui.FoundEgg("stefan"); com.nisredvoznje.app.ui.EggCard("🚌", stringResource(R.string.egg_credits)) }
+                            "tvrdava" -> item(key = "egg-fortress") { com.nisredvoznje.app.ui.FoundEgg("fortress"); com.nisredvoznje.app.ui.EggCard("🏰", stringResource(R.string.egg_fortress)) }
                             // Only while there really is no line 42
                             "42" -> if (s.data.none { it.number.searchKey() == "42" }) item(key = "egg-42") {
-                                com.nisredvoznje.app.ui.EggCard("🌌", stringResource(R.string.egg_42))
+                                com.nisredvoznje.app.ui.FoundEgg("42"); com.nisredvoznje.app.ui.EggCard("🌌", stringResource(R.string.egg_42))
                             }
                         }
                         if (stopHits.isNotEmpty()) {

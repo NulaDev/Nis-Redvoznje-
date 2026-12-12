@@ -9,6 +9,9 @@
     <string name="changelog_tag_look">Look</string>
     <string name="changelog_tag_fix">Fix</string>
     <string name="changelog_tag_master">Beta</string>
+    <string-array name="changelog_4_23_0">
+        <item>[new] Secret hunt: find your first secret and a counter shows up in Help and about 🥚. Two new secrets are hidden too</item>
+    </string-array>
     <string-array name="changelog_4_22_0">
         <item>[new] Even more secrets are hidden in the app. Some only show up on special days 🤫</item>
     </string-array>

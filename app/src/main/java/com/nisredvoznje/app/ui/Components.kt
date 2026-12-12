@@ -140,7 +140,7 @@ fun LineNumberBadge(
     ) {
         Text(
             // Easter egg: on Friday the 13th, line 13 wears a ghost
-            if (number == "13" && remember { Eggs.isFriday13() }) "13👻" else number,
+            if (number == "13" && remember { Eggs.isFriday13() }) "13👻".also { Hunt.found("friday13") } else number,
             style = textStyle,
             fontWeight = FontWeight.Black,
             color = content,

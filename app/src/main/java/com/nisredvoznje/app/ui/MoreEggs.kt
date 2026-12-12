@@ -91,7 +91,7 @@ object Eggs {
         val now = System.currentTimeMillis()
         pulls.addLast(now)
         while (pulls.isNotEmpty() && now - pulls.first() > 60_000) pulls.removeFirst()
-        if (pulls.size >= 10) { pulls.clear(); return true }
+        if (pulls.size >= 10) { pulls.clear(); Hunt.found("refresh"); return true }
         return false
     }
 
@@ -99,7 +99,7 @@ object Eggs {
 
     /** Long-press on a main screen's title: the time the headlights went on (the title glows for a second). */
     var lightsAt by mutableLongStateOf(0L)
-    fun headlights(context: Context) { lightsAt = System.currentTimeMillis(); honk(context) }
+    fun headlights(context: Context) { lightsAt = System.currentTimeMillis(); honk(context); Hunt.found("headlights") }
 
     /** Taps on the Colors icon: the 10th within a few seconds sends a rainbow bus. */
     private var colorTaps = 0
@@ -108,7 +108,7 @@ object Eggs {
         val now = System.currentTimeMillis()
         colorTaps = if (now - lastColorTap > 2500) 1 else colorTaps + 1
         lastColorTap = now
-        if (colorTaps >= 10) { colorTaps = 0; SecretBus.drive(rainbow = true) }
+        if (colorTaps >= 10) { colorTaps = 0; SecretBus.drive(rainbow = true); Hunt.found("rainbow") }
     }
 
     /** One-time cards on Lines: the 100th app open, and the first open each December. */
@@ -123,11 +123,13 @@ object Eggs {
         prefs.edit().putInt("opens", opens).apply()
         if (opens >= 100 && !prefs.getBoolean("open100_shown", false)) {
             show100 = true
+            Hunt.found("100")
             prefs.edit().putBoolean("open100_shown", true).apply()
         }
         val today = AppClock.today()
         if (today.monthValue == 12 && prefs.getInt("winter_year", 0) != today.year) {
             showWinter = true
+            Hunt.found("winter")
             prefs.edit().putInt("winter_year", today.year).apply()
         }
     }
@@ -140,7 +142,7 @@ object Eggs {
         val now = System.currentTimeMillis()
         taps = if (now - lastTap > 2500) 1 else taps + 1
         lastTap = now
-        if (taps >= 7) { taps = 0; gameOpen = true }
+        if (taps >= 7) { taps = 0; gameOpen = true; Hunt.found("game") }
     }
 }
 
@@ -185,15 +187,15 @@ fun ShakeListener(enabled: Boolean, onShake: () -> Unit) {
 
 /** A short wobble (degrees) after each shake: feed it to graphicsLayer(rotationZ = …). */
 @Composable
-fun rememberWobble(trigger: Long): Float {
+fun rememberWobble(trigger: Long, amplitude: Float = 2.2f, seconds: Float = 0.7f): Float {
     var angle by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(trigger) {
         if (trigger == 0L) return@LaunchedEffect
         val start = withFrameNanos { it }
         while (true) {
             val t = (withFrameNanos { it } - start) / 1e9f
-            if (t > 0.7f) break
-            angle = sin(t * 40f) * 2.2f * (1f - t / 0.7f)
+            if (t > seconds) break
+            angle = sin(t * 40f * 0.7f / seconds) * amplitude * (1f - t / seconds)
         }
         angle = 0f
     }
@@ -212,6 +214,7 @@ fun NisvilleNotes() {
     val tint = MaterialTheme.colorScheme.tertiary
     val notes = remember { List(7) { Triple(Random.nextFloat(), Random.nextFloat(), if (it % 2 == 0) "♪" else "♫") } }
     var time by remember { mutableFloatStateOf(0f) }
+    FoundEgg("nisville")
     LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
         while (true) time = (withFrameNanos { it } - start) / 1e9f
@@ -243,6 +246,7 @@ fun BirthdayConfetti() {
     if (!show) return
     LaunchedEffect(Unit) {
         prefs.edit().putString("birthday", today).apply()
+        Hunt.found("birthday")
         eggToast(context, context.getString(R.string.egg_birthday))
     }
     val colors = listOf(Color(0xFFE5484D), Color(0xFFF2B33D), Color(0xFF4CAF7A), Color(0xFF5B9BE6), Color(0xFFB57EDC))
@@ -399,3 +403,114 @@ private fun Modifier.pointerHold(onHold: (Boolean) -> Unit): Modifier = this.the
     },
 )
 
+
+// ---------- The Easter egg hunt (4.23.0) ----------
+
+/**
+ * Which secrets you have found, saved on the phone. Help and about shows "Secrets found: 5 of 22"
+ * once you have found the first one (never which ones are left, that would spoil it).
+ */
+object Hunt {
+    val ALL = listOf(
+        "bus", "burek", "stefan", "night", "shake", "refresh", "birthday", "game", "nisville", "friday13", "fortress",
+        "42", "headlights", "100", "winter", "rainbow", "midnight", "nisava", "bell", "cat", "fireworks", "easter",
+    )
+    var count by mutableIntStateOf(0)
+        private set
+    private var prefs: android.content.SharedPreferences? = null
+
+    fun init(context: Context) {
+        if (prefs != null) return
+        prefs = context.applicationContext.getSharedPreferences("eggs", Context.MODE_PRIVATE)
+        count = found().size
+    }
+
+    private fun found(): Set<String> = prefs?.getStringSet("found", emptySet()).orEmpty().filter { it in ALL }.toSet()
+
+    fun found(id: String) {
+        val p = prefs ?: return
+        val now = found()
+        if (id in now) return
+        p.edit().putStringSet("found", now + id).apply()
+        count = now.size + 1
+    }
+}
+
+/** Marks [id] as found once, when this is first shown. */
+@Composable
+fun FoundEgg(id: String) {
+    LaunchedEffect(id) { Hunt.found(id) }
+}
+
+/** The Nišava: little waves under the search bar for a few seconds after you search "Nišava". */
+@Composable
+fun NisavaWaves(active: Boolean) {
+    var t by remember { mutableFloatStateOf(1f) }
+    LaunchedEffect(active) {
+        if (!active) return@LaunchedEffect
+        Hunt.found("nisava")
+        val start = withFrameNanos { it }
+        do { t = (withFrameNanos { it } - start) / 1e9f / 4f } while (t < 1f)
+    }
+    if (t >= 1f) return
+    val water = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.fillMaxWidth().height(22.dp).padding(horizontal = 16.dp)) {
+        val fade = if (t < 0.15f) t / 0.15f else if (t > 0.75f) (1f - t) / 0.25f else 1f
+        for (row in 0..1) {
+            val path = androidx.compose.ui.graphics.Path()
+            val y0 = size.height * (0.35f + row * 0.4f)
+            var x = 0f
+            path.moveTo(0f, y0)
+            while (x <= size.width) {
+                path.lineTo(x, y0 + sin(x / 14.dp.toPx() + t * 18f + row * 1.6f) * 3.dp.toPx())
+                x += 4f
+            }
+            drawPath(path, water.copy(alpha = 0.6f * fade / (row + 1)), style = androidx.compose.ui.graphics.drawscope.Stroke(2.5f.dp.toPx()))
+        }
+    }
+}
+
+/** "Ding ding": two bright bell strikes, made on the phone (quiet when the phone is on silent). */
+fun tramBell(context: Context) {
+    runCatching {
+        val am = context.getSystemService(android.media.AudioManager::class.java)
+        if (am?.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL) return
+        Thread {
+            runCatching {
+                val rate = 22050
+                val strike = (rate * 0.45).toInt()
+                val gap = (rate * 0.18).toInt()
+                val pcm = ShortArray(strike * 2 + gap)
+                fun ding(at: Int) {
+                    for (i in 0 until strike) {
+                        val tt = i.toDouble() / rate
+                        val env = Math.exp(-tt * 7.0)
+                        val v = (Math.sin(2 * Math.PI * 1320 * tt) * 0.6 + Math.sin(2 * Math.PI * 2640 * tt) * 0.25 +
+                            Math.sin(2 * Math.PI * 3960 * tt) * 0.1) * env
+                        val idx = at + i
+                        if (idx < pcm.size) pcm[idx] = (pcm[idx] + v * 9000).toInt().coerceIn(-32767, 32767).toShort()
+                    }
+                }
+                ding(0); ding(gap)
+                val track = android.media.AudioTrack.Builder()
+                    .setAudioAttributes(
+                        android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+                    )
+                    .setAudioFormat(
+                        android.media.AudioFormat.Builder().setSampleRate(rate)
+                            .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                            .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build(),
+                    )
+                    .setTransferMode(android.media.AudioTrack.MODE_STATIC)
+                    .setBufferSizeInBytes(pcm.size * 2)
+                    .build()
+                track.write(pcm, 0, pcm.size)
+                track.play()
+                Thread.sleep(pcm.size * 1000L / rate + 100)
+                track.release()
+            }
+        }.start()
+    }
+}
